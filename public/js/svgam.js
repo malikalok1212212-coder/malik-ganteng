@@ -1754,7 +1754,7 @@ function edgeWeights(px, w, h, boost) {
 }
 
 /* k-means berbobot pada histogram warna (6 bit per kanal), awal deterministik (titik terjauh) */
-function quantize(px, N, K, wgt, merge, byWeight, minDistinctDelta) {
+function quantize(px, N, K, wgt, merge, byWeight, minDistinctDelta, mixed) {
   const SH = 2, hist = new Float64Array(1 << 18), map = new Int32Array(1 << 18).fill(-1);
   const sr = new Float64Array(1 << 18), sg = new Float64Array(1 << 18), sb = new Float64Array(1 << 18);
   const binOf = new Int32Array(N).fill(-1);
@@ -1775,14 +1775,16 @@ function quantize(px, N, K, wgt, merge, byWeight, minDistinctDelta) {
   const md = new Float64Array(nb).fill(Infinity);
   if (byWeight) { // antarmuka/screenshot: warna yang paling luas dapat klaster sendiri (nada gelap yang mirip tidak ikut lebur), halo antialias yang tipis tidak mencuri jatah
     const ord = Array.from({ length: nb }, (_, j) => j).sort((p, q) => Wt[q] - Wt[p]);
+    const kW = mixed > 0 && mixed < 1 ? Math.max(2, Math.round(k * mixed)) : k; // mixed: sisa jatah warna dibagi ke area yang paling meleset (foto, gradasi)
     for (const j of ord) {
-      if (cen.length >= k) break;
+      if (cen.length >= kW) break;
       let ok = true;
       for (const c of cen) if ((L[j] - c[0]) ** 2 + (A[j] - c[1]) ** 2 + (B[j] - c[2]) ** 2 < (minDistinctDelta === undefined ? 16 : minDistinctDelta)) { ok = false; break; }
       if (ok) cen.push([L[j], A[j], B[j]]);
     }
   }
-  while (!byWeight && cen.length < k) {
+  if (byWeight && mixed > 0 && mixed < 1 && cen.length < k) for (let j = 0; j < nb; j++) { let m = Infinity; for (const c of cen) { const d = (L[j] - c[0]) ** 2 + (A[j] - c[1]) ** 2 + (B[j] - c[2]) ** 2; if (d < m) m = d; } md[j] = m; }
+  while ((!byWeight || (mixed > 0 && mixed < 1)) && cen.length < k) {
     const c = cen[cen.length - 1];
     let best = -1, bs = 0;
     for (let j = 0; j < nb; j++) {
@@ -2218,7 +2220,7 @@ function* photoGen(rgba, w, h, opt) {
   yield 'Menghaluskan foto...';
   const px = o.uiPrecision ? new Uint8ClampedArray(rgba) : bilateral(rgba, w, h, D.sigma);
   yield 'Mengelompokkan warna...';
-  const q = quantize(px, N, K, edgeWeights(px, w, h, o.bersih ? 0 : o.edge), o.uiPrecision ? 1 : (o.ui ? 3 : (o.bersih ? 10 : 4)), !!o.ui, o.uiPrecision ? 1 : undefined), lab = q.lab; // ui: nada gelap yang mirip (kartu vs latar mode gelap) tidak digabung
+  const q = quantize(px, N, K, edgeWeights(px, w, h, o.bersih ? 0 : o.edge), o.uiPrecision ? 1 : (o.ui ? 3 : (o.bersih ? 10 : 4)), !!o.ui, o.uiPrecision ? 1 : undefined, o.ui ? o.uiMixed : undefined), lab = q.lab; // ui: nada gelap yang mirip (kartu vs latar mode gelap) tidak digabung
   if (o.bersih) for (let it = 0; it < 3; it++) if (!dropBlend(lab, rgba, w, h)) break;
   yield 'Merapikan bercak kecil...';
   cleanSpecks(lab, w, h, o.uiPrecision ? 1 : (o.ui ? 4 : Math.max(3, Math.round(N / D.speck)))); // ui: titik huruf (i, j, titik, koma) harus ikut, jadi ambang bercak kecil saja

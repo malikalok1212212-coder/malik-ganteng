@@ -1106,7 +1106,7 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
    const dur=parseFloat($(r,'#ssu').value);if(!(dur>=0.5&&dur<=600))return bad('Durasi antara 0,5 dan 600 detik.');
    m.className='msg';m.textContent='Memproses...';res.innerHTML='';
    try{await loadMod('svgam');await new Promise(k=>setTimeout(k,30));
-    const Q={cepat:{c:16,d:'sedang',t:0.7,s:1600,i:false},seimbang:{c:32,d:'tinggi',t:0.5,s:2400,i:false},tajam:{c:64,d:'tinggi',t:0.25,s:3000,i:false},maksimal:{c:128,d:'tinggi',t:0.14,s:3200,i:false,p:true}}[$(r,'#ssq').value]||{c:64,d:'tinggi',t:0.25,s:3000,i:true};
+    const Q={cepat:{c:16,d:'sedang',t:0.7,s:1600,i:false},seimbang:{c:32,d:'tinggi',t:0.5,s:2400,i:false},tajam:{c:64,d:'tinggi',t:0.25,s:3000,i:false},maksimal:{c:128,d:'tinggi',t:0.14,s:3200,i:false,p:true,m:0.3}}[$(r,'#ssq').value]||{c:64,d:'tinggi',t:0.25,s:3000,i:true};
     const base=x.name.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'-').trim().slice(0,40)||'screenshot',ttl=(defName=base,cleanName()||base);
     const u=URL.createObjectURL(x);let im;
     try{im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Screenshot tidak bisa dibuka. Coba file lain.'));i.src=u})}finally{setTimeout(()=>URL.revokeObjectURL(u),2000)}
@@ -1115,7 +1115,7 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
     const imd=cx.getImageData(0,0,W,H);let items=[],ocrNote='';
     if($(r,'#sso').checked){try{const ln=await ocrLines(c,W,H,t=>{m.textContent=t});items=SVGAM.ocrPrepare(imd.data,W,H,ln);if(!items.length)ocrNote='OCR tidak menemukan tulisan yang jelas, jadi hasil dibuat tanpa layer teks OCR.'}catch(e){items=[];ocrNote='OCR gagal ('+(e&&e.message||'error')+'), hasil dibuat tanpa OCR.'}}
     if(items.length)$(r,'#ssy').checked=false;m.textContent='Membentuk vektor...';
-    const out=await SVGAM.fromImageAsync(imd.data,W,H,{title:ttl,duration:dur,fps:parseInt($(r,'#ssr').value,10),canvas:$(r,'#ssk').value,holes:'jembatan',colors:Q.c,detail:Q.d,ui:true,uiTol:Q.t,uiPrecision:!!Q.p,bersih:false,ink:Q.i,srcW:iw,srcH:ih,onStep:t=>{m.textContent=t}});
+    const out=await SVGAM.fromImageAsync(imd.data,W,H,{title:ttl,duration:dur,fps:parseInt($(r,'#ssr').value,10),canvas:$(r,'#ssk').value,holes:'jembatan',colors:Q.c,detail:Q.d,ui:true,uiTol:Q.t,uiPrecision:!!Q.p,uiMixed:Q.m,bersih:false,ink:Q.i,srcW:iw,srcH:ih,onStep:t=>{m.textContent=t}});
     const md=out.model,st=out.stats;md.text=txt();
     {const sc2=Math.min(md.width/W,md.height/H),ox=(md.width-W*sc2)/2,oy=(md.height-H*sc2)/2;md.texts=items.map(i=>({value:i.value,color:i.color,x:ox+i.cx*sc2,y:oy+i.cy*sc2,size:i.h*sc2,maxW:i.w*sc2*1.03,on:true}))}
     if(ocrNote)out.warnings.push(ocrNote);
