@@ -1,4 +1,4 @@
-const V='mt-v228',CORE=['/','/offline.html','/style.css?v=500','/js/core.js?v=500','/js/ui.js?v=500','/icon-192.png?v=500','/yuu.jpg','/icon-192.png?v=500','/favicon.ico?v=500','/favicon-32.png?v=500','/hero.jpg','/bg.jpg'],LAZY=['/js/fx.js?v=392','/js/sholat.js?v=491','/js/hidup.js?v=500','/js/guide.js?v=500','/pemandu.png?v=500','/js/tools.js?v=500','/js/pages.js?v=500','/js/chat.js?v=500'];
+const V='mt-v228',CORE=['/','/offline.html','/style.css?v=501','/js/core.js?v=501','/js/ui.js?v=501','/icon-192.png?v=501','/yuu.jpg','/icon-192.png?v=501','/favicon.ico?v=501','/favicon-32.png?v=501','/hero.jpg','/bg.jpg'],LAZY=['/js/fx.js?v=392','/js/sholat.js?v=491','/js/hidup.js?v=501','/js/guide.js?v=501','/pemandu.png?v=501','/js/tools.js?v=501','/js/pages.js?v=501','/js/chat.js?v=501'];
 // Pasang: shell wajib lengkap, modul lazy (Tools, Halaman, Chat) dicoba terpisah supaya satu kegagalan tidak menggagalkan install. Hasilnya: situs bisa dibuka tanpa internet.
 const pre=c=>c.addAll(CORE).then(()=>Promise.all(LAZY.map(u=>c.add(u).catch(()=>{}))));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(pre).then(()=>self.skipWaiting()))});
@@ -46,7 +46,7 @@ self.addEventListener('push',e=>{
   const url=typeof d.url==='string'&&d.url.charAt(0)==='/'?d.url:'/#chat';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
     if(cs.some(c=>c.visibilityState==='visible'&&c.focused))return;
-    return self.registration.showNotification(String(d.title||'Malik Tools').slice(0,80),{body:String(d.body||'').slice(0,120),icon:'/icon-192.png?v=500',badge:'/icon-192.png?v=500',tag:String(d.tag||'mt-chat'),renotify:true,data:{url}});
+    return self.registration.showNotification(String(d.title||'Malik Tools').slice(0,80),{body:String(d.body||'').slice(0,120),icon:'/icon-192.png?v=501',badge:'/icon-192.png?v=501',tag:String(d.tag||'mt-chat'),renotify:true,data:{url}});
   }));
 });
 // Kunci langganan diganti browser: daftar ulang otomatis supaya push tidak berhenti diam-diam.

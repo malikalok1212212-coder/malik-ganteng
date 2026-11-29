@@ -66,7 +66,7 @@ main.wrap{padding:26px 16px 6px}
 @media (min-width:720px){main.wrap{padding:40px 20px 6px}}
 
 /* v414: Elevated dark UI, selaras dengan beranda (permukaan bertingkat, garis 1px, bayangan lembut, aksen kuning hemat) */
-:root{--bg:#0b0c0f;--panel:#13151a;--s3:#22262f;--bd:rgba(255,255,255,.1);--line:rgba(255,255,255,.075);--sh:transparent;--ink:#eceef3;--muted:#98a0ad;--grid:transparent;--acct:#ffc83d;--e2:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.4),0 12px 28px -16px rgba(0,0,0,.75);--fu:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--fd:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
+:root{--bg:#0b0c0f;--panel:#13151a;--s3:#22262f;--bd:rgba(255,255,255,.1);--line:rgba(255,255,255,.075);--sh:transparent;--ink:#eceef3;--muted:#98a0ad;--grid:transparent;--acct:#ffc83d;--e2:0 1px 2px rgba(0,0,0,.4),0 12px 28px -16px rgba(0,0,0,.75);--fu:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--fd:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 :root[data-theme="light"]{--bg:#f2f3f6;--panel:#fff;--s3:#f6f7f9;--bd:rgba(16,19,26,.12);--line:rgba(16,19,26,.09);--ink:#14161b;--muted:#5b6370;--acct:#8a5a00;--e2:0 1px 2px rgba(16,19,26,.06),0 12px 28px -16px rgba(16,19,26,.25)}
 body{background:var(--bg) radial-gradient(90% 38% at 50% -6%,rgba(255,200,61,.09),transparent 70%) no-repeat;font-family:var(--fu)}
 body::before,body::after{display:none}
@@ -86,7 +86,7 @@ h1{font-family:var(--fd);text-shadow:none}
 .cd{margin-right:0;border:1px solid var(--line);background:var(--panel);box-shadow:var(--e2);border-radius:20px}
 .cd h2{background:var(--s3);color:var(--ink);border-bottom:1px solid var(--line);font-family:var(--fd);box-shadow:inset 3px 0 0 var(--c)}
 .cd li::marker{color:var(--c)}
-.cta{margin-right:0;background:var(--acc);color:#141413;border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 24px -12px color-mix(in srgb,var(--acc) 75%,transparent);font-family:var(--fd);border-radius:16px}
+.cta{margin-right:0;background:var(--acc);color:#141413;border:0;box-shadow:0 10px 24px -12px color-mix(in srgb,var(--acc) 75%,transparent);font-family:var(--fd);border-radius:16px}
 .cta:hover{background:var(--acc);color:#141413}
 footer{font-family:var(--fu)}
 .fl a,.tl a{background:var(--panel);border:1px solid var(--line);box-shadow:var(--e2);font:600 .8rem var(--fu)}
