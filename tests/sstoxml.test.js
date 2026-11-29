@@ -131,3 +131,15 @@ test('OCR: teks dihapus dari gambar, warna teks terbaca, dan tiap baris jadi lay
   assert.ok(xml.includes('<location value="100,200,0" />'));
   const ids = [...xml.matchAll(/ id="(\d+)"/g)].map((m) => m[1]); assert.equal(new Set(ids).size, ids.length, 'id unik');
 });
+
+
+test('OCR: baris dengan celah lebar antar kata dipecah jadi dua teks', () => {
+  const w = 400, h = 100, d = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) { d[i * 4] = 10; d[i * 4 + 1] = 10; d[i * 4 + 2] = 10; d[i * 4 + 3] = 255; }
+  const box = (x0, x1) => { for (let y = 40; y < 52; y++) for (let x = x0; x < x1; x++) { const i = (y * w + x) * 4; d[i] = d[i + 1] = d[i + 2] = 240; } };
+  box(20, 70); box(80, 120); box(300, 380);
+  const W = (text, x0, x1) => ({ text, confidence: 90, bbox: { x0, y0: 40, x1, y1: 52 } });
+  const items = SVGAM.ocrPrepare(d, w, h, [{ text: 'halo dunia +62812', conf: 90, x0: 20, y0: 40, x1: 380, y1: 52, words: [W('halo', 20, 70), W('dunia', 80, 120), W('+62812', 300, 380)] }]);
+  assert.equal(items.length, 2);
+  assert.deepEqual(items.map((i) => i.value).sort(), ['+62812', 'halo dunia']);
+});

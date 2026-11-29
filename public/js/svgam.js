@@ -1517,7 +1517,23 @@ function ocrTextXML(model, t, id, ind) {
 function ocrPrepare(rgba, w, h, lines, opt) {
   const o = Object.assign({ minConf: 60, pad: 2, maxItems: 80 }, opt || {}), items = [];
   const clampi = (v, a, b) => Math.max(a, Math.min(b, v));
-  const good = (lines || []).filter((l) => l && typeof l.text === 'string' && /[\p{L}\p{N}]/u.test(l.text) && l.conf >= o.minConf && l.x1 - l.x0 >= 4 && l.y1 - l.y0 >= 8 && l.y1 - l.y0 <= h * 0.2)
+  // baris yang punya kata-kata dipecah di celah lebar (mis. nama pengirim dan nomor di baris yang sama), supaya tiap bagian jadi layer sendiri
+  const segs = [];
+  for (const l of lines || []) {
+    const ws = l && Array.isArray(l.words) ? l.words.filter((q) => q && q.bbox && String(q.text || '').trim()) : [];
+    if (ws.length < 2) { segs.push(l); continue; }
+    ws.sort((p, q) => p.bbox.x0 - q.bbox.x0);
+    const hh = Math.max(1, ws.reduce((m, q) => m + (q.bbox.y1 - q.bbox.y0), 0) / ws.length);
+    let cur = null;
+    const flush = () => { if (cur) segs.push({ text: cur.t.join(' '), conf: cur.c / cur.t.length, x0: cur.x0, y0: cur.y0, x1: cur.x1, y1: cur.y1 }); };
+    for (const q of ws) {
+      const b = q.bbox, c = typeof q.confidence === 'number' ? q.confidence : (typeof q.conf === 'number' ? q.conf : l.conf);
+      if (cur && b.x0 - cur.x1 <= hh * 1.6) { cur.t.push(String(q.text).trim()); cur.c += c; cur.x0 = Math.min(cur.x0, b.x0); cur.y0 = Math.min(cur.y0, b.y0); cur.x1 = Math.max(cur.x1, b.x1); cur.y1 = Math.max(cur.y1, b.y1); }
+      else { flush(); cur = { t: [String(q.text).trim()], c, x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 }; }
+    }
+    flush();
+  }
+  const good = segs.filter((l) => l && typeof l.text === 'string' && /[\p{L}\p{N}]/u.test(l.text) && l.conf >= o.minConf && l.x1 - l.x0 >= 4 && l.y1 - l.y0 >= 8 && l.y1 - l.y0 <= h * 0.2)
     .sort((p, q) => (q.x1 - q.x0) * (q.y1 - q.y0) - (p.x1 - p.x0) * (p.y1 - p.y0)).slice(0, o.maxItems);
   for (const l of good) {
     const x0 = clampi(Math.floor(l.x0) - o.pad, 0, w - 1), y0 = clampi(Math.floor(l.y0) - o.pad, 0, h - 1), x1 = clampi(Math.ceil(l.x1) + o.pad, 1, w), y1 = clampi(Math.ceil(l.y1) + o.pad, 1, h);
