@@ -1051,7 +1051,9 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
      const det=$(r,'#sxq').value,u=URL.createObjectURL(rend?new Blob([await x.text()],{type:'image/svg+xml'}):x);let im;
      try{im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(rend?'SVG tidak bisa dirender browser. Pastikan filenya SVG yang valid.':'Foto tidak bisa dibuka. Coba foto lain.'));i.src=u})}finally{setTimeout(()=>URL.revokeObjectURL(u),2000)}
      const iw=im.naturalWidth||1024,ih=im.naturalHeight||1024,sd=SVGAM.PHOTO_DETAIL[det].side,mx=Math.max(iw,ih),k=rend?sd/mx:(mx<sd*0.7?Math.min(3,sd*0.75/mx):Math.min(1,sd/mx)),W=Math.max(2,Math.round(iw*k)),H=Math.max(2,Math.round(ih*k)),c=document.createElement('canvas');
-     c.width=W;c.height=H;const cx=c.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,W,H);
+     c.width=W;c.height=H;const cx=c.getContext('2d',{willReadFrequently:true});
+    // Mode Maksimal menjaga piksel sumber: jangan interpolasi saat ukuran kanvas perlu diubah.
+    cx.imageSmoothingEnabled=!Q.p;cx.imageSmoothingQuality=Q.p?'low':'high';cx.drawImage(im,0,0,W,H);
      out=await SVGAM.fromImageAsync(cx.getImageData(0,0,W,H).data,W,H,Object.assign(opt,{colors:parseInt($(r,'#sxk').value,10),detail:det,bersih:$(r,'#sxb').checked,ink:$(r,'#sxg').checked&&!$(r,'#sxb').checked,srcW:iw,srcH:ih,onStep:t=>{m.textContent=t}}))}
     else if(!out)out=SVGAM.convert(x?await x.text():SVGAM.SAMPLE,opt);
     if(note)out.warnings.unshift(note);
@@ -1082,8 +1084,8 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
 <div class="sxsec"><label for="ssn">Nama XML</label><input id="ssn" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Otomatis dari nama file"><p class="hint" id="ssfn">Dipakai sebagai nama file dan judul proyek di Alight Motion.</p></div>
 <div class="sx2"><div><label for="ssu">Durasi (detik)</label><input id="ssu" type="number" inputmode="decimal" min="0.5" max="600" step="0.5" value="3"></div><div><label for="ssr">FPS</label><select id="ssr"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select></div></div>
 <label for="ssk">Ukuran kanvas</label><select id="ssk"><option value="auto">Otomatis (ikuti screenshot)</option><option value="1080x1920">1080 x 1920 (9:16)</option><option value="1080x1080">1080 x 1080 (1:1)</option><option value="1920x1080">1920 x 1080 (16:9)</option></select>
-<label for="ssq">Kualitas vektor</label><select id="ssq"><option value="cepat">Ringan (cepat, file kecil)</option><option value="seimbang" selected>Seimbang</option><option value="tajam">Tajam (lambat, file besar)</option></select>
-<p class="msg">Screenshot diubah menjadi bentuk vektor berwarna, bukan ditempel sebagai gambar asli. Untuk menjaga kemiripan visual, OCR dan teks tambahan tidak aktif secara otomatis. Screenshot dengan teks sangat kecil, efek, atau gradasi kompleks tetap bisa mengalami penyederhanaan.</p>
+<label for="ssq">Kualitas vektor</label><select id="ssq"><option value="cepat">Ringan (cepat, file kecil)</option><option value="seimbang">Seimbang</option><option value="tajam" selected>Tajam (detail tinggi)</option><option value="maksimal">Maksimal (128 warna, kontur bersih, file sangat besar)</option></select>
+<p class="msg">Mode Tajam mempertahankan detail lebih baik. Semua mode SS kini menonaktifkan lapisan garis tambahan agar tepi teks dan ikon tidak tergambar dua kali. Mode Maksimal memakai hingga 128 warna dan menjaga piksel sumber: gambar tidak diperbesar secara buatan, hanya diperkecil bila melewati batas ukuran atau 4 juta piksel. Karena tetap berupa vektor, hasil tidak selalu identik 100% dengan screenshot asli. OCR dan teks tambahan tetap opsional.</p>
 <div class="row"><button class="primary" id="go">Buat XML</button></div><p class="msg" id="m" role="status"></p><div id="res"></div>`,
  init:r=>{const f=$(r,'#ssf'),dz=$(r,'#ssd'),fi=$(r,'#ssi'),h0=fi.textContent,m=$(r,'#m'),res=$(r,'#res'),nm=$(r,'#ssn'),fnl=$(r,'#ssfn');let url='',defName='',curUpd=null;
   const cleanName=()=>nm.value.replace(/[\u0000-\u001f]/g,'').trim().slice(0,60),fname=()=>((cleanName()||defName||'screenshot').replace(/[\\\/:*?"<>|]+/g,'-').trim()||'screenshot'),
@@ -1104,16 +1106,16 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
    const dur=parseFloat($(r,'#ssu').value);if(!(dur>=0.5&&dur<=600))return bad('Durasi antara 0,5 dan 600 detik.');
    m.className='msg';m.textContent='Memproses...';res.innerHTML='';
    try{await loadMod('svgam');await new Promise(k=>setTimeout(k,30));
-    const Q={cepat:{c:16,d:'sedang',t:0.7,s:1600,i:false},seimbang:{c:32,d:'tinggi',t:0.5,s:2400,i:true},tajam:{c:64,d:'tinggi',t:0.35,s:3000,i:true}}[$(r,'#ssq').value]||{c:32,d:'tinggi',t:0.5,s:2400,i:true};
+    const Q={cepat:{c:16,d:'sedang',t:0.7,s:1600,i:false},seimbang:{c:32,d:'tinggi',t:0.5,s:2400,i:false},tajam:{c:64,d:'tinggi',t:0.25,s:3000,i:false},maksimal:{c:128,d:'tinggi',t:0.14,s:3200,i:false,p:true}}[$(r,'#ssq').value]||{c:64,d:'tinggi',t:0.25,s:3000,i:true};
     const base=x.name.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'-').trim().slice(0,40)||'screenshot',ttl=(defName=base,cleanName()||base);
     const u=URL.createObjectURL(x);let im;
     try{im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Screenshot tidak bisa dibuka. Coba file lain.'));i.src=u})}finally{setTimeout(()=>URL.revokeObjectURL(u),2000)}
-    const iw=im.naturalWidth||1024,ih=im.naturalHeight||1024,sd=Q.s,mx=Math.max(iw,ih),k=mx<1200?Math.min(2,1600/mx):Math.min(1,sd/mx),W=Math.max(2,Math.round(iw*k)),H=Math.max(2,Math.round(ih*k)),c=document.createElement('canvas');
-    c.width=W;c.height=H;const cx=c.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,W,H);
+    const iw=im.naturalWidth||1024,ih=im.naturalHeight||1024,sd=Q.s,mx=Math.max(iw,ih),pixelCap=4000000,k=Math.min(1,sd/mx,Math.sqrt(pixelCap/(iw*ih))),W=Math.max(2,Math.round(iw*k)),H=Math.max(2,Math.round(ih*k)),c=document.createElement('canvas');
+    c.width=W;c.height=H;const cx=c.getContext('2d',{willReadFrequently:true});cx.imageSmoothingEnabled=Q.p?false:k<1; if(k<1&&!Q.p)cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,W,H);
     const imd=cx.getImageData(0,0,W,H);let items=[],ocrNote='';
     if($(r,'#sso').checked){try{const ln=await ocrLines(c,W,H,t=>{m.textContent=t});items=SVGAM.ocrPrepare(imd.data,W,H,ln);if(!items.length)ocrNote='OCR tidak menemukan tulisan yang jelas, jadi hasil dibuat tanpa layer teks OCR.'}catch(e){items=[];ocrNote='OCR gagal ('+(e&&e.message||'error')+'), hasil dibuat tanpa OCR.'}}
     if(items.length)$(r,'#ssy').checked=false;m.textContent='Membentuk vektor...';
-    const out=await SVGAM.fromImageAsync(imd.data,W,H,{title:ttl,duration:dur,fps:parseInt($(r,'#ssr').value,10),canvas:$(r,'#ssk').value,holes:'jembatan',colors:Q.c,detail:Q.d,ui:true,uiTol:Q.t,bersih:false,ink:Q.i,srcW:iw,srcH:ih,onStep:t=>{m.textContent=t}});
+    const out=await SVGAM.fromImageAsync(imd.data,W,H,{title:ttl,duration:dur,fps:parseInt($(r,'#ssr').value,10),canvas:$(r,'#ssk').value,holes:'jembatan',colors:Q.c,detail:Q.d,ui:true,uiTol:Q.t,uiPrecision:!!Q.p,bersih:false,ink:Q.i,srcW:iw,srcH:ih,onStep:t=>{m.textContent=t}});
     const md=out.model,st=out.stats;md.text=txt();
     {const sc2=Math.min(md.width/W,md.height/H),ox=(md.width-W*sc2)/2,oy=(md.height-H*sc2)/2;md.texts=items.map(i=>({value:i.value,color:i.color,x:ox+i.cx*sc2,y:oy+i.cy*sc2,size:i.h*sc2,maxW:i.w*sc2*1.03,on:true}))}
     if(ocrNote)out.warnings.push(ocrNote);

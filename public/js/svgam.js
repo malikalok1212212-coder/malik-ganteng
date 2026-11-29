@@ -1754,7 +1754,7 @@ function edgeWeights(px, w, h, boost) {
 }
 
 /* k-means berbobot pada histogram warna (6 bit per kanal), awal deterministik (titik terjauh) */
-function quantize(px, N, K, wgt, merge, byWeight) {
+function quantize(px, N, K, wgt, merge, byWeight, minDistinctDelta) {
   const SH = 2, hist = new Float64Array(1 << 18), map = new Int32Array(1 << 18).fill(-1);
   const sr = new Float64Array(1 << 18), sg = new Float64Array(1 << 18), sb = new Float64Array(1 << 18);
   const binOf = new Int32Array(N).fill(-1);
@@ -1778,7 +1778,7 @@ function quantize(px, N, K, wgt, merge, byWeight) {
     for (const j of ord) {
       if (cen.length >= k) break;
       let ok = true;
-      for (const c of cen) if ((L[j] - c[0]) ** 2 + (A[j] - c[1]) ** 2 + (B[j] - c[2]) ** 2 < 16) { ok = false; break; }
+      for (const c of cen) if ((L[j] - c[0]) ** 2 + (A[j] - c[1]) ** 2 + (B[j] - c[2]) ** 2 < (minDistinctDelta === undefined ? 16 : minDistinctDelta)) { ok = false; break; }
       if (ok) cen.push([L[j], A[j], B[j]]);
     }
   }
@@ -2216,12 +2216,12 @@ function* photoGen(rgba, w, h, opt) {
   if (clear === N) throw new Error('Foto ini kosong atau transparan penuh.');
 
   yield 'Menghaluskan foto...';
-  const px = bilateral(rgba, w, h, D.sigma);
+  const px = o.uiPrecision ? new Uint8ClampedArray(rgba) : bilateral(rgba, w, h, D.sigma);
   yield 'Mengelompokkan warna...';
-  const q = quantize(px, N, K, edgeWeights(px, w, h, o.bersih ? 0 : o.edge), o.ui ? 3 : (o.bersih ? 10 : 4), !!o.ui), lab = q.lab; // ui: nada gelap yang mirip (kartu vs latar mode gelap) tidak digabung
+  const q = quantize(px, N, K, edgeWeights(px, w, h, o.bersih ? 0 : o.edge), o.uiPrecision ? 1 : (o.ui ? 3 : (o.bersih ? 10 : 4)), !!o.ui, o.uiPrecision ? 1 : undefined), lab = q.lab; // ui: nada gelap yang mirip (kartu vs latar mode gelap) tidak digabung
   if (o.bersih) for (let it = 0; it < 3; it++) if (!dropBlend(lab, rgba, w, h)) break;
   yield 'Merapikan bercak kecil...';
-  cleanSpecks(lab, w, h, o.ui ? 4 : Math.max(3, Math.round(N / D.speck))); // ui: titik huruf (i, j, titik, koma) harus ikut, jadi ambang bercak kecil saja
+  cleanSpecks(lab, w, h, o.uiPrecision ? 1 : (o.ui ? 4 : Math.max(3, Math.round(N / D.speck)))); // ui: titik huruf (i, j, titik, koma) harus ikut, jadi ambang bercak kecil saja
 
   const acc = new Map();
   for (let i = 0; i < N; i++) { const l = lab[i]; if (l < 0) continue; let a = acc.get(l); if (!a) acc.set(l, a = [0, 0, 0, 0]); a[0] += rgba[i * 4]; a[1] += rgba[i * 4 + 1]; a[2] += rgba[i * 4 + 2]; a[3]++; }
@@ -2244,7 +2244,7 @@ function* photoGen(rgba, w, h, opt) {
     const outers = [], holes = [];
     for (const lp of contours(mask, w, h, S, lv, sg)) {
       const R0 = smoothed ? refineRing(lp, tol || D.tol, D.sm, false) : simplifyRing(lp, tol || D.tol), R = o.ui ? R0 : tidyPhotoRing(R0, Math.max(0.5, 0.9 / Math.max(kx, 1e-6))), a = area(R);
-      if (R.length < 3 || Math.abs(a) < 0.8) continue;
+      if (R.length < 3 || Math.abs(a) < (o.uiPrecision ? 0.15 : 0.8)) continue;
       (a > 0 ? outers : holes).push({ R, a, bb: bboxOf(R), own: [] });
     }
     outers.sort((p, r) => p.a - r.a);
@@ -2283,7 +2283,7 @@ function* photoGen(rgba, w, h, opt) {
     if (i === 0 && !clear) { push('Warna 1', hex(c.r, c.g, c.b), [tr([[0, 0], [w, 0], [w, h], [0, h]])]); continue; }
     for (let p = 0; p < N; p++) mask[p] = oi[p] >= i ? 1 : 0;
     // o.ui (screenshot/antarmuka): kontur tajam + penyederhanaan garis lurus, tanpa penghalus Gaussian yang membengkokkan sisi lurus dan menipiskan bar
-    push('Warna ' + (layers.length + 1), hex(c.r, c.g, c.b), o.ui ? ringsOf(undefined, o.uiTol || 0.5, 0.7, false) : ringsOf(undefined, undefined, undefined, true));
+    push('Warna ' + (layers.length + 1), hex(c.r, c.g, c.b), o.ui ? ringsOf(undefined, o.uiTol || 0.5, o.uiPrecision ? 0.35 : 0.7, false) : ringsOf(undefined, undefined, undefined, true));
   }
   let inkN = 0;
   if (o.ink) {
@@ -2315,6 +2315,7 @@ function* photoGen(rgba, w, h, opt) {
   const total = layers.reduce((s, l) => s + l.rings.length, 0);
   let pts = 0; layers.forEach((l) => l.rings.forEach((r) => { pts += r.length; }));
   if (pts > 150000) warn('Hasilnya ' + pts + ' titik, XML cukup besar dan bisa berat di Alight Motion. Kurangi jumlah warna atau turunkan detail.');
+  if (o.uiPrecision && layers.length > 80) warn('Mode maksimal menghasilkan ' + layers.length + ' layer warna. Alight Motion mungkin perlu RAM lebih besar saat membuka proyek.');
   const model = { title: o.title, width: cs.w, height: cs.h, totalTime: Math.max(100, Math.round(o.duration * 1000)), fps: Math.max(1, Math.round(o.fps)), layers };
   return { model, warnings: warns, stats: { layers: layers.length, pieces: total, points: pts, width: cs.w, height: cs.h } };
 }

@@ -155,3 +155,51 @@ test('OCR: baris dengan celah lebar antar kata dipecah jadi dua teks', () => {
   assert.equal(items.length, 2);
   assert.deepEqual(items.map((i) => i.value).sort(), ['+62812', 'halo dunia']);
 });
+
+
+test('mode maksimal SS mempertahankan satu piksel aksen dan memakai kontur lebih presisi', async () => {
+  const w = 48, h = 48, d = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) { d[i * 4] = 16; d[i * 4 + 1] = 18; d[i * 4 + 2] = 22; d[i * 4 + 3] = 255; }
+  // Satu piksel merah kecil yang sering hilang saat tahap pembersihan bercak.
+  const at = (22 * w + 22) * 4; d[at] = 255; d[at + 1] = 40; d[at + 2] = 40;
+  const out = await SVGAM.fromImageAsync(d, w, h, { title: 'detail', colors: 128, detail: 'tinggi', ui: true, uiPrecision: true, uiTol: 0.14, ink: false, srcW: w, srcH: h });
+  const m = out.model, k = m.width / w;
+  const c = topFill(m.layers, 22.5 * k, 22.5 * k);
+  assert.ok(c, 'piksel aksen tidak boleh hilang');
+  assert.ok(parseInt(c.slice(0, 2), 16) > 180 && parseInt(c.slice(2, 4), 16) < 100, 'warna aksen merah dipertahankan: ' + c);
+});
+
+test('UI SS ke XML menawarkan mode maksimal dan mengaktifkannya hanya saat dipilih', () => {
+  const tools = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'tools.js'), 'utf8');
+  const start = tools.indexOf("{id:'ss-ke-xml'");
+  const end = tools.indexOf("{id:'kalkulator-cicilan'", start);
+  const html = tools.slice(start, end);
+  assert.match(html, /value="maksimal"/);
+  assert.match(html, /uiPrecision:!!Q\.p/);
+  assert.match(html, /128 warna/);
+});
+
+
+test('SS ke XML tidak memperbesar screenshot sumber dan membatasi kanvas hingga 4 juta piksel', () => {
+  const tools = fs.readFileSync(path.join(__dirname, '..', 'public/js/tools.js'), 'utf8');
+  assert.match(tools, /pixelCap=4000000/);
+  assert.match(tools, /Math\.min\(1,sd\/mx,Math\.sqrt\(pixelCap\/\(iw\*ih\)\)\)/);
+  assert.match(tools, /imageSmoothingEnabled=Q\.p\?false:k<1/);
+});
+
+
+test('resize mode Maksimal memakai nearest-neighbor agar piksel screenshot tidak tercampur', () => {
+  const tools = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'tools.js'), 'utf8');
+  assert.match(tools, /imageSmoothingEnabled=Q\.p\?false:k<1/);
+  assert.match(tools, /if\(k<1&&!Q\.p\)cx\.imageSmoothingQuality='high'/);
+});
+
+test('mode Maksimal tidak menumpuk lapisan garis otomatis di atas kontur screenshot', () => {
+  const tools = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'tools.js'), 'utf8');
+  const start = tools.indexOf("maksimal:{c:128");
+  assert.ok(start >= 0, 'preset Maksimal ditemukan');
+  const end = tools.indexOf('}', start);
+  const preset = tools.slice(start, end + 1);
+  assert.match(preset, /i:false/, 'lapisan garis otomatis dimatikan untuk menghindari kontur ganda');
+  assert.match(preset, /p:true/, 'presisi piksel tetap aktif');
+});
