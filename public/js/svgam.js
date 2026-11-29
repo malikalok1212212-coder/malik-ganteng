@@ -558,7 +558,7 @@ function splitSlabs(pwh, ov) {
 }
 
 /* ---------- gaya (atribut + CSS sederhana + style=) ---------- */
-const PROPS = ['fill', 'fill-opacity', 'fill-rule', 'opacity', 'display', 'visibility', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'color', 'stop-color', 'stop-opacity', 'clip-path', 'mask', 'filter'];
+const PROPS = ['fill', 'fill-opacity', 'fill-rule', 'opacity', 'display', 'visibility', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'color', 'stop-color', 'stop-opacity', 'clip-path', 'mask', 'filter', 'overflow'];
 const INH = { fill: 1, 'fill-opacity': 1, 'fill-rule': 1, visibility: 1, stroke: 1, 'stroke-width': 1, 'stroke-opacity': 1, 'stroke-linecap': 1, 'stroke-linejoin': 1, 'stroke-miterlimit': 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1, color: 1 };
 function parseDecls(s) {
   const o = {};
@@ -883,11 +883,24 @@ function collect(doc, base, warn) {
     const c = parseColor(raw, st.color);
     return c || { r: 0, g: 0, b: 0, a: 1 };
   }
-  function vbMap(vb, x, y, w, h) {
-    const v = String(vb || '').split(/[\s,]+/).filter(Boolean).map(parseFloat);
-    if (v.length !== 4 || !(v[2] > 0) || !(v[3] > 0) || !(w > 0) || !(h > 0)) return null;
-    const s = Math.min(w / v[2], h / v[3]);
-    return [s, 0, 0, s, x + (w - v[2] * s) / 2 - v[0] * s, y + (h - v[3] * s) / 2 - v[1] * s];
+  function vbMap(vb, x, y, w, h, preserve) {
+    const v = String(vb || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    if (v.length !== 4 || !v.every(Number.isFinite) || !(v[2] > 0) || !(v[3] > 0) || !(w > 0) || !(h > 0)) return null;
+    // SVG preserveAspectRatio: `none`, meet/slice, serta posisi Min/Mid/Max.
+    // Sebelumnya semua nested SVG dan symbol dipaksa xMidYMid meet; akibatnya
+    // logo yang sengaja memakai `none` atau `slice` bisa berubah proporsi/posisi.
+    let parts = String(preserve || 'xMidYMid meet').trim().split(/\s+/).filter(Boolean);
+    if (parts[0] === 'defer') parts.shift();
+    const align = parts[0] || 'xMidYMid', mode = parts[1] === 'slice' ? 'slice' : 'meet';
+    let sx = w / v[2], sy = h / v[3];
+    if (align === 'none') return [sx, 0, 0, sy, x - v[0] * sx, y - v[1] * sy];
+    const valid = /^(xMin|xMid|xMax)(YMin|YMid|YMax)$/.test(align), a = valid ? align : 'xMidYMid';
+    const scale = mode === 'slice' ? Math.max(sx, sy) : Math.min(sx, sy);
+    const extraX = w - v[2] * scale, extraY = h - v[3] * scale;
+    const ox = a.startsWith('xMin') ? 0 : a.startsWith('xMax') ? extraX : extraX / 2;
+    const oy = a.endsWith('YMin') ? 0 : a.endsWith('YMax') ? extraY : extraY / 2;
+    sx = sy = scale;
+    return [scale, 0, 0, scale, x + ox - v[0] * scale, y + oy - v[1] * scale];
   }
   function kids(node, ctx) { for (const c of node.c) walk(c, ctx); }
   function walk(node, ctx) {
@@ -913,7 +926,13 @@ function collect(doc, base, warn) {
     if (t === 'svg') {
       if (ctx.depth === 0) { kids(node, nctx); return; }
       const x = len(node.a.x) || 0, y = len(node.a.y) || 0, w = len(node.a.width), h = len(node.a.height);
-      const vm = node.a.viewBox ? vbMap(node.a.viewBox, x, y, w, h) : null;
+      const vm = node.a.viewBox ? vbMap(node.a.viewBox, x, y, w, h, node.a.preserveAspectRatio) : null;
+      // Viewport SVG bersarang secara default terpotong pada batas width/height.
+      // Ini penting terutama untuk `slice`, yang memang menggambar melewati viewport.
+      if (w > 0 && h > 0 && st.overflow !== 'visible') {
+        const vp = cleanRing(flattenSub(rectSub(x, y, w, h, 0, 0), M, 0.1));
+        if (vp.length >= 3 && Math.abs(area(vp)) > 1e-6) nctx.clips = clips.concat([{ polys: [orient(vp, 1)] }]);
+      }
       nctx.m = mul(M, vm || [1, 0, 0, 1, x, y]);
       kids(node, nctx); return;
     }
@@ -924,8 +943,12 @@ function collect(doc, base, warn) {
       nctx.m = UM; nctx.depth = ctx.depth + 1;
       if (tg.t === 'symbol' || tg.t === 'svg') {
         const w = len(node.a.width !== undefined ? node.a.width : tg.a.width), hh = len(node.a.height !== undefined ? node.a.height : tg.a.height);
-        const vm = tg.a.viewBox ? vbMap(tg.a.viewBox, 0, 0, w, hh) : null;
+        const vm = tg.a.viewBox ? vbMap(tg.a.viewBox, 0, 0, w, hh, tg.a.preserveAspectRatio) : null;
         if (vm) nctx.m = mul(UM, vm);
+        if (w > 0 && hh > 0 && tg.a.overflow !== 'visible') {
+          const vp = cleanRing(flattenSub(rectSub(0, 0, w, hh, 0, 0), UM, 0.1));
+          if (vp.length >= 3 && Math.abs(area(vp)) > 1e-6) nctx.clips = clips.concat([{ polys: [orient(vp, 1)] }]);
+        }
         const sst = computeStyle(tg, st, rules);
         nctx.st = sst;
         kids(tg, nctx);
@@ -1365,8 +1388,21 @@ function convert(text, opt) {
     warn('SVG tidak punya viewBox atau ukuran, jadi kanvas mengikuti ukuran isinya.');
   }
   const cs = canvasSize(box, o);
-  const sc = cs.fit ? Math.min(cs.w / box.w, cs.h / box.h) : cs.w / box.w;
-  const base = [sc, 0, 0, sc, (cs.w - box.w * sc) / 2 - box.x * sc, (cs.h - box.h * sc) / 2 - box.y * sc];
+  // Pemetaan viewBox utama mengikuti preserveAspectRatio pada root SVG.
+  // Mode custom juga menghormati `none` dan `slice`, bukan selalu memaksa meet.
+  const base = (function () {
+    const par = String(doc.svg.a.preserveAspectRatio || 'xMidYMid meet').trim().split(/\s+/).filter(Boolean);
+    if (par[0] === 'defer') par.shift();
+    const align = par[0] || 'xMidYMid', mode = par[1] === 'slice' ? 'slice' : 'meet';
+    let sx = cs.w / box.w, sy = cs.h / box.h;
+    if (align === 'none') return [sx, 0, 0, sy, -box.x * sx, -box.y * sy];
+    const scale = mode === 'slice' ? Math.max(sx, sy) : Math.min(sx, sy);
+    const extraX = cs.w - box.w * scale, extraY = cs.h - box.h * scale;
+    const a = /^(xMin|xMid|xMax)(YMin|YMid|YMax)$/.test(align) ? align : 'xMidYMid';
+    const ox = a.startsWith('xMin') ? 0 : a.startsWith('xMax') ? extraX : extraX / 2;
+    const oy = a.endsWith('YMin') ? 0 : a.endsWith('YMax') ? extraY : extraY / 2;
+    return [scale, 0, 0, scale, ox - box.x * scale, oy - box.y * scale];
+  })();
   const leaves = collect(doc, base, warn);
 
   const layers = [], gradLeaves = [];
@@ -1476,7 +1512,33 @@ function convert(text, opt) {
 }
 
 /* ---------- penulis XML (mengikuti contoh malik-logo.xml persis) ---------- */
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// XML 1.0 tidak mengizinkan karakter kontrol tertentu, walaupun karakter itu
+// berasal dari judul/nama layer yang sah di JavaScript.
+const xmlText = (s) => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
+const esc = (s) => xmlText(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function validateModel(model) {
+  const bad = (why) => { throw new Error('Data hasil konversi tidak valid: ' + why + '. Coba proses ulang file SVG.'); };
+  if (!model || !Number.isFinite(Number(model.width)) || !Number.isFinite(Number(model.height)) || Number(model.width) < 1 || Number(model.height) < 1) bad('ukuran kanvas');
+  if (!Number.isFinite(Number(model.totalTime)) || Number(model.totalTime) < 1 || !Number.isFinite(Number(model.fps)) || Number(model.fps) < 1) bad('durasi atau FPS');
+  if (!Array.isArray(model.layers)) bad('daftar layer');
+  for (let i = 0; i < model.layers.length; i++) {
+    const layer = model.layers[i];
+    if (!layer || !/^#[0-9a-f]{8}$/i.test(String(layer.fill || '')) || !Array.isArray(layer.rings)) bad('warna atau bentuk pada layer ' + (i + 1));
+    for (let j = 0; j < layer.rings.length; j++) {
+      const ring = layer.rings[j];
+      if (!Array.isArray(ring) || ring.length < 3) bad('bidang pada layer ' + (i + 1));
+      for (const point of ring) if (!Array.isArray(point) || point.length < 2 || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) bad('koordinat pada layer ' + (i + 1));
+    }
+  }
+  if (model.texts !== undefined) {
+    if (!Array.isArray(model.texts)) bad('daftar teks');
+    for (let i = 0; i < model.texts.length; i++) {
+      const t = model.texts[i];
+      if (!t || !Number.isFinite(t.x) || !Number.isFinite(t.y)) bad('posisi teks ' + (i + 1));
+    }
+  }
+  return true;
+}
 function pathD(R, ox, oy) {
   const q = R.map((p) => [num(p[0] - ox), num(p[1] - oy)]);
   q.push(q[0]);
@@ -1557,6 +1619,7 @@ function ocrPrepare(rgba, w, h, lines, opt) {
 }
 
 function toXML(model, opt) {
+  validateModel(model);
   const o = Object.assign({ comment: 'Created by Malik Tools\nBased on observed Alight Motion XML export structure' }, opt || {});
   const W = model.width, H = model.height, T = model.totalTime, CX = W / 2, CY = H / 2;
   const sceneAttrs = (title, retime) => 'title="' + esc(title) + '" width="' + W + '" height="' + H + '" exportWidth="' + W + '" exportHeight="' + H + '" precompose="dynamicResolution" bgcolor="#00000000" totalTime="' + T + '" fps="' + model.fps + '" modifiedTime="0" amver="' + AM.amver + '" ffver="' + AM.ffver + '" am="' + AM.am + '" amplatform="' + AM.amplatform + '" retime="' + retime + '" retimeAdaptFPS="false"';
@@ -2269,7 +2332,7 @@ async function fromImageAsync(rgba, w, h, opt) {
   }
 }
 
-const API = { strokePoly, dashPolys, convexParts, convert, toXML, draw, parseXML, parsePath, parseColor, parseTransform, flattenSub, buildPWH, splitSlabs, bridgeAll, clipHalf, findCrossings, area, pip, cleanRing, thinRing, SAMPLE, num, fromImage, fromImageAsync, PHOTO_DETAIL, TEXT_POS, textLayerXML, ocrPrepare, ocrTextXML };
+const API = { strokePoly, dashPolys, convexParts, convert, toXML, validateModel, draw, parseXML, parsePath, parseColor, parseTransform, flattenSub, buildPWH, splitSlabs, bridgeAll, clipHalf, findCrossings, area, pip, cleanRing, thinRing, SAMPLE, num, fromImage, fromImageAsync, PHOTO_DETAIL, TEXT_POS, textLayerXML, ocrPrepare, ocrTextXML };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 G.SVGAM = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -92,6 +92,39 @@ test('transform, viewBox, dan ukuran kanvas dipetakan dengan benar', () => {
   assert.equal(r.model.width, 200); assert.equal(r.model.height, 100);
 });
 
+test('preserveAspectRatio root none dan alignment diterapkan ke kanvas kustom', () => {
+  const r = S.convert('<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100"/></svg>', { canvas: '200x100' });
+  const b = bb(r.model.layers[0].rings);
+  near(b[0], 0); near(b[1], 0); near(b[2], 200); near(b[3], 100);
+  const aligned = S.convert('<svg viewBox="0 0 100 100" preserveAspectRatio="xMaxYMin meet"><rect width="100" height="100"/></svg>', { canvas: '200x100' });
+  const q = bb(aligned.model.layers[0].rings);
+  near(q[0], 100); near(q[1], 0); near(q[2], 200); near(q[3], 100);
+});
+
+test('nested SVG menghormati preserveAspectRatio none serta meet/slice dan kliping viewport', () => {
+  const none = conv('<svg viewBox="0 0 100 100"><svg x="10" y="20" width="40" height="20" viewBox="0 0 10 10" preserveAspectRatio="none"><rect width="10" height="10" fill="red"/></svg></svg>');
+  let b = bb(none.model.layers[0].rings);
+  near(b[0], 10); near(b[1], 20); near(b[2], 50); near(b[3], 40);
+
+  const meet = conv('<svg viewBox="0 0 100 100"><svg x="10" y="20" width="40" height="20" viewBox="0 0 10 10" preserveAspectRatio="xMidYMid meet"><rect width="10" height="10" fill="red"/></svg></svg>');
+  b = bb(meet.model.layers[0].rings);
+  near(b[0], 20); near(b[1], 20); near(b[2], 40); near(b[3], 40);
+
+  const slice = conv('<svg viewBox="0 0 100 100"><svg x="10" y="20" width="40" height="20" viewBox="0 0 10 10" preserveAspectRatio="xMidYMid slice"><rect width="10" height="10" fill="red"/></svg></svg>');
+  b = bb(slice.model.layers[0].rings);
+  near(b[0], 10); near(b[1], 20); near(b[2], 50); near(b[3], 40);
+
+  const visible = conv('<svg viewBox="0 0 100 100"><svg x="10" y="20" width="40" height="20" viewBox="0 0 10 10" preserveAspectRatio="xMidYMid slice" overflow="visible"><rect width="10" height="10" fill="red"/></svg></svg>');
+  b = bb(visible.model.layers[0].rings);
+  near(b[0], 10); near(b[1], 10); near(b[2], 50); near(b[3], 50);
+});
+
+test('use symbol menerapkan preserveAspectRatio pada viewport simbol', () => {
+  const svg = '<svg viewBox="0 0 100 100"><defs><symbol id="s" viewBox="0 0 10 10" preserveAspectRatio="none"><rect width="10" height="10" fill="blue"/></symbol></defs><use href="#s" x="10" y="20" width="40" height="20"/></svg>';
+  const r = conv(svg), b = bb(r.model.layers[0].rings);
+  near(b[0], 10); near(b[1], 20); near(b[2], 50); near(b[3], 40);
+});
+
 test('kanvas preset memusatkan SVG (pas ke kanvas) dan mode otomatis mengikuti SVG', () => {
   let r = S.convert('<svg viewBox="0 0 100 100"><rect width="100" height="100"/></svg>', { canvas: '1080x1920' });
   let [a, b, c, d] = bb(r.model.layers[0].rings);
@@ -200,6 +233,17 @@ test('XML dihasilkan ulang: layer dimatikan dilewati, id tetap berurutan, judul 
   const xml = S.toXML(r.model);
   assert.match(xml, /title="a&amp;b &quot;c&quot;"/); assert.ok(!xml.includes('Objek 2'));
   [...xml.matchAll(/ id="(\d+)"/g)].forEach((m, i) => assert.equal(+m[1], 100000000 + i));
+});
+
+test('validasi XML menolak koordinat non-finite dan membersihkan karakter kontrol judul', () => {
+  const r = S.convert(S.SAMPLE, { title: 'A\u0001 & B' });
+  const xml = S.toXML(r.model);
+  assert.match(xml, /title="A &amp; B"/);
+  const broken = { ...r.model, layers: r.model.layers.map((l) => ({ ...l, rings: l.rings.map((R) => R.map((p) => p.slice())) })) };
+  broken.layers[0].rings[0][0][0] = Infinity;
+  assert.throws(() => S.toXML(broken), /koordinat pada layer/);
+  assert.throws(() => S.toXML({ ...r.model, width: NaN }), /ukuran kanvas/);
+  assert.throws(() => S.toXML({ ...r.model, texts: [{ value: 'rusak', x: NaN, y: 10 }] }), /posisi teks/);
 });
 
 test('durasi dan FPS masuk ke scene', () => {
