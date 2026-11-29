@@ -10,7 +10,8 @@
       "maxDuration": 20
     },
     "api/admin.js": {
-      "maxDuration": 45
+      "maxDuration": 45,
+      "includeFiles": "private/**"
     },
     "api/chat.js": {
       "maxDuration": 30
@@ -122,62 +123,11 @@
   "rewrites": [
     {
       "source": "/admin/:path*",
-      "destination": "/admin.html"
-    },
-    {
-      "source": "/panel/:path*",
-      "destination": "/panel.html"
+      "destination": "/api/admin?page=1"
     },
     {
       "source": "/api/status",
       "destination": "/api/presence?s=1"
-    }
-  ],
-  "redirects": [
-    {
-      "source": "/panel",
-      "destination": "/admin",
-      "permanent": true
-    },
-    {
-      "source": "/panel/pengguna",
-      "destination": "/admin/users",
-      "permanent": true
-    },
-    {
-      "source": "/panel/tools",
-      "destination": "/admin/tools",
-      "permanent": true
-    },
-    {
-      "source": "/panel/koin",
-      "destination": "/admin/store",
-      "permanent": true
-    },
-    {
-      "source": "/panel/pengumuman",
-      "destination": "/admin/announcements",
-      "permanent": true
-    },
-    {
-      "source": "/panel/log",
-      "destination": "/admin/logs",
-      "permanent": true
-    },
-    {
-      "source": "/panel/broadcast",
-      "destination": "/admin/broadcast",
-      "permanent": true
-    },
-    {
-      "source": "/panel/:path*",
-      "destination": "/admin",
-      "permanent": true
-    },
-    {
-      "source": "/panel.html",
-      "destination": "/admin",
-      "permanent": true
     }
   ]
 }

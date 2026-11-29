@@ -11,6 +11,8 @@ const alog = require('./_log');
 const redeem = require('./_redeem');
 const bc = require('./_bc');
 const rmsg = require('./_redeem_msg');
+const fs = require('fs');
+const path = require('path');
 let blob = null;
 try { blob = require('@vercel/blob'); } catch (e) { /* opsional */ }
 
@@ -98,10 +100,35 @@ function annVisible(a, role, now = Date.now()) {
 }
 const annState = (a, now = Date.now()) => (!a ? '' : a.from && a.from > now ? 'terjadwal' : a.until && a.until <= now ? 'berakhir' : 'aktif');
 
+// Halaman panel (/admin dan /admin/*). Berkasnya sengaja TIDAK ada di public/ (CDN akan menyajikannya ke siapa pun);
+// diambil dari private/admin.html dan hanya dikirim ke developer yang sudah masuk. Selain itu 404 polos,
+// sehingga rutenya tidak bisa dibedakan dari alamat yang memang tidak ada.
+let pageCache = null;
+function adminPage(req, res) {
+  const me = getUser(req);
+  const m = String(req.method || 'GET').toUpperCase();
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  if ((m !== 'GET' && m !== 'HEAD') || !me || !isOwner(me.email)) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.status(404);
+    return res.end('Not Found');
+  }
+  try { if (!pageCache) pageCache = fs.readFileSync(path.join(__dirname, '..', 'private', 'admin.html')); } catch (e) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.status(404);
+    return res.end('Not Found');
+  }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.status(200);
+  return res.end(m === 'HEAD' ? undefined : pageCache);
+}
+
 const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;
+  if (req.query && req.query.page === '1' && !req.query.action) return adminPage(req, res);
   res.setHeader('Cache-Control', 'no-store');
   const fail = (code, error) => res.status(code).json({ ok: false, error });
   const action = String((req.query && req.query.action) || '');

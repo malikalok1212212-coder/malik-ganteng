@@ -527,3 +527,11 @@ Tool `anime-search` (kategori Anime): `GET https://gateway.gencipta.com/api/anim
 
 ## SVG ke XML (public/js/svgam.js)
 Mode **Otomatis** (bawaan) mencoba konversi vektor dulu; bila `convert()` mengembalikan `unsupported` tidak kosong (teks, mask, filter, pola, gambar, clip-path rumit), tampilan memakai mode **Render** (render di kanvas lalu trace). Mode **Vektor** mendukung fill, gradasi (pita warna), **stroke** (lebar, cap, join, miterlimit, dash, dashoffset, opasitas, gradasi; dihitung di ruang lokal lalu ditransform) dan **clip-path** userSpaceOnUse (bentuk cekung dipecah jadi bidang cembung). Tes: `npm test` (tests/svgam.test.js memakai referensi jarak ke garis tengah dan titik acak).
+
+## SS ke XML Alight Motion (`ss-ke-xml`)
+
+Tool di browser (tidak ada API, tidak ada unggahan): screenshot PNG/JPG/WebP jadi preset XML Alight Motion berisi layer vektor berwarna **dan satu layer teks** (satu baris, warna dan posisi atas/tengah/bawah bisa dipilih; isinya bisa diganti di Alight Motion).
+
+- Mesin: `SVGAM.fromImageAsync` dengan **mode `ui`** (`ui: true`, `uiTol`). Mode foto bawaan menghaluskan kontur dengan Gaussian dan menggabung warna gelap yang mirip, sehingga kartu persegi jadi miring, bar tipis jadi baji, dan kartu mode gelap lebur ke latar. Mode `ui`: seeding warna berdasarkan luas area, ambang gabung warna tetap 3, kontur tajam + `simplifyRing` (tanpa `refineRing` dan `tidyPhotoRing`), warna asli (tanpa dibulatkan ke hitam/putih). Mode foto tidak berubah.
+- Layer teks: `model.text = { value, color, pos, on }`, ditulis oleh `textLayerXML()` di `public/js/svgam.js` (satu-satunya tempat yang perlu diubah kalau format tag `<text>` Alight Motion ternyata berbeda). Teks dipotong 120 karakter, satu baris, di-escape.
+- Kualitas: Ringan (16 warna), Seimbang (32), Tajam (64). Tes: `tests/sstoxml.test.js`.

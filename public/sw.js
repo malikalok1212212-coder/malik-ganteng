@@ -1,4 +1,4 @@
-const V='mt-v228',CORE=['/','/offline.html','/style.css?v=501','/js/core.js?v=501','/js/ui.js?v=501','/icon-192.png?v=501','/yuu.jpg','/icon-192.png?v=501','/favicon.ico?v=501','/favicon-32.png?v=501','/hero.jpg','/bg.jpg'],LAZY=['/js/fx.js?v=392','/js/sholat.js?v=491','/js/hidup.js?v=501','/js/guide.js?v=501','/pemandu.png?v=501','/js/tools.js?v=501','/js/pages.js?v=501','/js/chat.js?v=501'];
+const V='mt-v230',CORE=['/','/offline.html','/style.css?v=501','/js/core.js?v=502','/js/ui.js?v=502','/icon-192.png?v=501','/yuu.jpg','/icon-192.png?v=501','/favicon.ico?v=501','/favicon-32.png?v=501','/hero.jpg','/bg.jpg'],LAZY=['/js/fx.js?v=392','/js/sholat.js?v=491','/js/hidup.js?v=502','/js/guide.js?v=502','/pemandu.png?v=501','/js/tools.js?v=502','/js/pages.js?v=502','/js/chat.js?v=502'];
 // Pasang: shell wajib lengkap, modul lazy (Tools, Halaman, Chat) dicoba terpisah supaya satu kegagalan tidak menggagalkan install. Hasilnya: situs bisa dibuka tanpa internet.
 const pre=c=>c.addAll(CORE).then(()=>Promise.all(LAZY.map(u=>c.add(u).catch(()=>{}))));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(pre).then(()=>self.skipWaiting()))});
@@ -15,7 +15,7 @@ function netFirst(r,last){
 }
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
-  if(r.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
+  if(r.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/')||u.pathname==='/admin'||u.pathname.startsWith('/admin/'))return;
   // Gambar statis: tampil langsung dari cache, diperbarui diam-diam di belakang.
   if(/\.(jpg|jpeg|png|webp|svg|ico)$/i.test(u.pathname)){
     e.respondWith(caches.match(r).then(m=>{const net=fetch(r).then(res=>put(r,res)).catch(()=>m);return m||net}));

@@ -1482,6 +1482,23 @@ function pathD(R, ox, oy) {
   q.push(q[0]);
   return 'M ' + q[0][0] + ' ' + q[0][1] + q.slice(1).map((p) => 'L ' + p[0] + ' ' + p[1]).join('') + 'Z';
 }
+/* ---------- layer teks (SS ke XML): satu baris teks yang bisa diedit di Alight Motion ---------- */
+/* model.text = { value, color: '#rrggbb', pos: 'atas'|'tengah'|'bawah', on }. Format tag <text> di bawah adalah perkiraan
+   dari struktur XML export Alight Motion; kalau AM menolaknya, perbaiki HANYA di textLayerXML(). */
+const TEXT_POS = { atas: 0.12, tengah: 0.5, bawah: 0.88 };
+const textValue = (t) => String((t && t.value) || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 120);
+const textOn = (m) => !!(m && m.text && m.text.on !== false && textValue(m.text));
+function textLayerXML(model, id, ind) {
+  const t = model.text, T = model.totalTime, y = r4(model.height * (TEXT_POS[t.pos] || TEXT_POS.bawah));
+  const c = /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color.slice(1).toLowerCase() : 'ffffff';
+  return [
+    ind + '<text id="' + id + '" label="Teks" startTime="0" endTime="' + T + '" fillType="color" mediaFillMode="fill" text="' + esc(textValue(t)) + '">',
+    ind + '  <transform>', ind + '    <location value="' + num(model.width / 2) + ',' + num(y) + ',0" />', ind + '  </transform>',
+    ind + '  <fillColor value="#ff' + c + '" />',
+    ind + '</text>'
+  ];
+}
+
 function toXML(model, opt) {
   const o = Object.assign({ comment: 'Created by Malik Tools\nBased on observed Alight Motion XML export structure' }, opt || {});
   const W = model.width, H = model.height, T = model.totalTime, CX = W / 2, CY = H / 2;
@@ -1517,6 +1534,7 @@ function toXML(model, opt) {
     ly.rings.forEach((R, k) => shape(10, ly.label + ' \u00b7 bidang ' + (k + 1), ly.fill, 2 * CX - gx, 2 * CY - gy, pathD(R, CX, CY)));
     L.push('        </scene>', '      </embedScene>');
   }
+  if (textOn(model)) L.push(...textLayerXML(model, id++, '      '));
   L.push('    </scene>', '  </embedScene>', '</scene>');
   return L.join('\n') + '\n';
 }
@@ -1535,6 +1553,12 @@ function draw(ctx, model, scale) {
       ctx.closePath();
       ctx.fill('nonzero');
     }
+  }
+  if (textOn(model)) { // perkiraan tampilan teks (ukuran asli diatur di Alight Motion)
+    const t = model.text, fs = Math.round(model.height * 0.06);
+    ctx.font = '700 ' + fs + 'px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color : '#ffffff';
+    ctx.fillText(textValue(t), model.width / 2, model.height * (TEXT_POS[t.pos] || TEXT_POS.bawah), model.width * 0.92);
   }
   ctx.restore();
 }
@@ -1602,7 +1626,7 @@ function edgeWeights(px, w, h, boost) {
 }
 
 /* k-means berbobot pada histogram warna (6 bit per kanal), awal deterministik (titik terjauh) */
-function quantize(px, N, K, wgt, merge) {
+function quantize(px, N, K, wgt, merge, byWeight) {
   const SH = 2, hist = new Float64Array(1 << 18), map = new Int32Array(1 << 18).fill(-1);
   const sr = new Float64Array(1 << 18), sg = new Float64Array(1 << 18), sb = new Float64Array(1 << 18);
   const binOf = new Int32Array(N).fill(-1);
@@ -1621,7 +1645,16 @@ function quantize(px, N, K, wgt, merge) {
   let first = 0; for (let j = 1; j < nb; j++) if (Wt[j] > Wt[first]) first = j;
   cen.push([L[first], A[first], B[first]]);
   const md = new Float64Array(nb).fill(Infinity);
-  while (cen.length < k) {
+  if (byWeight) { // antarmuka/screenshot: warna yang paling luas dapat klaster sendiri (nada gelap yang mirip tidak ikut lebur), halo antialias yang tipis tidak mencuri jatah
+    const ord = Array.from({ length: nb }, (_, j) => j).sort((p, q) => Wt[q] - Wt[p]);
+    for (const j of ord) {
+      if (cen.length >= k) break;
+      let ok = true;
+      for (const c of cen) if ((L[j] - c[0]) ** 2 + (A[j] - c[1]) ** 2 + (B[j] - c[2]) ** 2 < 16) { ok = false; break; }
+      if (ok) cen.push([L[j], A[j], B[j]]);
+    }
+  }
+  while (!byWeight && cen.length < k) {
     const c = cen[cen.length - 1];
     let best = -1, bs = 0;
     for (let j = 0; j < nb; j++) {
@@ -1651,7 +1684,7 @@ function quantize(px, N, K, wgt, merge) {
   if (merge > 0 && cen.length > 1) {
     const wt = cen.map(() => 0); for (let j = 0; j < nb; j++) wt[lab[j]] += Wt[j];
     const tot = wt.reduce((a, b) => a + b, 0) || 1, top3 = wt.slice().sort((a, b) => b - a).slice(0, 3).reduce((a, b) => a + b, 0) / tot;
-    const thr = top3 > 0.9 ? Math.max(merge, 14) : merge * 0.45;   // line art / logo: gabung kuat; foto: gabung ringan
+    const thr = byWeight ? merge : (top3 > 0.9 ? Math.max(merge, 14) : merge * 0.45);   // ui: ambang tetap (nada gelap yang mirip tetap terpisah); line art / logo: gabung kuat; foto: gabung ringan
     const alive = cen.map((_, i) => i), par = cen.map((_, i) => i), m2 = thr * thr;
     for (;;) {
       let bi = -1, bj = -1, bd = Infinity;
@@ -2057,7 +2090,7 @@ function* photoGen(rgba, w, h, opt) {
   yield 'Menghaluskan foto...';
   const px = bilateral(rgba, w, h, D.sigma);
   yield 'Mengelompokkan warna...';
-  const q = quantize(px, N, K, edgeWeights(px, w, h, o.bersih ? 0 : o.edge), o.bersih ? 10 : 4), lab = q.lab;
+  const q = quantize(px, N, K, edgeWeights(px, w, h, o.bersih ? 0 : o.edge), o.ui ? 3 : (o.bersih ? 10 : 4), !!o.ui), lab = q.lab; // ui: nada gelap yang mirip (kartu vs latar mode gelap) tidak digabung
   if (o.bersih) for (let it = 0; it < 3; it++) if (!dropBlend(lab, rgba, w, h)) break;
   yield 'Merapikan bercak kecil...';
   cleanSpecks(lab, w, h, Math.max(3, Math.round(N / D.speck)));
@@ -2082,7 +2115,7 @@ function* photoGen(rgba, w, h, opt) {
   const ringsOf = (lv, tol, sg, smoothed) => {
     const outers = [], holes = [];
     for (const lp of contours(mask, w, h, S, lv, sg)) {
-      const R0 = smoothed ? refineRing(lp, tol || D.tol, D.sm, false) : simplifyRing(lp, tol || D.tol), R = tidyPhotoRing(R0, Math.max(0.5, 0.9 / Math.max(kx, 1e-6))), a = area(R);
+      const R0 = smoothed ? refineRing(lp, tol || D.tol, D.sm, false) : simplifyRing(lp, tol || D.tol), R = o.ui ? R0 : tidyPhotoRing(R0, Math.max(0.5, 0.9 / Math.max(kx, 1e-6))), a = area(R);
       if (R.length < 3 || Math.abs(a) < 0.8) continue;
       (a > 0 ? outers : holes).push({ R, a, bb: bboxOf(R), own: [] });
     }
@@ -2108,7 +2141,7 @@ function* photoGen(rgba, w, h, opt) {
     return rings.map(tr);
   };
   const hex = (r, g, b) => {
-    if (r >= 238 && g >= 238 && b >= 238) { r = g = b = 255; } else if (r <= 22 && g <= 22 && b <= 22) { r = g = b = 0; }   // putih/hitam murni
+    if (o.ui) { /* warna asli, tanpa dibulatkan ke hitam/putih */ } else if (r >= 238 && g >= 238 && b >= 238) { r = g = b = 255; } else if (r <= 22 && g <= 22 && b <= 22) { r = g = b = 0; }   // putih/hitam murni
     return '#ff' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
   };
   const push = (label, fill, rings) => {
@@ -2121,7 +2154,8 @@ function* photoGen(rgba, w, h, opt) {
     const c = cl[i];
     if (i === 0 && !clear) { push('Warna 1', hex(c.r, c.g, c.b), [tr([[0, 0], [w, 0], [w, h], [0, h]])]); continue; }
     for (let p = 0; p < N; p++) mask[p] = oi[p] >= i ? 1 : 0;
-    push('Warna ' + (layers.length + 1), hex(c.r, c.g, c.b), ringsOf(undefined, undefined, undefined, true));
+    // o.ui (screenshot/antarmuka): kontur tajam + penyederhanaan garis lurus, tanpa penghalus Gaussian yang membengkokkan sisi lurus dan menipiskan bar
+    push('Warna ' + (layers.length + 1), hex(c.r, c.g, c.b), o.ui ? ringsOf(undefined, o.uiTol || 0.5, 0.7, false) : ringsOf(undefined, undefined, undefined, true));
   }
   let inkN = 0;
   if (o.ink) {
@@ -2170,7 +2204,7 @@ async function fromImageAsync(rgba, w, h, opt) {
   }
 }
 
-const API = { strokePoly, dashPolys, convexParts, convert, toXML, draw, parseXML, parsePath, parseColor, parseTransform, flattenSub, buildPWH, splitSlabs, bridgeAll, clipHalf, findCrossings, area, pip, cleanRing, thinRing, SAMPLE, num, fromImage, fromImageAsync, PHOTO_DETAIL };
+const API = { strokePoly, dashPolys, convexParts, convert, toXML, draw, parseXML, parsePath, parseColor, parseTransform, flattenSub, buildPWH, splitSlabs, bridgeAll, clipHalf, findCrossings, area, pip, cleanRing, thinRing, SAMPLE, num, fromImage, fromImageAsync, PHOTO_DETAIL, TEXT_POS, textLayerXML };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 G.SVGAM = API;
 })(typeof window !== 'undefined' ? window : globalThis);

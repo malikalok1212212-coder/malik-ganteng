@@ -1073,6 +1073,57 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
     $(res,'#sxl').onchange=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;md.layers[+i].on=e.target.checked;upd()};
     curUpd=upd;upd();m.textContent='Selesai. '+st.layers+' layer, '+st.pieces+' bidang.'}
    catch(e){bad(e&&e.message&&!/^Modul /.test(e.message)?e.message:'SVG tidak bisa diproses. Coba file lain atau muat ulang halaman.')}}}},
+{id:'ss-ke-xml',name:'SS ke XML Alight Motion',desc:'Ubah screenshot (PNG, JPG, WebP) jadi preset XML Alight Motion: gambarnya jadi layer vektor berwarna, ditambah satu baris teks yang bisa kamu edit di Alight Motion. Diproses di perangkatmu, tidak diunggah ke server.',
+ html:()=>`<label class="drop" id="ssd" for="ssf">${svg(IC.up)}<span><b>Pilih screenshot</b><span id="ssi">PNG, JPG, atau WebP, maksimal 10 MB.</span></span></label><input id="ssf" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+<div class="sxsec"><label for="sst">Teks (1 baris)</label><input id="sst" type="text" maxlength="80" autocomplete="off" placeholder="Tulis teks di sini" value="Teks kamu di sini"><p class="hint">Jadi layer teks terpisah di Alight Motion, jadi isinya bisa diganti kapan saja.</p></div>
+<div class="sx2"><div><label for="ssc">Warna teks</label><input id="ssc" type="color" value="#ffffff" style="height:44px;padding:4px"></div><div><label for="ssp">Posisi teks</label><select id="ssp"><option value="atas">Atas</option><option value="tengah">Tengah</option><option value="bawah" selected>Bawah</option></select></div></div>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ssy" checked> Sertakan layer teks</label>
+<div class="sxsec"><label for="ssn">Nama XML</label><input id="ssn" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Otomatis dari nama file"><p class="hint" id="ssfn">Dipakai sebagai nama file dan judul proyek di Alight Motion.</p></div>
+<div class="sx2"><div><label for="ssu">Durasi (detik)</label><input id="ssu" type="number" inputmode="decimal" min="0.5" max="600" step="0.5" value="3"></div><div><label for="ssr">FPS</label><select id="ssr"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select></div></div>
+<label for="ssk">Ukuran kanvas</label><select id="ssk"><option value="auto">Otomatis (ikuti screenshot)</option><option value="1080x1920">1080 x 1920 (9:16)</option><option value="1080x1080">1080 x 1080 (1:1)</option><option value="1920x1080">1920 x 1080 (16:9)</option></select>
+<label for="ssq">Kualitas vektor</label><select id="ssq"><option value="cepat">Ringan (cepat, file kecil)</option><option value="seimbang" selected>Seimbang</option><option value="tajam">Tajam (lambat, file besar)</option></select>
+<p class="msg">Screenshot dipecah jadi bentuk berwarna yang bertumpuk. Tulisan kecil di dalam screenshot bisa ikut halus, makanya teks utama dibuat sebagai layer teks sendiri.</p>
+<div class="row"><button class="primary" id="go">Buat XML</button></div><p class="msg" id="m" role="status"></p><div id="res"></div>`,
+ init:r=>{const f=$(r,'#ssf'),dz=$(r,'#ssd'),fi=$(r,'#ssi'),h0=fi.textContent,m=$(r,'#m'),res=$(r,'#res'),nm=$(r,'#ssn'),fnl=$(r,'#ssfn');let url='',defName='',curUpd=null;
+  const cleanName=()=>nm.value.replace(/[\u0000-\u001f]/g,'').trim().slice(0,60),fname=()=>((cleanName()||defName||'screenshot').replace(/[\\\/:*?"<>|]+/g,'-').trim()||'screenshot'),
+   refName=()=>{const n=cleanName()||defName;fnl.textContent=n?'Disimpan sebagai '+fname()+'.xml, juga jadi judul proyek di Alight Motion.':'Dipakai sebagai nama file dan judul proyek di Alight Motion.'};
+  nm.oninput=()=>{refName();if(curUpd)curUpd()};
+  const txt=()=>({value:$(r,'#sst').value,color:$(r,'#ssc').value,pos:$(r,'#ssp').value,on:$(r,'#ssy').checked});
+  ['#sst','#ssc','#ssp','#ssy'].forEach(s=>{const e=$(r,s);e.oninput=e.onchange=()=>{if(curUpd)curUpd()}});
+  f.onchange=()=>{const x=f.files[0];defName=x?x.name.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'-').trim().slice(0,40):'';nm.placeholder=defName||'Otomatis dari nama file';refName();dz.classList.toggle('on',!!x);fi.textContent=x?x.name+' · '+(x.size>=1048576?mb(x.size):Math.round(x.size/1024)+' KB'):h0};
+  $(r,'#go').onclick=async()=>{const x=f.files[0],bad=t=>{m.className='msg bad';m.textContent=t};
+   if(!x)return bad('Pilih screenshot dulu.');
+   if(!/^image\/(png|jpe?g|webp)$/.test(x.type)&&!/\.(png|jpe?g|webp)$/i.test(x.name))return bad('Formatnya harus PNG, JPG, atau WebP.');
+   if(x.size>10*1048576)return bad('Ukuran file maksimal 10 MB.');
+   const dur=parseFloat($(r,'#ssu').value);if(!(dur>=0.5&&dur<=600))return bad('Durasi antara 0,5 dan 600 detik.');
+   m.className='msg';m.textContent='Memproses...';res.innerHTML='';
+   try{await loadMod('svgam');await new Promise(k=>setTimeout(k,30));
+    const Q={cepat:{c:16,d:'sedang',t:0.7},seimbang:{c:32,d:'tinggi',t:0.5},tajam:{c:64,d:'tinggi',t:0.35}}[$(r,'#ssq').value]||{c:32,d:'tinggi',t:0.5};
+    const base=x.name.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'-').trim().slice(0,40)||'screenshot',ttl=(defName=base,cleanName()||base);
+    const u=URL.createObjectURL(x);let im;
+    try{im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Screenshot tidak bisa dibuka. Coba file lain.'));i.src=u})}finally{setTimeout(()=>URL.revokeObjectURL(u),2000)}
+    const iw=im.naturalWidth||1024,ih=im.naturalHeight||1024,sd=SVGAM.PHOTO_DETAIL[Q.d].side,mx=Math.max(iw,ih),k=mx<sd*0.7?Math.min(3,sd*0.75/mx):Math.min(1,sd/mx),W=Math.max(2,Math.round(iw*k)),H=Math.max(2,Math.round(ih*k)),c=document.createElement('canvas');
+    c.width=W;c.height=H;const cx=c.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,W,H);
+    const out=await SVGAM.fromImageAsync(cx.getImageData(0,0,W,H).data,W,H,{title:ttl,duration:dur,fps:parseInt($(r,'#ssr').value,10),canvas:$(r,'#ssk').value,holes:'jembatan',colors:Q.c,detail:Q.d,ui:true,uiTol:Q.t,bersih:true,ink:false,srcW:iw,srcH:ih,onStep:t=>{m.textContent=t}});
+    const md=out.model,st=out.stats;md.text=txt();
+    const sw=l=>{const a=parseInt(l.fill.slice(1,3),16)/255;return 'rgba('+parseInt(l.fill.slice(3,5),16)+','+parseInt(l.fill.slice(5,7),16)+','+parseInt(l.fill.slice(7,9),16)+','+a+')'};
+    res.innerHTML=`<div class="out"><div class="chk" style="border-radius:12px;overflow:hidden"><canvas id="ssv" style="display:block;width:100%;height:auto" aria-label="Pratinjau hasil"></canvas></div>
+<div class="sxst" id="ssz"></div><p class="msg" id="ssm"></p>${out.warnings.length?'<div class="sxwn" role="note"><b>Catatan</b><ul>'+out.warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>':''}
+<p class="sxlh"><b>Layer gambar (${md.layers.length})</b><span>${md.layers.length>1?'Centang yang mau dibawa ke Alight Motion':'Akan dibawa ke Alight Motion'}</span></p>
+<div id="ssl" class="sxly">${md.layers.map((l,i)=>`<label class="sxr">${md.layers.length>1?`<input type="checkbox" data-i="${i}" checked>`:''}<i class="sxsw" style="--c:${sw(l)}"></i><span class="sxrn">${esc(l.label)}</span><small>${l.rings.length} bidang · ${l.rings.reduce((s,q)=>s+q.length,0)} titik</small></label>`).join('')}</div>
+<div class="row"><a class="btn primary dlb" id="ssa" href="#">${DLI}Unduh XML</a></div>
+<p class="msg">Impor file XML ke Alight Motion, lalu ketuk dua kali layer Teks untuk mengganti isinya. Ukuran dan font teks diatur di Alight Motion; pratinjau di atas hanya perkiraan. Bila Alight Motion gagal membuka file, hilangkan centang Sertakan layer teks lalu tambah teks sendiri di Alight Motion.</p></div>`;
+    const cv=$(res,'#ssv'),sc=Math.min(1,900/Math.max(md.width,md.height));cv.width=Math.round(md.width*sc);cv.height=Math.round(md.height*sc);
+    const dl=$(res,'#ssa'),info=$(res,'#ssm');
+    const upd=()=>{md.title=cleanName()||defName;md.text=txt();const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);SVGAM.draw(g,md,sc);
+     const on=md.layers.filter(l=>l.on!==false),hasT=md.text.on&&md.text.value.replace(/[\u0000-\u001f]/g,' ').trim()!=='';if(url)URL.revokeObjectURL(url);
+     if(!on.length){dl.removeAttribute('href');dl.classList.add('off');dl.style.opacity='.45';dl.style.pointerEvents='none';info.textContent='Pilih minimal satu layer gambar.';return}
+     const xml=SVGAM.toXML(md);url=URL.createObjectURL(new Blob([xml],{type:'application/xml'}));dl.href=url;dl.download=fname()+'.xml';dl.classList.remove('off');dl.style.opacity='';dl.style.pointerEvents='';
+     info.textContent=md.text.on&&!hasT?'Teks masih kosong, jadi layer teks tidak ikut dibuat.':'';
+     $(res,'#ssz').innerHTML=[[md.width+' x '+md.height,'Kanvas'],[Math.round(md.totalTime/10)/100+' dtk','Durasi'],[md.fps,'FPS'],[on.length+(hasT?1:0),'Layer'],[hasT?'1 baris':'Tidak','Teks'],[on.reduce((s,l)=>s+l.rings.reduce((a,q)=>a+q.length,0),0),'Titik'],[Math.max(1,Math.round(xml.length/1024))+' KB','Ukuran XML']].map(q=>'<div><b>'+q[0]+'</b><span>'+q[1]+'</span></div>').join('');dl.lastChild.textContent='Unduh '+fname()+'.xml'};
+    $(res,'#ssl').onchange=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;md.layers[+i].on=e.target.checked;upd()};
+    curUpd=upd;upd();m.textContent='Selesai. '+st.layers+' layer gambar'+(md.text.on?' + 1 layer teks':'')+'.'}
+   catch(e){bad(e&&e.message&&!/^Modul /.test(e.message)?e.message:'Screenshot tidak bisa diproses. Coba file lain atau muat ulang halaman.')}}}},
 {id:'kalkulator-cicilan',name:'Kalkulator Cicilan',desc:'Hitung cicilan bulanan KPR, kendaraan, atau pinjaman dengan bunga anuitas atau flat, lengkap dengan tabel angsuran. Diproses di browser.',
  html:()=>`<label for="cp">Harga atau jumlah pinjaman (Rp)</label><input id="cp" inputmode="numeric" autocomplete="off" placeholder="500.000.000">
 <label for="cd">Uang muka: <span id="cdv">20</span>%</label><input id="cd" type="range" min="0" max="90" step="5" value="20">

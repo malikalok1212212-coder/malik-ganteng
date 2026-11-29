@@ -8,7 +8,7 @@ require.cache[require.resolve('../api/_mail')] = { id: 'm', filename: 'm', loade
 async function call(handler, { method = 'POST', query = {}, body, headers = {}, cookie } = {}) {
   const out = { status: 200, headers: {}, body: null };
   const req = { method, query, body, headers: { host: 'maliktools.test', origin: 'https://maliktools.test', 'x-real-ip': headers['x-real-ip'] || '1.1.1.' + Math.floor(Math.random() * 250), ...headers, ...(cookie ? { cookie } : {}) }, socket: {} };
-  const res = { setHeader: (k, v) => { out.headers[k.toLowerCase()] = v; }, status(c) { out.status = c; return res; }, json(b) { out.body = b; return res; }, end() { return res; } };
+  const res = { setHeader: (k, v) => { out.headers[k.toLowerCase()] = v; }, status(c) { out.status = c; return res; }, json(b) { out.body = b; return res; }, end(b) { if (b !== undefined) out.body = b; return res; } };
   await handler(req, res);
   return out;
 }
