@@ -352,7 +352,7 @@ const META={
  'bypass-cf':{c:'#ffc83d',note:'GRATIS',tab:'Turnstile',lead:'Token Cloudflare Turnstile untuk sebuah situs'},
  'link-wa':{c:'#25d366',note:'DI BROWSER',tab:'WA',lead:'Link chat WhatsApp dengan pesan yang sudah terisi'}};
 IC.owner='<path d="M4 19h16M4 8l4 4 4-7 4 7 4-4-2 11H6z"/>';IC.chat=IC.feedback||IC.go;IC.role=IC.owner;IC.custom=IC.go;
-META['ss-ke-xml']={c:'#4fd69a',note:'DI BROWSER',tab:'SS',lead:'Ubah screenshot jadi preset XML Alight Motion (vektor + 1 teks)'};
+META['ss-ke-xml']={c:'#4fd69a',note:'DI BROWSER',tab:'SS',lead:'Ubah screenshot jadi XML Alight Motion (vektor, OCR opsional)'};
 Object.assign(IC,{'ss-ke-xml':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 10l-2 2 2 2M15 10l2 2-2 2M13 9l-2 6"/>'});
 META['svg-ke-xml']={c:'#4fd69a',note:'DI BROWSER',tab:'SVG',lead:'Ubah SVG jadi layer XML untuk Alight Motion'};
 Object.assign(IC,{'svg-ke-xml':'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>'});

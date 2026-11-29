@@ -66,6 +66,18 @@ test('pratinjau menggambar teks hanya bila ada', async () => {
   assert.equal(calls.length, 1); assert.equal(calls[0][0], 'Halo'); assert.equal(calls[0][1], md.width / 2);
 });
 
+test('SS ke XML tidak mengaktifkan OCR atau teks tambahan secara otomatis', () => {
+  const tools = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'tools.js'), 'utf8');
+  const start = tools.indexOf("{id:'ss-ke-xml'");
+  const end = tools.indexOf("{id:'kalkulator-cicilan'", start);
+  const html = tools.slice(start, end);
+  assert.match(html, /id=\"ssy\"\s*>/);
+  assert.match(html, /id=\"sso\"\s*>/);
+  assert.doesNotMatch(html, /id=\"ssy\" checked/);
+  assert.doesNotMatch(html, /id=\"sso\" checked/);
+  assert.match(html, /font atau ukuran aslinya/);
+});
+
 test('tool ss-ke-xml terdaftar di tools.js dan core.js', () => {
   const root = path.join(__dirname, '..', 'public', 'js'), tools = fs.readFileSync(path.join(root, 'tools.js'), 'utf8'), core = fs.readFileSync(path.join(root, 'core.js'), 'utf8');
   assert.match(tools, /\{id:'ss-ke-xml',name:'SS ke XML Alight Motion',desc:'/);
