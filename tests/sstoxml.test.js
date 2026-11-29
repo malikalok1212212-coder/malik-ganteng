@@ -109,3 +109,25 @@ test('mode foto (tanpa ui) tidak berubah: tetap memakai penghalus dan penggabung
   const b = await SVGAM.fromImageAsync(darkShot(W, H), W, H, { title: 'g', colors: 16, detail: 'sedang', bersih: true, ink: false, srcW: W, srcH: H, ui: false });
   assert.equal(SVGAM.toXML(a.model), SVGAM.toXML(b.model));
 });
+
+
+test('OCR: teks dihapus dari gambar, warna teks terbaca, dan tiap baris jadi layer teks sendiri', async () => {
+  const w = 200, h = 120, d = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) { d[i * 4] = 20; d[i * 4 + 1] = 30; d[i * 4 + 2] = 40; d[i * 4 + 3] = 255; }
+  for (let y = 40; y < 52; y++) for (let x = 30; x < 110; x++) { const i = (y * w + x) * 4; d[i] = 255; d[i + 1] = 200; d[i + 2] = 0; }
+  const items = SVGAM.ocrPrepare(d, w, h, [
+    { text: 'Halo Dunia', conf: 90, x0: 30, y0: 40, x1: 110, y1: 52 },
+    { text: 'sampah', conf: 30, x0: 30, y0: 80, x1: 90, y1: 92 },
+    { text: '???', conf: 95, x0: 120, y0: 10, x1: 160, y1: 22 }
+  ]);
+  assert.equal(items.length, 1, 'confidence rendah dan tanpa huruf/angka dibuang');
+  assert.equal(items[0].value, 'Halo Dunia'); assert.equal(items[0].color, '#ffc800');
+  const i0 = (45 * w + 60) * 4; assert.deepEqual([d[i0], d[i0 + 1], d[i0 + 2]], [20, 30, 40], 'tulisan ditimpa warna latar');
+  const md = (await SVGAM.fromImageAsync(d, w, h, { title: 'o', colors: 16, detail: 'rendah', holes: 'jembatan', bersih: false, ink: false, ui: true, srcW: 1080, srcH: 648 })).model;
+  md.texts = [{ value: 'A & "B"', color: '#ffc800', x: 100, y: 200, size: 40, on: true }, { value: 'mati', color: '#ffffff', x: 1, y: 1, size: 10, on: false }];
+  const xml = SVGAM.toXML(md);
+  assert.equal((xml.match(/<text /g) || []).length, 1, 'yang dicentang saja');
+  assert.match(xml, /text="A &amp; &quot;B&quot;"/); assert.match(xml, /<fillColor value="#ffffc800" \/>\s*<\/text>/);
+  assert.ok(xml.includes('<location value="100,200,0" />'));
+  const ids = [...xml.matchAll(/ id="(\d+)"/g)].map((m) => m[1]); assert.equal(new Set(ids).size, ids.length, 'id unik');
+});

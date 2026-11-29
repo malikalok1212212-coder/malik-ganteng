@@ -1499,6 +1499,47 @@ function textLayerXML(model, id, ind) {
   ];
 }
 
+/* ---------- teks hasil OCR (SS ke XML): banyak layer teks, satu per baris tulisan di screenshot ---------- */
+/* model.texts = [{ value, color: '#rrggbb', x, y (pusat teks di kanvas), size (tinggi huruf, px kanvas), on }].
+   BELUM ADA CONTOH XML Alight Motion asli untuk ukuran huruf, jadi `size` hanya dipakai pratinjau; kalau format ukuran
+   sudah diketahui, tambahkan HANYA di ocrTextXML(). */
+function ocrTextXML(model, t, id, ind) {
+  const c = /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color.slice(1).toLowerCase() : 'ffffff', T = model.totalTime;
+  return [
+    ind + '<text id="' + id + '" label="' + esc('Teks ' + textValue(t).slice(0, 24)) + '" startTime="0" endTime="' + T + '" fillType="color" mediaFillMode="fill" text="' + esc(textValue(t)) + '">',
+    ind + '  <transform>', ind + '    <location value="' + num(r4(t.x)) + ',' + num(r4(t.y)) + ',0" />', ind + '  </transform>',
+    ind + '  <fillColor value="#ff' + c + '" />',
+    ind + '</text>'
+  ];
+}
+/* Hasil OCR (kotak baris) -> daftar teks + gambar yang tulisannya sudah dihapus (diisi warna latar) sebelum di-trace.
+   lines: [{ text, conf (0-100), x0, y0, x1, y1 }] dalam piksel gambar rgba (w x h). Mengubah rgba langsung. */
+function ocrPrepare(rgba, w, h, lines, opt) {
+  const o = Object.assign({ minConf: 60, pad: 2, maxItems: 80 }, opt || {}), items = [];
+  const clampi = (v, a, b) => Math.max(a, Math.min(b, v));
+  const good = (lines || []).filter((l) => l && typeof l.text === 'string' && /[\p{L}\p{N}]/u.test(l.text) && l.conf >= o.minConf && l.x1 - l.x0 >= 4 && l.y1 - l.y0 >= 8 && l.y1 - l.y0 <= h * 0.2)
+    .sort((p, q) => (q.x1 - q.x0) * (q.y1 - q.y0) - (p.x1 - p.x0) * (p.y1 - p.y0)).slice(0, o.maxItems);
+  for (const l of good) {
+    const x0 = clampi(Math.floor(l.x0) - o.pad, 0, w - 1), y0 = clampi(Math.floor(l.y0) - o.pad, 0, h - 1), x1 = clampi(Math.ceil(l.x1) + o.pad, 1, w), y1 = clampi(Math.ceil(l.y1) + o.pad, 1, h);
+    // warna latar = warna paling sering di tepi kotak (dibulatkan ke 16 tingkat), warna teks = piksel terjauh dari latar
+    const cnt = new Map(), edge = (x, y) => { const i = (y * w + x) * 4, k = (rgba[i] >> 4) << 8 | (rgba[i + 1] >> 4) << 4 | (rgba[i + 2] >> 4); let a = cnt.get(k); if (!a) cnt.set(k, a = [0, 0, 0, 0]); a[0] += rgba[i]; a[1] += rgba[i + 1]; a[2] += rgba[i + 2]; a[3]++; };
+    for (let x = x0; x < x1; x++) { edge(x, y0); edge(x, y1 - 1); }
+    for (let y = y0; y < y1; y++) { edge(x0, y); edge(x1 - 1, y); }
+    let best = null; for (const a of cnt.values()) if (!best || a[3] > best[3]) best = a;
+    const bg = [Math.round(best[0] / best[3]), Math.round(best[1] / best[3]), Math.round(best[2] / best[3])];
+    const far = [];
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * w + x) * 4, d = Math.abs(rgba[i] - bg[0]) + Math.abs(rgba[i + 1] - bg[1]) + Math.abs(rgba[i + 2] - bg[2]); far.push([d, i]); }
+    far.sort((p, q) => q[0] - p[0]);
+    const n = Math.max(1, Math.round(far.length * 0.04)); let r = 0, g = 0, b = 0;
+    for (let k = 0; k < n; k++) { const i = far[k][1]; r += rgba[i]; g += rgba[i + 1]; b += rgba[i + 2]; }
+    const col = '#' + [r, g, b].map((v) => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+    if (far[0][0] < 60) continue; // tidak ada kontras: bukan tulisan sungguhan
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * w + x) * 4; rgba[i] = bg[0]; rgba[i + 1] = bg[1]; rgba[i + 2] = bg[2]; rgba[i + 3] = 255; }
+    items.push({ value: l.text.replace(/\s+/g, ' ').trim(), color: col, cx: (l.x0 + l.x1) / 2, cy: (l.y0 + l.y1) / 2, h: l.y1 - l.y0, w: l.x1 - l.x0 });
+  }
+  return items;
+}
+
 function toXML(model, opt) {
   const o = Object.assign({ comment: 'Created by Malik Tools\nBased on observed Alight Motion XML export structure' }, opt || {});
   const W = model.width, H = model.height, T = model.totalTime, CX = W / 2, CY = H / 2;
@@ -1535,6 +1576,7 @@ function toXML(model, opt) {
     L.push('        </scene>', '      </embedScene>');
   }
   if (textOn(model)) L.push(...textLayerXML(model, id++, '      '));
+  for (const t of model.texts || []) if (t && t.on !== false && textValue(t)) L.push(...ocrTextXML(model, t, id++, '      '));
   L.push('    </scene>', '  </embedScene>', '</scene>');
   return L.join('\n') + '\n';
 }
@@ -1559,6 +1601,13 @@ function draw(ctx, model, scale) {
     ctx.font = '700 ' + fs + 'px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color : '#ffffff';
     ctx.fillText(textValue(t), model.width / 2, model.height * (TEXT_POS[t.pos] || TEXT_POS.bawah), model.width * 0.92);
+  }
+  for (const t of model.texts || []) {
+    if (!t || t.on === false || !textValue(t)) continue;
+    const fs = Math.max(6, Math.round(t.size || model.height * 0.02));
+    ctx.font = fs + 'px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color : '#ffffff';
+    ctx.fillText(textValue(t), t.x, t.y, t.maxW || model.width * 0.95);
   }
   ctx.restore();
 }
@@ -2093,7 +2142,7 @@ function* photoGen(rgba, w, h, opt) {
   const q = quantize(px, N, K, edgeWeights(px, w, h, o.bersih ? 0 : o.edge), o.ui ? 3 : (o.bersih ? 10 : 4), !!o.ui), lab = q.lab; // ui: nada gelap yang mirip (kartu vs latar mode gelap) tidak digabung
   if (o.bersih) for (let it = 0; it < 3; it++) if (!dropBlend(lab, rgba, w, h)) break;
   yield 'Merapikan bercak kecil...';
-  cleanSpecks(lab, w, h, Math.max(3, Math.round(N / D.speck)));
+  cleanSpecks(lab, w, h, o.ui ? 4 : Math.max(3, Math.round(N / D.speck))); // ui: titik huruf (i, j, titik, koma) harus ikut, jadi ambang bercak kecil saja
 
   const acc = new Map();
   for (let i = 0; i < N; i++) { const l = lab[i]; if (l < 0) continue; let a = acc.get(l); if (!a) acc.set(l, a = [0, 0, 0, 0]); a[0] += rgba[i * 4]; a[1] += rgba[i * 4 + 1]; a[2] += rgba[i * 4 + 2]; a[3]++; }
@@ -2204,7 +2253,7 @@ async function fromImageAsync(rgba, w, h, opt) {
   }
 }
 
-const API = { strokePoly, dashPolys, convexParts, convert, toXML, draw, parseXML, parsePath, parseColor, parseTransform, flattenSub, buildPWH, splitSlabs, bridgeAll, clipHalf, findCrossings, area, pip, cleanRing, thinRing, SAMPLE, num, fromImage, fromImageAsync, PHOTO_DETAIL, TEXT_POS, textLayerXML };
+const API = { strokePoly, dashPolys, convexParts, convert, toXML, draw, parseXML, parsePath, parseColor, parseTransform, flattenSub, buildPWH, splitSlabs, bridgeAll, clipHalf, findCrossings, area, pip, cleanRing, thinRing, SAMPLE, num, fromImage, fromImageAsync, PHOTO_DETAIL, TEXT_POS, textLayerXML, ocrPrepare, ocrTextXML };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 G.SVGAM = API;
 })(typeof window !== 'undefined' ? window : globalThis);
