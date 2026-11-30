@@ -177,6 +177,36 @@ module.exports = {
     ,
     // api-cloud: GET /maker/duarviral?url= (url = link gambar) -> { status, creator, result:'data:image/jpeg;base64,...', backgroundRemoved, quota:{...} }. Gambar orang/karakter ditempel ke latar ledakan.
     // result berupa data URI, dibaca bentuk 'cloudimg' di tool.js (juga menerima { mime, base64 }); quota tidak diteruskan ke browser. status:false -> { error }.
+    // api-cloud: GET /maker/auvalys-poster?songs=&imageUrl=&output=image -> poster Auvalys dari foto dan daftar lagu. songs dipisah |, maksimal 5. imageUrl opsional.
+    // output=image = gambar langsung (dibaca bentuk cloudimg). Kunci hanya dari env CLOUDAPI_API_KEY (server), tidak pernah dari klien.
+    'auvalys-poster': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_AUVALYS || '/maker/auvalys-poster', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 50000, qs: { output: 'image' },
+      fields: [
+        { key: 'songs', label: 'Daftar lagu', req: true, max: 400 },
+        { key: 'imageUrl', label: 'Foto', kind: 'url', max: 2000 }
+      ],
+      check: (m) => { const n = String(m.songs || '').split('|').map((x) => x.trim()).filter(Boolean).length; return n < 1 ? 'Isi minimal satu lagu.' : n > 5 ? 'Maksimal 5 lagu, pisahkan dengan tanda |.' : ''; } },
+    // api-cloud: GET /maker/auralys-v2?imageUrl=&spotify1=&spotify2=&spotify3=&spotify4=&version=&ratio=&apikey= (imageUrl dan spotify1 wajib; spotify2-4 opsional, tiap isian = link atau judul lagu;
+    // version bawaan orbit, ratio bawaan 9:16) -> { status:true, creator, result:{ url } } (url gambar hasil). status:false -> { error }. result.url dibaca bentuk 'cloudimg' di api/tool.js.
+    'auralys-v2': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_AURALYS2 || '/maker/auralys-v2', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 55000,
+      fields: [
+        { key: 'imageUrl', label: 'Foto', req: true, kind: 'url', max: 2000 },
+        { key: 'spotify1', label: 'Lagu 1', req: true, max: 300 },
+        { key: 'spotify2', label: 'Lagu 2', max: 300 },
+        { key: 'spotify3', label: 'Lagu 3', max: 300 },
+        { key: 'spotify4', label: 'Lagu 4', max: 300 },
+        { key: 'version', label: 'Versi', max: 30 },
+        { key: 'ratio', label: 'Rasio', max: 10 }
+      ],
+      check: (m) => (m.version && !/^[A-Za-z0-9_-]{1,30}$/.test(m.version)) ? 'Versi hanya boleh huruf, angka, - dan _.' : (m.ratio && !/^\d{1,2}:\d{1,2}$/.test(m.ratio)) ? 'Rasio harus berformat angka:angka, contoh 9:16.' : '' },
+    // api-cloud: GET /maker/ketagihan?title=&description=&Format=&apikey= (meme thumbnail "ketagihan"; title wajib, description dan Format opsional, Format bawaan png). Contoh balasan sukses belum ada di docs:
+    // dibaca toleran (gambar biner, { base64 }, { result: data URI / link / { url } }) lewat bentuk 'cloudimg' di api/tool.js. status:false -> { error }. Nama parameter Format memakai huruf F besar sesuai docs.
+    'ketagihan': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_KETAGIHAN || '/maker/ketagihan', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 45000,
+      fields: [
+        { key: 'title', label: 'Judul', req: true, max: 120 },
+        { key: 'description', label: 'Deskripsi', max: 200 },
+        { key: 'Format', label: 'Format', max: 5 }
+      ],
+      check: (m) => (m.Format && !/^[A-Za-z]{3,4}$/.test(m.Format)) ? 'Format hanya huruf, contoh png atau jpg.' : '' },
     'duar-viral': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_DUARVIRAL || '/maker/duarviral', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 50000,
       fields: [
         { key: 'url', label: 'Gambar', req: true, kind: 'url', max: 2000 }

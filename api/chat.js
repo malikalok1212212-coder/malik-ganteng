@@ -19,7 +19,7 @@ const MK = 'mt:chat:mutes', TK = 'mt:chat:typing'; // mute per akun (hash) dan "
 const BAD = (process.env.CHAT_BAD_WORDS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean); // kata terlarang, pisah koma di env Vercel
 const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const BADRX = BAD.length ? new RegExp(BAD.map(esc).join('|'), 'gi') : null;
-const clean = (t) => (BADRX ? t.replace(BADRX, (m) => '*'.repeat(m.length)) : t);
+const clean = require('./_filter').clean; // sensor kata judi online + kata terlarang dari env
 const ALLRX = /(^|\s)@(semua|everyone|all)(?=$|[\s.,!?])/i; // tag semua orang: hanya Developer yang dihitung
 const MAX_IMG = 1.5 * 1024 * 1024; // foto sudah dikecilkan di browser, ini batas pengaman
 

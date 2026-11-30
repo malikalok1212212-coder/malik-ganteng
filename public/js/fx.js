@@ -92,11 +92,14 @@
     setTimeout(function(){while(pend.length){var el=pend.pop();el.classList.remove('rv0')}},15000);
   }
 
-  try{startReveal()}catch(e){
-    document.querySelectorAll('.rv0').forEach(function(el){el.classList.remove('rv0')});
-  }
+  /* v518: muncul-saat-scroll dimatikan. Kartu yang tadinya disembunyikan lalu dimunculkan saat di-scroll
+     terlihat seperti loading berulang dan membuat scroll terasa lembek. Semua konten kini langsung tampil. */
+  function clearRv(){document.querySelectorAll('.rv0').forEach(function(el){el.classList.remove('rv0')})}
+  clearRv();
+  try{new MutationObserver(clearRv).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 
-  function boot(){load(LENIS).then(startLenis,function(){})}
+  // Lenis hanya untuk mouse/trackpad; layar sentuh tidak memuatnya sama sekali (scroll native lebih ringan).
+  function boot(){if(matchMedia&&!matchMedia('(hover:hover) and (pointer:fine)').matches)return;load(LENIS).then(startLenis,function(){})}
   // Tunggu halaman (dan loader awal) selesai, lalu jalan saat browser menganggur.
   function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(boot,{timeout:2500})}
   if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true});

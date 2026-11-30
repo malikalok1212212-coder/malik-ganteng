@@ -1194,6 +1194,8 @@ module.exports = async (req, res) => {
         return { ok: false, code: 502, error: errText(data, 'Provider menolak permintaan.'), retry: true };
       if (!r.ok) return { ok: false, code: 502, error: errText(data, 'Provider menolak permintaan (' + r.status + ').'), retry: true, transient: r.status >= 500 };
       if (t.shape === 'cloudimg') { // api-cloud: { status, mime, base64 } atau { status, result:'data:image/...;base64,...' } -> data URI. Field lain (mis. quota) tidak diteruskan ke browser.
+        const ru = data && data.result && typeof data.result === 'object' && typeof data.result.url === 'string' ? data.result.url.trim() : (data && typeof data.result === 'string' && /^https?:\/\//i.test(data.result.trim()) ? data.result.trim() : (data && typeof data.url === 'string' && /^https?:\/\//i.test(data.url.trim()) ? data.url.trim() : '')); // balasan { result:{ url } } (mis. Auralys V2): kirim link gambarnya
+        if (ru) { try { const uu = new URL(ru); if (uu.protocol === 'https:' || uu.protocol === 'http:') return { ok: true, link: uu.href, data: {} }; } catch {} return { ok: false, code: 502, error: 'Provider tidak mengembalikan gambar. Coba lagi.', retry: true }; }
         const raw = data && typeof data.base64 === 'string' ? data.base64 : (data && typeof data.result === 'string' ? data.result : '');
         const b64 = raw.replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
         const dm = /^data:(image\/(?:png|jpe?g|webp|gif));base64,/i.exec(raw.trim());

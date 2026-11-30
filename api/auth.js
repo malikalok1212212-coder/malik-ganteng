@@ -107,7 +107,7 @@ module.exports = async (req, res) => {
       const rec = await store.mutateUser(me.sub, (u) => {
         u = u || { firstSeen: Date.now(), logins: 0, email: me.email };
         if (typeof b.name === 'string') {
-          const n = b.name.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40);
+          const n = require('./_filter').clean(b.name.replace(/[\u0000-\u001f]/g, '')).trim().slice(0, 40);
           if (n) u.dname = n; else delete u.dname;
         }
         old = u.dpic;

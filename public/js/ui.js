@@ -3,7 +3,7 @@
  const sync=()=>{const g=document.querySelector('.gate'),gateOn=!!g&&g.getClientRects().length>0;f.hidden=location.hash==='#chat'||gateOn;{const h=location.hash.slice(1);ch.style.display=(h===''||h==='changelog'||h==='stats')?'':'none'}up.classList.toggle('on',scrollY>400)};
  ch.onclick=()=>{location.hash='#chat'};
  up.onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
- addEventListener('scroll',()=>{up.classList.toggle('on',scrollY>400);const m=document.documentElement.scrollHeight-innerHeight;up.style.setProperty('--p',m>0?Math.min(100,Math.round(scrollY/m*100)):0)},{passive:true});
+ let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,upward=y<lastY-6;if(Math.abs(y-lastY)>6)lastY=y;/* tombol naik hanya muncul saat menggulir ke atas, supaya tidak menutupi kartu */up.classList.toggle('on',y>400&&upward);const m=document.documentElement.scrollHeight-innerHeight;up.style.setProperty('--p',m>0?Math.min(100,Math.round(scrollY/m*100)):0)},{passive:true});
  addEventListener('hashchange',sync);try{new MutationObserver(sync).observe(document.body,{childList:true})}catch(e){setInterval(sync,1500)}setTimeout(sync,600);sync();
 })();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));

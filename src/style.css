@@ -5942,3 +5942,32 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .panel:not(.cpanel) .thero{padding-top:6px!important}
 
 /* ===== REDESIGN-END ===== */
+
+/* v518: scroll ringan. Tanpa efek muncul-saat-scroll dan tanpa blur di header/bottom bar. */
+:root:root:root:root .rv0,:root:root:root:root .rv1{opacity:1!important;transform:none!important;transition:none!important}
+:root:root:root:root .top,:root:root:root:root .dock{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:root:root:root .dock{background:var(--s1)!important}
+:root:root:root:root .top{background:var(--bg)!important}
+
+/* v519: rapikan beranda. Tanpa garis merah di atas kartu, tanpa ikon bulat nyasar di kartu LIVE, tombol naik lebih kecil. */
+:root:root:root:root .panel:not(.cpanel)::before,:root:root:root:root .hst::before,:root:root:root:root [data-sholat]::before,:root:root:root:root .slt::before{display:none!important}
+:root:root:root:root .lva{display:none!important}
+:root:root:root:root .lvb{margin-bottom:14px!important}
+:root:root:root:root .up{width:40px!important;height:40px!important;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+:root:root:root:root .up.on{opacity:.92;pointer-events:auto}
+
+/* v520: rapikan menyeluruh + ringankan. Kartu tool tanpa celah judul-deskripsi, tanpa animasi tak berujung di beranda dan header. */
+:root:root:root:root .hc b,:root:root:root:root .tr b{min-height:0!important}
+:root:root:root:root .hc{gap:6px!important}
+:root:root:root:root .top .pill::after,:root:root:root:root .top .logo::after{display:none!important;animation:none!important}
+:root:root:root:root .top .logo,:root:root:root:root .top .pill::before,:root:root:root:root html[data-theme=dark] .top #th svg{animation:none!important}
+:root:root:root:root .lhc{animation:none!important;background-position:0 0!important}
+:root:root:root:root .lvin::after,:root:root:root:root .lvd::after,:root:root:root:root .lvw path{animation:none!important}
+:root:root:root:root .lvin::after{display:none!important}
+
+/* v522: bottom bar melayang (pil), tidak lagi menempel di tepi layar. */
+:root:root:root:root .bnav{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:min(520px,calc(100% - 24px))!important;max-width:none!important;padding:6px!important;border:1px solid var(--line2,var(--line))!important;border-radius:26px!important;background:var(--s1)!important;box-shadow:0 14px 30px -10px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.25)!important;overflow:hidden}
+:root:root:root:root[data-theme=light] .bnav{box-shadow:0 12px 28px -10px rgba(11,11,13,.28),0 2px 6px rgba(11,11,13,.1)!important}
+:root:root:root:root .bnav a{border-radius:20px!important}
+:root:root:root:root .bnav .bni{top:0!important}
+:root:root:root:root body.hasbn .fabs{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
