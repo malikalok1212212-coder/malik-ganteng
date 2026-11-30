@@ -103,8 +103,6 @@
 
 /* ---------- loading ---------- */
 § .mld{background:var(--bg)!important}
-§ .mlda,§ .mldb i{stroke:var(--acc);background:var(--acc)}
-§ .mlda{background:none}
 
 /* ---------- desktop ---------- */
 @media (min-width:900px){
@@ -203,8 +201,7 @@
 /* ikon galat: merah tua solid (sebelumnya #f87171 pucat di atas latar pink) */
 §[data-theme=light] .sec.err svg,§[data-theme=light] .msg.bad svg,§[data-theme=light] .err svg{color:var(--ic-bad)!important;stroke:currentColor!important;opacity:1!important}
 /* placeholder skeleton: tidak transparan */
-§[data-theme=light] .sk-img svg,§[data-theme=light] .sk-vid svg{opacity:1!important;stroke:var(--ica)!important}
-§[data-theme=light] .sk-vid svg{fill:color-mix(in srgb,var(--ica) 14%,#fff)!important}
+
 /* pemutar Spotify (panel #282828 tetap gelap): putih solid, bukan 80% */
 §[data-theme=light] .spsp button svg{color:#fff!important;opacity:1!important}
 §[data-theme=light] .spsp .spsh .tc svg{color:var(--icd2)!important}

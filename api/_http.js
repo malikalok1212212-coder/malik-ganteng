@@ -38,4 +38,16 @@ function guard(req, res) {
   return false;
 }
 
-module.exports = { clientIp, sameOrigin, guard };
+// Kode akses (env ACCESS_CODE) dibandingkan dengan waktu konstan supaya tidak bisa ditebak dari lama balasan.
+// true bila ACCESS_CODE tidak diisi (halaman terbuka) atau kode di header x-access-code cocok.
+function accessOk(req) {
+  const want = process.env.ACCESS_CODE;
+  if (!want) return true;
+  const crypto = require('crypto');
+  const h = crypto.createHash('sha256');
+  const a = h.update(String((req.headers || {})['x-access-code'] || '')).digest();
+  const b = crypto.createHash('sha256').update(String(want)).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+module.exports = { clientIp, sameOrigin, guard, accessOk };

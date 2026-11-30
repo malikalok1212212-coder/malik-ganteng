@@ -10,8 +10,8 @@ import re, json, html, colorsys, pathlib, collections
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / 'public'
 SITE = 'https://www.maliktools.biz.id'
-LASTMOD = '2026-11-25'
-LASTMOD_ID = '25 November 2026'
+LASTMOD = '2026-11-30'
+LASTMOD_ID = '30 November 2026'
 
 src = (PUB / 'js' / 'tools.js').read_text(encoding='utf8')
 start = src.index('const TOOLS_FULL=[')
@@ -21,6 +21,21 @@ for m in re.finditer(r"\{id:'([a-z0-9-]+)',name:'((?:[^'\\]|\\.)*)',desc:'((?:[^
     if m[1] not in seen:
         seen.add(m[1])
         tools.append((m[1], un(m[2]), un(m[3])))
+
+# Data tambahan per tool untuk bagian "Cara pakai" dan FAQ: label tombol dan nama isian (bila ada di baris tool).
+CREDITS = {}
+cr = (ROOT / 'api' / '_credits.js').read_text(encoding='utf8')
+mcr = re.search(r'const CREDIT_TOOLS = \{([^}]*)\}', cr)
+for k, v in re.findall(r"'([a-z0-9-]+)':\s*(\d+)", mcr.group(1) if mcr else ''):
+    CREDITS[k] = int(v)
+meta = {}
+for line in src[start:].split('\n'):
+    mi = re.search(r"\{id:'([a-z0-9-]+)'", line)
+    if not mi:
+        continue
+    lab = [un(x) for x in re.findall(r"[{,]label:'((?:[^'\\]|\\.)*)'", line)]
+    btn = re.search(r"[,{]btn:'((?:[^'\\]|\\.)*)'", line)
+    meta.setdefault(mi[1], {'inputs': lab, 'btn': un(btn[1]) if btn else ''})
 
 # Warna aksen: ungu yang paling sering dipakai di style.css (fallback #8b5cf6)
 accent = '#8b5cf6'
@@ -58,7 +73,7 @@ PAGE = """<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Montserrat:ital,wght@1,800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/page.css?v=415">
+<link rel="stylesheet" href="/page.css?v=416">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
 <body>
@@ -69,6 +84,7 @@ PAGE = """<!DOCTYPE html>
 <p class="lead">@DESC@</p>
 <a class="cta" href="/#@ID@">Buka @NAME@</a>
 <p class="note">Gratis dipakai langsung di browser. Masuk dengan akun untuk memakai tool.</p>
+@HOWTO@
 <section class="cd"><h2>Tools lainnya</h2><ul class="tl">@LIST@</ul></section>
 </main>
 <div class="wrap"><footer><nav class="fl" aria-label="Informasi"><a href="/tentang">Tentang</a><a href="/privasi">Privasi</a><a href="/syarat">Syarat</a><a href="/bantuan">Bantuan</a></nav><p>Malik Tools, kumpulan tools gratis di browser.</p></footer></div>
@@ -92,9 +108,34 @@ def short(d):
     return d
 
 
+def howto(tid, name, desc):
+    """Langkah pakai dan FAQ yang spesifik per tool (dari label isian, tombol, dan harga koin). Mengembalikan (html, daftar tanya-jawab)."""
+    m = meta.get(tid, {'inputs': [], 'btn': ''})
+    ins = [i for i in m['inputs'] if i and len(i) <= 60][:4]
+    steps = [f'Buka halaman {name} di Malik Tools dan masuk dengan akun.']
+    steps.append(('Isi ' + ', '.join(f'“{i}”' for i in ins) + '.') if ins else 'Isi data yang diminta di halaman tool, misalnya tautan, teks, atau foto.')
+    steps.append(f'Tekan tombol “{m["btn"]}”.' if m['btn'] else 'Tekan tombol proses di bawah isian.')
+    steps.append('Tunggu sebentar sampai hasilnya muncul, lalu unduh atau salin hasilnya.')
+    price = CREDITS.get(tid) or CREDITS.get({'am-premium': 'am-verif', 'am-premium2': 'am-verif2'}.get(tid, ''), 0)
+    if price:
+        cost = f'Tidak sepenuhnya gratis: satu kali pemakaian {name} memakai {price} koin. Akun baru mendapat jatah koin gratis, dan koin tambahan bisa dibeli di menu Beli Koin.'
+    else:
+        cost = f'Ya. {name} gratis dipakai tanpa biaya per pemakaian. Kamu hanya perlu masuk dengan akun.'
+    faq = [
+        (f'Bagaimana cara memakai {name}?', ' '.join(f'{i + 1}. {t}' for i, t in enumerate(steps))),
+        (f'Apakah {name} gratis?', cost),
+        (f'Apakah perlu memasang aplikasi untuk memakai {name}?', f'Tidak perlu. {name} dipakai langsung dari browser di HP atau komputer, tanpa memasang aplikasi.'),
+    ]
+    e = html.escape
+    body = ('<section class="cd"><h2>Cara pakai</h2><ol>' + ''.join(f'<li>{e(t)}</li>' for t in steps) + '</ol></section>\n'
+            '<section class="cd"><h2>Pertanyaan umum</h2>' + ''.join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in faq[1:]) + '</section>')
+    return body, faq
+
+
 for tid, name, desc in tools:
     url = f'{SITE}/tools/{tid}'
     d = short(desc)
+    hw_html, hw_faq = howto(tid, name, desc)
     ld = json.dumps([
         {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': name, 'description': d,
          'url': url, 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'Web',
@@ -102,12 +143,14 @@ for tid, name, desc in tools:
         {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': 'Malik Tools', 'item': SITE + '/'},
             {'@type': 'ListItem', 'position': 2, 'name': name, 'item': url}]},
+        {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+            {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in hw_faq[1:]]},
     ], ensure_ascii=False).replace('</', '<\\/')
     items = ''.join(f'<li><a href="/tools/{i}">{html.escape(n)}</a></li>' for i, n, _ in tools if i != tid)
     page = (PAGE.replace('@TITLE@', html.escape(f'{name} gratis online | Malik Tools'))
             .replace('@DESC@', html.escape(d, quote=True)).replace('@URL@', url).replace('@SITE@', SITE)
             .replace('@LD@', ld).replace('@ACCENT@', accent).replace('@NAME@', html.escape(name))
-            .replace('@ID@', tid).replace('@LIST@', items))
+            .replace('@ID@', tid).replace('@LIST@', items).replace('@HOWTO@', hw_html))
     (out / f'{tid}.html').write_text(page, encoding='utf8')
 
 # ---- Halaman informasi (kepercayaan): /tentang /privasi /syarat /bantuan ----

@@ -1,4 +1,4 @@
-const { guard, clientIp } = require('./_http');
+const { guard, clientIp, accessOk } = require('./_http');
 const { put } = require('@vercel/blob');
 const { getUser, loginRequired, isOwner } = require('./_auth');
 const store = require('./_store');
@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
   const fail = (code, error) => res.status(code).json({ ok: false, error });
 
   if (req.method !== 'POST') return fail(405, 'Metode tidak diizinkan.');
-  if (process.env.ACCESS_CODE && req.headers['x-access-code'] !== process.env.ACCESS_CODE)
+  if (!accessOk(req))
     return fail(401, 'Kode akses salah atau belum diisi.');
   if (loginRequired() && !getUser(req))
     return fail(401, 'Masuk dulu untuk memakai tool ini.');

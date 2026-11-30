@@ -39,4 +39,5 @@ for (const n of ['core', 'ui']) {
   for (const f of ['offline.html', 'sw.js', 'manifest.webmanifest']) if (!fs.existsSync(path.join(root, 'public', f))) fail('public/' + f + ' tidak ada');
   if (!/addEventListener\('push'/.test(swJs)) fail('sw.js tidak punya handler push');
 }
+try { const stale = require('./bump').run(true); if (stale.length) fail('versi cache (?v=) basi di ' + stale.join(', ') + ' (jalankan: npm run bump)'); } catch (e) { fail('bump: ' + e.message); }
 if (bad) process.exit(1); console.log('Semua cek lolos.');

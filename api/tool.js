@@ -1,10 +1,11 @@
-const { guard, clientIp } = require('./_http');
+const { guard, clientIp, accessOk } = require('./_http');
 const cfg = require('./_config');
 const { getUser, isOwner, loginRequired, roleOf } = require('./_auth');
 const credits = require('./_credits');
 const store = require('./_store');
 const R = require('./_redis');
 const stats = require('./_stats');
+const tcache = require('./_tcache');
 let blob = null;
 try { blob = require('@vercel/blob'); } catch (e) { /* opsional */ }
 
@@ -972,7 +973,7 @@ module.exports = async (req, res) => {
     } catch (e) { return fail(503, 'Data koin belum bisa dibaca.'); }
   }
   if (req.method !== 'POST') return fail(405, 'Metode tidak diizinkan.');
-  if (process.env.ACCESS_CODE && req.headers['x-access-code'] !== process.env.ACCESS_CODE)
+  if (!accessOk(req))
     return fail(401, 'Kode akses salah atau belum diisi.');
   if (loginRequired() && !getUser(req))
     return fail(401, 'Masuk dulu untuk memakai tool ini.');
@@ -1103,6 +1104,15 @@ module.exports = async (req, res) => {
   if (store.ready()) {
     try { const ov = await store.getTool(tid); const n = ov ? parseInt(ov.credit, 10) : NaN; if (Number.isFinite(n)) price = Math.max(0, Math.min(99, n)); }
     catch (e) { /* Redis bermasalah: pakai harga bawaan */ }
+  }
+  // Cache hasil tool baca-saja (hanya yang tidak berbayar): permintaan sama dalam beberapa menit tidak memanggil provider lagi
+  const ckey = tool.cache && !price ? tcache.keyOf(tid, input) : '';
+  if (ckey) {
+    const hit = await tcache.get(ckey);
+    if (hit && hit.ok) {
+      if (!(me && isOwner(me.email))) await stats.record(tid, 'o', me && me.sub);
+      return res.status(200).json({ ok: true, link: hit.link, data: hit.data, tracks: hit.tracks, credits: null, cached: true });
+    }
   }
   let reserved = 0, fromBonus = 0, done = false, cr = null, sKind = 'e', sMsg = '';
   if (price) { // tool yang memakai koin: wajib login. Koin dipotong atomik dulu; bila provider gagal, dikembalikan di blok finally
@@ -1389,6 +1399,7 @@ module.exports = async (req, res) => {
     }
     done = true;
     if (altCfg && chain.length > 1) await amSetPref(chain[wi].nx ? 'nx' : 'gc');
+    if (ckey) await tcache.set(ckey, { ok: true, link: out.link, data: out.data, tracks: out.tracks }, tool.cache);
     return res.status(200).json({ ok: true, link: out.link, data: out.data, tracks: out.tracks, credits: cr });
   } catch (e) {
     sMsg = 'Gagal menghubungi provider';

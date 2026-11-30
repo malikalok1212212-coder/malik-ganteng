@@ -9,7 +9,8 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "check": "node scripts/check.js",
-    "sync": "node scripts/sync-index.js"
+    "sync": "node scripts/sync-index.js",
+    "bump": "node scripts/bump.js"
   },
   "dependencies": {
     "@vercel/blob": "^1.0.0",

@@ -1052,8 +1052,7 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
      try{im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(rend?'SVG tidak bisa dirender browser. Pastikan filenya SVG yang valid.':'Foto tidak bisa dibuka. Coba foto lain.'));i.src=u})}finally{setTimeout(()=>URL.revokeObjectURL(u),2000)}
      const iw=im.naturalWidth||1024,ih=im.naturalHeight||1024,sd=SVGAM.PHOTO_DETAIL[det].side,mx=Math.max(iw,ih),k=rend?sd/mx:(mx<sd*0.7?Math.min(3,sd*0.75/mx):Math.min(1,sd/mx)),W=Math.max(2,Math.round(iw*k)),H=Math.max(2,Math.round(ih*k)),c=document.createElement('canvas');
      c.width=W;c.height=H;const cx=c.getContext('2d',{willReadFrequently:true});
-    // Mode Maksimal menjaga piksel sumber: jangan interpolasi saat ukuran kanvas perlu diubah.
-    cx.imageSmoothingEnabled=!Q.p;cx.imageSmoothingQuality=Q.p?'low':'high';cx.drawImage(im,0,0,W,H);
+    cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,W,H);
      out=await SVGAM.fromImageAsync(cx.getImageData(0,0,W,H).data,W,H,Object.assign(opt,{colors:parseInt($(r,'#sxk').value,10),detail:det,bersih:$(r,'#sxb').checked,ink:$(r,'#sxg').checked&&!$(r,'#sxb').checked,srcW:iw,srcH:ih,onStep:t=>{m.textContent=t}}))}
     else if(!out)out=SVGAM.convert(x?await x.text():SVGAM.SAMPLE,opt);
     if(note)out.warnings.unshift(note);
