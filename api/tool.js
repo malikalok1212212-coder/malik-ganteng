@@ -1396,7 +1396,12 @@ module.exports = async (req, res) => {
     if (!out.ok) {
       let msg = out.error;
       if (first && first !== out) msg = (first.error + ' Jalur cadangan juga gagal: ' + out.error).slice(0, 400);
-      if (out.retry) { sKind = 'e'; sMsg = String(msg).slice(0, 160); } else sKind = 'r'; // retry = gangguan di sisi provider; selain itu hanya ditolak (input salah, hasil kosong)
+      const raw = String(msg || '');
+      { // pesan mentah dari provider (JSON, kode galat) diganti kalimat yang bisa dipahami pengguna; versi mentahnya tetap tercatat di statistik
+        if (/QUOTA_EXCEEDED|Exceeded daily quota/i.test(raw)) msg = 'Kuota harian pengiriman email dari Alight Motion sedang habis. Ini batas dari pihak Alight Motion, bukan dari akunmu, dan berlaku untuk semua email. Coba lagi nanti atau besok. Koinmu tidak terpotong.';
+        else if (/^\s*\{[\s\S]*\}\s*/.test(raw) && /"(error|message|code)"/.test(raw)) msg = 'Provider mengirim balasan galat. Coba lagi sebentar lagi. Koinmu tidak terpotong.';
+      }
+      if (out.retry) { sKind = 'e'; sMsg = raw.slice(0, 160); } else sKind = 'r'; // retry = gangguan di sisi provider; selain itu hanya ditolak (input salah, hasil kosong)
       return fail(out.code, msg);
     }
     done = true;

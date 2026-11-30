@@ -34,3 +34,11 @@
 [data-theme=light] .trk:not(#_):not(#__){color:#3d2c00!important;border-color:rgba(190,130,0,.55)!important;background:linear-gradient(180deg,rgba(245,179,1,.30),rgba(245,179,1,.14))!important}
 [data-theme=light] .trk:not(#_):not(#__) svg{color:#b97d00;stroke:#b97d00!important}
 .tr .trh .trk:not(#_):not(#__){margin-top:2px}
+
+/* Kartu saldo koin di halaman tool: ikut warna tema (sebelumnya teks gelap di latar gelap) dan pesan galat tidak meluber */
+.crd:not(#_):not(#__):not(#___){background:var(--s2,var(--field))!important;color:var(--ink)!important;border:1px solid var(--line,var(--bd))!important}
+.crd:not(#_):not(#__):not(#___) *{color:var(--ink)!important}
+.crd:not(#_):not(#__):not(#___) span,.crd:not(#_):not(#__):not(#___) span *:not(a){color:var(--muted)!important}
+.crd:not(#_):not(#__):not(#___) span a{color:var(--ink)!important;font-weight:700;text-decoration:underline}
+.crd.low:not(#_):not(#__):not(#___) b{color:var(--bad)!important}
+#c .msg,#c .msg *{overflow-wrap:anywhere;word-break:break-word;min-width:0;max-width:100%}
