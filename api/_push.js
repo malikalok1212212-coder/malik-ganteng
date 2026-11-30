@@ -59,7 +59,7 @@ async function notifyChat(msg) {
   }
   if (!list.length) return;
   const nm = String(msg.name || 'Seseorang').split(' ')[0];
-  await deliver(list, { title: msg.all ? nm + ' menandai semua orang' : nm + ' menyebut kamu', body: String(msg.text).slice(0, 90), url: '/#chat', tag: 'mt-chat' });
+  await deliver(list, { title: msg.all ? nm + ' menandai semua orang' : nm + ' menyebut kamu', body: String(msg.text).slice(0, 90), url: '/chat', tag: 'mt-chat' });
 }
 
 module.exports = { add, remove, purgeUser, mine, deliver, notifyChat, uidOf };

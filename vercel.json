@@ -140,6 +140,10 @@
     {
       "source": "/api/status",
       "destination": "/api/presence?s=1"
+    },
+    {
+      "source": "/:id([a-z0-9-]+)",
+      "destination": "/index.html"
     }
   ]
 }

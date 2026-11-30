@@ -23,7 +23,7 @@ function facts(spec, pretty) {
     kuota: spec.max <= 1 ? '1 akun' : spec.max + ' akun',
     kedaluwarsa: spec.exp > 0 ? fmtDate(spec.exp) : '',
     catatan: spec.note || '',
-    link: SITE + '/#profil',
+    link: SITE + '/profil',
     isi: [koin, role ? role + ' (' + (spec.days > 0 ? spec.days + ' hari' : 'permanen') + ')' : ''].filter(Boolean).join(' + ')
   };
 }

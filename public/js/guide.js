@@ -14,9 +14,9 @@
   var q = function (s, r) { return (r || D).querySelector(s); };
   var E = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var T = function () { return typeof tools !== 'undefined' && Array.isArray(tools) ? tools : []; };
-  var hid = function () { return location.hash.slice(1); };
+  var hid = function () { return RH(); };
   var tool = function (id) { return T().find(function (t) { return t.id === id; }); };
-  var go = function (id) { location.hash = id ? '#' + id : ''; };
+  var go = function (id) { RGO(id); };
 
   var kind = function (id) {
     if (/spotify|anime|komik/.test(id)) return 'search';

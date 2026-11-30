@@ -82,7 +82,7 @@ PAGE = """<!DOCTYPE html>
 <span class="tag">Tool gratis</span>
 <h1>@NAME@</h1>
 <p class="lead">@DESC@</p>
-<a class="cta" href="/#@ID@">Buka @NAME@</a>
+<a class="cta" href="/@ID@">Buka @NAME@</a>
 <p class="note">Gratis dipakai langsung di browser. Masuk dengan akun untuk memakai tool.</p>
 @HOWTO@
 <section class="cd"><h2>Tools lainnya</h2><ul class="tl">@LIST@</ul></section>

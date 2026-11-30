@@ -43,7 +43,7 @@
     {
       "name": "Global Chat",
       "short_name": "Chat",
-      "url": "/#chat",
+      "url": "/chat",
       "icons": [
         {
           "src": "/icon-192.png?v=500",
@@ -55,7 +55,7 @@
     {
       "name": "Profil",
       "short_name": "Profil",
-      "url": "/#profil",
+      "url": "/profil",
       "icons": [
         {
           "src": "/icon-192.png?v=500",

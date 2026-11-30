@@ -26,6 +26,9 @@ Tool dengan `ac: true` di `api/_config.js` memakai api-cloud.my.id (saat ini **I
 ## Unggah foto
 File foto sampai 50 MB diterima. Karena batas body fungsi Vercel 4,5 MB, foto di atas 4 MB dikecilkan otomatis di browser (maks. 3000 px, JPG) sebelum diunggah.
 
+## URL bersih (tanpa #)
+Halaman dan tool dibuka lewat path satu segmen, misalnya `/auralys-v2`, `/chat`, `/profil`. `vercel.json` mengarahkan `/:id` ke `public/index.html` (berkas statis seperti `/tentang` dan `/tools/<id>` tetap diutamakan Vercel). Router kecil ada di skrip inline `public/index.html`: `RH()` membaca id halaman dari path, `RGO(id)` pindah halaman lewat History API lalu memicu event `hashchange` sintetis supaya semua listener lama tetap jalan, dan klik pada link `#id` otomatis diubah jadi navigasi path. Link lama berbentuk `/#id` (dan notifikasi lama) otomatis dialihkan ke `/id`. Di kode, baca id halaman dengan `RH()` dan pindah dengan `RGO('id')`, jangan `location.hash`.
+
 ## Struktur front-end (modul lazy-load)
 `public/index.html` hanya berisi kerangka halaman (sekitar 20 KB). Kodenya dipecah menjadi skrip biasa di `public/js/` yang berbagi satu lingkup global, jadi tidak ada `import`/`export` dan tidak ada langkah build:
 

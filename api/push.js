@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
       if (await rate.cooling('pushtest', me.sub, 15000)) return fail(429, 'Tunggu beberapa detik sebelum tes lagi.');
       const list = await P.mine(me.sub);
       if (!list.length) return fail(404, 'Belum ada perangkat yang berlangganan.');
-      await P.deliver(list, { title: 'Tes notifikasi', body: 'Notifikasi push Malik Tools bekerja di perangkat ini.', url: '/#info', tag: 'mt-test' }, { ttl: 300 });
+      await P.deliver(list, { title: 'Tes notifikasi', body: 'Notifikasi push Malik Tools bekerja di perangkat ini.', url: '/info', tag: 'mt-test' }, { ttl: 300 });
       return res.json({ ok: true, count: list.length });
     }
     return fail(400, 'Perintah tidak dikenal.');

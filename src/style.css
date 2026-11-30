@@ -3889,6 +3889,12 @@ body .fabs #fchat{animation:fabin .5s cubic-bezier(.2,.9,.3,1.3) both .3s}
 .cmp .sk.sk-txt{aspect-ratio:auto;display:grid;gap:10px;padding:16px;animation:none;background:var(--field)}
 .sk-txt b{display:block;height:12px;width:var(--w);border-radius:99px;background:linear-gradient(100deg,color-mix(in srgb,var(--ink) 9%,transparent) 30%,color-mix(in srgb,var(--tc) 22%,transparent) 50%,color-mix(in srgb,var(--ink) 9%,transparent) 70%) 0 0/200% 100%;animation:mtsk 1.2s linear infinite}
 @media (prefers-reduced-motion:reduce){.ldbar i{animation:none;width:100%;opacity:.4}.sk-aud b,.sk-txt b{animation:none}}
+/* placeholder loading gambar/video: ikon kecil di tengah (sebelumnya tanpa gaya sehingga jadi kotak hitam besar), kotak tidak keluar dari kartu */
+.cmp .sk.sk-img,.cmp .sk.sk-vid{display:grid;place-items:center;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:0;padding:0;margin:0;overflow:hidden;text-decoration:none}
+.cmp .sk.sk-img svg,.cmp .sk.sk-vid svg{display:block;width:44px;height:44px;fill:none;stroke:var(--tc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.cmp .sk.sk-vid svg{fill:var(--tc);stroke:none}
+.cmp>.sk:only-child{grid-column:1/-1}
+
 
 /* ===== v361: Riwayat hasil (halaman #riwayat) ===== */
 .rhg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}

@@ -1,4 +1,4 @@
-const V='mt-v226824305',CORE=['/','/offline.html','/style.css?v=187907477','/js/core.js?v=519','/js/ui.js?v=169142676','/icon-192.png?v=501','/yuu.jpg','/icon-192.png?v=501','/favicon.ico?v=501','/favicon-32.png?v=501','/hero.jpg','/bg.jpg'],LAZY=['/js/fx.js?v=17092261','/js/sholat.js?v=236858268','/js/hidup.js?v=142582779','/js/guide.js?v=151932843','/pemandu.png?v=501','/js/tools.js?v=519','/js/pages.js?v=519','/js/chat.js?v=519'];
+const V='mt-v164679573',CORE=['/','/offline.html','/style.css?v=15104643','/js/core.js?v=521','/js/ui.js?v=242452999','/icon-192.png?v=501','/yuu.jpg','/icon-192.png?v=501','/favicon.ico?v=501','/favicon-32.png?v=501','/hero.jpg','/bg.jpg'],LAZY=['/js/fx.js?v=17092261','/js/sholat.js?v=236858268','/js/hidup.js?v=142582779','/js/guide.js?v=223756363','/pemandu.png?v=501','/js/tools.js?v=521','/js/pages.js?v=521','/js/chat.js?v=521'];
 // Pasang: shell wajib lengkap, modul lazy (Tools, Halaman, Chat) dicoba terpisah supaya satu kegagalan tidak menggagalkan install. Hasilnya: situs bisa dibuka tanpa internet.
 const pre=c=>c.addAll(CORE).then(()=>Promise.all(LAZY.map(u=>c.add(u).catch(()=>{}))));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(pre).then(()=>self.skipWaiting()))});
@@ -23,7 +23,7 @@ self.addEventListener('fetch',e=>{
   }
   // Pindah halaman: beranda (termasuk ?url= dari Bagikan) memakai shell '/', halaman lain memakai /offline.html bila belum pernah dibuka.
   if(r.mode==='navigate'){
-    e.respondWith(netFirst(r,()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match(u.pathname==='/'?'/':'/offline.html'))));
+    e.respondWith(netFirst(r,()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match(u.pathname==='/'||(/^\/[a-z0-9-]+\/?$/i.test(u.pathname)&&!/^\/(tentang|privasi|syarat|bantuan|offline)\/?$/i.test(u.pathname))?'/':'/offline.html'))));
     return;
   }
   if(u.search.indexOf('v=')>-1&&/\.(css|js)$/i.test(u.pathname)){
@@ -43,7 +43,7 @@ self.addEventListener('message',e=>{
 // Web Push: notifikasi masuk saat situs ditutup. Bila jendela situs sedang terlihat, popup di dalam situs yang menangani (tanpa dobel).
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():''}}
-  const url=typeof d.url==='string'&&d.url.charAt(0)==='/'?d.url:'/#chat';
+  const url=typeof d.url==='string'&&d.url.charAt(0)==='/'?d.url:'/chat';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
     if(cs.some(c=>c.visibilityState==='visible'&&c.focused))return;
     return self.registration.showNotification(String(d.title||'Malik Tools').slice(0,80),{body:String(d.body||'').slice(0,120),icon:'/icon-192.png?v=501',badge:'/icon-192.png?v=501',tag:String(d.tag||'mt-chat'),renotify:true,data:{url}});
@@ -59,5 +59,5 @@ self.addEventListener('pushsubscriptionchange',e=>{
   })().catch(()=>{}));
 });
 
-self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'/#chat';
+self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'/chat';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus' in c){if(c.navigate)c.navigate(u).catch(()=>{});return c.focus()}}return self.clients.openWindow(u)}))});

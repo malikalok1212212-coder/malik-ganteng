@@ -1,7 +1,7 @@
 /* UI tambahan: tombol melayang, dropdown kustom, Coba lagi / banner gangguan / Bagikan. Dimuat setelah core.js. */
 (function(){const f=document.getElementById('fabs'),up=document.getElementById('fup'),ch=document.getElementById('fchat');if(!f)return;
- const sync=()=>{const g=document.querySelector('.gate'),gateOn=!!g&&g.getClientRects().length>0;f.hidden=location.hash==='#chat'||gateOn;{const h=location.hash.slice(1);ch.style.display=(h===''||h==='changelog'||h==='stats')?'':'none'}up.classList.toggle('on',scrollY>400)};
- ch.onclick=()=>{location.hash='#chat'};
+ const sync=()=>{const g=document.querySelector('.gate'),gateOn=!!g&&g.getClientRects().length>0;f.hidden=RH()==='chat'||gateOn;{const h=RH();ch.style.display=(h===''||h==='changelog'||h==='stats')?'':'none'}up.classList.toggle('on',scrollY>400)};
+ ch.onclick=()=>{RGO('chat')};
  up.onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
  let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,upward=y<lastY-6;if(Math.abs(y-lastY)>6)lastY=y;/* tombol naik hanya muncul saat menggulir ke atas, supaya tidak menutupi kartu */up.classList.toggle('on',y>400&&upward);const m=document.documentElement.scrollHeight-innerHeight;up.style.setProperty('--p',m>0?Math.min(100,Math.round(scrollY/m*100)):0)},{passive:true});
  addEventListener('hashchange',sync);try{new MutationObserver(sync).observe(document.body,{childList:true})}catch(e){setInterval(sync,1500)}setTimeout(sync,600);sync();
@@ -140,7 +140,7 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
   ['role','Koin','#ff9a4d','<path d="M4 19h16M4 8l4 4 4-7 4 7 4-4-2 11H6z"/>'],
   ['profil','Profil','#4fd69a','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']
  ];
- bar.innerHTML=IT.map(x=>'<a href="#'+x[0]+'" data-k="'+x[0]+'" style="--c:'+x[2]+'">'+S(x[3])+'<span>'+x[1]+'</span></a>').join('');
+ bar.innerHTML=IT.map(x=>'<a href="/'+x[0]+'" data-k="'+x[0]+'" style="--c:'+x[2]+'">'+S(x[3])+'<span>'+x[1]+'</span></a>').join('');
  const ind=document.createElement('i');ind.className='bni';ind.setAttribute('aria-hidden','true');bar.appendChild(ind);let rdy=false;
  // penanda merah meluncur mulus ke item aktif (pertama kali langsung di tempat, tanpa animasi dari kiri)
  const place=()=>{const a=bar.querySelector('a[aria-current=page]');if(!a||bar.hidden||!a.offsetWidth){ind.style.opacity='0';return}
@@ -150,14 +150,14 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
  let typing=false;
  const isTyping=a=>!!a&&((a.tagName==='INPUT'&&!/^(checkbox|radio|range|button|submit|reset|file|color|image)$/i.test(a.type))||a.tagName==='TEXTAREA'||a.isContentEditable);
  const sync=()=>{
-  const h=location.hash.slice(1),g=document.querySelector('.gate'),gate=!!g&&g.getClientRects().length>0,off=h==='chat'||h==='owner'||gate;
+  const h=RH(),g=document.querySelector('.gate'),gate=!!g&&g.getClientRects().length>0,off=h==='chat'||h==='owner'||gate;
   bar.hidden=off;bar.classList.toggle('kb',typing);document.body.classList.toggle('hasbn',!off&&!typing);
   links.forEach(a=>a.dataset.k===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   requestAnimationFrame(place);
  };
  addEventListener('resize',place);
  // ketuk item yang sedang aktif: gulir ke atas (Beranda bukan reload)
- bar.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=location.hash.slice(1);
+ bar.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=RH();
   if(a.dataset.k===h){e.preventDefault();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
  // titik merah Chat mengikuti titik di tombol menu (diatur core.js)
  const dot=()=>chatA.classList.toggle('nw',!!mn&&mn.classList.contains('nw'));
