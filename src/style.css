@@ -5977,3 +5977,10 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 :root:root:root:root .bnav a{border-radius:20px!important}
 :root:root:root:root .bnav .bni{top:0!important}
 :root:root:root:root body.hasbn .fabs{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+
+/* Lencana koin: satu-satunya label harga di daftar dan header tool */
+.trk:not(#_):not(#__),.bar .trk:not(#_):not(#__){display:inline-flex!important;align-items:center;flex:none;gap:6px;padding:5px 12px 5px 9px!important;border-radius:999px!important;border:1px solid rgba(245,179,1,.55)!important;background:linear-gradient(180deg,rgba(245,179,1,.22),rgba(245,179,1,.10))!important;color:var(--ink,#f5f5f6)!important;font:700 12.5px/1 "Plus Jakarta Sans",Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 4px 12px -6px rgba(245,179,1,.55)!important}
+.trk:not(#_):not(#__) svg{display:block;flex:none;width:15px;height:15px;color:#f5b301;stroke:#f5b301!important}
+[data-theme=light] .trk:not(#_):not(#__){color:#3d2c00!important;border-color:rgba(190,130,0,.55)!important;background:linear-gradient(180deg,rgba(245,179,1,.30),rgba(245,179,1,.14))!important}
+[data-theme=light] .trk:not(#_):not(#__) svg{color:#b97d00;stroke:#b97d00!important}
+.tr .trh .trk:not(#_):not(#__){margin-top:2px}

@@ -445,6 +445,8 @@ themeIcon();
 const CONTACT_WA='6285772295147';
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const nf=n=>Number(n).toLocaleString('id-ID');
+// Label koin: hanya tool berkoin yang diberi lencana; tool gratis tidak diberi label apa pun.
+const koinBadge=nt=>/koin/i.test(nt||'')?`<span class="trk"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>${esc(String(nt).toLowerCase())}</span>`:'';
 function rec(tool,ok){const k=tool==='am-send'||tool==='am-verif'?'am-premium':tool==='am-send2'||tool==='am-verif2'?'am-premium2':tool,s=ls.get('mt_stats')||{},r=s[k]||{ok:0,err:0};ok?r.ok++:r.err++;s[k]=r;ls.set('mt_stats',s)}
 async function api(...a){const j=await api0(...a);rec(a[0],!!(j&&j.ok));return j}
 const shell=(bar,body)=>`<section class="panel"><div class="bar"><span>${bar}</span></div><div class="in">${body}</div></section>`;
@@ -572,7 +574,7 @@ async function render(){const rt=++RT;
   hq='';main.innerHTML=`${AUTH.user?'':guestHeroHtml()}${welcomeHtml()}${annHtml()}<div id="hot"></div><div class="nxl" id="bn" role="list" aria-label="Kategori tool"></div><div class="live" id="live" hidden></div><p class="foot">Dibuat oleh Malik</p><nav class="foot2" aria-label="Informasi"><a href="/tentang">Tentang</a><a href="/privasi">Privasi</a><a href="/syarat">Syarat</a><a href="/bantuan">Bantuan</a></nav>`;liveDraw();
   const draw=()=>{const fv=ls.get('mt_fav')||[],chev=svg('<path d="M6 9l6 6 6-6"/>'),go=svg('<path d="M9 6l6 6-6 6"/>');
    const star=svg('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>');
-   const row=x=>{const m=META[x.id],f=fv.includes(x.id),nt=(m.note||'GRATIS'),kr=/koin/i.test(nt);return `<a class="tr" role="listitem" href="/${x.id}" style="--tc:${m.c}"><span class="tri" aria-hidden="true">${svg(IC[x.id]||IC.go)}</span><span class="trb"><span class="trh"><b>${esc(x.name)}${isNew(x.id)?'<span class="nwb">BARU</span>':''}</b><span class="trn${kr?' k':''}">${esc(nt.toLowerCase())}</span></span><span class="trd">${esc(m.lead)}</span></span><span class="trf${f?' on':''}" data-fav="${x.id}" role="button" aria-label="Favorit ${esc(x.name)}" aria-pressed="${f}">${star}</span><span class="trg" aria-hidden="true">${go}</span></a>`};
+   const row=x=>{const m=META[x.id],f=fv.includes(x.id),nt=(m.note||'GRATIS'),kr=/koin/i.test(nt);return `<a class="tr" role="listitem" href="/${x.id}" style="--tc:${m.c}"><span class="tri" aria-hidden="true">${svg(IC[x.id]||IC.go)}</span><span class="trb"><span class="trh"><b>${esc(x.name)}${isNew(x.id)?'<span class="nwb">BARU</span>':''}</b>${kr?koinBadge(nt):nt==='NONAKTIF'?'<span class="trn">nonaktif</span>':''}</span><span class="trd">${esc(m.lead)}</span></span><span class="trf${f?' on':''}" data-fav="${x.id}" role="button" aria-label="Favorit ${esc(x.name)}" aria-pressed="${f}">${star}</span><span class="trg" aria-hidden="true">${go}</span></a>`};
    const srt=l=>l.slice().sort((p,q)=>fv.includes(q.id)-fv.includes(p.id)),G=CATS.map(c=>[c.k,c.n.toUpperCase(),c.c,c.i,srt(tools.filter(x=>catOf(x)===c.k))]);
    $(main,'#bn').className='nxl'+(nxFirst?' in':'');
    {const qq=hq.trim().toLowerCase();{const hh=$(main,'#hot');if(hh)hh.innerHTML=qq?'':hotHtml()}if(qq){const ms=tools.filter(x=>(x.name+' '+META[x.id].lead+' '+META[x.id].tab).toLowerCase().includes(qq));$(main,'#bn').className='nxl in';$(main,'#bn').innerHTML=ms.length?`<section class="nxg open" role="listitem" style="--tc:#9aa;--i:0"><div class="nxb"><div class="nxin">${ms.map(row).join('')}</div></div></section>`:`<div class="es" role="status">${svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8.5 11h5"/>')}<b>Tool tidak ditemukan</b><span>Coba kata lain, misalnya "QR", "gambar", atau "suara".</span></div>`;return}}
@@ -590,7 +592,7 @@ async function render(){const rt=++RT;
  const m=META[t.id];dock.hidden=true;$(document,'#logo').innerHTML=svg(IC.back);
  dock.querySelectorAll('a').forEach(a=>a.dataset.id===t.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  main.dataset.tool=t.id;main.style.setProperty('--tc',ACC||m.c);bump(t.id);
- main.innerHTML=`<section class="panel"><div class="bar"><span>${esc(m.tab.toUpperCase())}</span>${m.note?`<span class="pill">${esc(m.note)}</span>`:''}</div><div class="in"><div class="thero"><span class="tile">${svg(IC[t.id])}</span><div><h2>${esc(t.name)}</h2><p class="sub">${esc(t.desc)}</p></div></div><div id="c">${isOff(t.id)?offH:t.html()}</div></div></section>`;
+ main.innerHTML=`<section class="panel"><div class="bar"><span>${esc(m.tab.toUpperCase())}</span>${/koin/i.test(m.note||'')?koinBadge(m.note):m.note==='NONAKTIF'?`<span class="pill">${esc(m.note)}</span>`:''}</div><div class="in"><div class="thero"><span class="tile">${svg(IC[t.id])}</span><div><h2>${esc(t.name)}</h2><p class="sub">${esc(t.desc)}</p></div></div><div id="c">${isOff(t.id)?offH:t.html()}</div></div></section>`;
  if(!isOff(t.id)){t.init($(main,'#c'));stepify($(main,'#c'));try{xtras(t)}catch(e){}}document.title=t.name+' – Malik Tools';scrollTo(0,0)}
 
 // ---- Tautan antar tool + riwayat input (disimpan di perangkat, bukan di server) ----
@@ -659,7 +661,7 @@ function hotHtml(){const by=id=>tools.find(x=>x.id===id),card=(x,i,a,bd)=>{const
  if(pp.length)out.push(`<section><div class="hh">Paling sering kamu pakai</div><div class="hr">${pp.map((x,i,a)=>card(x,i,a,true)).join('')}</div></section>`);return out.join('')}
 
 /* ===== Riwayat hasil (foto dan video), disimpan di perangkat lewat IndexedDB ===== */
-const RH=(()=>{const N=60,MAXB=8*1048576;let dbp=null,q=0;
+const RIW=(()=>{const N=60,MAXB=8*1048576;let dbp=null,q=0;
  const open=()=>dbp||(dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('mt_riwayat',1);r.onupgradeneeded=()=>r.result.createObjectStore('r',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
  const tx=async(m,f)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction('r',m),r=f(t.objectStore('r'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})};
  const list=()=>tx('readonly',s=>s.getAll()).then(a=>(a||[]).sort((x,y)=>y.ts-x.ts)).catch(()=>[]);
