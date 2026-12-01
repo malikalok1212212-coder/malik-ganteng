@@ -92,8 +92,9 @@ function retry(m){
 function warn(){
   var mn=document.getElementById('main'),id=mn&&mn.dataset.tool,pn=mn&&mn.querySelector('.panel .in'),w=mn&&mn.querySelector('.svcw');
   var down=typeof SVC!=='undefined'&&SVC.down&&id&&SVC.down.indexOf(id)>-1;
-  if(down&&pn&&!w){var d=document.createElement('div');d.className='svcw';d.setAttribute('role','status');d.textContent='Provider tool ini sedang gangguan. Hasil bisa gagal, coba lagi beberapa saat lagi.';pn.prepend(d)}
-  else if(!down&&w)w.remove();
+  var wk=!down&&typeof SVC!=='undefined'&&SVC.health&&id&&SVC.health[id]==='warn';
+  if((down||wk)&&pn&&!w){var d=document.createElement('div');d.className='svcw';d.setAttribute('role','status');d.textContent=down?'Provider tool ini sedang gangguan. Hasil bisa gagal, coba lagi beberapa saat lagi.':'Tool ini sedang kurang stabil. Kalau gagal, coba lagi sebentar lagi. Koinmu tidak terpotong bila gagal.';pn.prepend(d)}
+  else if(!(down||wk)&&w)w.remove();
 }
 function share(){
   document.querySelectorAll('.out .row').forEach(function(row){

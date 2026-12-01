@@ -1435,7 +1435,9 @@ module.exports = async (req, res) => {
     // Total waktu dijaga di bawah batas fungsi Vercel (45 detik).
     const T0 = Date.now(), BUDGET = 57000;
     let chain = [tool];
-    const fb = tool.fallback && cfg.key && Object.prototype.hasOwnProperty.call(cfg.tools, tool.fallback) ? cfg.tools[tool.fallback] : null;
+    // Jalur cadangan hanya dipakai bila kunci providernya ada (cfg.key tidak pernah ada, jadi dulu jalur ini tidak pernah aktif).
+    const fb0 = tool.fallback && Object.prototype.hasOwnProperty.call(cfg.tools, tool.fallback) ? cfg.tools[tool.fallback] : null;
+    const fb = fb0 && (fb0.nx ? (fb0.noKey || !!nxKey()) : fb0.gc ? !!cfg.gcKey : true) ? fb0 : null;
     if (fb) chain.push(fb);
     if (altCfg) { // GenCipta <-> NexaDev: hanya jalur yang kuncinya ada; yang terakhir berhasil dipakai lebih dulu
       chain = [tool, altCfg].filter((t) => (t.nx ? !!nxKey() : !!cfg.gcKey));

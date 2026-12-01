@@ -6076,5 +6076,28 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .updb span{flex:1;min-width:0}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .updb .u1{padding:7px 12px;border-radius:10px;border:0;background:var(--acc);color:#141413;font:700 13px system-ui,sans-serif;cursor:pointer}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .updb .u2{width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .hbd{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:700;line-height:1.5;vertical-align:middle;letter-spacing:.2px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .hbd.d{background:rgba(229,72,77,.16);color:#e5484d}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .hbd.w{background:rgba(224,168,46,.18);color:#c98a0a}
+
+/* v540: rapikan UI.
+   - baris tool: judul + badge BARU satu alur, chip koin rata kiri di bawah judul (sebelumnya .trh menyusut dan chip tampak melayang di tengah)
+   - kartu kategori: jarak antar kartu satu nilai (gap 12px), tanpa margin ganda dan tanpa sisa padding saat tertutup
+   - pill status header: tetap bulatan 40px di semua lebar layar (di desktop teksnya meluber keluar bulatan)
+   - chip filter: tepi kiri dan kanan sejajar dengan kartu di desktop
+   - judul tidak menyisakan satu kata sendirian di baris terakhir */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trh{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px;width:100%}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trh b{display:contents}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trh .nwb{margin:0;white-space:nowrap}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trh .trk{margin:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxl>.nxg{margin:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxg:not(.open) .nxin{padding:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .top .pill,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .top .pill.dev{font-size:0!important;width:40px;height:40px}
+@media (min-width:720px){html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tfl{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root h1,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root h2,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root h3{text-wrap:balance}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root p{text-wrap:pretty}
+/* v540: maskot pemandu lebih kecil dan menempel ke tepi supaya tidak menutupi kolom cari dan ikon tool */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #mg{left:8px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #mg .mgf{width:46px;height:46px}
 
 /* ===== REDESIGN-END ===== */

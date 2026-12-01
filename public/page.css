@@ -105,3 +105,9 @@ body::before,body::after{display:none!important}
 .tag,.upd{background:color-mix(in srgb,var(--acc) 16%,transparent)!important;color:var(--acc)!important}
 a{text-decoration-color:var(--acc)}
 h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif!important;letter-spacing:-.02em}
+
+/* v540: rapikan halaman info dan halaman tool SEO: tombol tautan kaki dan daftar tool setinggi 40px (sebelumnya 31px), judul seimbang */
+.fl{gap:8px}
+.fl a,.tl a{display:inline-flex;align-items:center;min-height:40px}
+h1,h2{text-wrap:balance}
+.lead,.cd p{text-wrap:pretty}

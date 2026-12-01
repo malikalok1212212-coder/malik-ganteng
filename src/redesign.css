@@ -790,3 +790,26 @@
 § .updb span{flex:1;min-width:0}
 § .updb .u1{padding:7px 12px;border-radius:10px;border:0;background:var(--acc);color:#141413;font:700 13px system-ui,sans-serif;cursor:pointer}
 § .updb .u2{width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+§ .hbd{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:700;line-height:1.5;vertical-align:middle;letter-spacing:.2px}
+§ .hbd.d{background:rgba(229,72,77,.16);color:#e5484d}
+§ .hbd.w{background:rgba(224,168,46,.18);color:#c98a0a}
+
+/* v540: rapikan UI.
+   - baris tool: judul + badge BARU satu alur, chip koin rata kiri di bawah judul (sebelumnya .trh menyusut dan chip tampak melayang di tengah)
+   - kartu kategori: jarak antar kartu satu nilai (gap 12px), tanpa margin ganda dan tanpa sisa padding saat tertutup
+   - pill status header: tetap bulatan 40px di semua lebar layar (di desktop teksnya meluber keluar bulatan)
+   - chip filter: tepi kiri dan kanan sejajar dengan kartu di desktop
+   - judul tidak menyisakan satu kata sendirian di baris terakhir */
+§ .nxin .tr .trh{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px;width:100%}
+§ .nxin .tr .trh b{display:contents}
+§ .nxin .tr .trh .nwb{margin:0;white-space:nowrap}
+§ .nxin .tr .trh .trk{margin:0!important}
+§ .nxl>.nxg{margin:0!important}
+§ .nxg:not(.open) .nxin{padding:0!important}
+§ .top .pill,§ .top .pill.dev{font-size:0!important;width:40px;height:40px}
+@media (min-width:720px){§ .tfl{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}}
+§ h1,§ h2,§ h3{text-wrap:balance}
+§ p{text-wrap:pretty}
+/* v540: maskot pemandu lebih kecil dan menempel ke tepi supaya tidak menutupi kolom cari dan ikon tool */
+§ #mg{left:8px}
+§ #mg .mgf{width:46px;height:46px}

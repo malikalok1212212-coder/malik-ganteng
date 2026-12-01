@@ -1711,6 +1711,224 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
    o.textContent=res};
   r.addEventListener('input',calc);calc();
   $(r,'#cp').onclick=e=>{if(res)copy(res,e.target);else mkBad(m,'Isi angka dulu.')}}},
+{id:'jadwal-imsakiyah',name:'Jadwal Imsakiyah',desc:'Jadwal imsak, subuh, dzuhur, ashar, maghrib, dan isya selama 30 hari untuk kotamu, lengkap dengan zona WIB, WITA, atau WIT. Bisa disalin untuk dibagikan. Dihitung di browser, tanpa internet.',
+ html:()=>`<label for="imk">Kota</label><select id="imk"></select>
+<label for="imz">Zona waktu</label><select id="imz"><option value="7">WIB</option><option value="8">WITA</option><option value="9">WIT</option></select>
+<label for="imt">Tanggal hari pertama</label><input id="imt" type="date">
+<p class="hint">Bawaan: 1 Ramadan menurut kalender Umm al-Qura. Ubah tanggalnya bila pemerintah menetapkan hari yang berbeda.</p>
+<div class="out"><div style="overflow-x:auto"><table id="imo" style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"></table></div><div class="row"><button class="primary" id="imc" type="button">Salin jadwal</button></div></div>
+<p class="msg" id="m" role="status"></p>`,
+ init:r=>{let TZ=7;
+  var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+    function sin(d) { return Math.sin(d * D2R); }
+    function cos(d) { return Math.cos(d * D2R); }
+    function tan(d) { return Math.tan(d * D2R); }
+    function asin(x) { return Math.asin(x) * R2D; }
+    function acos(x) { return Math.acos(x) * R2D; }
+    function fix(a, b) { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; }
+    function jd(y, m, d) {
+      if (m <= 2) { y -= 1; m += 12; }
+      var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+    }
+    function sunPos(j) {
+      var D = j - 2451545.0, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360),
+        L = fix(q + 1.915 * sin(g) + 0.020 * sin(2 * g), 360), e = 23.439 - 0.00000036 * D,
+        RA = fix(Math.atan2(cos(e) * sin(L), cos(L)) * R2D / 15, 24);
+      return { d: asin(sin(e) * sin(L)), eq: q / 15 - RA };
+    }
+    /* Menit sejak 00:00 WIB untuk [Subuh, Terbit, Dzuhur, Ashar, Maghrib, Isya] */
+    function calc(y, m, d, lat, lng) {
+      var J = jd(y, m, d) - lng / (15 * 24);
+      function mid(t) { return fix(12 - sunPos(J + t).eq, 24); }
+      function ang(a, t, ccw) {
+        var dec = sunPos(J + t).d, v = (-sin(a) - sin(dec) * sin(lat)) / (cos(dec) * cos(lat));
+        if (v > 1) v = 1; if (v < -1) v = -1;
+        var h = acos(v) / 15;
+        return mid(t) + (ccw ? -h : h);
+      }
+      function asr(t) {
+        var dec = sunPos(J + t).d, a = -Math.atan(1 / (1 + tan(Math.abs(lat - dec)))) * R2D;
+        return ang(a, t, false);
+      }
+      var t = { f: 5, r: 6, z: 12, a: 13, m: 18, i: 18 }, k;
+      for (k = 0; k < 2; k++) {
+        t = { f: ang(20, t.f / 24, true), r: ang(0.833, t.r / 24, true), z: mid(t.z / 24), a: asr(t.a / 24), m: ang(0.833, t.m / 24, false), i: ang(18, t.i / 24, false) };
+      }
+      var off = TZ - lng / 15, ih = 2;
+      return [t.f + off, t.r + off, t.z + off, t.a + off, t.m + off, t.i + off].map(function (h, i) {
+        return Math.round(h * 60 + (i === 1 ? -ih : ih));
+      });
+    }
+  function hfmt(){return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'})}
+  function toH(F,y,m,d){var o={};F.formatToParts(new Date(Date.UTC(y,m-1,d,12))).forEach(function(p){o[p.type]=p.value});return{y:parseInt(o.relatedYear||o.year,10),m:parseInt(o.month,10),d:parseInt(o.day,10)}}
+  function fromH(F,hy,hm,hd){var est=Math.floor(hy*0.970229+621.5744),t0=Date.UTC(est-1,0,1);for(var i=0;i<800;i++){var dt=new Date(t0+i*864e5),g={y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()},h=toH(F,g.y,g.m,g.d);if(h.y===hy&&h.m===hm&&h.d===hd)return g}return null}
+  const C=[['Jakarta',-6.2088,106.8456,7],['Bogor',-6.5971,106.806,7],['Bandung',-6.9175,107.6191,7],['Semarang',-6.9667,110.4167,7],['Yogyakarta',-7.7956,110.3695,7],['Surabaya',-7.2575,112.7521,7],['Malang',-7.9666,112.6326,7],['Medan',3.5952,98.6722,7],['Palembang',-2.9761,104.7754,7],['Padang',-0.9471,100.4172,7],['Pekanbaru',0.5071,101.4478,7],['Pontianak',-0.0263,109.3425,7],['Bandar Lampung',-5.4292,105.261,7],['Banda Aceh',5.5483,95.3238,7],['Denpasar',-8.6705,115.2126,8],['Balikpapan',-1.2379,116.8529,8],['Makassar',-5.1477,119.4327,8],['Manado',1.4748,124.8421,8],['Jayapura',-2.5337,140.7181,9]];
+  const sel=$(r,'#imk'),zn=$(r,'#imz'),dt=$(r,'#imt'),tb=$(r,'#imo'),m=$(r,'#m'),ZN={7:'WIB',8:'WITA',9:'WIT'},DN=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const p2=n=>(n<10?'0':'')+n,hm=x=>{x=((x%1440)+1440)%1440;return p2(Math.floor(x/60))+':'+p2(x%60)};
+  sel.innerHTML=C.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');
+  const n0=new Date(Date.now()+7*36e5),t0=Date.UTC(n0.getUTCFullYear(),n0.getUTCMonth(),n0.getUTCDate()),F=hfmt();let st=null;
+  for(let i=0;i<420&&st==null;i++){const d=new Date(t0+i*864e5),h=toH(F,d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());if(h.m===9&&h.d===1)st=t0+i*864e5}
+  dt.value=new Date(st==null?t0:st).toISOString().slice(0,10);
+  let txt='';
+  const draw=()=>{const c=C[sel.value],v=dt.value.split('-').map(Number);
+   if(v.length!==3||v.some(isNaN)){tb.innerHTML='';txt='';return mkBad(m,'Isi tanggal hari pertama.')}
+   m.className='msg';m.textContent='';TZ=parseInt(zn.value,10);
+   const hd='<tr>'+['Ke','Tanggal','Imsak','Subuh','Dzuhur','Ashar','Maghrib','Isya'].map(x=>'<th style="padding:6px 4px;border-bottom:1px solid currentColor;opacity:.8">'+x+'</th>').join('')+'</tr>';
+   const lines=['Jadwal Imsakiyah '+c[0]+' ('+ZN[TZ]+')','Ke\tTanggal\tImsak\tSubuh\tDzuhur\tAshar\tMaghrib\tIsya'];let body='';
+   for(let i=0;i<30;i++){const d=new Date(Date.UTC(v[0],v[1]-1,v[2])+i*864e5),t=calc(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),c[1],c[2]),
+     cols=[hm(t[0]-10),hm(t[0]),hm(t[2]),hm(t[3]),hm(t[4]),hm(t[5])],tg=DN[d.getUTCDay()]+' '+d.getUTCDate()+' '+MN[d.getUTCMonth()];
+    body+='<tr><td style="padding:5px 4px">'+(i+1)+'</td><td style="padding:5px 4px;white-space:nowrap">'+tg+'</td>'+cols.map(x=>'<td style="padding:5px 4px">'+x+'</td>').join('')+'</tr>';
+    lines.push((i+1)+'\t'+tg+'\t'+cols.join('\t'))}
+   tb.innerHTML=hd+body;txt=lines.join('\n')};
+  sel.onchange=()=>{zn.value=String(C[sel.value][3]);draw()};zn.onchange=dt.onchange=draw;
+  $(r,'#imc').onclick=e=>{if(txt)copy(txt,e.target);else mkBad(m,'Isi tanggal dulu.')};
+  draw()}},
+{id:'konversi-hijriah',name:'Konversi Tanggal Hijriah',desc:'Ubah tanggal Masehi ke Hijriah dan sebaliknya, misalnya untuk mengecek 1 Ramadan, Idulfitri, atau Idul Adha. Memakai kalender Umm al-Qura, bisa berbeda sehari dengan keputusan pemerintah. Dihitung di browser.',
+ html:()=>`<h3 style="margin:0 0 6px">Masehi ke Hijriah</h3>
+<label for="hg">Tanggal Masehi</label><input id="hg" type="date">
+<div class="out"><code id="ho1">-</code></div>
+<h3 style="margin:18px 0 6px">Hijriah ke Masehi</h3>
+<label for="hd">Tanggal</label><input id="hd" type="number" inputmode="numeric" min="1" max="30" value="1">
+<label for="hb">Bulan</label><select id="hb"></select>
+<label for="hy">Tahun Hijriah</label><input id="hy" type="number" inputmode="numeric" min="1300" max="1600">
+<div class="out"><code id="ho2">-</code></div><p class="msg" id="m" role="status"></p>`,
+ init:r=>{
+  function hfmt(){return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'})}
+  function toH(F,y,m,d){var o={};F.formatToParts(new Date(Date.UTC(y,m-1,d,12))).forEach(function(p){o[p.type]=p.value});return{y:parseInt(o.relatedYear||o.year,10),m:parseInt(o.month,10),d:parseInt(o.day,10)}}
+  function fromH(F,hy,hm,hd){var est=Math.floor(hy*0.970229+621.5744),t0=Date.UTC(est-1,0,1);for(var i=0;i<800;i++){var dt=new Date(t0+i*864e5),g={y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()},h=toH(F,g.y,g.m,g.d);if(h.y===hy&&h.m===hm&&h.d===hd)return g}return null}
+  const HM=['Muharram','Safar','Rabiulawal','Rabiulakhir','Jumadilawal','Jumadilakhir','Rajab','Syakban','Ramadan','Syawal','Zulkaidah','Zulhijah'],MN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],DN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const F=hfmt(),g=$(r,'#hg'),o1=$(r,'#ho1'),o2=$(r,'#ho2'),hd=$(r,'#hd'),hb=$(r,'#hb'),hy=$(r,'#hy'),m=$(r,'#m');
+  hb.innerHTML=HM.map((x,i)=>'<option value="'+(i+1)+'">'+x+'</option>').join('');
+  const n=new Date(Date.now()+7*36e5),ty=n.getUTCFullYear(),tm=n.getUTCMonth()+1,td=n.getUTCDate(),th=toH(F,ty,tm,td);
+  g.value=ty+'-'+String(tm).padStart(2,'0')+'-'+String(td).padStart(2,'0');hd.value=th.d;hb.value=th.m;hy.value=th.y;
+  const a=()=>{const v=g.value.split('-').map(Number);if(v.length!==3||v.some(isNaN)){o1.textContent='-';return}
+   const h=toH(F,v[0],v[1],v[2]),w=new Date(Date.UTC(v[0],v[1]-1,v[2])).getUTCDay();o1.textContent=DN[w]+', '+h.d+' '+HM[h.m-1]+' '+h.y+' H'};
+  const b=()=>{const d=parseInt(hd.value,10),mo=parseInt(hb.value,10),y=parseInt(hy.value,10);m.className='msg';m.textContent='';
+   if(!(d>=1&&d<=30)||!(y>=1300&&y<=1600)){o2.textContent='-';return}
+   const x=fromH(F,y,mo,d);if(!x){o2.textContent='-';return mkBad(m,'Tanggal Hijriah tidak ada. Bulan Hijriah hanya 29 atau 30 hari.')}
+   o2.textContent=DN[new Date(Date.UTC(x.y,x.m-1,x.d)).getUTCDay()]+', '+x.d+' '+MN[x.m-1]+' '+x.y};
+  g.oninput=a;hd.oninput=hb.onchange=hy.oninput=b;a();b()}},
+{id:'teks-ke-pdf',name:'Teks ke PDF',desc:'Ubah teks biasa jadi file PDF rapi dengan pilihan ukuran huruf, langsung dari browser. Cocok untuk surat, catatan, atau naskah singkat. Diproses di perangkatmu, tidak diunggah ke server.',
+ html:()=>`<label for="tpt">Teks</label><textarea id="tpt" rows="10" placeholder="Tulis atau tempel teks di sini"></textarea>
+<label for="tps">Ukuran huruf</label><select id="tps"><option value="11">Kecil (11)</option><option value="12" selected>Sedang (12)</option><option value="14">Besar (14)</option><option value="16">Sangat besar (16)</option></select>
+<p class="hint">Huruf Latin dan aksen umum didukung. Huruf Arab, emoji, dan aksara lain diganti tanda tanya.</p>
+<div class="row"><button class="primary" id="go" type="button">Buat PDF</button></div><p class="msg" id="m" role="status"></p><div id="res"></div>`,
+ init:r=>{const m=$(r,'#m'),res=$(r,'#res');let prev='';
+  var HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  function chW(c){var k=c.charCodeAt(0);return k>=32&&k<=126?HW[k-32]:556}
+  function wrapText(txt,size,maxW){var out=[];String(txt).replace(/\r/g,'').split('\n').forEach(function(par){if(!par.trim()){out.push('');return}var line='',w=0;par.split(/(\s+)/).forEach(function(tok){if(!tok)return;var tw=0,i;for(i=0;i<tok.length;i++)tw+=chW(tok[i])*size/1000;if(w+tw>maxW&&line.trim()){out.push(line.replace(/\s+$/,''));line='';w=0;if(/^\s+$/.test(tok))return}
+   if(tw>maxW){for(i=0;i<tok.length;i++){var cw=chW(tok[i])*size/1000;if(w+cw>maxW){out.push(line);line='';w=0}line+=tok[i];w+=cw}return}
+   line+=tok;w+=tw});out.push(line.replace(/\s+$/,''))});return out}
+  function latin1(s){var u=new Uint8Array(s.length),i,k;for(i=0;i<s.length;i++){k=s.charCodeAt(i);u[i]=k===9?32:(k>=32&&k<256&&!(k>126&&k<160))?k:63}return u}
+  function esc1(u){var o=[],i;for(i=0;i<u.length;i++){var c=u[i];if(c===40||c===41||c===92)o.push(92);o.push(c)}return o}
+  function textPdf(txt,size){var A=[595.28,841.89],mg=56,lead=Math.round(size*1.4*100)/100,per=Math.max(1,Math.floor((A[1]-2*mg)/lead)),lines=wrapText(txt,size,A[0]-2*mg),pages=[],i;
+   for(i=0;i<lines.length;i+=per)pages.push(lines.slice(i,i+per));if(!pages.length)pages.push(['']);
+   var parts=[],offs=[],len=0,enc=new TextEncoder();
+   var put=function(d){var u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
+   var obj=function(n,fn){offs[n]=len;put(n+' 0 obj\n');fn();put('\nendobj\n')};
+   var n=pages.length;
+   put('%PDF-1.4\n');
+   obj(1,function(){put('<< /Type /Catalog /Pages 2 0 R >>')});
+   obj(2,function(){put('<< /Type /Pages /Count '+n+' /Kids ['+pages.map(function(_,k){return(4+2*k)+' 0 R'}).join(' ')+'] >>')});
+   obj(3,function(){put('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>')});
+   pages.forEach(function(ls,k){
+    var body=[],h=enc.encode('BT /F1 '+size+' Tf '+lead+' TL '+mg+' '+(A[1]-mg-size).toFixed(2)+' Td\n');body.push.apply(body,h);
+    ls.forEach(function(l){body.push(40);body.push.apply(body,esc1(latin1(l)));body.push.apply(body,enc.encode(') Tj T*\n'))});
+    body.push.apply(body,enc.encode('ET'));
+    obj(4+2*k,function(){put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+A[0]+' '+A[1]+'] /Resources << /Font << /F1 3 0 R >> >> /Contents '+(5+2*k)+' 0 R >>')});
+    obj(5+2*k,function(){put('<< /Length '+body.length+' >>\nstream\n');put(new Uint8Array(body));put('\nendstream')})});
+   var xr=len,tot=4+2*n,x='xref\n0 '+tot+'\n0000000000 65535 f \n',j;
+   for(j=1;j<tot;j++)x+=String(offs[j]).padStart(10,'0')+' 00000 n \n';
+   put(x+'trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+   return {parts:parts,pages:n}}
+  $(r,'#go').onclick=()=>{const v=$(r,'#tpt').value;if(!v.trim())return mkBad(m,'Tulis teksnya dulu.');
+   if(v.length>200000)return mkBad(m,'Teks terlalu panjang (maksimal 200.000 karakter).');
+   try{const o=textPdf(v,parseInt($(r,'#tps').value,10)),blob=new Blob(o.parts,{type:'application/pdf'});
+    if(prev)URL.revokeObjectURL(prev);prev=URL.createObjectURL(blob);
+    res.innerHTML=`<div class="out"><div class="row"><a class="btn primary dlb" href="${prev}" download="teks.pdf">${DLI}Unduh PDF</a></div></div>`;
+    m.className='msg';m.textContent='Selesai. '+o.pages+' halaman.'}catch(e){mkBad(m,'PDF gagal dibuat. Coba teks yang lebih pendek.')}}}},
+{id:'tasbih-digital',name:'Tasbih Digital',desc:'Penghitung zikir di layar HP: pilih bacaan dan target hitungan, ketuk untuk menghitung, getar saat target tercapai. Hitunganmu tersimpan di perangkat. Dipakai tanpa internet.',
+ html:()=>`<label for="tbz">Bacaan</label><select id="tbz"><option>Subhanallah</option><option>Alhamdulillah</option><option>Allahu Akbar</option><option>Istighfar</option><option>La ilaha illallah</option><option>Shalawat</option><option>Bebas</option></select>
+<label for="tbt">Target per putaran</label><input id="tbt" type="number" inputmode="numeric" min="1" max="10000" value="33">
+<div class="out" style="text-align:center"><code id="tbc" style="font-size:64px;line-height:1.1;display:block">0</code><p class="hint" id="tbp">Putaran selesai: 0</p>
+<button class="primary" id="tbb" type="button" style="width:100%;padding:34px 0;font-size:22px;border-radius:22px">Ketuk untuk menghitung</button>
+<div class="row"><button type="button" id="tbr">Ulangi dari 0</button></div></div>`,
+ init:r=>{const KEY='mt_tasbih',s={c:0,p:0,t:33,z:'Subhanallah'};
+  try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x){s.c=Math.max(0,x.c|0);s.p=Math.max(0,x.p|0);s.t=Math.min(10000,Math.max(1,x.t|0||33));s.z=String(x.z||s.z).slice(0,30)}}catch(e){}
+  const c=$(r,'#tbc'),p=$(r,'#tbp'),t=$(r,'#tbt'),z=$(r,'#tbz');
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}},paint=()=>{c.textContent=s.c;p.textContent='Putaran selesai: '+s.p+(s.t?' · target '+s.t:'')};
+  t.value=s.t;if([...z.options].some(o=>o.value===s.z))z.value=s.z;paint();
+  $(r,'#tbb').onclick=()=>{s.c++;if(s.c>=s.t){s.c=0;s.p++;try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}else{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}paint();save()};
+  t.onchange=()=>{const v=parseInt(t.value,10);s.t=v>=1&&v<=10000?v:33;t.value=s.t;paint();save()};
+  z.onchange=()=>{s.z=z.value;save()};
+  $(r,'#tbr').onclick=()=>{s.c=0;s.p=0;paint();save()}}},
+{id:'gambar-ke-pdf',name:'Gambar ke PDF',desc:'Gabungkan satu atau beberapa foto (JPG, PNG, WebP) menjadi satu file PDF. Pilih halaman A4 atau sesuai ukuran foto. Diproses di perangkatmu, tidak diunggah ke server.',
+ html:()=>`<label class="drop" id="gpd" for="gpf">${svg(IC.up)}<span><b>Pilih foto dari perangkat</b><span id="gpi">Bisa lebih dari satu, maksimal 30. JPG, PNG, atau WebP.</span></span></label><input id="gpf" type="file" accept="image/*" multiple>
+<label for="gpz">Ukuran halaman</label><select id="gpz"><option value="a4">A4 (foto ditaruh di tengah)</option><option value="fit">Sesuai ukuran foto</option></select>
+<div class="row"><button class="primary" id="go">Buat PDF</button></div><p class="msg" id="m" role="status"></p><div id="res"></div>`,
+ init:r=>{const f=$(r,'#gpf'),dz=$(r,'#gpd'),fi=$(r,'#gpi'),h0=fi.textContent,m=$(r,'#m'),res=$(r,'#res');let prev='';
+  function buildPdf(pages,fit){const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+   const put=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
+   const obj=(n,fn)=>{offs[n]=len;put(n+' 0 obj\n');fn();put('\nendobj\n')};
+   const n=pages.length,A4=[595.28,841.89];
+   put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+   obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+   obj(2,()=>put('<< /Type /Pages /Count '+n+' /Kids ['+pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>'));
+   pages.forEach((p,i)=>{let pw,ph,dw,dh,ox,oy;
+    if(fit){pw=p.w*.75;ph=p.h*.75;dw=pw;dh=ph;ox=0;oy=0}
+    else{pw=A4[0];ph=A4[1];if(p.w>p.h){pw=A4[1];ph=A4[0]}const mg=24,s=Math.min((pw-2*mg)/p.w,(ph-2*mg)/p.h);dw=p.w*s;dh=p.h*s;ox=(pw-dw)/2;oy=(ph-dh)/2}
+    const c='q '+dw.toFixed(2)+' 0 0 '+dh.toFixed(2)+' '+ox.toFixed(2)+' '+oy.toFixed(2)+' cm /Im0 Do Q';
+    obj(3+3*i,()=>put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw.toFixed(2)+' '+ph.toFixed(2)+'] /Resources << /XObject << /Im0 '+(5+3*i)+' 0 R >> >> /Contents '+(4+3*i)+' 0 R >>'));
+    obj(4+3*i,()=>put('<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream'));
+    obj(5+3*i,()=>{put('<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.d.length+' >>\nstream\n');put(p.d);put('\nendstream')})});
+   const xr=len,tot=3+3*n;let x='xref\n0 '+tot+'\n0000000000 65535 f \n';
+   for(let i=1;i<tot;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+   put(x+'trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+   return parts}
+  f.onchange=()=>{const n=f.files.length;dz.classList.toggle('on',n>0);fi.textContent=n?n+' foto dipilih':h0};
+  $(r,'#go').onclick=async()=>{const xs=[...f.files],bad=t=>mkBad(m,t);
+   if(!xs.length)return bad('Pilih foto dulu.');
+   if(xs.length>30)return bad('Maksimal 30 foto sekali proses.');
+   if(xs.some(x=>!/^image\/(jpeg|png|webp)$/.test(x.type)))return bad('Format harus JPG, PNG, atau WebP.');
+   if(xs.some(x=>x.size>MAXIN))return bad('Ukuran tiap foto maksimal 50 MB.');
+   m.className='msg';m.textContent='Memproses...';res.innerHTML='';
+   try{const pages=[];
+    for(const x of xs){const bm=await createImageBitmap(x);let w=bm.width,h=bm.height;const k=Math.min(1,2000/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
+     const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(bm,0,0,w,h);if(bm.close)bm.close();
+     const b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.85));if(!b)throw 0;
+     pages.push({w,h,d:new Uint8Array(await b.arrayBuffer())})}
+    const blob=new Blob(buildPdf(pages,$(r,'#gpz').value==='fit'),{type:'application/pdf'});
+    if(prev)URL.revokeObjectURL(prev);prev=URL.createObjectURL(blob);
+    res.innerHTML=`<div class="out"><div class="row"><a class="btn primary dlb" href="${prev}" download="gambar-ke-pdf.pdf">${DLI}Unduh PDF</a></div></div>`;
+    m.textContent='Selesai. '+pages.length+' halaman, '+(blob.size>=1048576?(blob.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(blob.size/1024))+' KB')+'.'}
+   catch(e){bad('Foto tidak bisa diproses. Coba foto lain.')}}}},
+{id:'arah-kiblat',name:'Arah Kiblat',desc:'Cari arah kiblat dari kota atau lokasimu dalam derajat dari utara, lengkap dengan kompas di layar HP. Dihitung di browser, lokasi tidak dikirim ke server.',
+ html:()=>`<label for="kbk">Kota</label><select id="kbk"></select>
+<div class="row"><button type="button" id="kbg">Pakai lokasi saya</button></div>
+<label for="kla">Lintang</label><input id="kla" inputmode="decimal" autocomplete="off" placeholder="-6.2088">
+<label for="klo">Bujur</label><input id="klo" inputmode="decimal" autocomplete="off" placeholder="106.8456">
+<div class="out"><code id="kbo">-</code>
+<svg viewBox="-60 -60 120 120" width="220" height="220" role="img" aria-label="Kompas arah kiblat" style="display:block;margin:12px auto"><g id="kbd"><circle r="54" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/><text y="-40" text-anchor="middle" font-size="10" fill="currentColor">U</text><text x="44" y="4" text-anchor="middle" font-size="10" fill="currentColor">T</text><text y="50" text-anchor="middle" font-size="10" fill="currentColor">S</text><text x="-44" y="4" text-anchor="middle" font-size="10" fill="currentColor">B</text><g id="kba"><path d="M0 -36L7 -18H-7Z" fill="currentColor"/><path d="M0 -18V8" stroke="currentColor" stroke-width="3"/></g></g></svg></div>
+<div class="row"><button type="button" id="kbc">Aktifkan kompas HP</button></div><p class="msg" id="m" role="status"></p>`,
+ init:r=>{const m=$(r,'#m'),o=$(r,'#kbo'),sel=$(r,'#kbk'),la=$(r,'#kla'),lo=$(r,'#klo');
+  function qiblaDeg(la,lo){const R=Math.PI/180,p1=la*R,p2=21.4225*R,dl=(39.8262-lo)*R;
+   return (Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))/R+360)%360}
+  const C=[['Jakarta',-6.2088,106.8456],['Bogor',-6.5971,106.806],['Bandung',-6.9175,107.6191],['Semarang',-6.9667,110.4167],['Yogyakarta',-7.7956,110.3695],['Surabaya',-7.2575,112.7521],['Malang',-7.9666,112.6326],['Denpasar',-8.6705,115.2126],['Medan',3.5952,98.6722],['Palembang',-2.9761,104.7754],['Padang',-0.9471,100.4172],['Pekanbaru',0.5071,101.4478],['Pontianak',-0.0263,109.3425],['Balikpapan',-1.2379,116.8529],['Makassar',-5.1477,119.4327],['Manado',1.4748,124.8421],['Jayapura',-2.5337,140.7181]];
+  sel.innerHTML='<option value="">Pilih kota</option>'+C.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');
+  const D=['utara','timur laut','timur','tenggara','selatan','barat daya','barat','barat laut'];
+  const num=v=>parseFloat(String(v).trim().replace(',','.'));
+  const show=()=>{const a=num(la.value),b=num(lo.value);
+   if(isNaN(a)||isNaN(b)||Math.abs(a)>90||Math.abs(b)>180){o.textContent='-';$(r,'#kba').setAttribute('transform','rotate(0)');return}
+   const d=qiblaDeg(a,b);o.textContent=d.toFixed(1)+'° dari utara ('+D[Math.round(d/45)%8]+')';$(r,'#kba').setAttribute('transform','rotate('+d.toFixed(2)+')')};
+  sel.onchange=()=>{const c=C[sel.value];if(c){la.value=c[1];lo.value=c[2]}show()};
+  la.oninput=lo.oninput=()=>{sel.value='';show()};
+  $(r,'#kbg').onclick=()=>{if(!navigator.geolocation)return mkBad(m,'Perangkat ini tidak mendukung lokasi.');m.className='msg';m.textContent='Mencari lokasi...';
+   navigator.geolocation.getCurrentPosition(p=>{la.value=p.coords.latitude.toFixed(4);lo.value=p.coords.longitude.toFixed(4);sel.value='';m.textContent='';show()},()=>mkBad(m,'Lokasi tidak diizinkan. Pilih kota atau isi lintang dan bujur sendiri.'),{timeout:10000})};
+  const onO=e=>{if(!r.isConnected){removeEventListener('deviceorientationabsolute',onO,true);removeEventListener('deviceorientation',onO,true);return}
+   let h=e.webkitCompassHeading;if(h==null&&e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;$(r,'#kbd').setAttribute('transform','rotate('+(-h).toFixed(1)+')')};
+  $(r,'#kbc').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&(await DeviceOrientationEvent.requestPermission())!=='granted')return mkBad(m,'Izin kompas ditolak.');
+   addEventListener('deviceorientationabsolute',onO,true);addEventListener('deviceorientation',onO,true);m.className='msg';m.textContent='Kompas aktif. Putar HP sampai panah mengarah ke atas layar. Jauhkan dari benda logam dan magnet.'}catch(e){mkBad(m,'Kompas tidak tersedia di perangkat ini.')}}}},
 {id:'konversi-huruf',name:'Ubah Gaya Huruf',desc:'Ubah teks ke HURUF BESAR, huruf kecil, Huruf Awal Kapital, camelCase, snake_case, kebab-case, slug URL, dan gaya aLaY. Salin hasilnya satu per satu. Diproses di browser.',
  html:()=>`<label for="kt">Teks</label><textarea id="kt" rows="4" placeholder="Tulis atau tempel teks di sini"></textarea><div id="kr"></div>`,
  init:r=>{const kr=$(r,'#kr'),kt=$(r,'#kt');

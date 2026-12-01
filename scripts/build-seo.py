@@ -10,8 +10,8 @@ import re, json, html, colorsys, pathlib, collections
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / 'public'
 SITE = 'https://www.maliktools.biz.id'
-LASTMOD = '2026-11-30'
-LASTMOD_ID = '30 November 2026'
+LASTMOD = '2026-12-01'
+LASTMOD_ID = '1 Desember 2026'
 
 src = (PUB / 'js' / 'tools.js').read_text(encoding='utf8')
 start = src.index('const TOOLS_FULL=[')
@@ -21,6 +21,21 @@ for m in re.finditer(r"\{id:'([a-z0-9-]+)',name:'((?:[^'\\]|\\.)*)',desc:'((?:[^
     if m[1] not in seen:
         seen.add(m[1])
         tools.append((m[1], un(m[2]), un(m[3])))
+
+# Kategori tiap tool (dari CAT di public/js/core.js) dipakai untuk tautan terkait dan FAQ khas kategori.
+CATS = {}
+_core = (PUB / 'js' / 'core.js').read_text(encoding='utf8')
+_m = re.search(r"const CAT=\{([^}]*)\}", _core)
+for k, v in re.findall(r"'([a-z0-9-]+)':'([a-z]+)'", _m.group(1) if _m else ''):
+    CATS[k] = v
+CAT_NAME = {'dl': 'downloader', 'canvas': 'maker gambar', 'util': 'utilitas', 'anime': 'anime dan komik', 'spotify': 'musik', 'am': 'Alight Motion', 'gc': 'pengecekan nomor', 'tools': 'tools lain'}
+CAT_FAQ = {
+    'dl': ('Apakah video yang diunduh punya watermark?', 'Hasil mengikuti yang disediakan sumbernya. Unduhlah hanya konten milikmu sendiri atau yang pemiliknya mengizinkan, dan hormati hak cipta.'),
+    'canvas': ('Apakah gambar hasilnya bisa dipakai bebas?', 'Hasil dibuat dari isianmu, jadi kamu bebas memakainya untuk keperluan pribadi. Pastikan foto, logo, atau teks yang kamu masukkan memang boleh kamu pakai.'),
+    'util': ('Apakah data yang saya isi dikirim ke server?', 'Hitungan dan pengolahan utilitas berjalan di browser perangkatmu. Isianmu tidak disimpan di server Malik Tools.'),
+    'anime': ('Dari mana data anime dan komik berasal?', 'Daftar diambil dari penyedia pihak ketiga, jadi ketersediaan judul dan episode bisa berubah sewaktu-waktu.'),
+    'spotify': ('Apakah lagu yang diputar bisa disimpan?', 'Pemutar dipakai untuk mendengarkan di browser. Hak cipta lagu tetap milik pemiliknya.'),
+}
 
 # Data tambahan per tool untuk bagian "Cara pakai" dan FAQ: label tombol dan nama isian (bila ada di baris tool).
 CREDITS = {}
@@ -73,7 +88,7 @@ PAGE = """<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Montserrat:ital,wght@1,800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/page.css?v=416">
+<link rel="stylesheet" href="/page.css?v=540">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
 <body>
@@ -126,6 +141,11 @@ def howto(tid, name, desc):
         (f'Apakah {name} gratis?', cost),
         (f'Apakah perlu memasang aplikasi untuk memakai {name}?', f'Tidak perlu. {name} dipakai langsung dari browser di HP atau komputer, tanpa memasang aplikasi.'),
     ]
+    cat = CATS.get(tid, 'tools')
+    if cat in CAT_FAQ:
+        faq.append(CAT_FAQ[cat])
+    if re.search(r'browser|perangkatmu', desc, re.I) and cat != 'util':
+        faq.append((f'Apakah foto atau data saya aman di {name}?', 'Pengolahan berjalan di perangkatmu, jadi isianmu tidak diunggah ke server Malik Tools.'))
     e = html.escape
     body = ('<section class="cd"><h2>Cara pakai</h2><ol>' + ''.join(f'<li>{e(t)}</li>' for t in steps) + '</ol></section>\n'
             '<section class="cd"><h2>Pertanyaan umum</h2>' + ''.join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in faq[1:]) + '</section>')
@@ -146,7 +166,9 @@ for tid, name, desc in tools:
         {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
             {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in hw_faq[1:]]},
     ], ensure_ascii=False).replace('</', '<\\/')
-    items = ''.join(f'<li><a href="/tools/{i}">{html.escape(n)}</a></li>' for i, n, _ in tools if i != tid)
+    same = [(i, n) for i, n, _ in tools if i != tid and CATS.get(i, 'tools') == CATS.get(tid, 'tools')]
+    rest = [(i, n) for i, n, _ in tools if i != tid and (i, n) not in same]
+    items = ''.join(f'<li><a href="/tools/{i}">{html.escape(n)}</a></li>' for i, n in (same + rest)[:14])
     page = (PAGE.replace('@TITLE@', html.escape(f'{name} gratis online | Malik Tools'))
             .replace('@DESC@', html.escape(d, quote=True)).replace('@URL@', url).replace('@SITE@', SITE)
             .replace('@LD@', ld).replace('@ACCENT@', accent).replace('@NAME@', html.escape(name))
