@@ -169,3 +169,12 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
  try{new MutationObserver(sync).observe(document.body,{childList:true})}catch(e){setInterval(sync,1500)}
  setTimeout(sync,600);sync();
 })();
+
+/* Banner pembaruan: muncul saat versi baru aktif di belakang layar; pengguna memilih kapan memuat ulang (tidak memotong isian). */
+(function(){if(!('serviceWorker' in navigator))return;let had=!!navigator.serviceWorker.controller,shown=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(shown)return;shown=true;
+  const b=document.createElement('div');b.className='updb';b.setAttribute('role','status');
+  b.innerHTML='<span>Versi baru Malik Tools siap.</span><button type="button" class="u1">Muat ulang</button><button type="button" class="u2" aria-label="Tutup">\u00d7</button>';
+  b.querySelector('.u1').onclick=()=>location.reload();b.querySelector('.u2').onclick=()=>b.remove();document.body.appendChild(b)});
+ const chk=()=>{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,30*60*1000)})();

@@ -760,3 +760,33 @@
 
 /* saat mencari: bagian di antara kolom cari dan hasil disembunyikan supaya hasil langsung terlihat */
 § main.srch .lhg,§ main.srch .lhi,§ main.srch .lhab,§ main.srch .slt,§ main.srch .live,§ main.srch #hot{display:none!important}
+
+/* v535b: konten tidak lagi terlihat di celah bawah dan sudut bar navigasi melayang (tembus). Lapisan penutup solid di belakang bar, memudar ke atas. */
+§:has(body.hasbn)::after{display:block!important;content:"";position:fixed;opacity:1!important;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 92px);background:linear-gradient(to top,var(--bg) 0,var(--bg) calc(env(safe-area-inset-bottom,0px) + 62px),transparent 100%);pointer-events:none;z-index:3}
+
+/* drawer: pintasan Favorit dan Terakhir dipakai */
+§ .drw .qk{margin:0 0 10px}
+§ .drw .qk .qh{display:flex;align-items:center;gap:8px;padding:10px 12px 2px;font:700 11px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+§ .drw .qk .qh i{width:6px;height:6px;border-radius:50%;background:var(--tc)}
+§ .drw .qk .qh em{margin-left:auto;font-style:normal;font-weight:700}
+§ .drw .nwb{margin-left:6px;padding:1px 5px;font-size:8px}
+
+/* v536: blok Aplikasi di drawer, banner pembaruan */
+§ .drw .dapp{display:grid;gap:6px;margin:0 0 10px}
+§ .drw .ains{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--ok) 45%,var(--bd));border-radius:14px;background:color-mix(in srgb,var(--ok) 10%,transparent)}
+§ .drw .ains[hidden],§ .drw .abtn[hidden]{display:none!important}
+§ .drw .ains .ic,§ .drw .abtn .ic{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--c,var(--acc)) 18%,transparent);color:color-mix(in srgb,var(--c,var(--acc)) var(--mx),var(--ink))}
+§ .drw .ains .ic svg,§ .drw .abtn .ic svg{width:18px;height:18px}
+§ .drw .ains .tx,§ .drw .abtn .tx{display:flex;flex-direction:column;min-width:0;line-height:1.2;text-align:left}
+§ .drw .ains .tx b,§ .drw .abtn .tx b{font-size:14px;font-weight:600}
+§ .drw .ains .tx small,§ .drw .abtn .tx small{margin-top:2px;font:500 12px "Space Grotesk",system-ui,sans-serif;color:var(--muted)}
+§ .drw .abtn{width:100%;border:1px solid var(--bd);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;align-items:center}
+§ .drw .abtn:disabled{opacity:.6}
+§ .drw .abtn .sw{margin-left:auto;flex:none;width:38px;height:22px;border-radius:99px;background:var(--bd);position:relative;transition:background .2s}
+§ .drw .abtn .sw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+§ .drw .abtn.on .sw{background:var(--ok)}
+§ .drw .abtn.on .sw i{transform:translateX(16px)}
+§ .updb{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:10061;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--s1);color:var(--ink);border:1px solid var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.4);font:600 13px/1.35 system-ui,sans-serif}
+§ .updb span{flex:1;min-width:0}
+§ .updb .u1{padding:7px 12px;border-radius:10px;border:0;background:var(--acc);color:#141413;font:700 13px system-ui,sans-serif;cursor:pointer}
+§ .updb .u2{width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
