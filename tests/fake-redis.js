@@ -14,9 +14,12 @@ function exec([cmd, ...a]) {
     case 'HSETNX': { if (H(a[0]).has(String(a[1]))) return 0; H(a[0]).set(String(a[1]), String(a[2])); return 1; }
     case 'HDEL': { let n = 0; for (const f of a.slice(1)) if (H(a[0]).delete(String(f))) n++; return n; }
     case 'HKEYS': return [...(hashes.get(a[0]) || new Map()).keys()];
+    case 'HSCAN': { const h = hashes.get(a[0]) || new Map(), pat = String(a[3] === 'MATCH' ? a[4] : '*').replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.'); const rx = new RegExp('^' + pat + '$'); const count = Math.max(1, Number(a[a.indexOf('COUNT') + 1]) || 10); const flat = []; for (const [k, v] of h) if (rx.test(k)) flat.push(k, v); return ['0', flat.slice(0, count * 2)]; }
+    case 'HINCRBY': { const v = (Number(H(a[0]).get(String(a[1]))) || 0) + Number(a[2]); H(a[0]).set(String(a[1]), String(v)); return v; }
     case 'ZADD': { const gt = a.map(String).includes('GT'), rest = a.slice(1).filter((x) => !['GT', 'LT', 'NX', 'XX'].includes(String(x))); let n = 0;
       for (let i = 0; i < rest.length; i += 2) { const m = String(rest[i + 1]), sc = Number(rest[i]), cur = Z(a[0]).get(m); if (cur === undefined) n++; if (cur === undefined || !gt || sc > cur) Z(a[0]).set(m, sc); } return n; }
     case 'ZCARD': return Z(a[0]).size;
+    case 'ZREM': { let n = 0; for (const m of a.slice(1)) if (Z(a[0]).delete(String(m))) n++; return n; }
     case 'ZSCORE': { const v = Z(a[0]).get(String(a[1])); return v === undefined ? null : String(v); }
     case 'ZCOUNT': return [...Z(a[0]).values()].filter((v) => v >= bound(a[1], 0) && v <= bound(a[2], 0)).length;
     case 'ZREMRANGEBYSCORE': { let n = 0; for (const [m, v] of [...Z(a[0])]) if (v >= bound(a[1], 0) && v <= bound(a[2], 0)) { Z(a[0]).delete(m); n++; } return n; }
@@ -41,13 +44,19 @@ function exec([cmd, ...a]) {
       kv.set(a[0], String(a[1])); const i = a.map(String).indexOf('PX'), j = a.map(String).indexOf('EX');
       if (i > 0) exp.set(a[0], Date.now() + Number(a[i + 1])); if (j > 0) exp.set(a[0], Date.now() + Number(a[j + 1]) * 1000); return 'OK';
     }
-    case 'DEL': { let n = 0; for (const k of a) { if (kv.delete(k) | hashes.delete(k) | lists.delete(k) | sets.delete(k)) n++; } return n; }
+    case 'DEL': { let n = 0; for (const k of a) { if (kv.delete(k) | hashes.delete(k) | lists.delete(k) | sets.delete(k) | zsets.delete(k) | hlls.delete(k)) n++; } return n; }
     case 'INCR': { const v = (Number(kv.get(a[0])) || 0) + 1; kv.set(a[0], String(v)); return v; }
     case 'EXPIRE': case 'PEXPIRE': { const nx = a.map(String).includes('NX'); if (nx && exp.has(a[0])) return 0; exp.set(a[0], Date.now() + Number(a[1]) * (cmd === 'EXPIRE' ? 1000 : 1)); return 1; }
     case 'LPUSH': { const l = lists.get(a[0]) || []; l.unshift(a[1]); lists.set(a[0], l); return l.length; }
     case 'LTRIM': { const l = lists.get(a[0]) || []; lists.set(a[0], l.slice(Number(a[1]), Number(a[2]) + 1)); return 'OK'; }
     case 'LRANGE': return (lists.get(a[0]) || []).slice(Number(a[1]), Number(a[2]) === -1 ? undefined : Number(a[2]) + 1);
-    case 'EVAL': { // skrip compare-and-set di _store.js: KEYS[1]=hash, ARGV = field, nilai lama, nilai baru
+    case 'EVAL': { // skrip atomik yang dipakai oleh store dan klaim unggahan status
+      if (String(a[0]).includes("redis.call('GET'")) {
+        const key = String(a[2]), raw = kv.get(key); if (!raw) return null;
+        let data; try { data = JSON.parse(raw); } catch (e) { return null; }
+        if (data.sub !== String(a[3]) || data.kind !== String(a[4]) || data.url !== String(a[5])) return null;
+        kv.delete(key); exp.delete(key); return raw;
+      }
       const [, , hk, f, old, nw] = a; const cur = H(hk).get(String(f));
       if ((cur || '') === old) { H(hk).set(String(f), nw); return 1; } return 0;
     }

@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..'), pub = (f) => path.join(root, 'public', f);
 const num = (bufs) => { const h = crypto.createHash('sha1'); for (const b of bufs) h.update(b); return String(parseInt(h.digest('hex').slice(0, 7), 16)); };
 const rd = (f) => fs.readFileSync(pub(f));
-const BUNDLE = ['core', 'tools', 'pages', 'chat', 'dev', 'svgam'], SOLO = ['ui', 'fx', 'guide', 'hidup', 'sholat'];
+const BUNDLE = ['core', 'tools', 'pages', 'chat', 'social', 'dev', 'svgam'], SOLO = ['ui', 'fx', 'guide', 'hidup', 'sholat'];
 
 const STATE = path.join(__dirname, 'bump-state.json');
 function bundleVersion() {

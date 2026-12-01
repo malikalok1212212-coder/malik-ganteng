@@ -1,4 +1,4 @@
-// Cron Vercel: hapus foto sementara di uploads/ (pengguna upload lalu pergi) dan bc/ (gambar broadcast developer) yang sudah lewat 2 jam.
+// Cron Vercel: hapus foto sementara uploads/ dan bc/ setelah 2 jam, serta media status setelah 24 jam.
 // Butuh env CRON_SECRET (Vercel otomatis mengirimnya sebagai Authorization: Bearer ...).
 const AGE = 2 * 60 * 60 * 1000;
 module.exports = async (req, res) => {
@@ -8,11 +8,11 @@ module.exports = async (req, res) => {
   let blob; try { blob = require('@vercel/blob'); } catch (e) { return res.status(500).json({ ok: false }); }
   try {
     const old = []; let cursor;
-    for (const prefix of ['uploads/', 'bc/']) {
+    for (const [prefix, maxAge] of [['uploads/', AGE], ['bc/', AGE], ['status/', 24 * 60 * 60 * 1000]]) {
       cursor = undefined;
       do {
         const r = await blob.list({ prefix, cursor, limit: 1000 });
-        for (const b of r.blobs) if (Date.now() - new Date(b.uploadedAt).getTime() > AGE) old.push(b.url);
+        for (const b of r.blobs) if (Date.now() - new Date(b.uploadedAt).getTime() > maxAge) old.push(b.url);
         cursor = r.hasMore ? r.cursor : undefined;
       } while (cursor);
     }

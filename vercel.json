@@ -16,6 +16,12 @@
     "api/chat.js": {
       "maxDuration": 30
     },
+    "api/social.js": {
+      "maxDuration": 30
+    },
+    "api/social-media.js": {
+      "maxDuration": 20
+    },
     "api/cleanup.js": {
       "maxDuration": 30
     },

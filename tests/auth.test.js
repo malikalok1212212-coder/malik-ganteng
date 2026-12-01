@@ -1,6 +1,8 @@
 const test = require('node:test'), assert = require('node:assert');
 const { fake, mailbox, call } = require('./helpers');
 const auth = require('../api/auth');
+const session = require('../api/_auth');
+const store = require('../api/_store');
 const post = (action, body, extra = {}) => call(auth, { query: { action }, body, ...extra });
 const cookieOf = (r) => String(r.headers['set-cookie'] || '').split(';')[0];
 
@@ -19,6 +21,19 @@ test('daftar, verifikasi, lalu masuk', async () => {
   assert.equal(v.status, 200); assert.ok(cookieOf(v).startsWith('mt_session='));
   assert.equal((await post('login', { id: 'budi', password: 'rahasia123' })).status, 200);
   assert.equal((await post('login', { id: 'budi@contoh.id', password: 'rahasia123' })).status, 200);
+});
+
+
+test('sesi Google lama mendapat username Private Chat yang stabil saat memuat profil', async () => {
+  const sub = 'google-user-legacy-123';
+  await store.mutateUser(sub, () => ({ firstSeen: Date.now(), logins: 2, email: 'legacy.user@example.test', name: 'Legacy User' }));
+  const token = session.sign({ sub, email: 'legacy.user@example.test', name: 'Legacy User', picture: '', exp: Math.floor(Date.now() / 1000) + 3600 });
+  const r = await call(auth, { method: 'GET', query: { action: 'me' }, cookie: 'mt_session=' + encodeURIComponent(token) });
+  assert.equal(r.status, 200);
+  assert.match(r.body.user.username, /^legacyuser_[a-f0-9]{6,10}$/);
+  const [indexed] = await require('../api/_redis').run([['HGET', 'mt:social:handles', r.body.user.username]]);
+  assert.equal(indexed, sub);
+  assert.equal((await store.getUser(sub)).handle, r.body.user.username);
 });
 
 test('permintaan lintas origin ditolak (CSRF)', async () => {

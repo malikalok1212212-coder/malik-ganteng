@@ -102,6 +102,16 @@ Halaman **Global Chat** ada di menu samping. Semua orang bisa membaca, kirim pes
 ### Foto dan sticker di chat
 Tombol kamera mengirim foto (JPG, PNG, WebP). Foto dikecilkan di browser (maks. 1280 px, JPG) lalu disimpan di Vercel Blob folder `chat/`, jeda 8 detik per pengguna. Foto ikut terhapus dari Blob saat developer menghapus pesannya atau saat pesan lama terpotong dari 200 pesan terakhir. Alamat foto bersifat publik bagi yang punya link. Tombol senyum membuka 30 sticker bawaan (24 emoji dan 6 stiker teks). Untuk menambah sticker, ubah array `STK` di `public/index.html` dan angka `STICKERS` di `api/chat.js`.
 
+## Daily Streak, Private Chat, dan Status
+
+Menu samping menambahkan tiga halaman komunitas: **Daily Streak**, **Private Chat**, dan **Status**. Ketiganya memakai sesi akun Malik Tools dan data persisten Upstash Redis; halaman Global Chat tetap terpisah dan tidak diubah.
+
+- **Daily Streak:** check-in dihitung menurut hari WIB (`Asia/Jakarta`). Check-in pertama memberi 1 koin, lalu bonus milestone pada hari ke-3 (+3), ke-7 (+7), ke-14 (+14), ke-30 (+30), ke-60 (+60), dan ke-100 (+100). Bonus milestone ditambahkan ke koin harian. Check-in ganda di hari yang sama tidak memberi koin lagi; melewatkan satu hari memulai hitungan streak dari 1. Kalender aktivitas dan riwayat reward disimpan di record pengguna, dengan mutasi server-side agar dua permintaan bersamaan tidak menggandakan hadiah.
+- **Private Chat:** pencarian menggunakan username. Akun username/sandi memakai username akunnya; akun Google memperoleh handle publik stabil ketika login setelah pembaruan ini. Pesan teks/emoji, daftar percakapan, unread count, status terkirim/diterima/dibaca, serta penghapusan pesan dan percakapan disimpan di Redis. Hanya dua identitas yang menjadi anggota percakapan dapat membaca atau mengirim pesan. Pembaruan berjalan melalui polling Redis (sekitar 2,8 detik saat percakapan terbuka), bukan WebSocket.
+- **Status:** status teks, foto, dan video dapat dilihat pengguna yang login selama 24 jam sejak dibuat. Pemilik bisa melihat daftar viewers dan menghapus statusnya. Batas unggahan media status 4,4 MB per file; format foto JPEG/PNG/WebP dan video MP4/MOV/WebM. Server memeriksa signature file, menyimpan media pada Vercel Blob, dan membuat klaim unggahan sekali-pakai yang terikat ke akun sebelum media bisa dipasang ke status. Feed hanya memberikan URL proxy `/api/social-media` yang memeriksa sesi login, status aktif, akun yang diblokir, dan tipe konten; permintaan rentang byte diteruskan untuk pemutaran video. Feed dan metadata kedaluwarsa dibersihkan saat API berjalan; cron juga membersihkan objek Blob lama.
+
+Tidak ada environment variable database baru bila Upstash Redis dan Vercel Blob yang sudah dipakai Malik Tools tetap tersambung. Fitur ini membutuhkan `SESSION_SECRET`, `KV_REST_API_URL` + `KV_REST_API_TOKEN` (atau pasangan `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`), serta `BLOB_READ_WRITE_TOKEN` untuk status foto/video. Cron pembersihan tetap memakai `CRON_SECRET`. Deploy ulang setelah perubahan; tidak ada migrasi skema manual.
+
 ## Login Google
 1. Buka console.cloud.google.com, pilih atau buat project, lalu isi OAuth consent screen.
 2. APIs & Services > Credentials > Create credentials > OAuth client ID > Web application.
