@@ -551,3 +551,8 @@ Tool dengan `cache: <detik>` di `api/_config.js` (Search Anime 5 menit, Anime On
 
 ## Halaman SEO per tool
 `python3 scripts/build-seo.py` kini juga membuat bagian **Cara pakai** (dari nama isian dan tombol tiap tool) dan **Pertanyaan umum** (gratis atau memakai koin, dari `CREDIT_TOOLS` di `api/_credits.js`) beserta data terstruktur FAQPage yang sama persis dengan teks yang tampil. Tool yang masuk `CREDIT_TOOLS` otomatis dijelaskan memakai koin.
+
+## Nonton anime langsung
+Kartu di Search Anime, Anime Ongoing, Anime Completed, dan Favorit membuka layar **Tonton**: daftar episode dibaca server dari halaman anime Otakudesu (tool tersembunyi `anime-detail`, `parseAnimePage()` di `api/tool.js`), lalu episode diputar lewat tool `anime-episode` di iframe (atau `<video>` bila sumbernya mp4/webm). Server bisa diganti, ada "Mode kompatibel" (iframe tanpa sandbox), tombol sebelumnya/berikutnya, dan penanda episode yang sudah dibuka (localStorage). Klik dengan Ctrl/Cmd tetap membuka situs sumber.
+- `vercel.json`: `frame-src` kini menyertakan `https:` agar server streaming pihak ketiga bisa tampil. Iframe memakai `sandbox` tanpa `allow-popups`/`allow-top-navigation`, jadi pop-up iklan dan pengalihan halaman diblokir.
+- `anime-detail` hanya mau membaca `https://otakudesu.<tld>` (juga setelah redirect). Domain sumber lain ditambah lewat env `ANIME_HOSTS` (dipisah koma). Hasil di-cache 10 menit di memori.

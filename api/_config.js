@@ -243,6 +243,8 @@ module.exports = {
     ,
     // Cek Situs: dikerjakan langsung oleh server ini (tanpa provider), lihat siteCheck() di tool.js.
     'cek-situs': { local: 'sitecheck', type: 'url' },
+    // Pembantu pemutar anime (tidak tampil di daftar tool): daftar episode dari halaman anime Otakudesu
+    'anime-detail': { local: 'animedetail', type: 'url' },
     // NexaDev: GET /api/rch?key=&url=&reaction= (kunci dari env NEXADEV_API_KEY, ditangani di api/tool.js)
     'rch': { local: 'nexarch', type: 'multi' }
     ,

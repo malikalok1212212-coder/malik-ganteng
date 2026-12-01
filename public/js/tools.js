@@ -504,52 +504,80 @@ function ampCss(){tk2Css();if(document.getElementById('ampcss'))return;const s=d
  +'.amp .avd{display:flex;gap:12px;padding:0 14px 14px}.amp .avd .th{width:76px;align-self:flex-start}.amp .avd .avt{min-width:0;flex:1}.amp .avd p{margin:0;font-size:13px;color:var(--mu);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}.amp .ast{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.amp .ast .tag .tk2i{color:var(--ac2)}'
  +'.amp .tabs{display:flex;gap:8px;flex-wrap:wrap;padding:2px 4px 2px}.amp .tab{height:34px;padding:0 13px;margin:0;border-radius:99px;border:1px solid var(--ln);background:var(--bg);color:var(--mu);font-weight:600;font-size:12.5px;font-family:inherit;display:inline-flex;align-items:center;gap:6px;cursor:pointer}.amp .tab.on{background:rgba(227,38,46,.18);border-color:var(--ac);color:#d6ccff}'
  +'.amp .apr{padding:14px;background:var(--bg);border:1px solid var(--ln);border-radius:14px;display:grid;gap:12px;transition:.15s}.amp .apr:hover{border-color:var(--ln2)}.amp .apr[hidden]{display:none}.amp .apr .atop{display:flex;align-items:center;gap:12px}'
- +'.amp .apr .tg{margin:0;display:flex;flex-wrap:wrap;gap:6px}.amp .apr .tag .tk2i{color:#a794ff}.amp .apr .dt{margin:0;font-size:13px;color:var(--mu);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}'
- +'.amp .apr .abt{display:flex;gap:8px}.amp .apr .tkb.main{flex:1;justify-content:center}.amp .none{padding:18px;text-align:center;color:var(--dm);font-size:13px}';
+ +'.amp .apr .tg{margin:0;display:flex;flex-wrap:wrap;gap:6px}.amp .apr .tag .tk2i{color:#a794ff}.amp .apr .adt{margin:0;font-size:13px;color:var(--mu);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}'
+ +'.amp .apr .abt{display:flex;gap:8px}.amp .apr .tkb.main{flex:1;justify-content:center}.amp .none{padding:18px;text-align:center;color:var(--dm);font-size:13px;line-height:1.6}.amp .none[hidden]{display:none}'
+ +'.amp .abar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 4px}.amp .abar .asr{flex:1 1 170px;min-width:0;width:auto;height:42px;margin:0}.amp .abar .tkb,#c .amp .abar .tkb{flex:none;width:auto;height:42px;padding:0 14px;white-space:nowrap}.amp .apr .adt{font-weight:400}'
+ +'.amp .alk{display:block;font-size:12px;color:var(--dm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}'
+ +'.amp .ahs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.amp .ahs[hidden]{display:none}.amp .ahs .ahl{font-size:12px;color:var(--dm);margin-right:2px}.amp .ahs .tab{height:30px;font-size:12px}';
  document.head.appendChild(s)}
 function ampHtml(){return `<div class="tk2 amp"><div class="card form"><div class="fld">${tk2I('link')}<input id="e" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://vt.tiktok.com/..." aria-label="Link TikTok"><button type="button" class="ib" id="tkx" aria-label="Hapus" hidden>${tk2I('x','sm')}</button><button type="button" class="ib" id="tkp" aria-label="Tempel">${tk2I('paste','sm')}</button></div>
 <div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div>
 <button type="button" class="gob" id="go">${tk2I('scan')}<span>Cari preset</span></button>
-<div class="chips"><span class="chip">${tk2I('chat')}Komentar dan balasan</span><span class="chip">${tk2I('code')}XML</span><span class="chip">${tk2I('box')}5MB</span></div></div>
+<div class="chips"><span class="chip">${tk2I('chat')}Komentar dan balasan</span><span class="chip">${tk2I('code')}XML</span><span class="chip">${tk2I('box')}5MB</span></div>
+<div class="ahs" id="hs" hidden></div></div>
 <p class="msg" id="m" role="status"></p><div id="res"></div></div>`}
 const ampN=v=>{v=Number(v)||0;const f=(x,u)=>(Math.round(x*10)/10).toString().replace('.',',')+' '+u;return v>=1e6?f(v/1e6,'jt'):v>=1e3?f(v/1e3,'rb'):String(v)};
 const ampSrc={comment:'Komentar',reply:'Balasan',bio:'Bio',author:'Bio'};
+const ampLab=k=>k==='5mb'?'5MB':k==='link'?'Link':String(k||'xml').toUpperCase();
+// Riwayat pencarian (hanya di browser ini). Dibungkus try/catch karena storage bisa kosong atau ditolak.
+const ampHist={k:'mt_amp_hist',get(){try{const a=JSON.parse(localStorage.getItem(this.k)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.u==='string'):[]}catch(e){return[]}},
+ add(u,t){try{const a=this.get().filter(x=>x.u!==u);a.unshift({u,t:String(t||'').slice(0,60)});localStorage.setItem(this.k,JSON.stringify(a.slice(0,6)))}catch(e){}},clear(){try{localStorage.removeItem(this.k)}catch(e){}}};
+const ampShort=u=>{try{const x=new URL(u);return(x.host+x.pathname).replace(/\/$/,'')}catch(e){return u}};
+const ampList=d=>(Array.isArray(d.preset)?d.preset:[]).filter(p=>p&&/^https:/.test(p.unduh||''));
 // Susun tampilan hasil (HTML saja, tanpa menyentuh DOM)
 function ampResult(d){
- const a=d.penulis||{},v=d.video||{},ps=Array.isArray(d.preset)?d.preset.filter(p=>p&&/^https:/.test(p.unduh||'')):[],sc=d.dipindai||{};
- if(!ps.length)return`<div class="sec err" role="alert">${tk2I('alert')}<div>Tidak ada link preset di video ini.</div></div>`;
- const kinds=[...new Set(ps.map(p=>p.jenis))],lab=k=>k==='5mb'?'5MB':String(k||'xml').toUpperCase();
+ const a=d.penulis||{},v=d.video||{},ps=ampList(d),sc=d.dipindai||{};
  const av=a.avatar&&/^https:/.test(a.avatar)?`<img src="${esc(a.avatar)}" alt="" referrerpolicy="no-referrer" loading="lazy">`:tk2I('user');
  const cv=v.cover&&/^https:/.test(v.cover)?`<img src="${esc(v.cover)}" alt="" referrerpolicy="no-referrer" loading="lazy">`:tk2I('video');
- const tabs=kinds.length>1?`<div class="tabs" role="tablist"><button type="button" class="tab on" data-ft="all">${tk2I('star','sm')}Semua ${ps.length}</button>${kinds.map(k=>`<button type="button" class="tab" data-ft="${esc(k)}">${tk2I(k==='5mb'?'box':'code','sm')}${lab(k)} ${ps.filter(p=>p.jenis===k).length}</button>`).join('')}</div>`:'';
- const rows=ps.map((p,i)=>`<div class="apr" data-t="${esc(p.jenis)}"><div class="atop"><div class="ico ${p.jenis==='5mb'?'h':'v'}">${tk2I(p.jenis==='5mb'?'box':'code')}</div><div class="rt"><b>Preset ${lab(p.jenis)}</b><small>${p.pengirim?esc(p.pengirim):'Tanpa nama'}</small></div></div>
+ const scan=sc.komentar||sc.balasan?(sc.komentar||0)+' komentar, '+(sc.balasan||0)+' balasan dipindai':'';
+ const head=`<div class="acr"><div class="aav">${av}</div><div class="anm"><b>${esc(a.nama||a.username||'Kreator TikTok')}</b><small>${a.username?'@'+esc(a.username):''}</small></div><span class="tag">${tk2I(ps.length?'check':'alert','sm')}${ps.length} preset</span></div>
+<div class="avd"><div class="th">${cv}</div><div class="avt"><p>${esc(v.judul||'Video TikTok')}</p><div class="ast"><span class="tag">${tk2I('eye','sm')}${ampN(v.tayang)}</span><span class="tag">${tk2I('heart','sm')}${ampN(v.suka)}</span><span class="tag">${tk2I('chat','sm')}${ampN(v.komentar)}</span></div></div></div>`;
+ if(!ps.length)return`<section class="sec card res">${head}<div class="dl"><div class="none">Tidak ada link preset di komentar, balasan, atau bio video ini.${scan?'<br>'+scan+'.':''}<br>Coba video lain, atau cek lagi nanti bila komentarnya baru.</div>${v.link?`<div class="abt" style="padding:0 14px 14px"><a class="tkb g main" href="${esc(v.link)}" target="_blank" rel="noopener noreferrer">${tk2I('ext','sm')}<span>Buka video</span></a></div>`:''}</div></section>`;
+ const kinds=[...new Set(ps.map(p=>p.jenis))],nk=ps.filter(p=>p.kreator).length,np=ps.filter(p=>p.pin).length;
+ const tabs=`<div class="tabs" role="group" aria-label="Filter preset"><button type="button" class="tab on" data-ft="all">${tk2I('star','sm')}Semua ${ps.length}</button>${kinds.length>1?kinds.map(k=>`<button type="button" class="tab" data-ft="${esc(k)}">${tk2I(k==='5mb'?'box':'code','sm')}${ampLab(k)} ${ps.filter(p=>p.jenis===k).length}</button>`).join(''):''}${nk&&nk<ps.length?`<button type="button" class="tab" data-fk="kreator">${tk2I('badge','sm')}Kreator ${nk}</button>`:''}${np&&np<ps.length?`<button type="button" class="tab" data-fk="pin">${tk2I('pin','sm')}Pin ${np}</button>`:''}</div>`;
+ const bar=`<div class="abar">${ps.length>3?`<input id="aq" class="asr" type="search" autocomplete="off" placeholder="Cari di hasil..." aria-label="Cari di hasil">`:''}<button type="button" class="tkb g" id="aall" title="Salin semua link yang tampil">${tk2I('copy','sm')}<span>Salin semua</span></button></div>`;
+ const rows=ps.map((p,i)=>`<div class="apr" data-i="${i}" data-t="${esc(p.jenis)}"><div class="atop"><div class="ico ${p.jenis==='5mb'?'h':'v'}">${tk2I(p.jenis==='5mb'?'box':'code')}</div><div class="rt"><b>Preset ${ampLab(p.jenis)}</b><small>${p.pengirim?esc(p.pengirim):'Tanpa nama'}</small></div></div>
 <div class="tg"><span class="tag">${tk2I('chat','sm')}${esc(ampSrc[p.sumber]||(p.sumber?p.sumber.charAt(0).toUpperCase()+p.sumber.slice(1):'Komentar'))}</span>${p.pin?`<span class="tag">${tk2I('pin','sm')}Disematkan</span>`:''}${p.kreator?`<span class="tag">${tk2I('badge','sm')}Dari kreator</span>`:''}</div>
-${p.detail?`<p class="dt">${esc(p.detail)}</p>`:''}
+${p.detail?`<p class="adt">${esc(p.detail)}</p>`:''}<span class="alk">${esc(ampShort(p.unduh))}</span>
 <div class="abt"><a class="tkb main" href="${esc(p.unduh)}" target="_blank" rel="noopener noreferrer">${tk2I('down','sm')}<span>Unduh</span></a><a class="tkb g" href="${esc(p.url||p.unduh)}" target="_blank" rel="noopener noreferrer" aria-label="Buka tautan" title="Buka tautan">${tk2I('ext','sm')}</a><button type="button" class="tkb g" data-ampc="${i}" aria-label="Salin link" title="Salin link">${tk2I('copy','sm')}</button></div></div>`).join('');
- return`<section class="sec card res"><div class="acr"><div class="aav">${av}</div><div class="anm"><b>${esc(a.nama||a.username||'Kreator TikTok')}</b><small>${a.username?'@'+esc(a.username):''}</small></div><span class="tag">${tk2I('check','sm')}${ps.length} preset</span></div>
-<div class="avd"><div class="th">${cv}</div><div class="avt"><p>${esc(v.judul||'Video TikTok')}</p><div class="ast"><span class="tag">${tk2I('eye','sm')}${ampN(v.tayang)}</span><span class="tag">${tk2I('heart','sm')}${ampN(v.suka)}</span><span class="tag">${tk2I('chat','sm')}${ampN(v.komentar)}</span></div></div></div>
-<div class="dl"><div class="dlt">Preset ditemukan${sc.komentar||sc.balasan?' · '+(sc.komentar||0)+' komentar, '+(sc.balasan||0)+' balasan dipindai':''}</div>${tabs}${rows}</div></section>`}
+ return`<section class="sec card res">${head}<div class="dl"><div class="dlt">Preset ditemukan${scan?' · '+scan:''}</div>${tabs}${bar}${rows}<div class="none" id="ano" hidden>Tidak ada preset yang cocok dengan filter.</div></div></section>`}
 function ampCard(res,d){
- res.innerHTML=ampResult(d);res.querySelectorAll('.card').forEach(c=>{c.dataset.fx='1'});const ps=(d.preset||[]).filter(p=>p&&/^https:/.test(p.unduh||''));
+ res.innerHTML=ampResult(d);res.querySelectorAll('.card').forEach(c=>{c.dataset.fx='1'});const ps=ampList(d);
  res.querySelectorAll('img').forEach(i=>{i.onerror=()=>i.remove()});
- res.querySelectorAll('[data-ft]').forEach(b=>{b.onclick=()=>{res.querySelectorAll('[data-ft]').forEach(x=>x.classList.toggle('on',x===b));res.querySelectorAll('.apr').forEach(r=>{r.hidden=b.dataset.ft!=='all'&&r.dataset.t!==b.dataset.ft})}});
- res.querySelectorAll('[data-ampc]').forEach(b=>{b.onclick=()=>{const u=ps[+b.dataset.ampc].unduh,ok=()=>{b.innerHTML=tk2I('check','sm');setTimeout(()=>{b.innerHTML=tk2I('copy','sm')},1200)};(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(ok,()=>{})}})}
-function ampInit(r){
- ampCss();
- const e=$(r,'#e'),go=$(r,'#go'),m=$(r,'#m'),res=$(r,'#res'),clr=$(r,'#tkx'),pst=$(r,'#tkp');
+ let ft='all',fk=new Set(),q='';
+ const rows=[...res.querySelectorAll('.apr')],ano=res.querySelector('#ano'),all=res.querySelector('#aall');
+ const vis=()=>rows.filter(r=>!r.hidden).map(r=>ps[+r.dataset.i]);
+ const apply=()=>{rows.forEach(r=>{const p=ps[+r.dataset.i];r.hidden=!((ft==='all'||p.jenis===ft)&&(!fk.has('kreator')||p.kreator)&&(!fk.has('pin')||p.pin)&&(!q||(p.pengirim+' '+p.detail+' '+p.unduh).toLowerCase().includes(q)))});
+  if(ano)ano.hidden=vis().length>0;if(all)all.querySelector('span').textContent=vis().length&&vis().length<ps.length?'Salin '+vis().length+' link':'Salin semua'};
+ const flash=(b,ic,t)=>{const h=b.innerHTML;b.innerHTML=tk2I('check','sm')+(t?'<span>'+t+'</span>':'');setTimeout(()=>{b.innerHTML=h},1300)};
+ const copy=(txt,b,t)=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>flash(b,'',t),()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');flash(b,'',t)}catch(e){}ta.remove()})};
+ res.querySelectorAll('[data-ft]').forEach(b=>{b.onclick=()=>{ft=b.dataset.ft;res.querySelectorAll('[data-ft]').forEach(x=>x.classList.toggle('on',x===b));apply()}});
+ res.querySelectorAll('[data-fk]').forEach(b=>{b.onclick=()=>{const k=b.dataset.fk;fk.has(k)?fk.delete(k):fk.add(k);b.classList.toggle('on',fk.has(k));apply()}});
+ const aq=res.querySelector('#aq');if(aq)aq.oninput=()=>{q=aq.value.trim().toLowerCase();apply()};
+ if(all)all.onclick=()=>{const l=vis().map(p=>p.unduh);if(l.length)copy(l.join('\n'),all,'Tersalin '+l.length)};
+ res.querySelectorAll('[data-ampc]').forEach(b=>{b.onclick=()=>copy(ps[+b.dataset.ampc].unduh,b,'')})}
+// id: 'am-preset' (NexaDev) atau 'am-find' (api-cloud). Keduanya memakai tampilan dan bentuk data yang sama.
+function ampInit(r,id){
+ id=id||'am-preset';ampCss();
+ const e=$(r,'#e'),go=$(r,'#go'),m=$(r,'#m'),res=$(r,'#res'),clr=$(r,'#tkx'),pst=$(r,'#tkp'),hs=$(r,'#hs');let tok=0;
  const sync=()=>{clr.hidden=!e.value},setGo=b=>{go.disabled=b;go.innerHTML=b?tk2I('loader','spin')+'<span>Memindai komentar...</span>':tk2I('scan')+'<span>Cari preset</span>'};
  const bad=t=>{res.innerHTML=`<div class="sec err" role="alert">${tk2I('alert')}<div>${esc(t)}</div></div>`};
+ const hist=()=>{const a=ampHist.get();hs.hidden=!a.length;hs.innerHTML=a.length?'<span class="ahl">Terakhir dicari</span>'+a.map((x,i)=>`<button type="button" class="tab" data-h="${i}" title="${esc(x.u)}">${esc(x.t||ampShort(x.u).slice(0,28))}</button>`).join('')+`<button type="button" class="tab" data-hx="1" aria-label="Hapus riwayat" title="Hapus riwayat">${tk2I('x','sm')}</button>`:'';
+  hs.querySelectorAll('[data-h]').forEach(b=>{b.onclick=()=>{e.value=a[+b.dataset.h].u;sync();run()}});const x=hs.querySelector('[data-hx]');if(x)x.onclick=()=>{ampHist.clear();hist()}};
  const run=async()=>{
-  const v=e.value.trim();m.textContent='';
-  if(!/^https?:\/\//i.test(v))return bad('Isi link TikTok yang diawali https://');
+  const u=(e.value.match(/https?:\/\/[^\s]+/)||[''])[0];m.textContent='';
+  if(!u)return bad('Isi link TikTok yang diawali https://');
+  if(!/tiktok\.com/i.test(u))return bad('Link harus dari TikTok (tiktok.com, vt.tiktok.com, atau vm.tiktok.com).');
+  e.value=u;sync();const my=++tok;
   setGo(true);res.innerHTML='<div class="sec card skel"><div class="sk" style="width:48px;height:48px;border-radius:50%"></div><div style="flex:1;display:grid;gap:10px;align-content:start"><div class="sk" style="height:16px;width:55%"></div><div class="sk" style="height:14px"></div><div class="sk" style="height:14px;width:70%"></div><div class="sk" style="height:38px;margin-top:6px"></div></div></div>';
-  const j=await api('am-preset',v,$(r,'#k').value);setGo(false);
+  const j=await api(id,u,$(r,'#k').value);if(my!==tok)return;setGo(false);
   if(!j.ok){bad(j.error||'Gagal.');if(j.code===401)$(r,'#ac').style.display='block';return}
-  ampCard(res,j.data||{})};
+  const d=j.data||{};ampCard(res,d);
+  if(ampList(d).length){const a=d.penulis||{};ampHist.add(u,a.username?'@'+a.username:'');hist()}};
  e.oninput=sync;e.onkeydown=ev=>{if(ev.key==='Enter')run()};
  clr.onclick=()=>{e.value='';sync();e.focus()};
  pst.onclick=()=>{if(!navigator.clipboard||!navigator.clipboard.readText){e.focus();return}navigator.clipboard.readText().then(t=>{e.value=t.trim();sync();if(/tiktok\.com/i.test(t))run()}).catch(()=>e.focus())};
- go.onclick=run;sync()}
+ go.onclick=run;sync();hist()}
 // Cari Komik (NexaDev, kategori Anime): cari judul komik, tampil kartu cover dengan rating. Memakai gaya dan ikon TikTok V2 (.tk2).
 Object.assign(TK2P,{book:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/>',sort:'<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',layers:'<path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'});
 function kmkCss(){tk2Css();if(document.getElementById('kmkcss'))return;const s=document.createElement('style');s.id='kmkcss';
@@ -622,7 +650,7 @@ function aniHtml(){return `<div class="tk2 ani"><div class="card form"><div clas
 <button type="button" class="gob" id="go">${tk2I('tv')}<span>Cari anime</span></button>
 <div class="sg" aria-label="Coba cari">${['Naruto','One Piece','Bleach','Jujutsu Kaisen'].map(x=>`<button type="button" class="sgb" data-q="${x}">${tk2I('spark')}${x}</button>`).join('')}<button type="button" class="sgb" data-rnd>${tk2I('spark')}Acak</button><button type="button" class="sgb" data-fvv>${tk2I('heart')}Favorit <span class="n" data-fvn hidden>0</span></button></div>
 <div class="chips"><span class="chip">${tk2I('img')}Poster</span><span class="chip">${tk2I('star')}Rating</span><span class="chip">${tk2I('tag')}Genre</span><span class="chip">${tk2I('tv')}Otakudesu</span></div>
-<p class="nt">${tk2I('info')}<span>Hasil diambil apa adanya dari Otakudesu. Tombol Tonton membuka halaman anime di situs sumber.</span></p></div>
+<p class="nt">${tk2I('info')}<span>Hasil diambil apa adanya dari Otakudesu. Ketuk kartu untuk menonton langsung di sini (pilih episode, ganti server, lanjut ke episode berikutnya).</span></p></div>
 <p class="msg" id="m" role="status"></p><div id="res"></div></div>`}
 function aniStat(t){const x=String(t||'').toLowerCase();return/ongoing|tayang|berjalan/.test(x)?['on','Tayang']:/complete|tamat|selesai|finish/.test(x)?['ok','Tamat']:/drop/.test(x)?['dr','Drop']:['',String(t||'')]}
 /* Pengembangan tool anime: favorit (hati di kartu) dan riwayat episode disimpan di perangkat lewat localStorage, tanpa server. */
@@ -651,7 +679,7 @@ function aniBindFv(r,res,redraw){
   redraw('back')});
  r.querySelectorAll('[data-fvv]').forEach(b=>{b.onclick=()=>redraw('fav')})}
 function ongToday(){return ONG_D[(new Date(Date.now()+252e5).getUTCDay()+6)%7]}
-function aniGrid(list){const FS=new Set(aniFavs().map(x=>x.link));return list.map((a,i)=>{const st=aniStat(a.status);return`<div class="aw">${aniFvBtn(a,FS.has(a.link))}<a class="ac" style="animation-delay:${Math.min(i,12)*30}ms" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer"><div class="pv">${tk2I('tv')}${a.poster&&/^https:/.test(a.poster)?`<img src="${esc(a.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${a.rating?`<span class="rt2">${tk2I('star')}${Number(a.rating).toFixed(1).replace('.',',')}</span>`:''}</div><div class="ab"><h3>${esc(a.judul)}</h3>${st[1]?`<span class="st ${st[0]}"><i></i>${esc(st[1])}</span>`:''}${a.genre&&a.genre.length?`<div class="gn">${a.genre.slice(0,5).map(g=>`<span>${esc(g)}</span>`).join('')}</div>`:''}<span class="go2">${tk2I('play','sm')}Tonton${tk2I('ext','sm')}</span></div></a></div>`}).join('')}
+function aniGrid(list){const FS=new Set(aniFavs().map(x=>x.link));return list.map((a,i)=>{const st=aniStat(a.status);return`<div class="aw">${aniFvBtn(a,FS.has(a.link))}<a class="ac" data-aw="1" style="animation-delay:${Math.min(i,12)*30}ms" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer"><div class="pv">${tk2I('tv')}${a.poster&&/^https:/.test(a.poster)?`<img src="${esc(a.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${a.rating?`<span class="rt2">${tk2I('star')}${Number(a.rating).toFixed(1).replace('.',',')}</span>`:''}</div><div class="ab"><h3>${esc(a.judul)}</h3>${st[1]?`<span class="st ${st[0]}"><i></i>${esc(st[1])}</span>`:''}${a.genre&&a.genre.length?`<div class="gn">${a.genre.slice(0,5).map(g=>`<span>${esc(g)}</span>`).join('')}</div>`:''}<span class="go2">${tk2I('play','sm')}Tonton${tk2I('ext','sm')}</span></div></a></div>`}).join('')}
 function aniResult(d,sf,mode,gf){
  const all=Array.isArray(d.hasil)?d.hasil.filter(a=>a&&a.judul&&/^https:/.test(a.link||'')):[];
  if(!all.length)return`<div class="sec err" role="alert">${tk2I('alert')}<div>Anime tidak ditemukan. Coba judul lain.</div></div>`;
@@ -687,8 +715,8 @@ function aniInit(r){
  go.onclick=run;sync()}
 /* Anime Ongoing + Completed: daftar anime per halaman. Tampilan memakai kelas yang sama dengan Search Anime (aniCss). Input API = nomor halaman. */
 const ONG_D=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu','Random'];
-const ONG_T={'anime-ongoing':{done:false,ph:'Filter judul di daftar tayang',lead:'Daftar rilisan anime yang sedang tayang, diambil apa adanya dari Otakudesu. Tombol Tonton membuka halaman anime di situs sumber.',chips:[['img','Poster'],['play','Episode terbaru'],['clock','Hari rilis'],['tv','Otakudesu']],cnt:'anime tayang',empty:'Belum ada anime tayang yang bisa ditampilkan.'},
- 'anime-completed':{done:true,ph:'Filter judul di daftar tamat',lead:'Daftar anime yang sudah tamat, diambil apa adanya dari Otakudesu. Tombol Tonton membuka halaman anime di situs sumber.',chips:[['img','Poster'],['layers','Jumlah episode'],['star','Rating'],['tv','Otakudesu']],cnt:'anime tamat',empty:'Belum ada anime tamat yang bisa ditampilkan.'}};
+const ONG_T={'anime-ongoing':{done:false,ph:'Filter judul di daftar tayang',lead:'Daftar rilisan anime yang sedang tayang, diambil apa adanya dari Otakudesu. Ketuk kartu untuk menonton langsung di sini (pilih episode, ganti server, lanjut ke episode berikutnya).',chips:[['img','Poster'],['play','Episode terbaru'],['clock','Hari rilis'],['tv','Otakudesu']],cnt:'anime tayang',empty:'Belum ada anime tayang yang bisa ditampilkan.'},
+ 'anime-completed':{done:true,ph:'Filter judul di daftar tamat',lead:'Daftar anime yang sudah tamat, diambil apa adanya dari Otakudesu. Ketuk kartu untuk menonton langsung di sini (pilih episode, ganti server, lanjut ke episode berikutnya).',chips:[['img','Poster'],['layers','Jumlah episode'],['star','Rating'],['tv','Otakudesu']],cnt:'anime tamat',empty:'Belum ada anime tamat yang bisa ditampilkan.'}};
 function ongHtml(id){const c=ONG_T[id];return `<div class="tk2 ani"><div class="card form"><div class="fld">${tk2I('scan')}<input id="e" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${c.ph}" aria-label="Filter judul anime"><button type="button" class="ib" id="tkx" aria-label="Hapus" hidden>${tk2I('x','sm')}</button></div>
 <div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div>
 <button type="button" class="gob" id="go">${tk2I('tv')}<span>Muat ulang</span></button>
@@ -699,7 +727,7 @@ function ongHtml(id){const c=ONG_T[id];return `<div class="tk2 ani"><div class="
 function ongEps(v){const x=String(v||'').trim(),n=x.match(/^(\d+)(?:\s*episode)?$/i);return n?n[1]+' eps':x.replace(/^Episode\s*/i,'Eps ')}
 function ongGrid(list,done){const FS=new Set(aniFavs().map(x=>x.link));return list.map((a,i)=>{const bd=done&&a.rating?`${tk2I('star')}${Number(a.rating).toFixed(1).replace('.',',')}`:a.episode?`${tk2I('play','sm')}${esc(ongEps(a.episode))}`:'';
  const pill=done?`<span class="st ok"><i></i>Tamat${a.episode?' · '+esc(ongEps(a.episode)):''}</span>`:a.hari?`<span class="st on"><i></i>${a.hari==='Random'?'Jadwal acak':'Tiap '+esc(a.hari)}</span>`:'';
- return`<div class="aw">${aniFvBtn(Object.assign({status:done?'Completed':'Ongoing'},a),FS.has(a.link))}<a class="ac" style="animation-delay:${Math.min(i,12)*30}ms" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer"><div class="pv">${tk2I('tv')}${a.poster&&/^https:/.test(a.poster)?`<img src="${esc(a.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${bd?`<span class="rt2">${bd}</span>`:''}</div><div class="ab"><h3>${esc(a.judul)}</h3>${pill}<span class="go2">${tk2I('play','sm')}Tonton${tk2I('ext','sm')}</span></div></a></div>`}).join('')}
+ return`<div class="aw">${aniFvBtn(Object.assign({status:done?'Completed':'Ongoing'},a),FS.has(a.link))}<a class="ac" data-aw="1" style="animation-delay:${Math.min(i,12)*30}ms" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer"><div class="pv">${tk2I('tv')}${a.poster&&/^https:/.test(a.poster)?`<img src="${esc(a.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${bd?`<span class="rt2">${bd}</span>`:''}</div><div class="ab"><h3>${esc(a.judul)}</h3>${pill}<span class="go2">${tk2I('play','sm')}Tonton${tk2I('ext','sm')}</span></div></a></div>`}).join('')}
 function ongResult(st){
  const c=ONG_T[st.id],all=st.list;
  if(!all.length)return`<div class="sec err" role="alert">${tk2I('alert')}<div>${c.empty}</div></div>`;
@@ -730,7 +758,7 @@ function ongInit(r,id){
  clr.onclick=()=>{e.value='';st.q='';sync();e.focus();if(st.list.length)draw()};
  aniBindFv(r,res,md=>{st.fav=md==='fav';draw()});
  go.onclick=()=>load(1,false);sync();load(1,false)}
-/* Anime Episode: ambil server streaming, mirror, dan unduhan satu episode Otakudesu lewat slug atau link episode. Tampilan memakai kelas Search Anime (aniCss) plus gaya .ep. Server dibuka di tab baru (iframe pihak ketiga tidak diizinkan oleh CSP). */
+/* Anime Episode: ambil server streaming, mirror, dan unduhan satu episode Otakudesu lewat slug atau link episode. Tampilan memakai kelas Search Anime (aniCss) plus gaya .ep. Server diputar di halaman lewat iframe (frame-src di vercel.json mengizinkan https). */
 Object.assign(TK2P,{epPrv:'<path d="M15 18l-6-6 6-6"/>',epNxt:'<path d="M9 18l6-6-6-6"/>',epFilm:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 4v5M16 4v5"/><path d="M10.5 13.2l4 2.4-4 2.4z"/>',epSrv:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>'});
 function epCss(){aniCss();if(document.getElementById('epcss'))return;const s=document.createElement('style');s.id='epcss';
  s.textContent='.ep .eh{display:flex;align-items:center;gap:12px;margin-bottom:12px}.ep .ehi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:var(--ac);box-shadow:none;flex:none}.ep .eh h3{margin:0;font-size:16px;line-height:1.35;color:var(--tx);word-break:break-word}.ep .eh small{display:block;margin-top:3px;color:var(--mu);font-size:12.5px}'
@@ -745,16 +773,16 @@ function epHtml(id){const B=id==='anime-batch';return `<div class="tk2 ani ep"><
 <div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div>
 <button type="button" class="gob" id="go">${tk2I('epFilm')}<span>${B?'Ambil batch':'Ambil episode'}</span></button>
 <div class="chips">${B?`<span class="chip">${tk2I('layers')}Satu paket</span><span class="chip">${tk2I('down')}Unduhan</span><span class="chip">${tk2I('tv')}Otakudesu</span>`:`<span class="chip">${tk2I('play')}Streaming</span><span class="chip">${tk2I('epSrv')}Mirror server</span><span class="chip">${tk2I('down')}Unduhan</span><span class="chip">${tk2I('tv')}Otakudesu</span>`}</div>
-<div class="hs" id="hs"></div><p class="nt">${tk2I('info')}<span>${B?'Slug ada di bagian akhir link batch Otakudesu, misalnya otakudesu.blog/batch/<b>boruto-batch-sub-indo</b>. Link unduhan dibuka di situs sumber.':'Slug ada di bagian akhir link episode Otakudesu, misalnya otakudesu.blog/episode/<b>boruto-episode-1-sub-indo</b>. Server dan unduhan dibuka di situs sumber.'}</span></p></div>
+<div class="hs" id="hs"></div><p class="nt">${tk2I('info')}<span>${B?'Slug ada di bagian akhir link batch Otakudesu, misalnya otakudesu.blog/batch/<b>boruto-batch-sub-indo</b>. Link unduhan dibuka di situs sumber.':'Slug ada di bagian akhir link episode Otakudesu, misalnya otakudesu.blog/episode/<b>boruto-episode-1-sub-indo</b>. Video diputar langsung di halaman ini; unduhan dibuka di situs sumber.'}</span></p></div>
 <p class="msg" id="m" role="status"></p><div id="res"></div></div>`}
 function epResult(d){
  const hs=u=>/^https:/.test(u||''),mir=(Array.isArray(d.mirror)?d.mirror:[]).filter(x=>x&&hs(x.url)),dl=(Array.isArray(d.unduh)?d.unduh:[]).map(g=>({grup:g&&g.grup,tautan:(g&&Array.isArray(g.tautan)?g.tautan:[]).filter(l=>l&&hs(l.url))})).filter(g=>g.tautan.length),nv=d.nav||{},nd=dl.reduce((a,g)=>a+g.tautan.length,0);
  const lnk=(u,ic,t,cls)=>`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${tk2I(ic,'sm')}${t}${tk2I('ext','sm')}</a>`;
  const nb=(sl,ic,t,right)=>sl?`<button type="button" class="tab" data-ep="${esc(sl)}">${right?t+tk2I(ic,'sm'):tk2I(ic,'sm')+t}</button>`:`<button type="button" class="tab" disabled>${right?t+tk2I(ic,'sm'):tk2I(ic,'sm')+t}</button>`;
  return`<section class="sec"><div class="eh"><span class="ehi">${tk2I('epFilm')}</span><div><h3>${esc(d.judul||d.slug||'Episode')}</h3><small>Otakudesu · ${mir.length?mir.length+' server · ':''}${nd} link unduhan</small></div></div>`
- +`<div class="ea">${hs(d.stream)?lnk(d.stream,'play','Tonton sekarang','go2'):''}${hs(d.sumber)?lnk(d.sumber,'link','Buka di Otakudesu','go3'):''}</div>`
+ +(aniSources(d).length?aniPlayerHtml(d):`<div class="ea">${hs(d.stream)?lnk(d.stream,'play','Tonton sekarang','go2'):''}</div>`)+`<div class="ea">${hs(d.sumber)?lnk(d.sumber,'link','Buka di Otakudesu','go3'):''}</div>`
  +((nv.sebelumnya||nv.berikutnya||hs(nv.semua))?`<div class="en">${nb(nv.sebelumnya,'epPrv','Sebelumnya',false)}${hs(nv.semua)?lnk(nv.semua,'layers','Semua episode','tab'):''}${nb(nv.berikutnya,'epNxt','Berikutnya',true)}</div>`:'')
- +(mir.length?`<div class="h4">${tk2I('epSrv')}Server streaming <span class="n">${mir.length}</span></div><div class="eg">${mir.map((m,i)=>`<a class="em" style="animation-delay:${Math.min(i,12)*30}ms" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${tk2I('play','sm')}<span>${esc(m.nama||'Server '+(i+1))}${m.kualitas?`<small>${esc(m.kualitas)}</small>`:''}</span>${tk2I('ext','sm')}</a>`).join('')}</div>`:'')
+ +(!aniSources(d).length&&mir.length?`<div class="h4">${tk2I('epSrv')}Server streaming <span class="n">${mir.length}</span></div><div class="eg">${mir.map((m,i)=>`<a class="em" style="animation-delay:${Math.min(i,12)*30}ms" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${tk2I('play','sm')}<span>${esc(m.nama||'Server '+(i+1))}${m.kualitas?`<small>${esc(m.kualitas)}</small>`:''}</span>${tk2I('ext','sm')}</a>`).join('')}</div>`:'')
  +(dl.length?`<div class="h4">${tk2I('down')}Unduhan <span class="n">${nd}</span></div>${dl.map(g=>`<div class="card eb"><b>${esc(g.grup||'Unduhan')}</b><div class="el">${g.tautan.map(l=>`<a class="ec" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${tk2I('down','sm')}${esc(l.nama||'Unduh')}</a>`).join('')}</div></div>`).join('')}`:'')
  +`</section>`}
 function epInit(r,id){
@@ -776,12 +804,82 @@ function epInit(r,id){
   setGo(true);res.innerHTML='<div class="sec"><div class="card skel"><div class="sk" style="width:44px;height:44px;border-radius:14px"></div><div style="flex:1;display:grid;gap:10px;align-content:start"><div class="sk" style="height:16px;width:70%"></div><div class="sk" style="height:36px"></div><div class="sk" style="height:36px"></div></div></div></div>';
   const j=await api(id,v,$(r,'#k').value);setGo(false);
   if(!j.ok){bad(j.error||'Gagal.');if(j.code===401)$(r,'#ac').style.display='block';return}
-  res.innerHTML=epResult(j.data||{});hSave(v,(j.data||{}).judul);hDraw();
+  aniWatchCss();res.innerHTML=epResult(j.data||{});if(!B)aniPlayerWire(res,j.data||{});hSave(v,(j.data||{}).judul);hDraw();
   res.querySelectorAll('[data-ep]').forEach(b=>{b.onclick=()=>{e.value=b.dataset.ep;sync();run()}})};
  e.oninput=sync;e.onkeydown=ev=>{if(ev.key==='Enter')run()};
  clr.onclick=()=>{e.value='';sync();e.focus()};
  pst.onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){e.value=t.trim();sync();e.focus()}}catch(x){m.textContent='Izin tempel ditolak. Tempel manual ke kolom di atas.'}};
  go.onclick=run;sync();hDraw()}
+/* Nonton langsung: pemutar di dalam halaman (iframe server/mirror atau <video>), dipakai Anime Episode dan layar "Tonton" dari kartu anime.
+   Daftar episode dibaca server dari halaman anime Otakudesu (tool tersembunyi anime-detail). Episode yang sudah dibuka ditandai di perangkat ini. */
+const ANI_WK='mt_ani_watched',ANI_VID=/\.(mp4|webm)(\?|#|$)/i,ANI_HLS=/\.m3u8(\?|#|$)/i;
+const aniSeen=()=>new Set(aniLs(ANI_WK));
+const aniSeenAdd=s=>{if(!s)return;const L=aniLs(ANI_WK).filter(x=>x!==s);L.push(s);aniLsSet(ANI_WK,L.slice(-500))};
+function aniSources(d){const out=[],seen=new Set(),hs=u=>/^https:/.test(u||'');
+ const add=(n,u,q)=>{if(!hs(u)||seen.has(u))return;seen.add(u);out.push({nama:n,url:u,kualitas:q||''})};
+ add('Utama',d.stream);(Array.isArray(d.mirror)?d.mirror:[]).forEach((m,i)=>m&&add(m.nama||'Server '+(i+1),m.url,m.kualitas));return out}
+function aniPlayerHtml(d){const S=aniSources(d);if(!S.length)return'';
+ return`<div class="apl"><div class="apv" data-pv></div><p class="aph">Layar kosong atau tidak bisa diputar? Ganti server di bawah. Iklan dari server pihak ketiga tidak dikendalikan Malik Tools.</p>
+<div class="h4">${tk2I('epSrv')}Server <span class="n">${S.length}</span></div><div class="tabs" role="group" aria-label="Pilih server">${S.map((x,i)=>`<button type="button" class="tab${i?'':' on'}" data-ps="${i}">${esc(x.nama)}${x.kualitas?' · '+esc(x.kualitas):''}</button>`).join('')}</div>
+<div class="ea" style="margin-top:10px"><button type="button" class="go3" data-pc>${tk2I('info','sm')}Mode kompatibel</button><a class="go3" data-po href="${esc(S[0].url)}" target="_blank" rel="noopener noreferrer">${tk2I('ext','sm')}Buka di tab baru</a></div></div>`}
+function aniPlayerWire(root,d){const S=aniSources(d),pv=root.querySelector('[data-pv]');if(!S.length||!pv)return;
+ let idx=0,compat=false;
+ const mk=()=>{const u=S[idx].url;pv.textContent='';let el;
+  if(ANI_VID.test(u)||(ANI_HLS.test(u)&&document.createElement('video').canPlayType('application/vnd.apple.mpegurl'))){el=document.createElement('video');el.controls=true;el.playsInline=true;el.autoplay=true;el.src=u;el.setAttribute('referrerpolicy','no-referrer')}
+  else{el=document.createElement('iframe');el.allowFullscreen=true;el.setAttribute('allow','autoplay; fullscreen; picture-in-picture; encrypted-media');el.referrerPolicy='no-referrer';el.title='Pemutar anime';
+   if(!compat)el.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-forms');el.src=u}
+  pv.appendChild(el);const po=root.querySelector('[data-po]');if(po)po.href=u;const pc=root.querySelector('[data-pc]');if(pc){pc.classList.toggle('on',compat);pc.hidden=el.tagName==='VIDEO'}};
+ root.querySelectorAll('[data-ps]').forEach(b=>{b.onclick=()=>{idx=+b.dataset.ps;root.querySelectorAll('[data-ps]').forEach(x=>x.classList.toggle('on',x===b));mk()}});
+ const pc=root.querySelector('[data-pc]');if(pc)pc.onclick=()=>{compat=!compat;mk()};
+ mk();aniSeenAdd(d.slug)}
+function aniWatchCss(){if(document.getElementById('awcss'))return;const s=document.createElement('style');s.id='awcss';
+ s.textContent='.apl{margin-bottom:14px}.apv{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--ln)}.apv iframe,.apv video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}'
+ +'.apl .aph{margin:8px 2px 0;font-size:12px;color:var(--dm);line-height:1.5}.apl .tab.on,.apl .go3.on{background:rgba(227,38,46,.18);border-color:var(--ac);color:#d6ccff}.apl button.go3{cursor:pointer;font-family:inherit;padding:0 14px;margin:0}'
+ +'.aov{position:fixed;inset:0;z-index:9000;background:var(--bg,#0b0c0f);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.aov .aoc{max-width:920px;margin:0 auto;padding:14px 16px 60px}'
+ +'.aov .aoh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--bg,#0b0c0f);border-bottom:1px solid var(--ln)}.aov .aoh b{min-width:0;flex:1;font-size:14.5px;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aov .aoh .tab{flex:none}'
+ +'.aov .adt0{display:flex;gap:12px;margin-bottom:14px}.aov .aop{position:relative;width:84px;flex:none;align-self:flex-start;aspect-ratio:3/4.2;border-radius:14px;overflow:hidden;background:var(--s3);border:1px solid var(--ln);display:grid;place-items:center;color:var(--dm)}.aov .aop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.aov .adt0 p{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:var(--mu);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.aov .adt0 h2{margin:0;font-size:16px;line-height:1.35;color:var(--tx)}'
+ +'.aov .aeg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:8px 0 16px}.aov .aeb{height:40px;margin:0;padding:0;border-radius:11px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;font-size:13px;font-weight:600;cursor:pointer;position:relative;transition:.15s}.aov .aeb:hover{border-color:var(--ln2)}.aov .aeb.seen{color:var(--dm)}.aov .aeb.seen::after{content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#34d399}.aov .aeb.on{background:var(--ac);border-color:var(--ac);color:#fff}'
+ +'.aov .aot{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.aov .aot .go2{margin:0;padding:0 14px;border:0;cursor:pointer;font-family:inherit}';
+ document.head.appendChild(s)}
+function aniWatchOpen(a,code){
+ aniCss();epCss();aniWatchCss();
+ const ov=document.createElement('div');ov.className='aov tk2 ani ep';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Tonton '+(a.judul||'anime'));
+ ov.innerHTML=`<div class="aoh"><button type="button" class="tab" data-ox>${tk2I('epPrv','sm')}Tutup</button><b>${esc(a.judul||'Anime')}</b></div><div class="aoc"><div class="adt0"><div class="aop">${tk2I('tv')}${a.poster&&/^https:/.test(a.poster)?`<img src="${esc(a.poster)}" alt="" referrerpolicy="no-referrer">`:''}</div><div style="min-width:0;flex:1"><h2>${esc(a.judul||'Anime')}</h2><p data-sin></p></div></div><div data-body><div class="card skel"><div style="flex:1;display:grid;gap:10px"><div class="sk" style="height:16px;width:60%"></div><div class="sk" style="height:40px"></div></div></div></div><div data-pane></div></div>`;
+ const prevOv=document.body.style.overflow;document.body.style.overflow='hidden';document.body.appendChild(ov);
+ ov.querySelectorAll('img').forEach(i=>{i.onerror=()=>i.remove()});
+ const close=()=>{document.removeEventListener('keydown',onKey);ov.remove();document.body.style.overflow=prevOv;if(opener&&opener.focus)opener.focus()};
+ const opener=document.activeElement,onKey=ev=>{if(ev.key==='Escape')close()};document.addEventListener('keydown',onKey);
+ ov.querySelector('[data-ox]').onclick=close;ov.querySelector('[data-ox]').focus();
+ const body=ov.querySelector('[data-body]'),pane=ov.querySelector('[data-pane]');let det=null,cur='',tk=0;
+ const fail=(t)=>{body.innerHTML=`<div class="sec err" role="alert">${tk2I('alert')}<div>${esc(t)}</div></div><div class="aot" style="margin-top:12px"><a class="go2" style="text-decoration:none" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${tk2I('ext','sm')}Buka di Otakudesu</a><button type="button" class="go3" data-retry style="padding:0 14px;cursor:pointer;font-family:inherit">Coba lagi</button></div>`;const rt=body.querySelector('[data-retry]');if(rt)rt.onclick=load};
+ const mark=()=>{const S=aniSeen();body.querySelectorAll('[data-es]').forEach(b=>{b.classList.toggle('seen',S.has(b.dataset.es));b.classList.toggle('on',b.dataset.es===cur)})};
+ const play=async slug=>{
+  const my=++tk;cur=slug;mark();pane.innerHTML='<div class="card skel" style="margin-top:6px"><div style="flex:1;display:grid;gap:10px"><div class="sk" style="aspect-ratio:16/9;border-radius:14px"></div><div class="sk" style="height:34px"></div></div></div>';pane.scrollIntoView({behavior:'smooth',block:'start'});
+  const j=await api('anime-episode',slug,code);if(my!==tk)return;
+  if(!j.ok){pane.innerHTML=`<div class="sec err" role="alert">${tk2I('alert')}<div>${esc(j.error||'Episode belum bisa diambil.')}</div></div>`;return}
+  const d=j.data||{};pane.innerHTML=epResult(d);aniPlayerWire(pane,d);mark();
+  pane.querySelectorAll('[data-ep]').forEach(b=>{b.onclick=()=>play(b.dataset.ep)})};
+ const load=async()=>{
+  body.innerHTML='<div class="card skel"><div style="flex:1;display:grid;gap:10px"><div class="sk" style="height:16px;width:60%"></div><div class="sk" style="height:40px"></div></div></div>';
+  const j=await api('anime-detail',a.link,code);
+  if(!j.ok){fail(j.code===401?'Kode akses diperlukan. Isi dulu di kolom kode akses halaman tool, lalu coba lagi.':(j.error||'Daftar episode belum bisa diambil.'));return}
+  det=j.data||{};const eps=(det.episode||[]).slice().sort((x,y)=>(x.no||0)-(y.no||0)||0);
+  const sin=ov.querySelector('[data-sin]');if(sin)sin.textContent=det.sinopsis||'';
+  const S=aniSeen(),last=[...eps].reverse().find(x=>S.has(x.slug)),first=eps[0],newest=eps[eps.length-1];
+  const nxt=last?(eps[eps.indexOf(last)+1]||last):null;
+  body.innerHTML=`<div class="aot">${nxt?`<button type="button" class="go2" data-es="${esc(nxt.slug)}">${tk2I('play','sm')}${nxt===last?'Tonton lagi':'Lanjut'}: ${esc(nxt.no?'Eps '+nxt.no:nxt.judul)}</button>`:`<button type="button" class="go2" data-es="${esc(first.slug)}">${tk2I('play','sm')}Mulai: ${esc(first.no?'Eps '+first.no:first.judul)}</button>`}${newest&&newest!==first?`<button type="button" class="go3" data-es="${esc(newest.slug)}" style="padding:0 14px;cursor:pointer;font-family:inherit">${tk2I('clock','sm')}Terbaru: ${esc(newest.no?'Eps '+newest.no:newest.judul)}</button>`:''}${det.batch?`<button type="button" class="go3" data-bt="${esc(det.batch)}" style="padding:0 14px;cursor:pointer;font-family:inherit">${tk2I('down','sm')}Batch</button>`:''}</div>
+<div class="h4">${tk2I('layers')}Episode <span class="n">${eps.length}</span></div><div class="aeg">${eps.map((x,i)=>`<button type="button" class="aeb" data-es="${esc(x.slug)}" title="${esc(x.judul)}">${esc(x.no?String(x.no):String(i+1))}</button>`).join('')}</div>`;
+  body.querySelectorAll('[data-es]').forEach(b=>{b.onclick=()=>play(b.dataset.es)});
+  const bt=body.querySelector('[data-bt]');if(bt)bt.onclick=async()=>{bt.disabled=true;const j2=await api('anime-batch',bt.dataset.bt,code);bt.disabled=false;pane.innerHTML=j2.ok?epResult(j2.data||{}):`<div class="sec err" role="alert">${tk2I('alert')}<div>${esc(j2.error||'Batch belum bisa diambil.')}</div></div>`;pane.scrollIntoView({behavior:'smooth',block:'start'})};
+  mark();
+  if(a.autoplay&&newest)play(newest.slug)};
+ load()}
+// Ketuk kartu anime (Search, Ongoing, Completed, Favorit) membuka layar Tonton. Klik dengan Ctrl/Cmd/Shift atau klik tengah tetap membuka situs sumber.
+if(!window.__aniWatchBound){window.__aniWatchBound=1;document.addEventListener('click',ev=>{
+ if(ev.defaultPrevented||ev.button||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+ const a=ev.target.closest&&ev.target.closest('a[data-aw]');if(!a||!/^https:/.test(a.href))return;
+ ev.preventDefault();const h3=a.querySelector('h3'),im=a.querySelector('.pv img'),root=a.closest('.tk2'),k=root&&root.querySelector('#k');
+ aniWatchOpen({link:a.href,judul:h3?h3.textContent:'',poster:im?im.src:''},k?k.value:'')})}
 /* MangaPlus (api-cloud /komik/mangaplus, type=home): update 24 jam, terbaru, dan ranking. Kartu memakai kelas Search Anime (aniCss). Baca/Buka membuka mangaplus.shueisha.co.jp di tab baru. */
 function mpCss(){aniCss();if(document.getElementById('mpcss'))return;const s=document.createElement('style');s.id='mpcss';
  s.textContent='.mp .mpl{display:flex;align-items:center;gap:10px;margin-bottom:12px}.mp .mpl label{font-size:12.5px;color:var(--mu);font-weight:600;flex:none}.mp .mpl select{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;font-size:14px}.mp .rk{position:absolute;left:6px;top:6px;z-index:1;background:rgba(0,0,0,.7);color:#fff;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px}.mp .bb{color:var(--mu);font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}.mp .au{color:var(--dm);font-size:11.5px}';
@@ -869,7 +967,7 @@ linkTool({id:'soundcloud-dl',name:'SoundCloud Player',dl:true,ic:'link',gi:'play
 linkTool({id:'dailymotion-dl',name:'Dailymotion Downloader',dl:true,ic:'link',chips:[['hd','1080p, 720p, 480p'],['video','Judul dan durasi']],desc:'Ambil link unduh video Dailymotion publik dalam beberapa kualitas (1080p, 720p, 480p) beserta judul dan durasi.',label:'Link Dailymotion',ph:'https://www.dailymotion.com/video/...',btn:'Ambil video'}),
 linkTool({id:'tiktok-dl',name:'TikTok Downloader',dl:true,ic:'link',chips:[['drop','Tanpa watermark'],['hd','Kualitas HD'],['music','Audio MP3']],desc:'Unduh video TikTok tanpa watermark, termasuk versi HD dan audio MP3.',label:'Link TikTok',ph:'https://vt.tiktok.com/...',btn:'Ambil video'}),
 {id:'tiktok-dl2',name:'TikTok Downloader V2',desc:'Unduh video TikTok tanpa watermark lewat jalur Nexa: pilih MP4, MP4 HD, atau audio MP3.',html:tk2Html,init:tk2Init},
-{id:'am-preset',name:'AM Preset',desc:'Cari link preset Alight Motion (XML dan 5MB) dari komentar, balasan, dan bio video TikTok.',html:ampHtml,init:ampInit},
+{id:'am-preset',name:'AM Preset',desc:'Cari link preset Alight Motion (XML dan 5MB) dari komentar, balasan, dan bio video TikTok.',html:ampHtml,init:r=>ampInit(r,'am-preset')},
 {id:'anime-search',name:'Search Anime',desc:'Cari anime berdasarkan judul dari Otakudesu, lengkap dengan poster, rating, status, genre, dan tombol tonton.',html:aniHtml,init:aniInit},
 {id:'anime-ongoing',name:'Anime Ongoing',desc:'Daftar anime yang sedang tayang dari Otakudesu, lengkap dengan poster, episode terbaru, dan hari rilis.',html:()=>ongHtml('anime-ongoing'),init:r=>ongInit(r,'anime-ongoing')},
 {id:'anime-completed',name:'Anime Completed',desc:'Daftar anime yang sudah tamat dari Otakudesu, lengkap dengan poster, jumlah episode, dan rating.',html:()=>ongHtml('anime-completed'),init:r=>ongInit(r,'anime-completed')},
@@ -904,7 +1002,7 @@ linkTool({id:'cek-situs',name:'Cek Situs',desc:'Periksa apakah sebuah situs onli
     res.innerHTML=`<div class="out"><div class="cmp"><figure><img src="${prev}" alt="Hasil konversi"><figcaption>${w} x ${hh} px · ${mb(blob.size)} (${diff})</figcaption></figure></div><div class="row"><a class="btn primary dlb" href="${prev}" download="${esc(base)}.${ext}">${DLI}Unduh ${ext.toUpperCase()}</a></div></div>`;
     m.textContent='Selesai. Ukuran awal '+mb(x.size)+'.'}
    catch(e){res.innerHTML='';bad('Gambar tidak bisa diproses. Coba file lain.')}}}},
-linkTool({id:'am-find',name:'AM Find',desc:'Cari link preset Alight Motion di komentar dan balasan sebuah video TikTok. Prosesnya bisa sampai satu menit.',label:'Link video TikTok',ph:'https://vt.tiktok.com/...',btn:'Cari preset',nolink:true}),
+{id:'am-find',name:'AM Find',desc:'Cari link preset Alight Motion di komentar dan balasan sebuah video TikTok. Prosesnya bisa sampai satu menit.',html:ampHtml,init:r=>ampInit(r,'am-find')},
 linkTool({id:'am-data',name:'Alight Motion Data',desc:'Ambil metadata proyek, UID, dan PID dari link share Alight Motion. Berguna untuk analisis atau pengelolaan preset.',label:'Link share Alight Motion',ph:'https://alightcreative.com/am/share/u/.../p/...',btn:'Ambil data',nolink:true}),
 promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah gambar lalu hasilkan prompt teks AI yang detail untuk menggambarkannya.',btn:'Buat prompt',wait:'Menganalisis gambar, mohon tunggu...'}),
 {id:'getcontact-start',name:'GetContact Verifikasi',desc:'Mulai verifikasi GetContact lewat WhatsApp: dapatkan link dan kode, lalu kirim pesan yang sudah disiapkan dari nomor yang sama.',
@@ -1827,7 +1925,7 @@ function tk2gCss(){if(document.getElementById('tk2gcss'))return;tk2Css();const s
  [g('.unb|.dlb'),'display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;border-radius:14px;border:0!important;color:#fff!important;font-weight:600;font-size:15px;background:var(--ac)!important;box-shadow:none!important']
  ];
  s.textContent=R.map(x=>x[0]+'{'+x[1]+'}').join('\n');document.head.appendChild(s)}
-{const NAT=new Set(['tiktok-dl2','am-preset','anime-search','anime-ongoing','anime-completed','anime-episode','anime-batch','komik-search','mangaplus']);
+{const NAT=new Set(['tiktok-dl2','am-preset','am-find','anime-search','anime-ongoing','anime-completed','anime-episode','anime-batch','komik-search','mangaplus']);
  TOOLS_FULL.forEach(t=>{if(NAT.has(t.id)||typeof t.init!=='function')return;const i0=t.init;t.init=function(r){r.classList.add('tk2','tk2g');tk2gCss();return i0.apply(this,arguments)}})}
 
 

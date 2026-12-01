@@ -288,15 +288,18 @@ function nxAmPreset(raw) {
   const sv = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '';
   const hu = (v) => { const u = typeof v === 'string' ? v.trim() : ''; return /^https:\/\//i.test(u) && u.length <= 2500 ? u : ''; };
   const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0; };
-  const preset = [];
-  for (const p of (Array.isArray(raw.presets) ? raw.presets : []).slice(0, 40)) {
+  const preset = [], seen = new Set();
+  for (const p of (Array.isArray(raw.presets) ? raw.presets : []).slice(0, 60)) {
     if (!p || typeof p !== 'object') continue;
     const url = hu(p.url), unduh = hu(p.download) || url;
-    if (!unduh) continue;
+    if (!unduh || seen.has(unduh)) continue; // link ganda (komentar yang sama diulang) dibuang
+    seen.add(unduh);
     const t = sv(p.type, 12).toLowerCase() || 'xml';
     preset.push({ jenis: t, url: url || unduh, unduh, pengirim: sv(p.commenter, 60), detail: sv(p.detail, 300), sumber: sv(p.source, 20).toLowerCase(), kreator: !!p.byAuthor, pin: !!p.pinned });
   }
   if (!preset.length) return null;
+  // Urutan: dari kreator dulu, lalu yang disematkan; sisanya tetap sesuai urutan provider
+  preset.map((p, i) => [p, i]).sort((x, y) => (+y[0].kreator - +x[0].kreator) || (+y[0].pin - +x[0].pin) || (x[1] - y[1])).forEach((x, i) => { preset[i] = x[0]; });
   const a = raw.author && typeof raw.author === 'object' ? raw.author : {};
   const v = raw.video && typeof raw.video === 'object' ? raw.video : {};
   const sc = raw.scanned && typeof raw.scanned === 'object' ? raw.scanned : {};
@@ -624,33 +627,39 @@ function gcPrompt(raw) {
 }
 // ---- Open Graph Scraper (GenCipta /api/tools/web/open-graph): metadata situs (judul, deskripsi, gambar, favicon). requestInfo dan originalUrl dari provider sengaja dibuang ----
 function amFind(raw) {
-  // api-cloud /tools/amfind: { status, result:{ videoId, video:{url,comments}, author:{uniqueId,bio,bioLink}, scanned:{comments,replies}, presets:[...] } }
+  // api-cloud /tools/amfind: { status, result:{ videoId, video:{url,description,comments,cover,views,likes}, author:{uniqueId,nickname,avatar,bio,bioLink}, scanned:{comments,replies}, presets:[...] } }
+  // Keluaran memakai bentuk yang sama dengan AM Preset (penulis, video, dipindai, preset[]) agar tampilannya bisa dipakai bersama.
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
   if (!r || (!r.video && !r.author && !r.videoId)) return null;
-  const data = {};
+  const sv = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '';
+  const hu = (v) => { const u = typeof v === 'string' ? v.trim() : ''; return /^https:\/\//i.test(u) && u.length <= 2500 ? u : ''; };
+  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0; };
   const v = r.video && typeof r.video === 'object' ? r.video : {}, a = r.author && typeof r.author === 'object' ? r.author : {}, sc = r.scanned && typeof r.scanned === 'object' ? r.scanned : {};
-  if (a.uniqueId) data.akun = '@' + String(a.uniqueId).slice(0, 60);
-  if (r.videoId) data.id_video = String(r.videoId).slice(0, 30);
-  if (isHttp(v.url)) data.url = v.url;
-  if (v.description) data.deskripsi = String(v.description).slice(0, 300);
-  if (a.bio) data.bio = String(a.bio).slice(0, 300);
-  if (isHttp(a.bioLink)) data.link_bio = a.bioLink;
-  if (Number.isFinite(Number(sc.comments))) data.komentar_dipindai = String(Number(sc.comments));
-  if (Number.isFinite(Number(sc.replies))) data.balasan_dipindai = String(Number(sc.replies));
-  const list = Array.isArray(r.presets) ? r.presets : [];
-  data.jumlah_preset = String(list.length);
-  list.slice(0, 20).forEach((it, i) => {
-    let t = '';
-    if (typeof it === 'string') t = it;
-    else if (it && typeof it === 'object') {
-      const u = [it.url, it.link, it.shareUrl, it.share, it.href].find((x) => isHttp(x)) || '';
-      const n = [it.title, it.name, it.text, it.comment].find((x) => typeof x === 'string' && x.trim()) || '';
-      t = (n ? String(n).trim().slice(0, 120) + (u ? ' - ' : '') : '') + u;
-      if (!t) { const f = Object.values(it).find((x) => isHttp(x)); if (f) t = f; }
-    }
-    if (t.trim()) data['preset_' + (i + 1)] = t.trim().slice(0, 500);
-  });
-  if (!list.length) data.catatan = 'Tidak ada link preset di komentar video ini.';
+  const kind = (t) => /5\s?mb/i.test(t) ? '5mb' : /xml/i.test(t) ? 'xml' : 'link';
+  const preset = [], seen = new Set();
+  const add = (url, teks, from, extra) => {
+    url = hu(url); if (!url || seen.has(url) || preset.length >= 60) return;
+    seen.add(url);
+    preset.push(Object.assign({ jenis: kind((teks || '') + ' ' + url), url, unduh: url, pengirim: '', detail: sv(teks, 300), sumber: from || 'comment', kreator: false, pin: false }, extra || {}));
+  };
+  for (const it of (Array.isArray(r.presets) ? r.presets : []).slice(0, 60)) {
+    if (typeof it === 'string') { for (const m of it.match(/https:\/\/[^\s<>"')]+/g) || []) add(m, it); continue; }
+    if (!it || typeof it !== 'object') continue;
+    const teks = [it.title, it.name, it.text, it.comment, it.detail].find((x) => typeof x === 'string' && x.trim()) || '';
+    const extra = { pengirim: sv(it.commenter || it.user || it.username || it.author, 60), kreator: !!(it.byAuthor || it.isAuthor), pin: !!(it.pinned || it.pin) };
+    const src = sv(it.source || it.type, 20).toLowerCase(), from = /repl|balas/.test(src) ? 'reply' : /bio/.test(src) ? 'bio' : 'comment';
+    const urls = [it.url, it.link, it.shareUrl, it.share, it.href, it.download].filter((x) => hu(x));
+    if (urls.length) urls.forEach((u) => add(u, teks, from, extra));
+    else for (const m of String(teks).match(/https:\/\/[^\s<>"')]+/g) || []) add(m, teks, from, extra);
+  }
+  const bl = hu(a.bioLink); if (bl && /alightcreative|alight\.link|alightmotion/i.test(bl)) add(bl, a.bio, 'bio', { kreator: true });
+  preset.map((p, i) => [p, i]).sort((x, y) => (+y[0].kreator - +x[0].kreator) || (+y[0].pin - +x[0].pin) || (x[1] - y[1])).forEach((x, i) => { preset[i] = x[0]; });
+  const jenis = {}; for (const p of preset) jenis[p.jenis] = (jenis[p.jenis] || 0) + 1;
+  const data = {
+    penulis: { username: sv(a.uniqueId || a.username, 60), nama: sv(a.nickname, 80), avatar: hu(a.avatar), bio: sv(a.bio, 200), link_bio: hu(a.bioLink) },
+    video: { id: sv(r.videoId, 30), judul: sv(v.description, 300), cover: hu(v.cover), tayang: num(v.views || v.playCount), suka: num(v.likes || v.diggCount), komentar: num(v.comments || v.commentCount), link: hu(v.url) },
+    total: preset.length, jenis, dipindai: { komentar: num(sc.comments), balasan: num(sc.replies) }, preset
+  };
   return { link: null, data };
 }
 function storyClean(raw) {
@@ -959,6 +968,60 @@ async function reactChannel(f, variant) {
   return { ok: true, data: { status: 'Reaksi terkirim', postingan: url, reaksi: reaction, waktu_respons: String((j && j.response_time) || '') } };
 }
 
+// ---- Daftar episode anime (tool tersembunyi "anime-detail", dipakai pemutar): membaca halaman anime Otakudesu (link dari hasil Search/Ongoing/Completed) lalu mengambil judul, poster, sinopsis, batch, dan daftar episode.
+// Hanya host otakudesu lewat https yang diizinkan (juga setelah redirect), jadi tidak bisa dipakai untuk mengakses alamat lain.
+const adCache = new Map();
+// Hanya otakudesu.<tld> (atau www.) lewat https tanpa port; domain lain yang sah bisa ditambah lewat env ANIME_HOSTS (daftar dipisah koma).
+function adHost(u) {
+  if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+  const h = u.hostname.toLowerCase();
+  if (/^(?:www\.)?otakudesu\.[a-z]{2,10}$/.test(h)) return true;
+  return String(process.env.ANIME_HOSTS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean).includes(h);
+}
+function parseAnimePage(html, base) {
+  const txt = (h, n) => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim().slice(0, n);
+  const meta = (k) => { const m = html.match(new RegExp('<meta[^>]+(?:property|name)=["\']' + k + '["\'][^>]*content=["\']([^"\']*)["\']', 'i')) || html.match(new RegExp('<meta[^>]+content=["\']([^"\']*)["\'][^>]+(?:property|name)=["\']' + k + '["\']', 'i')); return m ? m[1] : ''; };
+  const hu = (v) => { const u = String(v || '').trim(); return /^https:\/\//i.test(u) && u.length <= 2500 ? u : ''; };
+  const clean = (t) => t.replace(/\s*\|\s*Otaku\s*Desu.*$/i, '').replace(/\s+(Subtitle\s+Indonesia|Sub\s+Indo)\s*$/i, '').trim();
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const judul = clean(txt(h1 ? h1[1] : (meta('og:title') || (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || ''), 200));
+  const episode = [], seen = new Set();
+  const re = /<a\b[^>]*?href=["'](https:\/\/[^"']*?\/episode\/([a-z0-9][a-z0-9_-]{2,160})\/?)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html)) && episode.length < 600) {
+    const slug = m[2].toLowerCase(); if (seen.has(slug)) continue; seen.add(slug);
+    const label = clean(txt(m[3], 200)) || slug;
+    const no = (label.match(/episode\s*(\d+(?:\.\d+)?)/i) || slug.match(/episode-(\d+)/i) || [])[1];
+    episode.push({ slug, judul: label.slice(0, 120), no: no ? Number(no) : 0 });
+  }
+  const bm = html.match(/href=["']https:\/\/[^"']*?\/batch\/([a-z0-9][a-z0-9_-]{2,160})\/?["']/i);
+  const sin = html.match(/class=["'][^"']*sinopc[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
+  const poster = hu(meta('og:image')) || hu((html.match(/<img[^>]+class=["'][^"']*attachment[^"']*["'][^>]+src=["']([^"']+)["']/i) || [])[1]);
+  const data = { judul, poster, sinopsis: txt(sin ? sin[1] : meta('og:description'), 700), sumber: base, batch: bm ? bm[1].toLowerCase() : '', episode };
+  return episode.length ? data : null;
+}
+async function animeDetail(input) {
+  let u; try { u = new URL(input); } catch (e) { return { ok: false, code: 400, error: 'Link anime tidak valid.' }; }
+  if (!adHost(u)) return { ok: false, code: 400, error: 'Link anime harus dari Otakudesu (https).' };
+  const key = u.origin + u.pathname.replace(/\/+$/, '');
+  const hit = adCache.get(key); if (hit && Date.now() - hit.at < 10 * 60 * 1000) return { ok: true, data: hit.data };
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
+  try {
+    const r = await fetch(u.href, { signal: ac.signal, redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (compatible; MalikTools/1.0)', accept: 'text/html' } });
+    let fin; try { fin = new URL(r.url || u.href); } catch (e) { fin = u; }
+    if (!adHost(fin)) return { ok: false, code: 502, error: 'Situs sumber mengalihkan ke alamat lain, jadi tidak dibaca.' };
+    if (!r.ok) return { ok: false, code: 502, error: 'Halaman anime tidak bisa dibuka (HTTP ' + r.status + ').' };
+    const html = (await r.text()).slice(0, 2000000);
+    const data = parseAnimePage(html, fin.origin + fin.pathname);
+    if (!data) return { ok: false, code: 404, error: 'Daftar episode tidak ditemukan di halaman ini. Anime mungkin belum punya episode.' };
+    if (adCache.size > 100) adCache.delete(adCache.keys().next().value);
+    adCache.set(key, { at: Date.now(), data });
+    return { ok: true, data };
+  } catch (e) {
+    return { ok: false, code: 504, error: 'Situs sumber tidak merespons. Coba lagi sebentar lagi.' };
+  } finally { clearTimeout(tm); }
+}
+
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;
   res.setHeader('Cache-Control', 'no-store');
@@ -999,6 +1062,13 @@ module.exports = async (req, res) => {
         if (Array.isArray(l) && l.includes(tid)) return fail(503, 'Provider tool ini sedang gangguan, jadi dijeda otomatis. Coba lagi beberapa menit lagi.');
       } catch (e) { /* biarkan lewat */ }
     }
+  }
+  if (tool.local === 'animedetail') {
+    const in0 = String(body.input || '').trim();
+    if (!in0 || in0.length > 500) return fail(400, 'Link anime tidak valid.');
+    const r = await animeDetail(in0);
+    if (!r.ok) return fail(r.code || 400, r.error);
+    return res.status(200).json({ ok: true, link: null, data: r.data });
   }
   if (tool.local === 'sitecheck') {
     const in0 = String(body.input || '').trim();
@@ -1430,3 +1500,8 @@ module.exports = async (req, res) => {
     }
   }
 };
+
+// Dipakai pengujian
+module.exports._amPreset = nxAmPreset;
+module.exports._amFind = amFind;
+module.exports._parseAnimePage = parseAnimePage;
