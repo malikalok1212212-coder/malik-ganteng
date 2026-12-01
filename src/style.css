@@ -5239,6 +5239,50 @@ html:not(#_):not(#__):not(#___):root:root:root:root .tg2.tgc{background:var(--rc
 /* ===== v498: header polos saat scroll: tanpa garis bawah, tanpa bayangan, tanpa transparansi/blur (isi halaman tidak tembus jadi garis-garis) ===== */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):root:root:root:root:root:root:root .top{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-bottom:0!important;box-shadow:none!important;outline:0!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):root:root:root:root:root:root:root .top::before,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):root:root:root:root:root:root:root .top::after{display:none!important;content:none!important}
+
+/* v518: scroll ringan. Tanpa efek muncul-saat-scroll dan tanpa blur di header/bottom bar. */
+:root:root:root:root .rv0,:root:root:root:root .rv1{opacity:1!important;transform:none!important;transition:none!important}
+:root:root:root:root .top,:root:root:root:root .dock{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:root:root:root .dock{background:var(--s1)!important}
+:root:root:root:root .top{background:var(--bg)!important}
+
+/* v519: rapikan beranda. Tanpa garis merah di atas kartu, tanpa ikon bulat nyasar di kartu LIVE, tombol naik lebih kecil. */
+:root:root:root:root .panel:not(.cpanel)::before,:root:root:root:root .hst::before,:root:root:root:root [data-sholat]::before,:root:root:root:root .slt::before{display:none!important}
+:root:root:root:root .lva{display:none!important}
+:root:root:root:root .lvb{margin-bottom:14px!important}
+:root:root:root:root .up{width:40px!important;height:40px!important;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+:root:root:root:root .up.on{opacity:.92;pointer-events:auto}
+
+/* v520: rapikan menyeluruh + ringankan. Kartu tool tanpa celah judul-deskripsi, tanpa animasi tak berujung di beranda dan header. */
+:root:root:root:root .hc b,:root:root:root:root .tr b{min-height:0!important}
+:root:root:root:root .hc{gap:6px!important}
+:root:root:root:root .top .pill::after,:root:root:root:root .top .logo::after{display:none!important;animation:none!important}
+:root:root:root:root .top .logo,:root:root:root:root .top .pill::before,:root:root:root:root html[data-theme=dark] .top #th svg{animation:none!important}
+:root:root:root:root .lhc{animation:none!important;background-position:0 0!important}
+:root:root:root:root .lvin::after,:root:root:root:root .lvd::after,:root:root:root:root .lvw path{animation:none!important}
+:root:root:root:root .lvin::after{display:none!important}
+
+/* v522: bottom bar melayang (pil), tidak lagi menempel di tepi layar. */
+:root:root:root:root .bnav{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:min(520px,calc(100% - 24px))!important;max-width:none!important;padding:6px!important;border:1px solid var(--line2,var(--line))!important;border-radius:26px!important;background:var(--s1)!important;box-shadow:0 14px 30px -10px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.25)!important;overflow:hidden}
+:root:root:root:root[data-theme=light] .bnav{box-shadow:0 12px 28px -10px rgba(11,11,13,.28),0 2px 6px rgba(11,11,13,.1)!important}
+:root:root:root:root .bnav a{border-radius:20px!important}
+:root:root:root:root .bnav .bni{top:0!important}
+:root:root:root:root body.hasbn .fabs{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+
+/* Lencana koin: satu-satunya label harga di daftar dan header tool */
+.trk:not(#_):not(#__),.bar .trk:not(#_):not(#__){display:inline-flex!important;align-items:center;flex:none;gap:6px;padding:5px 12px 5px 9px!important;border-radius:999px!important;border:1px solid rgba(245,179,1,.55)!important;background:linear-gradient(180deg,rgba(245,179,1,.22),rgba(245,179,1,.10))!important;color:var(--ink,#f5f5f6)!important;font:700 12.5px/1 "Plus Jakarta Sans",Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 4px 12px -6px rgba(245,179,1,.55)!important}
+.trk:not(#_):not(#__) svg{display:block;flex:none;width:15px;height:15px;color:#f5b301;stroke:#f5b301!important}
+[data-theme=light] .trk:not(#_):not(#__){color:#3d2c00!important;border-color:rgba(190,130,0,.55)!important;background:linear-gradient(180deg,rgba(245,179,1,.30),rgba(245,179,1,.14))!important}
+[data-theme=light] .trk:not(#_):not(#__) svg{color:#b97d00;stroke:#b97d00!important}
+.tr .trh .trk:not(#_):not(#__){margin-top:2px}
+
+/* Kartu saldo koin di halaman tool: ikut warna tema (sebelumnya teks gelap di latar gelap) dan pesan galat tidak meluber */
+.crd:not(#_):not(#__):not(#___){background:var(--s2,var(--field))!important;color:var(--ink)!important;border:1px solid var(--line,var(--bd))!important}
+.crd:not(#_):not(#__):not(#___) *{color:var(--ink)!important}
+.crd:not(#_):not(#__):not(#___) span,.crd:not(#_):not(#__):not(#___) span *:not(a){color:var(--muted)!important}
+.crd:not(#_):not(#__):not(#___) span a{color:var(--ink)!important;font-weight:700;text-decoration:underline}
+.crd.low:not(#_):not(#__):not(#___) b{color:var(--bad)!important}
+#c .msg,#c .msg *{overflow-wrap:anywhere;word-break:break-word;min-width:0;max-width:100%}
 /* ===== REDESIGN-START ===== */
 /* Malik Tools v461: FULL UI REDESIGN. Gaya hitam-charcoal + aksen merah, kartu abu gelap, border tipis.
    Hanya tampilan: tidak ada perubahan JS/API/routing. Tanda html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root diganti prefiks spesifisitas tinggi oleh scripts/build-redesign.py
@@ -5947,48 +5991,60 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .thero,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .panel .thero,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .owp .thero{overflow:visible!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .panel:not(.cpanel) .thero{padding-top:6px!important}
 
+/* ===== v535: halaman tools. Daftar jadi baris datar di dalam kartu kategori (bukan kartu di dalam kartu), header kategori memuat ikon + deskripsi + jumlah, chip filter kategori yang menempel di bawah header. ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tfl{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:2px -14px 10px;padding:8px 14px;position:sticky;top:calc(var(--toph,60px) + env(safe-area-inset-top,0px));z-index:6;background:var(--bg)!important;border-bottom:1px solid transparent}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tfl::-webkit-scrollbar{display:none}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tfl[hidden]{display:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tfc{flex:none;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:999px!important;border:1px solid var(--line2)!important;background:var(--s1)!important;color:var(--ink)!important;font:600 13.5px/1 var(--f-ui)!important;cursor:pointer;box-shadow:none!important;transition:background-color .15s,border-color .15s,color .15s!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tfc i{font:600 11.5px/1 var(--f-ui);font-style:normal;color:var(--muted);min-width:18px;padding:3px 5px;border-radius:99px;background:var(--s3);text-align:center}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tfc.on{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tfc.on i{background:rgba(255,255,255,.22);color:#fff}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tfc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #bn{scroll-margin-top:calc(var(--toph,60px) + 64px)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tfn{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;margin:2px 4px 10px;color:var(--muted);font:600 13px/1.2 var(--f-ui)}
+
+/* kartu kategori */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxl{display:flex;flex-direction:column;gap:12px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxg{border-radius:20px!important;overflow:hidden;background:var(--s2)!important;border:1px solid var(--line)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxg.open{box-shadow:none!important;border-color:var(--line2)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxh{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto 28px;align-items:center;text-align:left;gap:12px!important;width:100%;padding:12px 14px!important;text-align:left;letter-spacing:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxh:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxi{display:grid!important;place-items:center;width:44px!important;height:44px!important;border-radius:13px!important;background:var(--s3)!important;color:var(--acc)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxi svg{width:22px;height:22px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxt{display:flex!important;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;overflow:hidden;text-align:left}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxt b{display:block!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;transform:none!important;text-transform:none!important;letter-spacing:-.01em!important;font:700 16px/1.2 var(--f-d)!important;color:var(--ink)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxt small{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;align-self:stretch;width:100%;margin:0!important;text-indent:0!important;text-align:left!important;background:none!important;border:0!important;padding:0!important;border-radius:0!important;font:400 12.5px/1.35 var(--f-ui)!important;color:var(--muted)!important;white-space:normal!important;overflow:hidden}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxq{min-width:28px;padding:5px 9px;border-radius:99px;background:var(--s3);color:var(--ink);font:700 12.5px/1 var(--f-ui);text-align:center}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxh .nxc{width:28px!important;height:28px!important;background:none!important;border:0!important;display:grid;place-items:center;color:var(--muted)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxg.open .nxh{border-bottom:1px solid var(--line)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxg.open .nxc{transform:rotate(180deg)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxl.solo .nxh{pointer-events:none}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxl.solo .nxc{display:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxl.solo .nxh{grid-template-columns:44px minmax(0,1fr) auto}
+
+/* baris tool: ikon kiri, nama + deskripsi, bintang kanan */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin{display:flex!important;flex-direction:column;grid-template-columns:none!important;gap:0!important;padding:4px 6px 6px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr{display:grid!important;grid-template-columns:44px minmax(0,1fr) 40px!important;grid-template-rows:auto!important;align-items:center;column-gap:12px;row-gap:0;min-height:68px;padding:10px 6px 10px 8px!important;margin:0!important;background:transparent!important;border:0!important;border-radius:14px!important;box-shadow:none!important;position:relative;transform:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr+.tr{background-image:linear-gradient(var(--line),var(--line))!important;background-size:calc(100% - 72px) 1px!important;background-position:right 8px top 0!important;background-repeat:no-repeat!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .tri{grid-column:1!important;grid-row:1!important;width:44px!important;height:44px!important;border-radius:13px!important;margin:0!important;align-self:center}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .tri svg{width:22px;height:22px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trb{grid-column:2!important;grid-row:1!important;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trh{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trh b{font:700 15px/1.25 var(--f-d)!important;letter-spacing:-.01em;color:var(--ink)!important;overflow-wrap:anywhere}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 12.5px/1.4 var(--f-ui)!important;color:var(--muted)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trc{align-self:flex-start;margin-top:3px;padding:2px 8px;border-radius:99px;background:var(--s3);color:var(--muted);font:600 11px/1.5 var(--f-ui)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trf{grid-column:3!important;grid-row:1!important;position:static!important;justify-self:end;width:40px;height:40px;display:grid;place-items:center;border-radius:12px!important;background:none!important;border:0!important;color:var(--muted)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trf svg{width:20px;height:20px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trf.on{color:var(--acc)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trf.on svg{fill:currentColor}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr .trg{display:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr:active{background:var(--s3)!important}
+@media (hover:hover){html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr:hover{background:var(--s3)!important;transform:none!important;border-color:transparent!important}}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+@media (min-width:720px){html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:6px}html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .nxin .tr+.tr{background-image:none!important}}
+@media (prefers-reduced-motion:reduce){html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tfc{transition:none!important}}
+
+/* saat mencari: bagian di antara kolom cari dan hasil disembunyikan supaya hasil langsung terlihat */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .lhg,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .lhi,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .lhab,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .slt,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .live,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch #hot{display:none!important}
+
 /* ===== REDESIGN-END ===== */
-
-/* v518: scroll ringan. Tanpa efek muncul-saat-scroll dan tanpa blur di header/bottom bar. */
-:root:root:root:root .rv0,:root:root:root:root .rv1{opacity:1!important;transform:none!important;transition:none!important}
-:root:root:root:root .top,:root:root:root:root .dock{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:root:root:root:root .dock{background:var(--s1)!important}
-:root:root:root:root .top{background:var(--bg)!important}
-
-/* v519: rapikan beranda. Tanpa garis merah di atas kartu, tanpa ikon bulat nyasar di kartu LIVE, tombol naik lebih kecil. */
-:root:root:root:root .panel:not(.cpanel)::before,:root:root:root:root .hst::before,:root:root:root:root [data-sholat]::before,:root:root:root:root .slt::before{display:none!important}
-:root:root:root:root .lva{display:none!important}
-:root:root:root:root .lvb{margin-bottom:14px!important}
-:root:root:root:root .up{width:40px!important;height:40px!important;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
-:root:root:root:root .up.on{opacity:.92;pointer-events:auto}
-
-/* v520: rapikan menyeluruh + ringankan. Kartu tool tanpa celah judul-deskripsi, tanpa animasi tak berujung di beranda dan header. */
-:root:root:root:root .hc b,:root:root:root:root .tr b{min-height:0!important}
-:root:root:root:root .hc{gap:6px!important}
-:root:root:root:root .top .pill::after,:root:root:root:root .top .logo::after{display:none!important;animation:none!important}
-:root:root:root:root .top .logo,:root:root:root:root .top .pill::before,:root:root:root:root html[data-theme=dark] .top #th svg{animation:none!important}
-:root:root:root:root .lhc{animation:none!important;background-position:0 0!important}
-:root:root:root:root .lvin::after,:root:root:root:root .lvd::after,:root:root:root:root .lvw path{animation:none!important}
-:root:root:root:root .lvin::after{display:none!important}
-
-/* v522: bottom bar melayang (pil), tidak lagi menempel di tepi layar. */
-:root:root:root:root .bnav{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:min(520px,calc(100% - 24px))!important;max-width:none!important;padding:6px!important;border:1px solid var(--line2,var(--line))!important;border-radius:26px!important;background:var(--s1)!important;box-shadow:0 14px 30px -10px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.25)!important;overflow:hidden}
-:root:root:root:root[data-theme=light] .bnav{box-shadow:0 12px 28px -10px rgba(11,11,13,.28),0 2px 6px rgba(11,11,13,.1)!important}
-:root:root:root:root .bnav a{border-radius:20px!important}
-:root:root:root:root .bnav .bni{top:0!important}
-:root:root:root:root body.hasbn .fabs{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
-
-/* Lencana koin: satu-satunya label harga di daftar dan header tool */
-.trk:not(#_):not(#__),.bar .trk:not(#_):not(#__){display:inline-flex!important;align-items:center;flex:none;gap:6px;padding:5px 12px 5px 9px!important;border-radius:999px!important;border:1px solid rgba(245,179,1,.55)!important;background:linear-gradient(180deg,rgba(245,179,1,.22),rgba(245,179,1,.10))!important;color:var(--ink,#f5f5f6)!important;font:700 12.5px/1 "Plus Jakarta Sans",Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 4px 12px -6px rgba(245,179,1,.55)!important}
-.trk:not(#_):not(#__) svg{display:block;flex:none;width:15px;height:15px;color:#f5b301;stroke:#f5b301!important}
-[data-theme=light] .trk:not(#_):not(#__){color:#3d2c00!important;border-color:rgba(190,130,0,.55)!important;background:linear-gradient(180deg,rgba(245,179,1,.30),rgba(245,179,1,.14))!important}
-[data-theme=light] .trk:not(#_):not(#__) svg{color:#b97d00;stroke:#b97d00!important}
-.tr .trh .trk:not(#_):not(#__){margin-top:2px}
-
-/* Kartu saldo koin di halaman tool: ikut warna tema (sebelumnya teks gelap di latar gelap) dan pesan galat tidak meluber */
-.crd:not(#_):not(#__):not(#___){background:var(--s2,var(--field))!important;color:var(--ink)!important;border:1px solid var(--line,var(--bd))!important}
-.crd:not(#_):not(#__):not(#___) *{color:var(--ink)!important}
-.crd:not(#_):not(#__):not(#___) span,.crd:not(#_):not(#__):not(#___) span *:not(a){color:var(--muted)!important}
-.crd:not(#_):not(#__):not(#___) span a{color:var(--ink)!important;font-weight:700;text-decoration:underline}
-.crd.low:not(#_):not(#__):not(#___) b{color:var(--bad)!important}
-#c .msg,#c .msg *{overflow-wrap:anywhere;word-break:break-word;min-width:0;max-width:100%}
