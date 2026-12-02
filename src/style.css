@@ -6226,5 +6226,12 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 /* v540: maskot pemandu lebih kecil dan menempel ke tepi supaya tidak menutupi kolom cari dan ikon tool */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #mg{left:8px}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #mg .mgf{width:46px;height:46px}
+/* sosial (Pesan/Status): input memakai bingkai wadahnya sendiri, jadi gaya input global dimatikan di sini */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sbar input:not([type=checkbox]):not([type=radio]){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;height:100%!important;flex:1 1 auto;min-width:0;width:auto;outline:0!important;transform:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-in textarea{background:var(--field)!important;border:1px solid var(--line2)!important;border-radius:20px!important;padding:10px 14px!important;font-size:16px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-in textarea:focus{border-color:var(--acc)!important;box-shadow:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-pv textarea{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#fff!important;outline:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #ccap{border-radius:12px!important;padding:0 12px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dh[hidden]{display:none!important}
 
 /* ===== REDESIGN-END ===== */

@@ -5,10 +5,13 @@ const putCalls = [], delCalls = [];
 const stub = {
   put: async (name, buf, o) => { putCalls.push({ name, len: buf.length, o }); return { url: 'https://abc.public.blob.vercel-storage.com/' + name.replace('.', '-x.') }; },
   del: async (u) => { delCalls.push(...[].concat(u)); },
-  head: async () => { const e = new Error('does not exist'); e.name = 'BlobNotFoundError'; throw e; } // impor data lama: tidak ada
+  head: async (u) => { if (headInfo[u]) return headInfo[u]; const e = new Error('does not exist'); e.name = 'BlobNotFoundError'; throw e; } // impor data lama: tidak ada
 };
+const headInfo = {}, bodies = {}, tokenCalls = [];
+const clientStub = { handleUpload: async (o) => { tokenCalls.push(o); const opt = await o.onBeforeGenerateToken(o.body.payload.pathname); tokenCalls[tokenCalls.length - 1].opt = opt; return { type: 'blob.generate-client-token', clientToken: 'vercel_blob_client_x' }; } };
+const realFetch = global.fetch; global.fetch = async (u, o) => (bodies[u] ? { arrayBuffer: async () => bodies[u] } : realFetch(u, o));
 const Module = require('module'), origLoad = Module._load; // @vercel/blob tidak dipasang di lingkungan tes: ganti dengan stub
-Module._load = function (req, ...rest) { return req === '@vercel/blob' ? stub : origLoad.call(this, req, ...rest); };
+Module._load = function (req, ...rest) { return req === '@vercel/blob' ? stub : req === '@vercel/blob/client' ? clientStub : origLoad.call(this, req, ...rest); };
 const chat = require('../api/chat'), streak = require('../api/_streak'), store = require('../api/_store'), { sign } = require('../api/_auth');
 
 const cookieFor = (sub, name, email) => { const now = Math.floor(Date.now() / 1000); return 'mt_session=' + encodeURIComponent(sign({ sub, email: email || sub.replace(/\W/g, '') + '@contoh.id', name, iat: now, exp: now + 3600 })); };
@@ -24,7 +27,7 @@ const raw = async (cookie, buf, headers = {}) => { // badan mentah seperti uploa
 const JPG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64, 1)]);
 const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(64, 2)]);
 
-test.beforeEach(async () => { fake.reset(); putCalls.length = 0; delCalls.length = 0; for (const [c, n] of [[A(), 'andi'], [B(), 'budi'], [C(), 'cici']]) await get(c, 'init'); });
+test.beforeEach(async () => { tokenCalls.length = 0; for (const k of Object.keys(headInfo)) delete headInfo[k]; for (const k of Object.keys(bodies)) delete bodies[k]; fake.reset(); putCalls.length = 0; delCalls.length = 0; for (const [c, n] of [[A(), 'andi'], [B(), 'budi'], [C(), 'cici']]) await get(c, 'init'); });
 
 /* ---------------- Streak ---------------- */
 test('klaim streak pertama: koin masuk, dan klaim kedua di hari sama ditolak (tanpa koin ganda)', async () => {
@@ -215,4 +218,54 @@ test('Global Chat tetap jalan (tanpa ?s=1)', async () => {
 test('aksi tidak dikenal dan metode salah ditolak', async () => {
   assert.equal((await get(A(), 'nope')).status, 405); assert.equal((await post(A(), 'badge')).status, 405);
   assert.equal((await call(chat, { method: 'POST', query: { s: '1', a: 'claim' }, headers: { origin: 'https://evil.example' }, cookie: A(), body: {} })).status, 403); // CSRF
+});
+
+/* ---------------- Unggahan besar (langsung ke Blob) ---------------- */
+const sh = (sub) => require('crypto').createHash('sha256').update(sub).digest('hex').slice(0, 12);
+const bigUrl = (sub, name) => 'https://abc.public.blob.vercel-storage.com/status/' + sh(sub) + '/' + name;
+const ab = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+
+test('token unggahan besar: pathname milik akun, tipe dan ukuran dikunci', async () => {
+  const r = await post(A(), 'smtoken', { type: 'video/mp4', size: 50 * 1048576 });
+  assert.equal(r.status, 200); assert.equal(r.body.clientToken, 'vercel_blob_client_x');
+  assert.ok(r.body.pathname.startsWith('status/' + sh('u:andi') + '/video-') && r.body.pathname.endsWith('.mp4'));
+  const o = tokenCalls[0].opt; assert.deepEqual(o.allowedContentTypes, ['video/mp4']); assert.equal(o.maximumSizeInBytes, 50 * 1048576); assert.equal(o.addRandomSuffix, false);
+});
+
+test('token ditolak: tipe berbahaya, ukuran nol/di atas batas, dan butuh login', async () => {
+  assert.equal((await post(A(), 'smtoken', { type: 'text/html', size: 100 })).status, 415);
+  assert.equal((await post(A(), 'smtoken', { type: 'image/svg+xml', size: 100 })).status, 415);
+  assert.equal((await post(A(), 'smtoken', { type: 'video/mp4', size: 0 })).status, 400);
+  assert.equal((await post(A(), 'smtoken', { type: 'video/mp4', size: 900 * 1048576 })).status, 413);
+  assert.equal((await call(chat, { method: 'POST', query: { s: '1', a: 'smtoken' }, body: { type: 'video/mp4', size: 10 } })).status, 401);
+});
+
+test('selesai unggahan besar: status video dibuat setelah isi file diperiksa', async () => {
+  const t = await post(A(), 'smtoken', { type: 'video/mp4', size: 20 * 1048576 }), url = 'https://abc.public.blob.vercel-storage.com/' + t.body.pathname;
+  headInfo[url] = { size: 20 * 1048576 }; bodies[url] = ab(MP4);
+  const r = await post(A(), 'sfinish', { url, cap: 'Konser' });
+  assert.equal(r.status, 200); assert.equal(r.body.item.k, 'v'); assert.equal(r.body.item.u, url); assert.equal(r.body.item.cap, 'Konser');
+  const f = await get(B(), 'sfeed'); assert.equal(f.body.users[0].items[0].u, url);
+});
+
+test('selesai unggahan ditolak: alamat milik orang lain, bukan Blob kita, isi palsu, terlalu besar, dipakai ulang', async () => {
+  assert.equal((await post(A(), 'sfinish', { url: bigUrl('u:budi', 'video-0123456789abcdef.mp4') })).status, 400); // pathname akun lain
+  assert.equal((await post(A(), 'sfinish', { url: 'https://evil.example/status/x.mp4' })).status, 400);
+  assert.equal((await post(A(), 'sfinish', { url: 'https://abc.public.blob.vercel-storage.com/uploads/video-0123456789abcdef.mp4' })).status, 400);
+  const fake1 = bigUrl('u:andi', 'video-0123456789abcdef.mp4'); headInfo[fake1] = { size: 1000 }; bodies[fake1] = ab(Buffer.from('<html><script>x</script></html>'.padEnd(64, ' ')));
+  assert.equal((await post(A(), 'sfinish', { url: fake1 })).status, 415); assert.ok(delCalls.includes(fake1)); // dibuang dari Blob
+  const big = bigUrl('u:andi', 'video-aaaaaaaaaaaaaaaa.mp4'); headInfo[big] = { size: 999 * 1048576 }; bodies[big] = ab(MP4);
+  assert.equal((await post(A(), 'sfinish', { url: big })).status, 413); assert.ok(delCalls.includes(big));
+  const kind = bigUrl('u:andi', 'foto-bbbbbbbbbbbbbbbb.jpg'); headInfo[kind] = { size: 100 }; bodies[kind] = ab(MP4); // isi video tapi berlabel foto
+  assert.equal((await post(A(), 'sfinish', { url: kind })).status, 415);
+  const ok = bigUrl('u:andi', 'video-cccccccccccccccc.mp4'); headInfo[ok] = { size: 100 }; bodies[ok] = ab(MP4);
+  assert.equal((await post(A(), 'sfinish', { url: ok })).status, 200);
+  fake.exec(['DEL', 'mt:cd:stp:u:andi']);
+  assert.equal((await post(A(), 'sfinish', { url: ok })).status, 409); // tidak bisa dipakai dua kali
+});
+
+test('selesai unggahan: file dibuang dari Blob bila kuota/jeda posting menolak', async () => {
+  await post(A(), 'spost', { t: 'pertama' });
+  const u = bigUrl('u:andi', 'video-dddddddddddddddd.mp4'); headInfo[u] = { size: 100 }; bodies[u] = ab(MP4);
+  assert.equal((await post(A(), 'sfinish', { url: u })).status, 429); assert.ok(delCalls.includes(u));
 });

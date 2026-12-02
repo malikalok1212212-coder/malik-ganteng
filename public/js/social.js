@@ -275,12 +275,27 @@ function upload(blob, caption, onp) {
     x.onerror = () => ok({ ok: false, error: 'Tidak bisa terhubung ke server.' }); x.ontimeout = x.onerror; x.timeout = 60000; x.send(blob);
   });
 }
+// Unggahan besar (> 4 MB): token dari server, PUT langsung ke Vercel Blob (tanpa lewat fungsi), lalu server memeriksa isi file dan membuat status.
+async function uploadBig(blob, caption, onp) {
+  const t = await api('smtoken', { b: { type: blob.type, size: blob.size } });
+  if (!t.ok) return t;
+  const r = await new Promise((ok) => {
+    const x = new XMLHttpRequest(); x.open('PUT', 'https://vercel.com/api/blob/?pathname=' + encodeURIComponent(t.pathname));
+    x.setRequestHeader('authorization', 'Bearer ' + t.clientToken); x.setRequestHeader('x-api-version', '7'); x.setRequestHeader('x-content-type', blob.type);
+    x.upload.onprogress = (e) => { if (e.lengthComputable && onp) onp(Math.min(98, Math.round((e.loaded / e.total) * 100))); };
+    x.onload = () => { let j = null; try { j = JSON.parse(x.responseText); } catch (e) { /* abaikan */ } ok({ ok: x.status >= 200 && x.status < 300 && !!(j && j.url), status: x.status, j }); };
+    x.onerror = () => ok({ ok: false, status: 0 }); x.ontimeout = x.onerror; x.timeout = 20 * 60e3; x.send(blob);
+  });
+  if (!r.ok) return { ok: false, error: 'Unggahan ke penyimpanan gagal (' + (r.status || 'jaringan') + (r.j && r.j.error && r.j.error.message ? ': ' + r.j.error.message : '') + ').' };
+  if (onp) onp(100);
+  return api('sfinish', { b: { url: r.j.url, cap: caption } });
+}
 function composer(done) {
   let mode = 't', bg = 0, blob = null, kind = '', url = '', busy = false;
   const d = document.createElement('div'); d.className = 'sx-sheet full'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Buat status');
   d.innerHTML = `<div class="sx-sb"></div><div class="sx-sp comp"><i class="grab" aria-hidden="true"></i><div class="sx-tabs" role="tablist"><button type="button" role="tab" data-t="t" aria-selected="true">${ic('pen')} Teks</button><button type="button" role="tab" data-t="m" aria-selected="false">${ic('cam')} Foto / Video</button></div>
     <div id="cp1"><div class="sx-pv" id="cpv" style="background:${BGS[0]}"><textarea id="ctx" maxlength="280" placeholder="Tulis status..." aria-label="Teks status"></textarea></div><div class="sx-bgs" id="cbg">${BGS.map((g, i) => `<button type="button" data-i="${i}" style="background:${g}" aria-label="Warna ${i + 1}" aria-pressed="${i === 0}"></button>`).join('')}</div><div class="sx-cnt"><span id="ccn">0/280</span></div></div>
-    <div id="cp2" hidden><label class="sx-pick" id="cpk"><input type="file" id="cfl" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" hidden><span>${ic('plus')}</span><b>Pilih foto atau video</b><small>Foto otomatis dikecilkan. Video maks. 4 MB dan 30 detik.</small></label><div class="sx-mv" id="cmv" hidden></div><input id="ccap" maxlength="150" placeholder="Tambahkan keterangan (opsional)" aria-label="Keterangan" hidden></div>
+    <div id="cp2" hidden><label class="sx-pick" id="cpk"><input type="file" id="cfl" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" hidden><span>${ic('plus')}</span><b>Pilih foto atau video</b><small>Foto otomatis dikecilkan. Video bebas ukuran, maksimal 30 detik.</small></label><div class="sx-mv" id="cmv" hidden></div><input id="ccap" maxlength="150" placeholder="Tambahkan keterangan (opsional)" aria-label="Keterangan" hidden></div>
     <div class="sx-prg" id="cpg" hidden><i></i></div><p class="sx-err" id="cer" role="alert"></p><div class="sx-acts"><button type="button" class="sx-btn ghost" id="ccl">Batal</button><button type="button" class="sx-btn" id="cpost">Kirim status</button></div></div>`;
   const kd = (e) => { if (e.key === 'Escape' && !busy) close(); }, close = () => { if (url) URL.revokeObjectURL(url); d.classList.add('out'); document.removeEventListener('keydown', kd); setTimeout(() => d.remove(), 180); };
   const er = (t) => { $(d, '#cer').textContent = t || ''; };
@@ -293,7 +308,7 @@ function composer(done) {
     try {
       if (/^image\//.test(f.type)) { if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { er('Format foto harus JPG, PNG, atau WebP.'); return; } let b = await shrink(f, 1080, .82); if (b.size > 2.4 * 1048576) b = await shrink(f, 800, .6); if (b.size > 2.4 * 1048576) { er('Foto terlalu besar.'); return; } blob = b; kind = 'i'; url = URL.createObjectURL(b); mv.innerHTML = `<img src="${url}" alt="Pratinjau foto">`; }
       else if (/^video\/(mp4|quicktime|webm)$/.test(f.type)) {
-        if (f.size > 4 * 1048576) { er('Video terlalu besar (maks. 4 MB). Pangkas atau kompres dulu.'); return; }
+        if (f.size > 200 * 1048576) { er('Video terlalu besar (maksimal 200 MB).'); return; }
         const u = URL.createObjectURL(f), dur = await new Promise((ok) => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => ok(v.duration); v.onerror = () => ok(-1); v.src = u; });
         if (!(dur > 0)) { URL.revokeObjectURL(u); er('Video tidak bisa dibaca di browser ini.'); return; } if (dur > 31) { URL.revokeObjectURL(u); er('Video maksimal 30 detik.'); return; }
         blob = f; kind = 'v'; url = u; mv.innerHTML = `<video src="${u}" controls muted playsinline></video>`;
@@ -305,7 +320,7 @@ function composer(done) {
   $(d, '#cpost').onclick = async () => {
     if (busy) return; er(''); let j;
     if (mode === 't') { const t = ctx.value.trim(); if (!t) { er('Tulis sesuatu dulu.'); return; } busy = true; $(d, '#cpost').disabled = true; j = await api('spost', { b: { t, bg } }); }
-    else { if (!blob) { er('Pilih foto atau video dulu.'); return; } busy = true; $(d, '#cpost').disabled = true; const pg = $(d, '#cpg'); pg.hidden = false; const bar = pg.firstElementChild; j = await upload(blob, $(d, '#ccap').value.trim(), (p) => { bar.style.width = p + '%'; }); }
+    else { if (!blob) { er('Pilih foto atau video dulu.'); return; } busy = true; $(d, '#cpost').disabled = true; const pg = $(d, '#cpg'); pg.hidden = false; const bar = pg.firstElementChild; const cap = $(d, '#ccap').value.trim(), onp = (p) => { bar.style.width = p + '%'; }; j = blob.size <= 4.2 * 1048576 ? await upload(blob, cap, onp) : await uploadBig(blob, cap, onp); }
     busy = false; $(d, '#cpost').disabled = false;
     if (j.ok) { close(); toast('Status terkirim.', 'good'); done && done(); } else { er(j.error || 'Gagal mengirim status.'); $(d, '#cpg').hidden = true; }
   };

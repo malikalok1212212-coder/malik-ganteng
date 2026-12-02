@@ -11,7 +11,7 @@ const dm = require('./_dm');
 const story = require('./_story');
 
 const GET = { init: 1, badge: 1, streak: 1, search: 1, convs: 1, thread: 1, sfeed: 1, sviewers: 1 };
-const POST = { claim: 1, send: 1, del: 1, clear: 1, typing: 1, spost: 1, smedia: 1, sview: 1, sdel: 1 };
+const POST = { claim: 1, send: 1, del: 1, clear: 1, typing: 1, spost: 1, smedia: 1, sview: 1, sdel: 1, smtoken: 1, sfinish: 1 };
 
 async function handle(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -64,6 +64,8 @@ async function handle(req, res) {
       case 'sfeed': return story.feed(ctx);
       case 'spost': return story.post(ctx);
       case 'smedia': return story.media(ctx);
+      case 'smtoken': return story.token(ctx);
+      case 'sfinish': return story.finish(ctx);
       case 'sview': return story.mark(ctx);
       case 'sviewers': return story.viewers(ctx);
       case 'sdel': return story.remove(ctx);

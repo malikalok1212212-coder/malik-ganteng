@@ -12,8 +12,13 @@ const P = require('./_prof');
 const rate = require('./_rate');
 const { clean } = require('./_filter');
 let blob = null; try { blob = require('@vercel/blob'); } catch (e) { /* opsional */ }
+let bclient = null; try { bclient = require('@vercel/blob/client'); } catch (e) { /* opsional */ }
 
 const TTL = 24 * 3600e3, MAX_ACTIVE = 30, BGS = 8, MAX_IMG = 2.5 * 1024 * 1024, MAX_VID = 4.2 * 1024 * 1024, MAX_BODY = 4.4 * 1024 * 1024;
+// Unggahan besar langsung dari browser ke Vercel Blob (tanpa lewat fungsi, jadi tidak kena batas body 4,5 MB). Batas bisa diubah lewat env STATUS_MAX_MB.
+const MAX_BIG = Math.max(5, Number(process.env.STATUS_MAX_MB) || 200) * 1048576;
+const ALLOW = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' };
+const shash = (sub) => crypto.createHash('sha256').update(String(sub)).digest('hex').slice(0, 12);
 const D = 'mt:st:d', FEED = 'mt:st:feed';
 const uk = (s) => 'mt:st:u:' + s, vk = (id) => 'mt:st:v:' + id, sk = (s) => 'mt:st:seen:' + s;
 const num = (v) => Number(v) || 0;
@@ -77,13 +82,14 @@ async function post(ctx) {
   return save(ctx, { k: 't', t, bg });
 }
 
-async function save(ctx, part, make) {
+async function save(ctx, part, make, cleanup) {
   const { me, now } = ctx;
-  if (await rate.cooling('stp', me.sub, 4000)) return ctx.fail(429, 'Pelan-pelan, tunggu beberapa detik sebelum posting lagi.');
-  if (await rate.limited('stday', me.sub, 30, 86400)) return ctx.fail(429, 'Batas posting status hari ini tercapai.');
+  const bail = async (c, e) => { if (cleanup) await cleanup().catch(() => {}); return ctx.fail(c, e); };
+  if (await rate.cooling('stp', me.sub, 4000)) return bail(429, 'Pelan-pelan, tunggu beberapa detik sebelum posting lagi.');
+  if (await rate.limited('stday', me.sub, 30, 86400)) return bail(429, 'Batas posting status hari ini tercapai.');
   const cut = now - TTL;
   const [act] = await R.run([['ZCOUNT', uk(me.sub), cut, '+inf']]);
-  if (num(act) >= MAX_ACTIVE) return ctx.fail(400, 'Kamu sudah punya ' + MAX_ACTIVE + ' status aktif. Hapus salah satu dulu.');
+  if (num(act) >= MAX_ACTIVE) return bail(400, 'Kamu sudah punya ' + MAX_ACTIVE + ' status aktif. Hapus salah satu dulu.');
   if (make) part = await make(); // unggah file hanya setelah batas laju dan kuota lolos
   const id = now.toString(36) + crypto.randomBytes(3).toString('hex');
   const it = { id, sub: me.sub, ts: now, ...part };
@@ -110,6 +116,44 @@ async function media(ctx) {
     const up = await blob.put('status/' + (type.k === 'v' ? 'video.' : 'foto.') + type.ext, buf, { access: 'public', addRandomSuffix: true, contentType: type.mime });
     return { k: type.k, u: up.url, cap, mime: type.mime };
   });
+}
+
+// Langkah 1 unggahan besar: server menerbitkan token sekali pakai untuk SATU pathname milik akun ini, dengan tipe dan ukuran yang dikunci.
+async function token(ctx) {
+  const { me, b, req } = ctx, type = String(b.type || ''), size = Number(b.size) || 0;
+  if (!bclient || !process.env.BLOB_READ_WRITE_TOKEN) return ctx.fail(500, 'Status foto/video butuh Vercel Blob.');
+  if (!ALLOW[type]) return ctx.fail(415, 'Format tidak didukung. Gunakan JPG, PNG, WebP, atau video MP4, MOV, WebM.');
+  if (size <= 0) return ctx.fail(400, 'File kosong.');
+  if (size > MAX_BIG) return ctx.fail(413, 'File terlalu besar (maksimal ' + Math.round(MAX_BIG / 1048576) + ' MB).');
+  if (await rate.limited('stk', me.sub, 20, 3600)) return ctx.fail(429, 'Terlalu banyak unggahan. Coba lagi nanti.');
+  const pathname = 'status/' + shash(me.sub) + '/' + (type.startsWith('video') ? 'video-' : 'foto-') + crypto.randomBytes(8).toString('hex') + '.' + ALLOW[type];
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');
+  const out = await bclient.handleUpload({
+    request: req,
+    body: { type: 'blob.generate-client-token', payload: { pathname, callbackUrl: 'https://' + host + '/api/social?a=sdone', clientPayload: null, multipart: false } },
+    onBeforeGenerateToken: async () => ({ allowedContentTypes: [type], maximumSizeInBytes: size, addRandomSuffix: false, validUntil: Date.now() + 15 * 60e3 }),
+    onUploadCompleted: async () => {}
+  });
+  if (!out || !out.clientToken) return ctx.fail(500, 'Gagal menyiapkan unggahan.');
+  return ctx.ok({ clientToken: out.clientToken, pathname, max: MAX_BIG });
+}
+
+// Langkah 2: file sudah ada di Blob. Server memeriksa alamat (harus milik akun ini), ukuran, dan isi file (magic bytes) sebelum status dibuat.
+async function finish(ctx) {
+  const { me, b } = ctx, url = String(b.url || '');
+  const m = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/status\/([a-f0-9]{12})\/(foto|video)-[a-f0-9]{16}\.(jpg|png|webp|mp4|mov|webm)$/.exec(url);
+  if (!m || m[1] !== shash(me.sub)) return ctx.fail(400, 'Alamat file tidak valid.');
+  if (!blob || !process.env.BLOB_READ_WRITE_TOKEN) return ctx.fail(500, 'Status foto/video butuh Vercel Blob.');
+  const del = () => blob.del(url);
+  let info, head;
+  try { info = await blob.head(url); const r = await fetch(url, { headers: { Range: 'bytes=0-63' } }); head = Buffer.from(await r.arrayBuffer()).slice(0, 64); } catch (e) { return ctx.fail(400, 'File belum selesai diunggah. Coba lagi.'); }
+  const type = sniff(head);
+  if (!type || (m[2] === 'video') !== (type.k === 'v')) { await del().catch(() => {}); return ctx.fail(415, 'Isi file tidak cocok dengan format yang didukung.'); }
+  if (!info || Number(info.size) > MAX_BIG || Number(info.size) <= 0) { await del().catch(() => {}); return ctx.fail(413, 'File terlalu besar (maksimal ' + Math.round(MAX_BIG / 1048576) + ' MB).'); }
+  const [fresh] = await R.run([['SET', 'mt:st:used:' + crypto.createHash('sha256').update(url).digest('hex').slice(0, 32), '1', 'NX', 'EX', 172800]]);
+  if (fresh !== 'OK') return ctx.fail(409, 'File ini sudah dipakai untuk status.');
+  const cap = clean(P.clip(b.cap, 150)).trim();
+  return save(ctx, { k: type.k, u: url, cap, mime: type.mime }, null, del);
 }
 
 async function mark(ctx) { // pengguna melihat sebuah status (milik orang lain)
@@ -149,4 +193,4 @@ async function remove(ctx) {
   return ctx.ok({});
 }
 
-module.exports = { feed, post, media, mark, viewers, remove, sniff, TTL, MAX_BODY };
+module.exports = { feed, post, media, token, finish, mark, viewers, remove, sniff, TTL, MAX_BODY };
