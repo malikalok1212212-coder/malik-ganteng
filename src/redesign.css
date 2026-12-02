@@ -917,3 +917,153 @@
 § .bnav a svg,§ .bnav a span{transition:color var(--mo-fast) ease,transform var(--mo-base) var(--mo-ease),opacity var(--mo-fast) ease!important}
 § .bnav a:active svg{transform:scale(.9)}
 § .bnav a{transition:color var(--mo-fast) ease!important}
+
+/* ---------- v556 UNSLOP: lapisan terakhir. Datar, satu aksen, gerak hanya untuk status dan respons aksi ----------
+   Membatalkan sisa dekorasi bertumpuk dari v461-v555: wash merah radial, titik/kisi latar, gradasi hijau mint mode terang,
+   teks gradasi, kilau, napas, melayang, goyang, dan animasi masuk fade-slide di setiap kartu. */
+
+/* 1) Latar polos: tanpa glow, titik, kisi, atau watermark */
+§[data-theme] body{background-image:none!important}
+§[data-theme] body::after{display:none!important}
+§[data-theme] main[data-tool]::after{background:none!important}
+
+/* 2) Kartu datar: satu permukaan, satu garis */
+§[data-theme] .lhc,§[data-theme] .lp,§[data-theme] .dp{background:var(--s2)!important;background-image:none!important;background-blend-mode:normal!important;border:1px solid var(--line2)!important;box-shadow:none!important}
+§[data-theme] .lhq{background:var(--s2)!important;background-image:none!important;border-color:var(--line2)!important}
+§[data-theme] .pfp .pbn::before,§[data-theme] .pfp::after,§[data-theme] [data-tool] .panel:not(.cpanel)::after,§[data-theme] #main:not([data-tool]) .panel:not(.cpanel)::after,§[data-theme] .bnav a[aria-current=page]::after{background:none!important;animation:none!important}
+
+/* 3) Judul: satu warna, tanpa gradasi dan tanpa satu kata beraksen */
+§[data-theme] [data-tool] .thero h2,§[data-theme] .pfp .pnm{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important}
+§[data-theme] .lpt em{color:inherit!important;font-style:normal!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+
+/* 4) Gerak dekoratif dimatikan: kilau, napas, melayang, goyang, aura, mahkota, ping */
+§[data-theme] .lhc,§[data-theme] #hgo::after,
+§[data-theme] [data-tool] .thero .tile,§[data-theme] [data-tool] .thero .tile::after,§[data-theme] [data-tool] .thero .tile svg,§[data-theme] [data-tool] .thero h2,
+§[data-theme] #main:not([data-tool]) .thero .tile,§[data-theme] #main:not([data-tool]) .thero .tile svg,
+§[data-theme] [data-tool] button.primary:not(:disabled),§[data-theme] [data-tool] .btn.primary:not(:disabled),
+§[data-theme] [data-tool] button.primary:not(:disabled)::after,§[data-theme] [data-tool] .btn.primary:not(:disabled)::after,
+§[data-theme] [data-tool] button.primary:hover:not(:disabled)::after,§[data-theme] [data-tool] .btn.primary:hover::after,
+§[data-theme] [data-tool] .ldi,§[data-theme] [data-tool] .ldi svg,
+§[data-theme] .pfp .pav,§[data-theme] .pfp .ost>div::after,§[data-theme] .pfp .tg2:not(.f),§[data-theme] .pfp .tg2:not(.f)::after,
+§[data-theme] .pfp .btn.primary:not(:disabled),§[data-theme] .pfp button.primary:not(:disabled),
+§[data-theme] .pfp .btn.primary:not(:disabled)::after,§[data-theme] .pfp button.primary:not(:disabled)::after,
+§[data-theme] main.chatp .cpanel .cin #cs,§[data-theme] main.chatp .cpanel #cbell[aria-pressed="true"] svg,
+§[data-theme] .rk li:nth-child(1) .n,§[data-theme] .rk .mt i::after,§[data-theme] .rk .empty .ei{animation:none!important}
+§[data-theme] [data-tool] button.primary::after,§[data-theme] [data-tool] .btn.primary::after,§[data-theme] .pfp button.primary::after,§[data-theme] .pfp .btn.primary::after,§[data-theme] .pfp .ost>div::after,§[data-theme] .rk .mt i::after{display:none!important}
+§[data-theme] [data-tool] button.primary,§[data-theme] [data-tool] .btn.primary,§[data-theme] .pfp button.primary,§[data-theme] .pfp .btn.primary{box-shadow:none!important}
+
+/* 5) Tanpa animasi masuk fade-slide di setiap kartu dan bagian */
+§[data-theme] [data-tool] .panel,§[data-theme] [data-tool] .panel .bar,§[data-theme] [data-tool] .thero .sub,§[data-theme] [data-tool] #c>*,
+§[data-theme] [data-tool] #res img,§[data-theme] [data-tool] #res video,§[data-theme] [data-tool] #res canvas,
+§[data-theme] #main:not([data-tool]) .panel,§[data-theme] #main:not([data-tool]) .panel .bar,§[data-theme] #main:not([data-tool]) .panel .in>*,
+§[data-theme] .lhq,§[data-theme] .hst,§[data-theme] .lp,§[data-theme] .lhs,§[data-theme] .cbal.cbh,§[data-theme] .lhi span,§[data-theme] #hgo,§[data-theme] .lhab,
+§[data-theme] .pfp .pst>div,§[data-theme] .pfp .ost>div,§[data-theme] .pfp .pbd .tg2.f,§[data-theme] main.chatp .cpanel .cpin.on>div,
+§[data-theme] .rk li:not(.empty),§[data-theme] .rk .n,§[data-theme] .rk .mt i{animation:none!important}
+
+/* 6) Hasil muncul dengan fade singkat, tanpa pantulan: gerak ini menjawab aksi pengguna */
+@keyframes mtFade{from{opacity:0}to{opacity:1}}
+§[data-theme] [data-tool] #res>*,§[data-theme] [data-tool] .out,§[data-theme] [data-tool] .msg.good{animation:mtFade .18s ease-out!important}
+
+/* 7) Hormati preferensi kurangi gerak */
+@media (prefers-reduced-motion:reduce){§[data-theme] *,§[data-theme] *::before,§[data-theme] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ===== v558: Beranda tersusun seperti halaman Cloud API (ringkasan, jam + live, sholat, grafik, terpopuler, kondisi layanan, fitur, langkah, baru, ajakan). Hanya tata letak: tema Malik Tools (kartu datar, satu aksen merah, radius 20/16) tidak diubah. ===== */
+.hmt,.hmi,.hml,.hmx,.hms,.hmn,.hmcta{margin:0 0 var(--hr-sec,16px)}
+.hmt,.hmi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hr-gap,12px)}
+.hmt>div,.hmi>div,.hmc,.hmx>article,.hms li,.hmcta{background:var(--s2);border:1px solid var(--line2);border-radius:var(--hr-card,20px);box-shadow:none}
+svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ringkasan 2x2 */
+.hmt>div{padding:16px;min-width:0}
+.hmt b{display:block;font-size:30px;line-height:1.05;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hmt span{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--muted)}
+/* info langsung 2x2 */
+.hmi>div{display:flex;flex-direction:column;gap:10px;padding:14px 14px 16px;min-width:0}
+.hmih{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hmih span{font-size:13px;line-height:1.3;font-weight:600;color:var(--muted)}
+.hmic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;font-style:normal;color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 24%,transparent)}
+.hmic svg.i{width:20px;height:20px}
+.hmb{display:block;margin-top:auto;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.hmcp{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:6px 10px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);background:var(--s1)}
+.hmcp[hidden]{display:none}
+.hmcp i,.hmp i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.hmcp.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 11%,transparent)}
+/* kartu dengan judul */
+.hml{display:grid;gap:var(--hr-gap,12px)}
+.hml[hidden]{display:none}
+.hmc{padding:16px;min-width:0}
+#hmsv{margin:0 0 var(--hr-sec,16px)}
+.hmhd{display:flex;align-items:center;gap:10px;min-width:0}
+.hmhd h3{flex:1;min-width:0;margin:0;font-size:17px;line-height:1.25;font-weight:700;color:var(--ink)}
+.hmp{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1;padding:6px 10px;border-radius:99px;border:1px solid var(--line2);color:var(--muted)}
+.hmp.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 42%,transparent);background:color-mix(in srgb,var(--ok) 11%,transparent)}
+.hmp.warn{color:var(--warn,#ffc83d);border-color:color-mix(in srgb,var(--warn,#ffc83d) 42%,transparent);background:color-mix(in srgb,var(--warn,#ffc83d) 11%,transparent)}
+.hmp.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 42%,transparent);background:color-mix(in srgb,var(--bad) 11%,transparent)}
+@keyframes hmDot{50%{opacity:.35}}
+.hmp.ok i{animation:hmDot 2s ease-in-out infinite}
+.hmv{flex:none;font-size:13px;color:var(--muted);white-space:nowrap}
+.hmv b{font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.hmdl{font-style:normal;font-size:11px;font-weight:700}
+.hmdl.up{color:var(--ok)}.hmdl.dn{color:var(--bad)}
+.hmnote{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+/* grafik */
+.hmsvg{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}
+.hmsvg .g{fill:none;stroke:var(--line2);stroke-width:1;stroke-dasharray:3 4}
+.hmsvg text{fill:var(--muted);font-size:10px;font-weight:600;font-variant-numeric:tabular-nums}
+.hmsvg .a{fill:color-mix(in srgb,var(--acc) 12%,transparent);stroke:none}
+.hmsvg .l{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.hmsvg .d{fill:var(--s2);stroke:var(--acc);stroke-width:1.8}
+.hmsvg .q{fill:var(--acc);stroke:color-mix(in srgb,var(--acc) 30%,transparent);stroke-width:5}
+/* peringkat dan bilah */
+.hmr{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}
+.hmr li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center}
+.hmrn{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;border:1px solid var(--line2);background:var(--s1);font-size:13px;font-weight:800;color:var(--ink)}
+.hmr li:first-child .hmrn{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.hmr a{display:block;min-width:0;color:inherit;text-decoration:none}
+.hmrl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.hmrl b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--ink)}
+.hmrl em{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.hmbar{display:block;height:8px;margin-top:7px;border-radius:99px;background:var(--s3);overflow:hidden}
+.hmbar i{display:block;height:100%;border-radius:inherit;background:var(--acc);transition:width var(--mo-slow,.45s) var(--mo-ease,ease)}
+.hmbar i.bad{background:var(--bad)}
+#hmsv .hmbar i{background:var(--ok)}#hmsv .hmbar i.bad{background:var(--bad)}
+.hmsh{margin:18px 0 10px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hmhd+.hmsh{margin-top:14px}
+.hmfd{display:grid;gap:8px}
+.hmq{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 10px;border-radius:var(--hr-tile,16px);background:var(--s1);border:1px solid var(--line);color:inherit;text-decoration:none}
+.hmq>span:last-child{min-width:0}
+.hmq b{display:block;font-size:14px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmq small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+/* kondisi layanan */
+.hmsr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-top:1px dashed var(--line2);font-size:14px}
+.hmhd+.hmsr{margin-top:12px}
+.hmsr span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hmsr b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.hmsr b.ok{color:var(--ok)}.hmsr b.bad{color:var(--bad)}.hmsr b.warn{color:var(--warn,#ffc83d)}.hmsr b.na{color:var(--muted);font-weight:600}
+#hmsv .hmbar{margin:-4px 0 4px}
+/* fitur dan langkah */
+.hmx{display:grid;gap:var(--hr-gap,12px)}
+.hmx>article{display:flex;gap:14px;align-items:flex-start;padding:16px}
+.hmx h4,.hms h4{margin:0 0 4px;font-size:16px;line-height:1.3;font-weight:700;color:var(--ink)}
+.hmx p,.hms p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.hms ol{list-style:none;margin:0;padding:0;display:grid;gap:var(--hr-gap,12px)}
+.hms li{display:flex;gap:14px;align-items:flex-start;padding:16px}
+.hms li>b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--acc);color:#fff;font-size:15px;font-weight:800}
+/* baru ditambahkan */
+.hmwl{display:grid;gap:var(--hr-gap,12px)}
+.hmw{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border-radius:var(--hr-tile,16px);background:var(--s2);border:1px solid var(--line2);color:inherit;text-decoration:none}
+.hmw .nwb{flex:none;margin:0}
+.hmwt{flex:1;min-width:0}
+.hmwt b{display:block;font-size:15px;line-height:1.3;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmwt small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.hmw svg.i{flex:none;width:18px;height:18px;color:var(--muted)}
+.hmcat{margin:var(--hr-sec,16px) 0 10px!important}
+/* ajakan dan footer */
+.hmcta{padding:20px 16px;margin-top:var(--hr-sec,16px)}
+.hmcta h3{margin:0 0 6px;font-size:22px;line-height:1.2;font-weight:800;color:var(--ink)}
+.hmcta p{margin:0 0 16px;font-size:14px;line-height:1.55;color:var(--muted)}
+.hmcta .lpa{margin:0}
+§ .foot2{display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px!important;margin:12px 0 0!important}
+§ .foot2 a{display:inline-flex!important;align-items:center;min-height:36px;margin:0!important;padding:8px 14px!important;border-radius:99px;border:1px solid var(--line2);background:var(--s2);color:var(--ink)!important;font-size:13px;font-weight:600;text-decoration:none!important}
+/* mode cari: bagian beranda disembunyikan, hasil saja */
+§ main.srch .hmt,§ main.srch .hmi,§ main.srch .hml,§ main.srch #hmsv,§ main.srch .hmx,§ main.srch .hms,§ main.srch .hmn,§ main.srch .hmcat,§ main.srch .hmcta{display:none!important}
+@media (max-width:359px){.hmt b{font-size:26px}.hmb{font-size:22px}}

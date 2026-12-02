@@ -6,7 +6,7 @@
 :root[data-theme="dark"]{--bg:#151515;--panel:#1e1e1d;--field:#080b09;--bd:#2b4636;--ink:#faf9f5;--muted:#9bb2a4;--on:#141413;--ok:var(--acc);--bad:#ff8a95;--sh:#1f4a33;--dot:#0f1713;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-::selection{background:var(--tc);color:#141413}
+
 body{margin:0;background:var(--bg) radial-gradient(var(--dot) 1.2px,transparent 1.4px) 0 0/18px 18px;color:var(--ink);font:500 16px/1.5 "Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
 h1,h2,.brand,.card b{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em}
 .mono,dt,.pill,.tag,.bar,.card .l,.foot,.note,.hint,label,.msg,code{font-family:"Space Mono",ui-monospace,Menlo,Consolas,monospace}
@@ -22,7 +22,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stro
 .msg:empty{display:none}
 #res:empty{display:none}
 main{display:block;padding:18px 16px 0}
-.hero{position:relative;overflow:hidden;margin:0 0 12px;padding:16px;border-radius:24px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(transparent,transparent),#1e1e1d;color:#fff;box-shadow:0 18px 40px -26px rgba(0,0,0,.7);animation:bin .5s both}
+
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#5cd0d8;color:#141413;border-bottom:1px solid var(--bd);padding:10px 14px;font-size:12px;font-weight:700;letter-spacing:.05em}
 .bar .pill{background:#fff;box-shadow:none;padding:5px 10px}
 .bar .pill:before{display:none}
@@ -59,8 +59,8 @@ button,.btn{font:700 15px "Space Grotesk",system-ui,sans-serif;padding:11px 16px
 button.primary,.btn.primary{background:var(--tc);color:#141413;flex:1 1 140px}
 button:disabled{opacity:.6;cursor:wait}
 .msg{min-height:22px;margin:14px 0 0;font-size:13px;color:var(--muted);font-weight:700}
-.msg.bad{color:var(--bad)}
-.msg.good{color:var(--ok)}
+
+
 .out{margin-top:14px;padding:12px}
 .out code{display:block;font-size:13px;line-height:1.5;word-break:break-all;margin-bottom:12px}
 dl{margin:0;display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:6px 16px;font-size:14px}
@@ -71,7 +71,7 @@ dd{margin:0;overflow-wrap:anywhere;font-weight:600}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .cmp figure{margin:0}
 .cmp img{width:100%;display:block;border-radius:12px;background:var(--panel)}
-.cmp img.chk{background:repeating-conic-gradient(var(--dot) 0 25%,var(--field) 0 50%) 0 0/16px 16px}
+
 .cmp figcaption{font:700 12px "Space Mono",monospace;margin-top:6px}
 .hint{font-size:12px;color:var(--muted);margin:-8px 0 14px}
 input[type=file]{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
@@ -121,7 +121,7 @@ main.fade>*{animation:in .22s ease-out both}@keyframes in{from{opacity:0;transfo
 .bt.w{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;min-height:0}
 .bt.w b{margin-top:0;font-size:22px}
 .bt.w .tg{grid-column:1/-1;margin-top:6px;justify-self:start}
-.bt:focus-visible,.stickers a:focus-visible{outline:3px solid #141413;outline-offset:3px}
+.bt:focus-visible{outline:3px solid #141413;outline-offset:3px}
 @media (hover:hover){.bt:hover{transform:translate(-2px,-2px);box-shadow:0 8px 24px -10px var(--sh)}}
 @media (prefers-reduced-motion:no-preference){
 .bt{transition:transform .12s ease,box-shadow .12s ease}.bt:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--sh)}
@@ -144,7 +144,7 @@ main.fade>*{animation:in .22s ease-out both}@keyframes in{from{opacity:0;transfo
 /* atas lebih ringan */
 body{background:linear-gradient(transparent,transparent) no-repeat,radial-gradient(var(--dot) 1.2px,transparent 1.4px) 0 0/18px 18px,var(--bg)}
 .logo{width:36px;height:36px;border-radius:10px}
-.logo svg{width:18px;height:18px}
+
 .ib{width:36px;height:36px;border-radius:10px;box-shadow:none;background:transparent}
 .ib svg.i{width:20px;height:20px}
 
@@ -184,7 +184,7 @@ body{background:linear-gradient(transparent,transparent) no-repeat,radial-gradie
 select{width:100%;font:500 16px/1.4 "Space Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--bd);border-radius:14px;padding:11px 13px;margin-bottom:14px}
 .badge{display:inline-block;font:700 11px "Space Mono",monospace;margin:0 8px 0 0}
 .cl time{font:700 12px "Space Mono",monospace;color:var(--muted)}
-.cl h3{letter-spacing:-.02em}
+
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .seg button{padding:7px 14px;font-size:14px;border-radius:999px;box-shadow:0 1px 2px var(--sh)}
 .seg button[aria-pressed=true]{background:var(--tc);color:#141413}
@@ -562,7 +562,7 @@ select{width:100%;font:500 16px/1.4 "Space Grotesk",system-ui,sans-serif;color:v
 .panel .bar{background:color-mix(in srgb,var(--tc) 12%,var(--panel));background-image:none;color:color-mix(in srgb,var(--tc) var(--mx),var(--ink));border-bottom:1px solid color-mix(in srgb,var(--tc) 28%,var(--bd));padding:11px 14px;font:700 11px "Space Mono",monospace;letter-spacing:.08em}
 .panel .bar .pill{background:transparent;border:1px solid color-mix(in srgb,var(--tc) 40%,var(--bd));box-shadow:none;color:var(--ink);font:400 11px "Space Mono",monospace;letter-spacing:0;padding:3px 10px}
 .wmod .panel{--tc:var(--acc)}
-.panel .in{padding:16px}
+
 .panel .thero{padding:14px;gap:12px;margin:0 0 18px;border:1px solid color-mix(in srgb,var(--tc) 30%,var(--bd));border-radius:16px;box-shadow:none;background:linear-gradient(transparent,transparent),var(--field)}
 .panel .thero:before,.panel .thero:after{display:none}
 .panel .thero .tile{width:46px;height:46px;border:0;border-radius:14px;box-shadow:none;flex:none}
@@ -742,7 +742,7 @@ main:has(.cpanel){padding-left:6px;padding-right:6px}
 .owp .ur small{display:block;margin-top:4px;font:400 11px "Space Mono",monospace;color:var(--muted)}
 @keyframes bin{from{opacity:0;transform:translateY(16px)}}
 
-@media (prefers-reduced-motion:reduce){.bento .bt,.wc{animation:none}}
+@media (prefers-reduced-motion:reduce){.wc{animation:none}}
 .gate .sh{position:fixed;border:1px solid var(--bd);pointer-events:none;z-index:0;animation:gfl 7s ease-in-out infinite}
 .gate .s1{width:190px;height:190px;border-radius:50%;background:var(--acc);top:-70px;right:-60px}
 .gate .s2{width:96px;height:96px;border-radius:18px;background:#ff8fb8;left:-38px;bottom:16%;--r:-14deg;transform:rotate(-14deg);animation-delay:-2s}
@@ -829,7 +829,7 @@ main:has(.cpanel){padding-left:6px;padding-right:6px}
 
 /* ===== blok-2 ===== */
 .crx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.crx button,.rxp button{font:inherit;font-size:13px;line-height:1;padding:4px 9px;border-radius:99px;border:1px solid var(--line,rgba(255,255,255,.18));background:transparent;color:inherit;cursor:pointer}
+.crx button{font:inherit;font-size:13px;line-height:1;padding:4px 9px;border-radius:99px;border:1px solid var(--line,rgba(255,255,255,.18));background:transparent;color:inherit;cursor:pointer}
 .crx button.on{border-color:#4fd69a;background:rgba(93,229,155,.14)}
 
 .cold{display:block;margin:0 auto 10px;font:inherit;font-size:13px;padding:6px 14px;border-radius:99px;border:1px solid var(--line,rgba(255,255,255,.18));background:transparent;color:inherit;cursor:pointer}
@@ -885,7 +885,7 @@ main a[href="#profil"]:not(.btn):not(.lhq){display:inline-block;padding:14px 10p
 /* v18: rapikan daftar tool, panel tool, dan menu bawah */
 
 .panel .thero{border:0;border-radius:0;background:none;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--bd)}
-.panel .thero .tile{width:44px;height:44px;border-radius:13px}
+
 .panel .thero h2{font-size:18px}
 .dock{overflow-x:auto;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)}
 .dock a{flex:1 0 44px;scroll-snap-align:center;padding:7px 0 6px}
@@ -941,10 +941,10 @@ main a[href="#profil"]:not(.btn):not(.lhq){display:inline-block;padding:14px 10p
 .nxl.in .nxg{animation:bin .5s both;animation-delay:calc(var(--i,0)*70ms)}
 .nxg:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 5px 5px 0;background:var(--tc);z-index:1}
 .nxh{display:flex;align-items:center;gap:14px;width:100%;padding:16px 16px 16px 22px;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:0}
-.nxh:focus-visible,.nxr:focus-visible{outline:3px solid var(--tc);outline-offset:-3px}
+.nxh:focus-visible{outline:3px solid var(--tc);outline-offset:-3px}
 .nxi{width:54px;height:54px;flex:none;display:grid;place-items:center;border:1px solid var(--bd);border-radius:17px;background:color-mix(in srgb,var(--tc) 24%,var(--panel));color:var(--tc)}
 .nxi svg.i{width:26px;height:26px}
-:root[data-theme=light] .nxi,:root[data-theme=light] .nxri{color:color-mix(in srgb,var(--tc) 62%,#000)}
+:root[data-theme=light] .nxi{color:color-mix(in srgb,var(--tc) 62%,#000)}
 .nxt{flex:1;min-width:0;display:block}
 .nxt b{display:block;font:700 19px/1.15 "Space Grotesk",system-ui,sans-serif;letter-spacing:.01em;margin:0}
 .nxt small{display:block;margin-top:5px;font:400 13px "Space Mono",ui-monospace,monospace;color:var(--muted)}
@@ -1011,7 +1011,7 @@ body:has(#dock:not([hidden])) .fabs{bottom:calc(82px + env(safe-area-inset-botto
 .gate .gs{font-size:14px;line-height:1.5}
 .gate input{height:50px;padding:0 14px;font-size:16px}
 .gate button.primary{height:50px;font-size:16px;font-weight:700;border-radius:14px;box-shadow:none;transition:transform .12s ease,opacity .12s ease}
-.gate button.primary:active{transform:scale(.98)}
+
 .gate button.primary:disabled{opacity:.6;box-shadow:none}
 .gate .or{text-transform:none;letter-spacing:0;font:500 13px "Space Grotesk",system-ui,sans-serif}
 .gate .lk{color:var(--ok)}
@@ -1020,7 +1020,7 @@ body:has(#dock:not([hidden])) .fabs{bottom:calc(82px + env(safe-area-inset-botto
 @media (prefers-reduced-motion:reduce){.gate .gc{animation:none}}
 
 /* Global Chat: ruang lebih luas */
-main.chatp{padding:6px 8px 0}
+
 main.chatp .cpanel{border-radius:16px}
 
 /* Global Chat: ringkas, dan tidak boleh melebar ke samping */
@@ -1070,7 +1070,7 @@ main.chatp .cpanel{border-radius:16px}
 main{padding:10px 10px 0}
 .shell{padding-bottom:84px}
 .ban{margin:0 0 12px}
-.hero{position:relative;overflow:hidden;margin:0 0 12px;padding:16px;border-radius:24px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(transparent,transparent),#1e1e1d;color:#fff;box-shadow:0 18px 40px -26px rgba(0,0,0,.7);animation:bin .5s both}
+
 
 .wc{margin:0 0 10px}
 .ann{padding:9px 12px;margin:0 0 10px}
@@ -1085,7 +1085,7 @@ label{margin:0 0 4px}
 .row{gap:8px}
 
 .nxin{gap:6px}
-.nxg.open .nxin{padding:8px}
+
 .bt{padding:9px 10px;gap:4px}
 
 /* Kartu tool di dalam kategori: diperkecil, selaras baris kategori */
@@ -1104,27 +1104,27 @@ label{margin:0 0 4px}
 .wc .tip b{font-size:9px;padding:1px 6px}
 
 /* Global Chat: diperkecil */
-.cpanel .bar{padding:5px 10px;font-size:10px}
-.cpanel .bar .pill{font-size:10px;padding:2px 8px}
-.cpanel .cm{padding:8px 8px 10px}
-.cpanel .cmsg{gap:5px;margin-top:5px}
+
+
+
+
 .cpanel .cav{width:26px;height:26px;font-size:11px;border-width:1.5px;box-shadow:0 0 0 2px color-mix(in srgb,var(--rg,#4fd69a) 18%,transparent)}
-.cpanel .chd{margin:0 0 2px 2px;gap:5px}
-.cpanel .chd b{font-size:11px}
+
+
 .cpanel .chd .tg2{font-size:8px;padding:1px 6px}
-.cpanel .cb{font-size:12.5px;line-height:1.35;padding:6px 10px 13px;border-radius:15px 15px 15px 4px}
-.cpanel .me .cb{border-radius:15px 15px 4px 15px}
-.cpanel .cb .ct{font-size:9px;right:9px;bottom:3px}
-.cpanel .cq{font-size:11px;padding:3px 7px;margin-bottom:4px}
+
+
+
+
 .cpanel .stt{font-size:15px;padding:6px 11px}
 .cpanel .cstk{font-size:40px;line-height:1.1;min-height:44px}
-.cpanel .cact a{font-size:10px;padding:1px 8px}
-.cpanel .cin{padding:6px 8px;gap:6px}
-.cpanel .cin input,.cpanel .cin .primary,.cpanel .cin .cib{height:34px}
-.cpanel .cin .cib{width:34px}
-.cpanel .cin .cib svg{width:18px;height:18px}
+
+
+
+
+
 .cpanel .cin input{font-size:13px;padding:0 13px}
-.cpanel .cin .primary{padding:0 14px;font-size:13px}
+
 .cpanel>.note,.cpanel .note{font-size:11.5px;margin:0;padding:8px 12px}
 .cpanel .cin .sub{font-size:11.5px;line-height:1.35;margin:0;padding:2px 4px}
 
@@ -1151,11 +1151,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .lc.ok:before{content:"\2713";font-weight:700}
 @media (prefers-reduced-motion:no-preference){
 @keyframes lspin{to{--a:360deg}}
-@keyframes lfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes lpu{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}
+
+
 @keyframes lrise{from{opacity:0;transform:translateY(10px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
 @keyframes lbl{50%{opacity:.25}}
-@keyframes lzoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+
 .rg{animation:lspin 2.2s linear infinite}
 
 .tts span{animation:lrise .6s cubic-bezier(.2,.8,.2,1) both}
@@ -1240,7 +1240,7 @@ main{padding:14px 14px 0}
 .nxg:before{top:14px;bottom:14px;width:4px}
 .nxh{gap:12px;padding:12px 14px 12px 20px}
 .nxi{width:44px;height:44px;border-width:2px;border-radius:13px}
-.nxi svg.i{width:22px;height:22px}
+
 .nxt b{font-size:16.5px}
 .nxt small{margin-top:3px;font-size:12px}
 
@@ -1312,7 +1312,7 @@ body::before{display:none}
 .ban{box-shadow:none;border:1px solid var(--bd)}
 .ban:before{display:none}
 .wc,.nxg,.panel,.ann,.apo{background:var(--panel);background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:1px solid var(--bd)}
-.nxg:before{display:none}
+
 .nxh{padding-left:14px}
 .nxi{border:1px solid var(--bd);background:var(--field)}
 .nxin{background:var(--bg)}
@@ -1671,9 +1671,9 @@ h1,h2,h3,.card b,.nxt b,.trh b,button,.btn{font-family:"Plus Jakarta Sans",Inter
 
 .hero{padding:18px 16px 16px;border-radius:26px;border:1px solid color-mix(in srgb,var(--acc) 22%,transparent);background:linear-gradient(160deg,#143d30 0%,#0e1f19 55%,#0b1210 100%);box-shadow:none}
 
-@keyframes hfl{to{transform:translate(-18px,16px) scale(1.12)}}
 
-@keyframes hpl{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 0%,transparent)}}
+
+
 .hh{margin:16px 0 0;font-size:clamp(24px,7.2vw,30px);line-height:1.1}
 .hh .hg{display:block;font-size:.58em;font-weight:600;letter-spacing:0;color:#a9c9ba;margin-bottom:4px}
 
@@ -1734,7 +1734,7 @@ h1,h2,h3,.card b,.nxt b,.trh b,button,.btn{font-family:"Plus Jakarta Sans",Inter
 /* polish v156: panel, hero tile, segmen, changelog, role, stats, chat */
 .panel{background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 92%,var(--acc)) 0%,var(--panel) 38%);border-color:color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:none}
 .panel .bar{letter-spacing:.14em;font-size:11px;opacity:.85}
-.panel .thero .tile{box-shadow:none}
+
 .panel .thero h2{letter-spacing:-.025em}
 .seg button{border-radius:999px;transition:transform .15s,background .15s,border-color .15s}
 .seg button:active{transform:scale(.96)}
@@ -1754,9 +1754,9 @@ h1,h2,h3,.card b,.nxt b,.trh b,button,.btn{font-family:"Plus Jakarta Sans",Inter
 /* animasi v158 */
 @keyframes mIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes mPop{from{opacity:0;transform:translateY(10px) scale(.94)}60%{transform:translateY(-1px) scale(1.01)}to{opacity:1;transform:none}}
-@keyframes mSheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(320%) skewX(-18deg)}}
-@keyframes mFloat{50%{transform:translateY(-3px)}}
-@keyframes mBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+
+
 @keyframes mRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 main>section.panel{animation:mIn .3s ease-out both}
 .cl{animation:mRise .5s both}
@@ -1770,7 +1770,7 @@ main>section.panel{animation:mIn .3s ease-out both}
 .nxg:active{transform:scale(.985)}
 .tr,.nxh,.dock a,.seg button,.btn,button.primary{transition:transform .15s,background-color .2s,border-color .2s,box-shadow .2s,color .2s}
 .tr:active,.dock a:active,.btn:active,button.primary:active{transform:scale(.96)}
-@media (prefers-reduced-motion:reduce){main>section.panel,.panel *,.cl,.rcard,.rk li,.cmsg,.hero *,.hem,.hbp:after,.cnew,.pfp *,.dock a{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){main>section.panel,.panel *,.cl,.rcard,.rk li,.cmsg,.hero *,.hem,.cnew,.pfp *,.dock a{animation:none!important;transition:none!important}}
 
 /* hero v160: lebih ringkas */
 .hero{padding:14px 14px 14px;border-radius:24px}
@@ -1822,13 +1822,13 @@ main.chatp .cpanel .cstk{font-size:56px}
 /* v163: kurangi cahaya/glow supaya ringan */
 .hero{box-shadow:none;background:linear-gradient(160deg,#133a2e 0%,#0e1b16 60%,#0b1210 100%)}
 
-.hbp,.hbs,.cin #cs,.cin .sub{box-shadow:none}
+.cin #cs,.cin .sub{box-shadow:none}
 
 .seg button[aria-pressed="true"],.rcard[aria-pressed="true"]{box-shadow:none}
 .panel .thero .tile{box-shadow:none}
 
 .nxg,.rcard,.panel{box-shadow:none}
-.dpl,.drw .st i,.pl:before{animation:none;box-shadow:none}
+.drw .st i,.pl:before{animation:none;box-shadow:none}
 
 /* v164: pratinjau video sebelum diunduh */
 .mtvw{flex:1 1 100%;order:-1;width:100%;margin:0 0 12px}
@@ -1882,24 +1882,24 @@ dd .mtaw,li .mtaw{order:0;margin:10px 0 0}
 .gate .gc{padding:28px 22px 24px;border-radius:28px}
 .gate h2{font-size:25px;margin:0 0 6px}
 .gate .gs{font-size:14px;line-height:1.55;margin:0 0 22px}
-.gate .gs b{color:var(--ink);overflow-wrap:anywhere}
+
 .gate label{margin:0 0 8px;font:700 11px "Space Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .gate input{display:block;width:100%;box-sizing:border-box;height:52px;margin:0 0 16px;padding:0 16px;border-radius:16px;font-size:16px}
 .gate .pwf{margin:0 0 6px}.gate .pwf input{margin:0;padding-right:56px}
-.gate .eye{top:5px;right:5px;width:42px;height:42px;border-radius:12px;color:var(--muted)}
-.gate .eye:hover{color:var(--ink)}
+
+
 .gate .fr{display:flex;justify-content:flex-end;margin:0 0 18px}
-.gate .fr .lk{font-size:13px}
+
 .gate .cd{height:60px;font-size:26px}
 .gate button.primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:4px;padding:0 24px;border:0;border-radius:999px;font:800 15px "Space Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.01em;color:#141413;background:linear-gradient(135deg,#17b17f,var(--acc));box-shadow:none}
 .gate button.primary:hover{filter:brightness(1.05)}
 .gate button.primary:active{transform:scale(.98)}
 .gate button.primary:disabled{opacity:.65;filter:saturate(.7)}
 .gate .msg{margin:12px 0 0;text-align:center;font-size:13px;line-height:1.5}
-.gate .msg:empty{display:none}
+
 .gate .gg{height:52px;border-radius:999px}
 .gate .gg:hover{border-color:var(--acc)}
-.gate #gbtn2.gg{min-height:52px}
+
 .gate .ggv{font-size:15px;font-weight:700}
 .gate .or{margin:20px 0;font-size:10.5px}
 .gate .ft{margin:20px 0 0;font:500 14px/1.9 "Space Grotesk",system-ui,sans-serif;color:var(--muted)}
@@ -2729,18 +2729,18 @@ main.chatp .cpanel .cmsg.me .cb .cq{color:rgba(255,255,255,.78)}
 
 /* ===== badge-v230 ===== */
 /* v230: badge role: chip rata, satu gaya, tanpa titik/garis */
-.tg2.rl-dev,.tg2.rl-own,.tg2.rl-pre,.tg2.rl-vip,.tg2.rl-mem,html main.chatp .cpanel .cmsg .chd .tg2.rl-dev,html main.chatp .cpanel .cmsg .chd .tg2.rl-own,html main.chatp .cpanel .cmsg .chd .tg2.rl-pre,html main.chatp .cpanel .cmsg .chd .tg2.rl-vip,html main.chatp .cpanel .cmsg .chd .tg2.rl-mem,html main.chatp .cpanel .cq b .tg2.rl-dev,html main.chatp .cpanel .cq b .tg2.rl-own,html main.chatp .cpanel .cq b .tg2.rl-pre,html main.chatp .cpanel .cq b .tg2.rl-vip,html main.chatp .cpanel .cq b .tg2.rl-mem,#drw .dp .tg2.rl-dev,#drw .dp .tg2.rl-own,#drw .dp .tg2.rl-pre,#drw .dp .tg2.rl-vip,#drw .dp .tg2.rl-mem,#drw .dl .tg2.rl-dev,#drw .dl .tg2.rl-own,#drw .dl .tg2.rl-pre,#drw .dl .tg2.rl-vip,#drw .dl .tg2.rl-mem,.pfp .pbd .tg2.rl-dev,.pfp .pbd .tg2.rl-own,.pfp .pbd .tg2.rl-pre,.pfp .pbd .tg2.rl-vip,.pfp .pbd .tg2.rl-mem,.owp .tg2.rl-dev,.owp .tg2.rl-own,.owp .tg2.rl-pre,.owp .tg2.rl-vip,.owp .tg2.rl-mem,.osw .tg2.rl-dev,.osw .tg2.rl-own,.osw .tg2.rl-pre,.osw .tg2.rl-vip,.osw .tg2.rl-mem,.rnow .tg2.rl-dev,.rnow .tg2.rl-own,.rnow .tg2.rl-pre,.rnow .tg2.rl-vip,.rnow .tg2.rl-mem{display:inline-flex;align-items:center;justify-content:center;height:17px;box-sizing:border-box;padding:0 7px;margin:0;border:0!important;border-radius:5px;font:700 9px/1 Inter,system-ui,sans-serif!important;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;box-shadow:none}
-.tg2.rl-dev:before,.tg2.rl-own:before,.tg2.rl-pre:before,.tg2.rl-vip:before,.tg2.rl-mem:before,html main.chatp .cpanel .cmsg .chd .tg2.rl-dev:before,html main.chatp .cpanel .cmsg .chd .tg2.rl-own:before,html main.chatp .cpanel .cmsg .chd .tg2.rl-pre:before,html main.chatp .cpanel .cmsg .chd .tg2.rl-vip:before,html main.chatp .cpanel .cmsg .chd .tg2.rl-mem:before,html main.chatp .cpanel .cq b .tg2.rl-dev:before,html main.chatp .cpanel .cq b .tg2.rl-own:before,html main.chatp .cpanel .cq b .tg2.rl-pre:before,html main.chatp .cpanel .cq b .tg2.rl-vip:before,html main.chatp .cpanel .cq b .tg2.rl-mem:before,#drw .dp .tg2.rl-dev:before,#drw .dp .tg2.rl-own:before,#drw .dp .tg2.rl-pre:before,#drw .dp .tg2.rl-vip:before,#drw .dp .tg2.rl-mem:before,#drw .dl .tg2.rl-dev:before,#drw .dl .tg2.rl-own:before,#drw .dl .tg2.rl-pre:before,#drw .dl .tg2.rl-vip:before,#drw .dl .tg2.rl-mem:before,.pfp .pbd .tg2.rl-dev:before,.pfp .pbd .tg2.rl-own:before,.pfp .pbd .tg2.rl-pre:before,.pfp .pbd .tg2.rl-vip:before,.pfp .pbd .tg2.rl-mem:before,.owp .tg2.rl-dev:before,.owp .tg2.rl-own:before,.owp .tg2.rl-pre:before,.owp .tg2.rl-vip:before,.owp .tg2.rl-mem:before,.osw .tg2.rl-dev:before,.osw .tg2.rl-own:before,.osw .tg2.rl-pre:before,.osw .tg2.rl-vip:before,.osw .tg2.rl-mem:before,.rnow .tg2.rl-dev:before,.rnow .tg2.rl-own:before,.rnow .tg2.rl-pre:before,.rnow .tg2.rl-vip:before,.rnow .tg2.rl-mem:before{content:none!important;display:none!important}
-.tg2.rl-dev,html main.chatp .cpanel .cmsg .chd .tg2.rl-dev,html main.chatp .cpanel .cq b .tg2.rl-dev,#drw .dp .tg2.rl-dev,#drw .dl .tg2.rl-dev,.pfp .pbd .tg2.rl-dev,.owp .tg2.rl-dev,.osw .tg2.rl-dev,.rnow .tg2.rl-dev{background:color-mix(in srgb,#4fd69a 18%,transparent)!important;color:#a7f3d0!important}
-:root[data-theme="light"] .tg2.rl-dev,:root[data-theme="light"] main.chatp .cpanel .cmsg .chd .tg2.rl-dev,:root[data-theme="light"] main.chatp .cpanel .cq b .tg2.rl-dev,:root[data-theme="light"] #drw .dp .tg2.rl-dev,:root[data-theme="light"] #drw .dl .tg2.rl-dev,:root[data-theme="light"] .pfp .pbd .tg2.rl-dev,:root[data-theme="light"] .owp .tg2.rl-dev,:root[data-theme="light"] .osw .tg2.rl-dev,:root[data-theme="light"] .rnow .tg2.rl-dev{background:color-mix(in srgb,#4fd69a 14%,transparent)!important;color:#047857!important}
-.tg2.rl-own,html main.chatp .cpanel .cmsg .chd .tg2.rl-own,html main.chatp .cpanel .cq b .tg2.rl-own,#drw .dp .tg2.rl-own,#drw .dl .tg2.rl-own,.pfp .pbd .tg2.rl-own,.owp .tg2.rl-own,.osw .tg2.rl-own,.rnow .tg2.rl-own{background:color-mix(in srgb,#f43f5e 18%,transparent)!important;color:#ffc9d3!important}
-:root[data-theme="light"] .tg2.rl-own,:root[data-theme="light"] main.chatp .cpanel .cmsg .chd .tg2.rl-own,:root[data-theme="light"] main.chatp .cpanel .cq b .tg2.rl-own,:root[data-theme="light"] #drw .dp .tg2.rl-own,:root[data-theme="light"] #drw .dl .tg2.rl-own,:root[data-theme="light"] .pfp .pbd .tg2.rl-own,:root[data-theme="light"] .owp .tg2.rl-own,:root[data-theme="light"] .osw .tg2.rl-own,:root[data-theme="light"] .rnow .tg2.rl-own{background:color-mix(in srgb,#f43f5e 14%,transparent)!important;color:#be123c!important}
-.tg2.rl-pre,html main.chatp .cpanel .cmsg .chd .tg2.rl-pre,html main.chatp .cpanel .cq b .tg2.rl-pre,#drw .dp .tg2.rl-pre,#drw .dl .tg2.rl-pre,.pfp .pbd .tg2.rl-pre,.owp .tg2.rl-pre,.osw .tg2.rl-pre,.rnow .tg2.rl-pre{background:color-mix(in srgb,#5cd0d8 18%,transparent)!important;color:#bcdcff!important}
-:root[data-theme="light"] .tg2.rl-pre,:root[data-theme="light"] main.chatp .cpanel .cmsg .chd .tg2.rl-pre,:root[data-theme="light"] main.chatp .cpanel .cq b .tg2.rl-pre,:root[data-theme="light"] #drw .dp .tg2.rl-pre,:root[data-theme="light"] #drw .dl .tg2.rl-pre,:root[data-theme="light"] .pfp .pbd .tg2.rl-pre,:root[data-theme="light"] .owp .tg2.rl-pre,:root[data-theme="light"] .osw .tg2.rl-pre,:root[data-theme="light"] .rnow .tg2.rl-pre{background:color-mix(in srgb,#5cd0d8 14%,transparent)!important;color:#1d5fc4!important}
-.tg2.rl-vip,html main.chatp .cpanel .cmsg .chd .tg2.rl-vip,html main.chatp .cpanel .cq b .tg2.rl-vip,#drw .dp .tg2.rl-vip,#drw .dl .tg2.rl-vip,.pfp .pbd .tg2.rl-vip,.owp .tg2.rl-vip,.osw .tg2.rl-vip,.rnow .tg2.rl-vip{background:color-mix(in srgb,#e5b341 18%,transparent)!important;color:#f6d98a!important}
-:root[data-theme="light"] .tg2.rl-vip,:root[data-theme="light"] main.chatp .cpanel .cmsg .chd .tg2.rl-vip,:root[data-theme="light"] main.chatp .cpanel .cq b .tg2.rl-vip,:root[data-theme="light"] #drw .dp .tg2.rl-vip,:root[data-theme="light"] #drw .dl .tg2.rl-vip,:root[data-theme="light"] .pfp .pbd .tg2.rl-vip,:root[data-theme="light"] .owp .tg2.rl-vip,:root[data-theme="light"] .osw .tg2.rl-vip,:root[data-theme="light"] .rnow .tg2.rl-vip{background:color-mix(in srgb,#e5b341 14%,transparent)!important;color:#8a6100!important}
-.tg2.rl-mem,html main.chatp .cpanel .cmsg .chd .tg2.rl-mem,html main.chatp .cpanel .cq b .tg2.rl-mem,#drw .dp .tg2.rl-mem,#drw .dl .tg2.rl-mem,.pfp .pbd .tg2.rl-mem,.owp .tg2.rl-mem,.osw .tg2.rl-mem,.rnow .tg2.rl-mem{background:color-mix(in srgb,#94a3b8 16%,transparent)!important;color:#cbd5e1!important}
-:root[data-theme="light"] .tg2.rl-mem,:root[data-theme="light"] main.chatp .cpanel .cmsg .chd .tg2.rl-mem,:root[data-theme="light"] main.chatp .cpanel .cq b .tg2.rl-mem,:root[data-theme="light"] #drw .dp .tg2.rl-mem,:root[data-theme="light"] #drw .dl .tg2.rl-mem,:root[data-theme="light"] .pfp .pbd .tg2.rl-mem,:root[data-theme="light"] .owp .tg2.rl-mem,:root[data-theme="light"] .osw .tg2.rl-mem,:root[data-theme="light"] .rnow .tg2.rl-mem{background:color-mix(in srgb,#94a3b8 14%,transparent)!important;color:#475569!important}
+.tg2.rl-dev,.tg2.rl-own,.tg2.rl-pre,.tg2.rl-vip,.tg2.rl-mem,html main.chatp .cpanel .cmsg .chd .tg2.rl-dev,html main.chatp .cpanel .cmsg .chd .tg2.rl-own,html main.chatp .cpanel .cmsg .chd .tg2.rl-pre,html main.chatp .cpanel .cmsg .chd .tg2.rl-vip,html main.chatp .cpanel .cmsg .chd .tg2.rl-mem,html main.chatp .cpanel .cq b .tg2.rl-dev,html main.chatp .cpanel .cq b .tg2.rl-own,html main.chatp .cpanel .cq b .tg2.rl-pre,html main.chatp .cpanel .cq b .tg2.rl-vip,html main.chatp .cpanel .cq b .tg2.rl-mem,#drw .dp .tg2.rl-dev,#drw .dp .tg2.rl-own,#drw .dp .tg2.rl-pre,#drw .dp .tg2.rl-vip,#drw .dp .tg2.rl-mem,#drw .dl .tg2.rl-dev,#drw .dl .tg2.rl-own,#drw .dl .tg2.rl-pre,#drw .dl .tg2.rl-vip,#drw .dl .tg2.rl-mem,.pfp .pbd .tg2.rl-dev,.pfp .pbd .tg2.rl-own,.pfp .pbd .tg2.rl-pre,.pfp .pbd .tg2.rl-vip,.pfp .pbd .tg2.rl-mem,.owp .tg2.rl-dev,.owp .tg2.rl-own,.owp .tg2.rl-pre,.owp .tg2.rl-vip,.owp .tg2.rl-mem,.osw .tg2.rl-dev,.osw .tg2.rl-own,.osw .tg2.rl-pre,.osw .tg2.rl-vip,.osw .tg2.rl-mem{display:inline-flex;align-items:center;justify-content:center;height:17px;box-sizing:border-box;padding:0 7px;margin:0;border:0!important;border-radius:5px;font:700 9px/1 Inter,system-ui,sans-serif!important;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;box-shadow:none}
+.tg2.rl-dev:before,.tg2.rl-own:before,.tg2.rl-pre:before,.tg2.rl-vip:before,.tg2.rl-mem:before,html main.chatp .cpanel .cmsg .chd .tg2.rl-dev:before,html main.chatp .cpanel .cmsg .chd .tg2.rl-own:before,html main.chatp .cpanel .cmsg .chd .tg2.rl-pre:before,html main.chatp .cpanel .cmsg .chd .tg2.rl-vip:before,html main.chatp .cpanel .cmsg .chd .tg2.rl-mem:before,html main.chatp .cpanel .cq b .tg2.rl-dev:before,html main.chatp .cpanel .cq b .tg2.rl-own:before,html main.chatp .cpanel .cq b .tg2.rl-pre:before,html main.chatp .cpanel .cq b .tg2.rl-vip:before,html main.chatp .cpanel .cq b .tg2.rl-mem:before,#drw .dp .tg2.rl-dev:before,#drw .dp .tg2.rl-own:before,#drw .dp .tg2.rl-pre:before,#drw .dp .tg2.rl-vip:before,#drw .dp .tg2.rl-mem:before,#drw .dl .tg2.rl-dev:before,#drw .dl .tg2.rl-own:before,#drw .dl .tg2.rl-pre:before,#drw .dl .tg2.rl-vip:before,#drw .dl .tg2.rl-mem:before,.pfp .pbd .tg2.rl-dev:before,.pfp .pbd .tg2.rl-own:before,.pfp .pbd .tg2.rl-pre:before,.pfp .pbd .tg2.rl-vip:before,.pfp .pbd .tg2.rl-mem:before,.owp .tg2.rl-dev:before,.owp .tg2.rl-own:before,.owp .tg2.rl-pre:before,.owp .tg2.rl-vip:before,.owp .tg2.rl-mem:before,.osw .tg2.rl-dev:before,.osw .tg2.rl-own:before,.osw .tg2.rl-pre:before,.osw .tg2.rl-vip:before,.osw .tg2.rl-mem:before{content:none!important;display:none!important}
+.tg2.rl-dev,html main.chatp .cpanel .cmsg .chd .tg2.rl-dev,html main.chatp .cpanel .cq b .tg2.rl-dev,#drw .dp .tg2.rl-dev,#drw .dl .tg2.rl-dev,.pfp .pbd .tg2.rl-dev,.owp .tg2.rl-dev,.osw .tg2.rl-dev{background:color-mix(in srgb,#4fd69a 18%,transparent)!important;color:#a7f3d0!important}
+:root[data-theme="light"] .tg2.rl-dev,:root[data-theme="light"] main.chatp .cpanel .cmsg .chd .tg2.rl-dev,:root[data-theme="light"] main.chatp .cpanel .cq b .tg2.rl-dev,:root[data-theme="light"] #drw .dp .tg2.rl-dev,:root[data-theme="light"] #drw .dl .tg2.rl-dev,:root[data-theme="light"] .pfp .pbd .tg2.rl-dev,:root[data-theme="light"] .owp .tg2.rl-dev,:root[data-theme="light"] .osw .tg2.rl-dev{background:color-mix(in srgb,#4fd69a 14%,transparent)!important;color:#047857!important}
+.tg2.rl-own,html main.chatp .cpanel .cmsg .chd .tg2.rl-own,html main.chatp .cpanel .cq b .tg2.rl-own,#drw .dp .tg2.rl-own,#drw .dl .tg2.rl-own,.pfp .pbd .tg2.rl-own,.owp .tg2.rl-own,.osw .tg2.rl-own{background:color-mix(in srgb,#f43f5e 18%,transparent)!important;color:#ffc9d3!important}
+:root[data-theme="light"] .tg2.rl-own,:root[data-theme="light"] main.chatp .cpanel .cmsg .chd .tg2.rl-own,:root[data-theme="light"] main.chatp .cpanel .cq b .tg2.rl-own,:root[data-theme="light"] #drw .dp .tg2.rl-own,:root[data-theme="light"] #drw .dl .tg2.rl-own,:root[data-theme="light"] .pfp .pbd .tg2.rl-own,:root[data-theme="light"] .owp .tg2.rl-own,:root[data-theme="light"] .osw .tg2.rl-own{background:color-mix(in srgb,#f43f5e 14%,transparent)!important;color:#be123c!important}
+.tg2.rl-pre,html main.chatp .cpanel .cmsg .chd .tg2.rl-pre,html main.chatp .cpanel .cq b .tg2.rl-pre,#drw .dp .tg2.rl-pre,#drw .dl .tg2.rl-pre,.pfp .pbd .tg2.rl-pre,.owp .tg2.rl-pre,.osw .tg2.rl-pre{background:color-mix(in srgb,#5cd0d8 18%,transparent)!important;color:#bcdcff!important}
+:root[data-theme="light"] .tg2.rl-pre,:root[data-theme="light"] main.chatp .cpanel .cmsg .chd .tg2.rl-pre,:root[data-theme="light"] main.chatp .cpanel .cq b .tg2.rl-pre,:root[data-theme="light"] #drw .dp .tg2.rl-pre,:root[data-theme="light"] #drw .dl .tg2.rl-pre,:root[data-theme="light"] .pfp .pbd .tg2.rl-pre,:root[data-theme="light"] .owp .tg2.rl-pre,:root[data-theme="light"] .osw .tg2.rl-pre{background:color-mix(in srgb,#5cd0d8 14%,transparent)!important;color:#1d5fc4!important}
+.tg2.rl-vip,html main.chatp .cpanel .cmsg .chd .tg2.rl-vip,html main.chatp .cpanel .cq b .tg2.rl-vip,#drw .dp .tg2.rl-vip,#drw .dl .tg2.rl-vip,.pfp .pbd .tg2.rl-vip,.owp .tg2.rl-vip,.osw .tg2.rl-vip{background:color-mix(in srgb,#e5b341 18%,transparent)!important;color:#f6d98a!important}
+:root[data-theme="light"] .tg2.rl-vip,:root[data-theme="light"] main.chatp .cpanel .cmsg .chd .tg2.rl-vip,:root[data-theme="light"] main.chatp .cpanel .cq b .tg2.rl-vip,:root[data-theme="light"] #drw .dp .tg2.rl-vip,:root[data-theme="light"] #drw .dl .tg2.rl-vip,:root[data-theme="light"] .pfp .pbd .tg2.rl-vip,:root[data-theme="light"] .owp .tg2.rl-vip,:root[data-theme="light"] .osw .tg2.rl-vip{background:color-mix(in srgb,#e5b341 14%,transparent)!important;color:#8a6100!important}
+.tg2.rl-mem,html main.chatp .cpanel .cmsg .chd .tg2.rl-mem,html main.chatp .cpanel .cq b .tg2.rl-mem,#drw .dp .tg2.rl-mem,#drw .dl .tg2.rl-mem,.pfp .pbd .tg2.rl-mem,.owp .tg2.rl-mem,.osw .tg2.rl-mem{background:color-mix(in srgb,#94a3b8 16%,transparent)!important;color:#cbd5e1!important}
+:root[data-theme="light"] .tg2.rl-mem,:root[data-theme="light"] main.chatp .cpanel .cmsg .chd .tg2.rl-mem,:root[data-theme="light"] main.chatp .cpanel .cq b .tg2.rl-mem,:root[data-theme="light"] #drw .dp .tg2.rl-mem,:root[data-theme="light"] #drw .dl .tg2.rl-mem,:root[data-theme="light"] .pfp .pbd .tg2.rl-mem,:root[data-theme="light"] .owp .tg2.rl-mem,:root[data-theme="light"] .osw .tg2.rl-mem{background:color-mix(in srgb,#94a3b8 14%,transparent)!important;color:#475569!important}
 html main.chatp .cpanel .chd{align-items:center}
 html main.chatp .cpanel .cmsg[data-role="developer"]{--rg:#4fd69a}
 html main.chatp .cpanel .cmsg[data-role="owner"]{--rg:#f43f5e}
@@ -2832,7 +2832,7 @@ html body main.chatp.chatp.chatp .cpanel.cpanel .cpin svg{stroke:var(--k-ink)!im
 /* ===== chat-popup-v241 ===== */
 /* v241: react harus klik pesan dulu: bar emoji + menu aksi melayang seperti WhatsApp */
 html body main.chatp .cpanel .cmsg{position:relative}
-html body main.chatp .cpanel .cmsg .cact,html body main.chatp .cpanel .cmsg .rxp{display:none!important}
+html body main.chatp .cpanel .cmsg .cact{display:none!important}
 html body main.chatp .cpanel .cmsg.pop .cb,html body main.chatp .cpanel .cmsg.pop .cstk,html body main.chatp .cpanel .cmsg.pop .stt{outline:3px solid var(--k-acc)!important;outline-offset:2px}
 html body main.chatp .cpanel .cmsg .mpop{position:absolute;z-index:6;top:100%;left:62px;margin-top:6px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:calc(100% - 76px);animation:mpin .14s ease-out}
 html body main.chatp .cpanel .cmsg.me .mpop{left:auto;right:62px;align-items:flex-end}
@@ -2952,78 +2952,78 @@ html body main.chatp.chatp.chatp .cpanel.cpanel .cq b .tg2.tg2.tg2{font-size:7px
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) input::placeholder,:root:not([data-theme="dark"]) textarea::placeholder{color:#1f5a3c;opacity:1}}
 :root[data-theme="dark"]{--bg:#0e0e13;--panel:#17171f;--field:#20202b;--bd:#3a3950;--ink:#faf9f5;--muted:#d6d3ee;--sh:#06060a;--dot:#16161e;--on:#141413;--ok:#4fd69a;--bad:#f0907f;--tc:var(--acc);--hp:var(--acc);--nb:1px;--ac2:var(--acc);--cy:var(--acc);--cp:#ff8fb8;--cg:#4fd69a;--cv:#8f9aff;--cb:#5cd0d8;color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){--bg:#151515;--panel:#1e1e1d;--field:#181817;--bd:#f2efe6;--ink:#faf9f5;--muted:#a9a79d;--sh:#8a897f;--dot:#202020;color-scheme:dark}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 [style*="--tc:#4fd69a"]{--tc:#4fd69a!important}
 [style*="--tc: #4fd69a"]{--tc:#4fd69a!important}
 [style*="--c:#4fd69a"]{--c:#4fd69a!important}
 [style*="--c: #4fd69a"]{--c:#4fd69a!important}
 [style*="--pc:#4fd69a"]{--pc:#4fd69a!important}
 [style*="--pc: #4fd69a"]{--pc:#4fd69a!important}
-[style*="--tc:#4fd69a"]{--tc:#4fd69a!important}
-[style*="--tc: #4fd69a"]{--tc:#4fd69a!important}
-[style*="--c:#4fd69a"]{--c:#4fd69a!important}
-[style*="--c: #4fd69a"]{--c:#4fd69a!important}
-[style*="--pc:#4fd69a"]{--pc:#4fd69a!important}
-[style*="--pc: #4fd69a"]{--pc:#4fd69a!important}
-[style*="--tc:#4fd69a"]{--tc:#4fd69a!important}
-[style*="--tc: #4fd69a"]{--tc:#4fd69a!important}
-[style*="--c:#4fd69a"]{--c:#4fd69a!important}
-[style*="--c: #4fd69a"]{--c:#4fd69a!important}
-[style*="--pc:#4fd69a"]{--pc:#4fd69a!important}
-[style*="--pc: #4fd69a"]{--pc:#4fd69a!important}
-[style*="--tc:#4fd69a"]{--tc:#4fd69a!important}
-[style*="--tc: #4fd69a"]{--tc:#4fd69a!important}
-[style*="--c:#4fd69a"]{--c:#4fd69a!important}
-[style*="--c: #4fd69a"]{--c:#4fd69a!important}
-[style*="--pc:#4fd69a"]{--pc:#4fd69a!important}
-[style*="--pc: #4fd69a"]{--pc:#4fd69a!important}
-[style*="--tc:#4fd69a"]{--tc:#4fd69a!important}
-[style*="--tc: #4fd69a"]{--tc:#4fd69a!important}
-[style*="--c:#4fd69a"]{--c:#4fd69a!important}
-[style*="--c: #4fd69a"]{--c:#4fd69a!important}
-[style*="--pc:#4fd69a"]{--pc:#4fd69a!important}
-[style*="--pc: #4fd69a"]{--pc:#4fd69a!important}
-[style*="--tc:#4fd69a"]{--tc:#4fd69a!important}
-[style*="--tc: #4fd69a"]{--tc:#4fd69a!important}
-[style*="--c:#4fd69a"]{--c:#4fd69a!important}
-[style*="--c: #4fd69a"]{--c:#4fd69a!important}
-[style*="--pc:#4fd69a"]{--pc:#4fd69a!important}
-[style*="--pc: #4fd69a"]{--pc:#4fd69a!important}
-[style*="--tc:#4fd69a"]{--tc:#4fd69a!important}
-[style*="--tc: #4fd69a"]{--tc:#4fd69a!important}
-[style*="--c:#4fd69a"]{--c:#4fd69a!important}
-[style*="--c: #4fd69a"]{--c:#4fd69a!important}
-[style*="--pc:#4fd69a"]{--pc:#4fd69a!important}
-[style*="--pc: #4fd69a"]{--pc:#4fd69a!important}
-[style*="--tc:#4fd69a"]{--tc:#4fd69a!important}
-[style*="--tc: #4fd69a"]{--tc:#4fd69a!important}
-[style*="--c:#4fd69a"]{--c:#4fd69a!important}
-[style*="--c: #4fd69a"]{--c:#4fd69a!important}
-[style*="--pc:#4fd69a"]{--pc:#4fd69a!important}
-[style*="--pc: #4fd69a"]{--pc:#4fd69a!important}
-[style*="--tc:var(--acc)"]{--tc:var(--acc)!important}
-[style*="--tc: var(--acc)"]{--tc:var(--acc)!important}
-[style*="--c:var(--acc)"]{--c:var(--acc)!important}
-[style*="--c: var(--acc)"]{--c:var(--acc)!important}
-[style*="--pc:var(--acc)"]{--pc:var(--acc)!important}
-[style*="--pc: var(--acc)"]{--pc:var(--acc)!important}
-[style*="--tc:var(--acc)"]{--tc:var(--acc)!important}
-[style*="--tc: var(--acc)"]{--tc:var(--acc)!important}
-[style*="--c:var(--acc)"]{--c:var(--acc)!important}
-[style*="--c: var(--acc)"]{--c:var(--acc)!important}
-[style*="--pc:var(--acc)"]{--pc:var(--acc)!important}
-[style*="--pc: var(--acc)"]{--pc:var(--acc)!important}
-[style*="--tc:var(--acc)"]{--tc:var(--acc)!important}
-[style*="--tc: var(--acc)"]{--tc:var(--acc)!important}
-[style*="--c:var(--acc)"]{--c:var(--acc)!important}
-[style*="--c: var(--acc)"]{--c:var(--acc)!important}
-[style*="--pc:var(--acc)"]{--pc:var(--acc)!important}
-[style*="--pc: var(--acc)"]{--pc:var(--acc)!important}
-[style*="--tc:var(--acc)"]{--tc:var(--acc)!important}
-[style*="--tc: var(--acc)"]{--tc:var(--acc)!important}
-[style*="--c:var(--acc)"]{--c:var(--acc)!important}
-[style*="--c: var(--acc)"]{--c:var(--acc)!important}
-[style*="--pc:var(--acc)"]{--pc:var(--acc)!important}
-[style*="--pc: var(--acc)"]{--pc:var(--acc)!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 [style*="--tc:var(--acc)"]{--tc:var(--acc)!important}
 [style*="--tc: var(--acc)"]{--tc:var(--acc)!important}
 [style*="--c:var(--acc)"]{--c:var(--acc)!important}
@@ -3036,102 +3036,102 @@ html body main.chatp.chatp.chatp .cpanel.cpanel .cq b .tg2.tg2.tg2{font-size:7px
 [style*="--c: #fc2"]{--c:var(--acc)!important}
 [style*="--pc:#fc2"]{--pc:var(--acc)!important}
 [style*="--pc: #fc2"]{--pc:var(--acc)!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 [style*="--tc:#ff9a4d"]{--tc:#ff9a4d!important}
 [style*="--tc: #ff9a4d"]{--tc:#ff9a4d!important}
 [style*="--c:#ff9a4d"]{--c:#ff9a4d!important}
 [style*="--c: #ff9a4d"]{--c:#ff9a4d!important}
 [style*="--pc:#ff9a4d"]{--pc:#ff9a4d!important}
 [style*="--pc: #ff9a4d"]{--pc:#ff9a4d!important}
-[style*="--tc:#ff9a4d"]{--tc:#ff9a4d!important}
-[style*="--tc: #ff9a4d"]{--tc:#ff9a4d!important}
-[style*="--c:#ff9a4d"]{--c:#ff9a4d!important}
-[style*="--c: #ff9a4d"]{--c:#ff9a4d!important}
-[style*="--pc:#ff9a4d"]{--pc:#ff9a4d!important}
-[style*="--pc: #ff9a4d"]{--pc:#ff9a4d!important}
-[style*="--tc:#ff9a4d"]{--tc:#ff9a4d!important}
-[style*="--tc: #ff9a4d"]{--tc:#ff9a4d!important}
-[style*="--c:#ff9a4d"]{--c:#ff9a4d!important}
-[style*="--c: #ff9a4d"]{--c:#ff9a4d!important}
-[style*="--pc:#ff9a4d"]{--pc:#ff9a4d!important}
-[style*="--pc: #ff9a4d"]{--pc:#ff9a4d!important}
-[style*="--tc:#ff9a4d"]{--tc:#ff9a4d!important}
-[style*="--tc: #ff9a4d"]{--tc:#ff9a4d!important}
-[style*="--c:#ff9a4d"]{--c:#ff9a4d!important}
-[style*="--c: #ff9a4d"]{--c:#ff9a4d!important}
-[style*="--pc:#ff9a4d"]{--pc:#ff9a4d!important}
-[style*="--pc: #ff9a4d"]{--pc:#ff9a4d!important}
-[style*="--tc:#ff9a4d"]{--tc:#ff9a4d!important}
-[style*="--tc: #ff9a4d"]{--tc:#ff9a4d!important}
-[style*="--c:#ff9a4d"]{--c:#ff9a4d!important}
-[style*="--c: #ff9a4d"]{--c:#ff9a4d!important}
-[style*="--pc:#ff9a4d"]{--pc:#ff9a4d!important}
-[style*="--pc: #ff9a4d"]{--pc:#ff9a4d!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 [style*="--tc:#5cd0d8"]{--tc:#5cd0d8!important}
 [style*="--tc: #5cd0d8"]{--tc:#5cd0d8!important}
 [style*="--c:#5cd0d8"]{--c:#5cd0d8!important}
 [style*="--c: #5cd0d8"]{--c:#5cd0d8!important}
 [style*="--pc:#5cd0d8"]{--pc:#5cd0d8!important}
 [style*="--pc: #5cd0d8"]{--pc:#5cd0d8!important}
-[style*="--tc:#5cd0d8"]{--tc:#5cd0d8!important}
-[style*="--tc: #5cd0d8"]{--tc:#5cd0d8!important}
-[style*="--c:#5cd0d8"]{--c:#5cd0d8!important}
-[style*="--c: #5cd0d8"]{--c:#5cd0d8!important}
-[style*="--pc:#5cd0d8"]{--pc:#5cd0d8!important}
-[style*="--pc: #5cd0d8"]{--pc:#5cd0d8!important}
-[style*="--tc:#5cd0d8"]{--tc:#5cd0d8!important}
-[style*="--tc: #5cd0d8"]{--tc:#5cd0d8!important}
-[style*="--c:#5cd0d8"]{--c:#5cd0d8!important}
-[style*="--c: #5cd0d8"]{--c:#5cd0d8!important}
-[style*="--pc:#5cd0d8"]{--pc:#5cd0d8!important}
-[style*="--pc: #5cd0d8"]{--pc:#5cd0d8!important}
-[style*="--tc:#5cd0d8"]{--tc:#5cd0d8!important}
-[style*="--tc: #5cd0d8"]{--tc:#5cd0d8!important}
-[style*="--c:#5cd0d8"]{--c:#5cd0d8!important}
-[style*="--c: #5cd0d8"]{--c:#5cd0d8!important}
-[style*="--pc:#5cd0d8"]{--pc:#5cd0d8!important}
-[style*="--pc: #5cd0d8"]{--pc:#5cd0d8!important}
-[style*="--tc:#5cd0d8"]{--tc:#5cd0d8!important}
-[style*="--tc: #5cd0d8"]{--tc:#5cd0d8!important}
-[style*="--c:#5cd0d8"]{--c:#5cd0d8!important}
-[style*="--c: #5cd0d8"]{--c:#5cd0d8!important}
-[style*="--pc:#5cd0d8"]{--pc:#5cd0d8!important}
-[style*="--pc: #5cd0d8"]{--pc:#5cd0d8!important}
-[style*="--tc:#5cd0d8"]{--tc:#5cd0d8!important}
-[style*="--tc: #5cd0d8"]{--tc:#5cd0d8!important}
-[style*="--c:#5cd0d8"]{--c:#5cd0d8!important}
-[style*="--c: #5cd0d8"]{--c:#5cd0d8!important}
-[style*="--pc:#5cd0d8"]{--pc:#5cd0d8!important}
-[style*="--pc: #5cd0d8"]{--pc:#5cd0d8!important}
+
+
+
+
+
+
 [style*="--tc:#8f9aff"]{--tc:#5cd0d8!important}
 [style*="--tc: #8f9aff"]{--tc:#5cd0d8!important}
 [style*="--c:#8f9aff"]{--c:#5cd0d8!important}
 [style*="--c: #8f9aff"]{--c:#5cd0d8!important}
 [style*="--pc:#8f9aff"]{--pc:#5cd0d8!important}
 [style*="--pc: #8f9aff"]{--pc:#5cd0d8!important}
-[style*="--tc:#8f9aff"]{--tc:#5cd0d8!important}
-[style*="--tc: #8f9aff"]{--tc:#5cd0d8!important}
-[style*="--c:#8f9aff"]{--c:#5cd0d8!important}
-[style*="--c: #8f9aff"]{--c:#5cd0d8!important}
-[style*="--pc:#8f9aff"]{--pc:#5cd0d8!important}
-[style*="--pc: #8f9aff"]{--pc:#5cd0d8!important}
-[style*="--tc:#ff8fb8"]{--tc:#ff8fb8!important}
-[style*="--tc: #ff8fb8"]{--tc:#ff8fb8!important}
-[style*="--c:#ff8fb8"]{--c:#ff8fb8!important}
-[style*="--c: #ff8fb8"]{--c:#ff8fb8!important}
-[style*="--pc:#ff8fb8"]{--pc:#ff8fb8!important}
-[style*="--pc: #ff8fb8"]{--pc:#ff8fb8!important}
-[style*="--tc:#ff8fb8"]{--tc:#ff8fb8!important}
-[style*="--tc: #ff8fb8"]{--tc:#ff8fb8!important}
-[style*="--c:#ff8fb8"]{--c:#ff8fb8!important}
-[style*="--c: #ff8fb8"]{--c:#ff8fb8!important}
-[style*="--pc:#ff8fb8"]{--pc:#ff8fb8!important}
-[style*="--pc: #ff8fb8"]{--pc:#ff8fb8!important}
-[style*="--tc:#ff8fb8"]{--tc:#ff8fb8!important}
-[style*="--tc: #ff8fb8"]{--tc:#ff8fb8!important}
-[style*="--c:#ff8fb8"]{--c:#ff8fb8!important}
-[style*="--c: #ff8fb8"]{--c:#ff8fb8!important}
-[style*="--pc:#ff8fb8"]{--pc:#ff8fb8!important}
-[style*="--pc: #ff8fb8"]{--pc:#ff8fb8!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 [style*="--tc:#ff8fb8"]{--tc:#ff8fb8!important}
 [style*="--tc: #ff8fb8"]{--tc:#ff8fb8!important}
 [style*="--c:#ff8fb8"]{--c:#ff8fb8!important}
@@ -3156,12 +3156,12 @@ html body main.chatp.chatp.chatp .cpanel.cpanel .cq b .tg2.tg2.tg2{font-size:7px
 [style*="--c: #ff8a95"]{--c:#ff8fb8!important}
 [style*="--pc:#ff8a95"]{--pc:#ff8fb8!important}
 [style*="--pc: #ff8a95"]{--pc:#ff8fb8!important}
-[style*="--tc:#8f9aff"]{--tc:var(--field)!important}
-[style*="--tc: #8f9aff"]{--tc:var(--field)!important}
-[style*="--c:#8f9aff"]{--c:var(--field)!important}
-[style*="--c: #8f9aff"]{--c:var(--field)!important}
-[style*="--pc:#8f9aff"]{--pc:var(--field)!important}
-[style*="--pc: #8f9aff"]{--pc:var(--field)!important}
+
+
+
+
+
+
 [style*="--tc:#8f9aff"]{--tc:var(--field)!important}
 [style*="--tc: #8f9aff"]{--tc:var(--field)!important}
 [style*="--c:#8f9aff"]{--c:var(--field)!important}
@@ -3192,7 +3192,7 @@ h1,h2,h3,.brand,.card b{letter-spacing:-.01em}
 .top .pill:before{background:#141413!important}
 
 /* kartu dan panel umum */
-.panel,.owp,.pfp,.out,.ann,.rcard,.rescard,.acc,.wmod .panel,.lhab,.hc,.nxg,.bento .bt,.card,.ban,.wc,.rdm,.gate .gc{background:var(--panel)!important;color:var(--ink)!important;border:var(--nb) solid var(--bd)!important;border-radius:18px!important;box-shadow:0 2px 8px var(--sh)!important}
+.panel,.owp,.pfp,.out,.ann,.rcard,.rescard,.acc,.wmod .panel,.lhab,.hc,.nxg,.card,.ban,.wc,.rdm,.gate .gc{background:var(--panel)!important;color:var(--ink)!important;border:var(--nb) solid var(--bd)!important;border-radius:18px!important;box-shadow:0 2px 8px var(--sh)!important}
 .panel .bar,.owp .bar{background:var(--k-av,var(--acc))!important;color:#141413!important;border-bottom:var(--nb) solid var(--bd)!important}
 .panel .bar .pill,.owp .bar .pill{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--bd)!important;box-shadow:none!important}
 .sech,.hh,.dh span{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:800;letter-spacing:.02em}
@@ -3230,7 +3230,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)!important;opacity:1}
 .hc b,.tr b,.nxt b{color:var(--ink)!important}
 .hc small,.tr .trd,.nxt small{color:var(--muted)!important}
 .tr{background:var(--panel)!important;border:1px solid var(--bd)!important;box-shadow:0 1px 2px var(--sh)!important;margin-bottom:10px}
-.trn,.nxn,.nxc{background:var(--k-mem,var(--field))!important;color:#141413!important;border:1px solid var(--bd)!important;border-radius:999px!important}
+.trn,.nxc{background:var(--k-mem,var(--field))!important;color:#141413!important;border:1px solid var(--bd)!important;border-radius:999px!important}
 .nxg:before{background:var(--tc)!important}
 .nxg.open .nxin{border-top:var(--nb) solid var(--bd)!important}
 .lhabc span{background:var(--field)!important;border:1px solid var(--bd)!important;color:var(--ink)!important;border-radius:999px!important}
@@ -3278,11 +3278,11 @@ input::placeholder,textarea::placeholder{color:var(--muted)!important;opacity:1}
 .gate .sh{opacity:0!important}
 
 /* badge role non-chat */
-html body #drw .dp .tg2.tg2.tg2.rl-dev,html body #drw .dl .tg2.tg2.tg2.rl-dev,html body .pfp .pbd .tg2.tg2.tg2.rl-dev,html body .owp .tg2.tg2.tg2.rl-dev,html body .osw .tg2.tg2.tg2.rl-dev,html body .rnow .tg2.tg2.tg2.rl-dev,html body .ur .tg2.tg2.tg2.rl-dev,html body .rrow .tg2.tg2.tg2.rl-dev{background:#4fd69a!important;color:#141413!important;border:1px solid var(--bd)!important;box-shadow:none!important;border-radius:999px!important}
-html body #drw .dp .tg2.tg2.tg2.rl-own,html body #drw .dl .tg2.tg2.tg2.rl-own,html body .pfp .pbd .tg2.tg2.tg2.rl-own,html body .owp .tg2.tg2.tg2.rl-own,html body .osw .tg2.tg2.tg2.rl-own,html body .rnow .tg2.tg2.tg2.rl-own,html body .ur .tg2.tg2.tg2.rl-own,html body .rrow .tg2.tg2.tg2.rl-own{background:#ff8fb8!important;color:#141413!important;border:1px solid var(--bd)!important;box-shadow:none!important;border-radius:999px!important}
-html body #drw .dp .tg2.tg2.tg2.rl-pre,html body #drw .dl .tg2.tg2.tg2.rl-pre,html body .pfp .pbd .tg2.tg2.tg2.rl-pre,html body .owp .tg2.tg2.tg2.rl-pre,html body .osw .tg2.tg2.tg2.rl-pre,html body .rnow .tg2.tg2.tg2.rl-pre,html body .ur .tg2.tg2.tg2.rl-pre,html body .rrow .tg2.tg2.tg2.rl-pre{background:#5cd0d8!important;color:#141413!important;border:1px solid var(--bd)!important;box-shadow:none!important;border-radius:999px!important}
-html body #drw .dp .tg2.tg2.tg2.rl-vip,html body #drw .dl .tg2.tg2.tg2.rl-vip,html body .pfp .pbd .tg2.tg2.tg2.rl-vip,html body .owp .tg2.tg2.tg2.rl-vip,html body .osw .tg2.tg2.tg2.rl-vip,html body .rnow .tg2.tg2.tg2.rl-vip,html body .ur .tg2.tg2.tg2.rl-vip,html body .rrow .tg2.tg2.tg2.rl-vip{background:#ff9a4d!important;color:#141413!important;border:1px solid var(--bd)!important;box-shadow:none!important;border-radius:999px!important}
-html body #drw .dp .tg2.tg2.tg2.rl-mem,html body #drw .dl .tg2.tg2.tg2.rl-mem,html body .pfp .pbd .tg2.tg2.tg2.rl-mem,html body .owp .tg2.tg2.tg2.rl-mem,html body .osw .tg2.tg2.tg2.rl-mem,html body .rnow .tg2.tg2.tg2.rl-mem,html body .ur .tg2.tg2.tg2.rl-mem,html body .rrow .tg2.tg2.tg2.rl-mem{background:var(--field)!important;color:#141413!important;border:1px solid var(--bd)!important;box-shadow:none!important;border-radius:999px!important}
+html body #drw .dp .tg2.tg2.tg2.rl-dev,html body #drw .dl .tg2.tg2.tg2.rl-dev,html body .pfp .pbd .tg2.tg2.tg2.rl-dev,html body .owp .tg2.tg2.tg2.rl-dev,html body .osw .tg2.tg2.tg2.rl-dev,html body .ur .tg2.tg2.tg2.rl-dev,html body .rrow .tg2.tg2.tg2.rl-dev{background:#4fd69a!important;color:#141413!important;border:1px solid var(--bd)!important;box-shadow:none!important;border-radius:999px!important}
+html body #drw .dp .tg2.tg2.tg2.rl-own,html body #drw .dl .tg2.tg2.tg2.rl-own,html body .pfp .pbd .tg2.tg2.tg2.rl-own,html body .owp .tg2.tg2.tg2.rl-own,html body .osw .tg2.tg2.tg2.rl-own,html body .ur .tg2.tg2.tg2.rl-own,html body .rrow .tg2.tg2.tg2.rl-own{background:#ff8fb8!important;color:#141413!important;border:1px solid var(--bd)!important;box-shadow:none!important;border-radius:999px!important}
+html body #drw .dp .tg2.tg2.tg2.rl-pre,html body #drw .dl .tg2.tg2.tg2.rl-pre,html body .pfp .pbd .tg2.tg2.tg2.rl-pre,html body .owp .tg2.tg2.tg2.rl-pre,html body .osw .tg2.tg2.tg2.rl-pre,html body .ur .tg2.tg2.tg2.rl-pre,html body .rrow .tg2.tg2.tg2.rl-pre{background:#5cd0d8!important;color:#141413!important;border:1px solid var(--bd)!important;box-shadow:none!important;border-radius:999px!important}
+html body #drw .dp .tg2.tg2.tg2.rl-vip,html body #drw .dl .tg2.tg2.tg2.rl-vip,html body .pfp .pbd .tg2.tg2.tg2.rl-vip,html body .owp .tg2.tg2.tg2.rl-vip,html body .osw .tg2.tg2.tg2.rl-vip,html body .ur .tg2.tg2.tg2.rl-vip,html body .rrow .tg2.tg2.tg2.rl-vip{background:#ff9a4d!important;color:#141413!important;border:1px solid var(--bd)!important;box-shadow:none!important;border-radius:999px!important}
+html body #drw .dp .tg2.tg2.tg2.rl-mem,html body #drw .dl .tg2.tg2.tg2.rl-mem,html body .pfp .pbd .tg2.tg2.tg2.rl-mem,html body .owp .tg2.tg2.tg2.rl-mem,html body .osw .tg2.tg2.tg2.rl-mem,html body .ur .tg2.tg2.tg2.rl-mem,html body .rrow .tg2.tg2.tg2.rl-mem{background:var(--field)!important;color:#141413!important;border:1px solid var(--bd)!important;box-shadow:none!important;border-radius:999px!important}
 .tg2.f,.tg2.b,.tg2.r,.tg2.g{background:var(--k-mem,var(--field))!important;color:#141413!important;border:1px solid var(--bd)!important}
 .av:where(:not(.cpanel *):not(.cav)){background:var(--k-av,var(--acc))!important;color:#141413!important;border:var(--nb) solid var(--bd)!important;border-radius:50%!important;box-shadow:none!important;background-image:none}
 .av:where(:not(.cpanel *)) img{border-radius:50%!important}
@@ -3556,7 +3556,7 @@ html body main.chatp.chatp.chatp .cpanel.cpanel .cin .cib svg,html body main.cha
 :root[data-theme="dark"]{--bg:#15162d;--panel:#272950;--field:#1c1d3b;--bd:#000;--sh:#000;--dot:#1d1e3d;--muted:#b4b2d6}
 :root[data-theme="dark"] body:not(:has(main.chatp)),:root[data-theme="dark"] body{background:var(--bg) radial-gradient(var(--dot) 1.2px,transparent 1.4px) 0 0/18px 18px!important}
 :root[data-theme="dark"] html,html[data-theme="dark"]{background:var(--bg)!important}
-:root[data-theme="dark"] .panel,:root[data-theme="dark"] .live,:root[data-theme="dark"] .card{border:1px solid var(--bd)!important;box-shadow:0 2px 8px var(--sh)!important}
+
 :root[data-theme="dark"] .seg button:not([aria-pressed="true"]):not(.on),:root[data-theme="dark"] .ogr button:not([aria-pressed="true"]){background:#383b73!important;color:var(--ink)!important;border:1px solid var(--bd)!important;box-shadow:0 1px 2px var(--sh)!important}
 :root[data-theme="dark"] .seg button[aria-pressed="true"],:root[data-theme="dark"] .seg button.on,:root[data-theme="dark"] .ogr button[aria-pressed="true"]{border-color:#000!important;box-shadow:0 1px 2px var(--sh)!important}
 :root[data-theme="dark"] .bar,:root[data-theme="dark"] .live .lvh{background:var(--ac-i)!important;border-bottom:1px solid var(--bd)!important;filter:none!important;opacity:1!important}
@@ -3565,7 +3565,7 @@ html body main.chatp.chatp.chatp .cpanel.cpanel .cin .cib svg,html body main.cha
 :root[data-theme="dark"] .ib{background:var(--field);border-color:#000!important;color:var(--ink)}
 /* ac-v325d: beranda mode gelap */
 :root[data-theme="dark"] .lhab{background:var(--panel)!important;background-image:none!important;border:1px solid var(--bd)!important;box-shadow:0 2px 8px var(--sh)!important}
-:root[data-theme="dark"] .lhc{border:1px solid var(--bd)!important;box-shadow:0 2px 8px var(--sh)!important}
+
 :root[data-theme="dark"] .nxg,:root[data-theme="dark"] .nxl>*{background:var(--panel)!important;border-color:#000!important;box-shadow:0 2px 8px var(--sh)!important}
 :root[data-theme="dark"] .sr{background:var(--panel)!important;border:1px solid var(--bd)!important;box-shadow:0 2px 8px var(--sh)!important}
 :root[data-theme="dark"] .sr input{background:transparent!important;color:var(--ink)!important}
@@ -3710,7 +3710,7 @@ html body .rk .mt i{height:100%;border-right:2.5px solid var(--ac-ink);box-sizin
 
 /* teks aksen yang tadinya kuning di atas putih */
 html body .warnx,html body #downer{color:var(--tx-y)!important}
-html body .fv.on,html body .nxf.on,html body .trf.on{color:var(--star)!important}
+html body .fv.on,html body .trf.on{color:var(--star)!important}
 html body .rcm strong,html body .nxi{color:color-mix(in srgb,var(--tc) var(--mx,100%),var(--ink))!important}
 html body #c .amps{background:var(--panel)!important;color:var(--ink)!important;border:2.5px solid var(--ln)!important;box-shadow:2px 2px 0 var(--ln-sh)}
 html body #c .amps:active{background:color-mix(in srgb,var(--tc) 30%,var(--panel))!important}
@@ -3890,9 +3890,9 @@ body .fabs #fchat{animation:fabin .5s cubic-bezier(.2,.9,.3,1.3) both .3s}
 .sk-txt b{display:block;height:12px;width:var(--w);border-radius:99px;background:linear-gradient(100deg,color-mix(in srgb,var(--ink) 9%,transparent) 30%,color-mix(in srgb,var(--tc) 22%,transparent) 50%,color-mix(in srgb,var(--ink) 9%,transparent) 70%) 0 0/200% 100%;animation:mtsk 1.2s linear infinite}
 @media (prefers-reduced-motion:reduce){.ldbar i{animation:none;width:100%;opacity:.4}.sk-aud b,.sk-txt b{animation:none}}
 /* placeholder loading gambar/video: ikon kecil di tengah (sebelumnya tanpa gaya sehingga jadi kotak hitam besar), kotak tidak keluar dari kartu */
-.cmp .sk.sk-img,.cmp .sk.sk-vid{display:grid;place-items:center;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:0;padding:0;margin:0;overflow:hidden;text-decoration:none}
-.cmp .sk.sk-img svg,.cmp .sk.sk-vid svg{display:block;width:44px;height:44px;fill:none;stroke:var(--tc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
-.cmp .sk.sk-vid svg{fill:var(--tc);stroke:none}
+
+
+
 .cmp>.sk:only-child{grid-column:1/-1}
 
 
@@ -4158,7 +4158,7 @@ html body .lhc .lhtip .lhtag{display:inline-block;margin-right:6px;padding:3px 6
 :root:root:root .nxh{gap:12px;padding:12px 12px 12px 14px;background:color-mix(in srgb,var(--tc) 14%,var(--panel));transition:background-color .2s ease}
 :root:root:root .nxg.open .nxh{background:color-mix(in srgb,var(--tc) 30%,var(--panel));border-bottom:var(--nb,1px) solid var(--bd)}
 :root:root:root .nxi{width:46px;height:46px;border-radius:14px!important;box-shadow:0 1px 2px var(--sh)!important;transition:transform .2s ease}
-:root:root:root .nxg.open .nxi{transform:rotate(-5deg)}
+
 :root:root:root .nxt b{font:800 16.5px/1.15 "Space Grotesk",system-ui,sans-serif;letter-spacing:.04em}
 :root:root:root .nxt small{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--bd);font:700 11px/1.2 "Space Grotesk",system-ui,sans-serif;color:var(--ink)!important}
 :root:root:root .nxc{width:38px;height:38px;box-shadow:0 1px 2px var(--sh)}
@@ -4768,7 +4768,7 @@ html:not(#_):not(#__):not(#___):root:root:root:root .chatp a:not(.fbk):not(.cib)
 
 label:not(#_):not(#__){text-transform:none !important}
 input:focus:not(#_):not(#__),textarea:focus:not(#_):not(#__){box-shadow:var(--e2) !important}
-.cmp figcaption:not(#_):not(#__){font-family:var(--f-ui) !important}
+
 .phone .cc:not(#_):not(#__){font-family:var(--f-ui) !important}
 .wa .hd:not(#_):not(#__){font-family:var(--f-ui) !important}
 .dock a:not(#_):not(#__){font-family:var(--f-ui) !important}
@@ -4802,7 +4802,7 @@ input:focus:not(#_):not(#__),textarea:focus:not(#_):not(#__){box-shadow:var(--e2
 .sn:not(#_):not(#__){font-family:var(--f-ui) !important}
 #c input:focus:not(#_):not(#__),#c textarea:focus:not(#_):not(#__){box-shadow:var(--e2) !important}
 .drw .ext:not(#_):not(#__){font-family:var(--f-ui) !important}
-.drw .dp .av:not(#_):not(#__){border-width:1px !important}
+
 .drw .dp small:not(#_):not(#__){font-family:var(--f-ui) !important}
 .drw .dp button:not(#_):not(#__){border-width:1px !important}
 .fl button em:not(#_):not(#__){font-family:var(--f-ui) !important}
@@ -4813,7 +4813,7 @@ input:focus:not(#_):not(#__),textarea:focus:not(#_):not(#__){box-shadow:var(--e2
 .wc .tip b:not(#_):not(#__){font-family:var(--f-ui) !important}
 
 .wc .wav:not(#_):not(#__){border:1px solid color-mix(in srgb,var(--tc) 55%,var(--bd)) !important}
-.panel .bar:not(#_):not(#__){font-family:var(--f-ui) !important}
+
 .panel .bar .pill:not(#_):not(#__){font-family:var(--f-ui) !important}
 .out:not(#_):not(#__){border-left:1px solid var(--tc) !important}
 .rb:not(#_):not(#__){font-family:var(--f-ui) !important}
@@ -4832,7 +4832,7 @@ input:focus:not(#_):not(#__),textarea:focus:not(#_):not(#__){box-shadow:var(--e2
 .cmp figcaption:not(#_):not(#__){font-family:var(--f-ui) !important}
 .rescard:not(#_):not(#__),.out.rescard:not(#_):not(#__){border-left:1px solid var(--tc) !important}
 .rcm span:not(#_):not(#__){font-family:var(--f-ui) !important;text-transform:none !important}
-.nxt small:not(#_):not(#__){font-family:var(--f-ui) !important}
+
 
 .skn small:not(#_):not(#__){font-family:var(--f-ui) !important}
 .skt span:not(#_):not(#__){font-family:var(--f-ui) !important}
@@ -4841,9 +4841,9 @@ input:focus:not(#_):not(#__),textarea:focus:not(#_):not(#__){box-shadow:var(--e2
 .tg2:not(#_):not(#__){text-transform:none !important}
 .drw .dp .av:not(#_):not(#__){border-width:1px !important}
 .av:not(#_):not(#__){border-width:1px !important}
-.nxi:not(#_):not(#__){border-width:1px !important}
-.nxi:not(#_):not(#__){border-width:1px !important}
-.wc .wav:not(#_):not(#__){border-width:1px !important}
+
+
+
 .lc:not(#_):not(#__){font-family:var(--f-ui) !important}
 .wc .wav:not(#_):not(#__){border-width:1px !important}
 .nxi:not(#_):not(#__){border-width:1px !important}
@@ -4923,7 +4923,7 @@ main[data-tool="spotify-play"] #c input:not(#_):not(#__){border:1px solid var(--
 .logo:not(#_):not(#__){border:1px solid var(--line) !important}
 .ib:not(#_):not(#__){border:1px solid var(--line) !important}
 .pill.dev:not(#_):not(#__),.top .pill:not(#_):not(#__){border:1px solid var(--line) !important}
-.panel:not(#_):not(#__),.owp:not(#_):not(#__),.pfp:not(#_):not(#__),.out:not(#_):not(#__),.ann:not(#_):not(#__),.rcard:not(#_):not(#__),.rescard:not(#_):not(#__),.acc:not(#_):not(#__),.wmod .panel:not(#_):not(#__),.lhab:not(#_):not(#__),.hc:not(#_):not(#__),.nxg:not(#_):not(#__),.bento .bt:not(#_):not(#__),.card:not(#_):not(#__),.ban:not(#_):not(#__),.wc:not(#_):not(#__),.rdm:not(#_):not(#__),.gate .gc:not(#_):not(#__){border:1px solid var(--line) !important}
+.panel:not(#_):not(#__),.owp:not(#_):not(#__),.pfp:not(#_):not(#__),.out:not(#_):not(#__),.ann:not(#_):not(#__),.rcard:not(#_):not(#__),.rescard:not(#_):not(#__),.acc:not(#_):not(#__),.wmod .panel:not(#_):not(#__),.lhab:not(#_):not(#__),.hc:not(#_):not(#__),.nxg:not(#_):not(#__),.card:not(#_):not(#__),.ban:not(#_):not(#__),.wc:not(#_):not(#__),.rdm:not(#_):not(#__),.gate .gc:not(#_):not(#__){border:1px solid var(--line) !important}
 .panel .bar:not(#_):not(#__),.owp .bar:not(#_):not(#__){border-bottom:1px solid var(--line) !important}
 .lhc:not(#_):not(#__){border:1px solid var(--line) !important}
 .lhs:not(#_):not(#__){border:1px solid var(--line) !important}
@@ -5018,10 +5018,10 @@ html body .pwsx:not(#_):not(#__){border:1px solid var(--ac-ink,#141413) !importa
 :root:root:root .lhc .lht small:not(#_):not(#__){transform:none !important}
 :root:root:root .lhc .lhtip .lhtag:not(#_):not(#__){transform:none !important}
 :root:root:root .lhi:not(#_):not(#__){border:1px solid var(--line) !important}
-:root:root:root .lhi button:not(#_):not(#__){border-top:1px solid var(--line) !important}
-:root:root:root .nxg.open .nxh:not(#_):not(#__){border-bottom:1px solid var(--line) !important}
-:root:root:root .nxg.open .nxi:not(#_):not(#__){transform:none !important}
-:root:root:root .lhc .lhtip:not(#_):not(#__){border:1px solid var(--line) !important}
+
+
+
+
 @media (hover:hover) and (prefers-reduced-motion:no-preference){:root:root:root .lhi button:hover:not(#_):not(#__){box-shadow:var(--e2) !important}}
 :root:root:root .top:not(#_):not(#__){border-bottom:1px solid var(--line) !important}
 :root:root:root .top .ib:not(#_):not(#__){border:1px solid var(--line) !important;box-shadow:var(--e2) !important}
@@ -5042,7 +5042,7 @@ html body .pwsx:not(#_):not(#__){border:1px solid var(--ac-ink,#141413) !importa
 :root:root:root .lhi span+span:not(#_):not(#__){border-left:1px solid var(--line) !important}
 :root:root:root .lhi button:not(#_):not(#__){border-top:1px solid var(--line) !important}
 :root:root:root #hot .hc:not(#_):not(#__)::before{border-bottom:1px solid var(--line) !important}
-:root:root:root .nxg.open .nxh:not(#_):not(#__){border-bottom:1px solid var(--line) !important}
+
 :root:root:root .nxt small:not(#_):not(#__){border:1px solid var(--line) !important}
 :root:root:root .nxin .tr:not(#_):not(#__){box-shadow:var(--e2) !important}
 :root:root:root .nxc:not(#_):not(#__){border:1px solid var(--line) !important;box-shadow:var(--e2) !important}
@@ -5170,8 +5170,8 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):root:root:root:root:root[
 
 /* v480: cincin loading berputar di semua pengaturan (indikator loading termasuk gerak esensial; HP dengan "hapus animasi" tadi melewati loading begitu saja) */
 
-@keyframes mldspin{to{transform:rotate(360deg)}}
-@keyframes mldpulse{0%,100%{transform:scale(1)}50%{transform:scale(.93)}}
+
+
 
 /* v419: logo kucing di header (PNG transparan, tanpa latar kuning) */
 html:not(#_):not(#__):not(#___):root:root:root:root .top .logo:has(>img){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:10px!important}
@@ -6355,5 +6355,155 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav a svg,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav a span{transition:color var(--mo-fast) ease,transform var(--mo-base) var(--mo-ease),opacity var(--mo-fast) ease!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav a:active svg{transform:scale(.9)}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav a{transition:color var(--mo-fast) ease!important}
+
+/* ---------- v556 UNSLOP: lapisan terakhir. Datar, satu aksen, gerak hanya untuk status dan respons aksi ----------
+   Membatalkan sisa dekorasi bertumpuk dari v461-v555: wash merah radial, titik/kisi latar, gradasi hijau mint mode terang,
+   teks gradasi, kilau, napas, melayang, goyang, dan animasi masuk fade-slide di setiap kartu. */
+
+/* 1) Latar polos: tanpa glow, titik, kisi, atau watermark */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] body{background-image:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] body::after{display:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] main[data-tool]::after{background:none!important}
+
+/* 2) Kartu datar: satu permukaan, satu garis */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .lhc,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .lp,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .dp{background:var(--s2)!important;background-image:none!important;background-blend-mode:normal!important;border:1px solid var(--line2)!important;box-shadow:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .lhq{background:var(--s2)!important;background-image:none!important;border-color:var(--line2)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .pbn::before,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .panel:not(.cpanel)::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] #main:not([data-tool]) .panel:not(.cpanel)::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .bnav a[aria-current=page]::after{background:none!important;animation:none!important}
+
+/* 3) Judul: satu warna, tanpa gradasi dan tanpa satu kata beraksen */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .thero h2,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .pnm{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .lpt em{color:inherit!important;font-style:normal!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+
+/* 4) Gerak dekoratif dimatikan: kilau, napas, melayang, goyang, aura, mahkota, ping */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .lhc,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] #hgo::after,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .thero .tile,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .thero .tile::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .thero .tile svg,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .thero h2,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] #main:not([data-tool]) .thero .tile,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] #main:not([data-tool]) .thero .tile svg,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] button.primary:not(:disabled),html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .btn.primary:not(:disabled),
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] button.primary:not(:disabled)::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .btn.primary:not(:disabled)::after,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] button.primary:hover:not(:disabled)::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .btn.primary:hover::after,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .ldi,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .ldi svg,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .pav,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .ost>div::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .tg2:not(.f),html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .tg2:not(.f)::after,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .btn.primary:not(:disabled),html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp button.primary:not(:disabled),
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .btn.primary:not(:disabled)::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp button.primary:not(:disabled)::after,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] main.chatp .cpanel .cin #cs,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] main.chatp .cpanel #cbell[aria-pressed="true"] svg,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .rk li:nth-child(1) .n,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .rk .mt i::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .rk .empty .ei{animation:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] button.primary::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .btn.primary::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp button.primary::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .btn.primary::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .ost>div::after,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .rk .mt i::after{display:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] button.primary,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .btn.primary,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp button.primary,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .btn.primary{box-shadow:none!important}
+
+/* 5) Tanpa animasi masuk fade-slide di setiap kartu dan bagian */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .panel,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .panel .bar,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .thero .sub,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] #c>*,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] #res img,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] #res video,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] #res canvas,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] #main:not([data-tool]) .panel,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] #main:not([data-tool]) .panel .bar,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] #main:not([data-tool]) .panel .in>*,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .lhq,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .hst,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .lp,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .lhs,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .cbal.cbh,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .lhi span,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] #hgo,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .lhab,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .pst>div,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .ost>div,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .pfp .pbd .tg2.f,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] main.chatp .cpanel .cpin.on>div,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .rk li:not(.empty),html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .rk .n,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] .rk .mt i{animation:none!important}
+
+/* 6) Hasil muncul dengan fade singkat, tanpa pantulan: gerak ini menjawab aksi pengguna */
+@keyframes mtFade{from{opacity:0}to{opacity:1}}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] #res>*,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .out,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] [data-tool] .msg.good{animation:mtFade .18s ease-out!important}
+
+/* 7) Hormati preferensi kurangi gerak */
+@media (prefers-reduced-motion:reduce){html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] *,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] *::before,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ===== v558: Beranda tersusun seperti halaman Cloud API (ringkasan, jam + live, sholat, grafik, terpopuler, kondisi layanan, fitur, langkah, baru, ajakan). Hanya tata letak: tema Malik Tools (kartu datar, satu aksen merah, radius 20/16) tidak diubah. ===== */
+.hmt,.hmi,.hml,.hmx,.hms,.hmn,.hmcta{margin:0 0 var(--hr-sec,16px)}
+.hmt,.hmi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hr-gap,12px)}
+.hmt>div,.hmi>div,.hmc,.hmx>article,.hms li,.hmcta{background:var(--s2);border:1px solid var(--line2);border-radius:var(--hr-card,20px);box-shadow:none}
+svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ringkasan 2x2 */
+.hmt>div{padding:16px;min-width:0}
+.hmt b{display:block;font-size:30px;line-height:1.05;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hmt span{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--muted)}
+/* info langsung 2x2 */
+.hmi>div{display:flex;flex-direction:column;gap:10px;padding:14px 14px 16px;min-width:0}
+.hmih{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hmih span{font-size:13px;line-height:1.3;font-weight:600;color:var(--muted)}
+.hmic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;font-style:normal;color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 24%,transparent)}
+.hmic svg.i{width:20px;height:20px}
+.hmb{display:block;margin-top:auto;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.hmcp{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:6px 10px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);background:var(--s1)}
+.hmcp[hidden]{display:none}
+.hmcp i,.hmp i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.hmcp.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 11%,transparent)}
+/* kartu dengan judul */
+.hml{display:grid;gap:var(--hr-gap,12px)}
+.hml[hidden]{display:none}
+.hmc{padding:16px;min-width:0}
+#hmsv{margin:0 0 var(--hr-sec,16px)}
+.hmhd{display:flex;align-items:center;gap:10px;min-width:0}
+.hmhd h3{flex:1;min-width:0;margin:0;font-size:17px;line-height:1.25;font-weight:700;color:var(--ink)}
+.hmp{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1;padding:6px 10px;border-radius:99px;border:1px solid var(--line2);color:var(--muted)}
+.hmp.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 42%,transparent);background:color-mix(in srgb,var(--ok) 11%,transparent)}
+.hmp.warn{color:var(--warn,#ffc83d);border-color:color-mix(in srgb,var(--warn,#ffc83d) 42%,transparent);background:color-mix(in srgb,var(--warn,#ffc83d) 11%,transparent)}
+.hmp.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 42%,transparent);background:color-mix(in srgb,var(--bad) 11%,transparent)}
+@keyframes hmDot{50%{opacity:.35}}
+.hmp.ok i{animation:hmDot 2s ease-in-out infinite}
+.hmv{flex:none;font-size:13px;color:var(--muted);white-space:nowrap}
+.hmv b{font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.hmdl{font-style:normal;font-size:11px;font-weight:700}
+.hmdl.up{color:var(--ok)}.hmdl.dn{color:var(--bad)}
+.hmnote{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+/* grafik */
+.hmsvg{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}
+.hmsvg .g{fill:none;stroke:var(--line2);stroke-width:1;stroke-dasharray:3 4}
+.hmsvg text{fill:var(--muted);font-size:10px;font-weight:600;font-variant-numeric:tabular-nums}
+.hmsvg .a{fill:color-mix(in srgb,var(--acc) 12%,transparent);stroke:none}
+.hmsvg .l{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.hmsvg .d{fill:var(--s2);stroke:var(--acc);stroke-width:1.8}
+.hmsvg .q{fill:var(--acc);stroke:color-mix(in srgb,var(--acc) 30%,transparent);stroke-width:5}
+/* peringkat dan bilah */
+.hmr{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}
+.hmr li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center}
+.hmrn{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;border:1px solid var(--line2);background:var(--s1);font-size:13px;font-weight:800;color:var(--ink)}
+.hmr li:first-child .hmrn{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.hmr a{display:block;min-width:0;color:inherit;text-decoration:none}
+.hmrl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.hmrl b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--ink)}
+.hmrl em{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.hmbar{display:block;height:8px;margin-top:7px;border-radius:99px;background:var(--s3);overflow:hidden}
+.hmbar i{display:block;height:100%;border-radius:inherit;background:var(--acc);transition:width var(--mo-slow,.45s) var(--mo-ease,ease)}
+.hmbar i.bad{background:var(--bad)}
+#hmsv .hmbar i{background:var(--ok)}#hmsv .hmbar i.bad{background:var(--bad)}
+.hmsh{margin:18px 0 10px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hmhd+.hmsh{margin-top:14px}
+.hmfd{display:grid;gap:8px}
+.hmq{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 10px;border-radius:var(--hr-tile,16px);background:var(--s1);border:1px solid var(--line);color:inherit;text-decoration:none}
+.hmq>span:last-child{min-width:0}
+.hmq b{display:block;font-size:14px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmq small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+/* kondisi layanan */
+.hmsr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-top:1px dashed var(--line2);font-size:14px}
+.hmhd+.hmsr{margin-top:12px}
+.hmsr span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hmsr b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.hmsr b.ok{color:var(--ok)}.hmsr b.bad{color:var(--bad)}.hmsr b.warn{color:var(--warn,#ffc83d)}.hmsr b.na{color:var(--muted);font-weight:600}
+#hmsv .hmbar{margin:-4px 0 4px}
+/* fitur dan langkah */
+.hmx{display:grid;gap:var(--hr-gap,12px)}
+.hmx>article{display:flex;gap:14px;align-items:flex-start;padding:16px}
+.hmx h4,.hms h4{margin:0 0 4px;font-size:16px;line-height:1.3;font-weight:700;color:var(--ink)}
+.hmx p,.hms p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.hms ol{list-style:none;margin:0;padding:0;display:grid;gap:var(--hr-gap,12px)}
+.hms li{display:flex;gap:14px;align-items:flex-start;padding:16px}
+.hms li>b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--acc);color:#fff;font-size:15px;font-weight:800}
+/* baru ditambahkan */
+.hmwl{display:grid;gap:var(--hr-gap,12px)}
+.hmw{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border-radius:var(--hr-tile,16px);background:var(--s2);border:1px solid var(--line2);color:inherit;text-decoration:none}
+.hmw .nwb{flex:none;margin:0}
+.hmwt{flex:1;min-width:0}
+.hmwt b{display:block;font-size:15px;line-height:1.3;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmwt small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.hmw svg.i{flex:none;width:18px;height:18px;color:var(--muted)}
+.hmcat{margin:var(--hr-sec,16px) 0 10px!important}
+/* ajakan dan footer */
+.hmcta{padding:20px 16px;margin-top:var(--hr-sec,16px)}
+.hmcta h3{margin:0 0 6px;font-size:22px;line-height:1.2;font-weight:800;color:var(--ink)}
+.hmcta p{margin:0 0 16px;font-size:14px;line-height:1.55;color:var(--muted)}
+.hmcta .lpa{margin:0}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .foot2{display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px!important;margin:12px 0 0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .foot2 a{display:inline-flex!important;align-items:center;min-height:36px;margin:0!important;padding:8px 14px!important;border-radius:99px;border:1px solid var(--line2);background:var(--s2);color:var(--ink)!important;font-size:13px;font-weight:600;text-decoration:none!important}
+/* mode cari: bagian beranda disembunyikan, hasil saja */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmt,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmi,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hml,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch #hmsv,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmx,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hms,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmn,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmcat,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmcta{display:none!important}
+@media (max-width:359px){.hmt b{font-size:26px}.hmb{font-size:22px}}
 
 /* ===== REDESIGN-END ===== */

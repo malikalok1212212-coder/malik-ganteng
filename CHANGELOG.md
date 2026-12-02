@@ -1,0 +1,46 @@
+# Riwayat perubahan
+
+Catatan perubahan per versi, dipindah dari README.
+
+## Perubahan v538
+- Tool baru, jalan di browser tanpa server: **Gambar ke PDF** (`gambar-ke-pdf`, PDF dibuat langsung di browser dari JPEG per halaman) dan **Arah Kiblat** (`arah-kiblat`, rumus bearing ke Ka'bah, kompas HP lewat `deviceorientation`).
+- Cadangan provider TikTok dua arah: `tiktok-dl` (GenCipta) <-> `tiktok-dl2` (NexaDev) lewat properti `fallback` di `api/_config.js`. Perbaikan bug: cabang `fallback` di `api/tool.js` dulu mengecek `cfg.key` yang tidak pernah ada, sehingga cadangan tidak pernah jalan. Tes: `tests/fallback.test.js`. Untuk tool lain, isi `fallback: '<id tool cadangan>'` bila ada provider kedua dengan bentuk balasan yang sama.
+- `scripts/build-seo.py`: tautan "Tools lainnya" kini mengutamakan kategori yang sama (maks. 14, bukan semua tool), FAQ tambahan per kategori, dan lastmod sitemap 2026-12-01. Jalankan ulang `python3 scripts/build-seo.py` setiap menambah tool.
+
+## Perubahan v539
+- **Status provider per tool:** `/api/status` kini juga mengirim `health` (id tool -> `down` atau `warn`) dari statistik hari ini (rasio gagal di sisi provider dan waktu kegagalan terakhir). Aturannya di `rateHealth()` di `api/_status.js` (tes: `tests/status.test.js`). Di front-end, `mtBadges()` (core.js) menempelkan lencana "Gangguan" atau "Kurang stabil" di kartu tool, dan `warn()` (ui.js) menampilkan peringatan di halaman tool. Lencana mengikuti pembaruan status tiap 2 menit.
+- **Tool baru (jalan di browser):** Jadwal Imsakiyah (30 hari, WIB/WITA/WIT, memakai rumus yang sama dengan waktu sholat di beranda), Konversi Tanggal Hijriah (kalender Umm al-Qura, bisa beda sehari dengan keputusan pemerintah), Teks ke PDF (font Helvetica bawaan PDF, tanpa huruf Arab dan emoji), Tasbih Digital (hitungan tersimpan di perangkat).
+
+## Perubahan v552 (Chat dan Status)
+Semua lewat `/api/social` (router `api/_social.js`, tanpa fungsi Vercel baru) dan Redis yang sama; data lama tidak diubah.
+- **Foto di chat pribadi** (`dmedia`, `api/_dm.js`): badan permintaan = berkas mentah JPG/PNG/WebP maks 2,5 MB (browser mengecilkan ke 1280 px), isi diperiksa dengan `sniff` dari `_story.js`, disimpan di Blob `dm/<cid>/`. Keterangan (maks 300 huruf) lewat header `x-caption`, lawan bicara lewat `x-h`. Jeda 3 detik dan 30 foto per jam per akun. File ikut dihapus dari Blob saat pesannya dihapus atau saat kedua pihak menghapus percakapan. Foto yang terpotong dari 1000 pesan terakhir tidak dibersihkan otomatis.
+- **Reaksi pesan** (`react`): 👍 ❤️ 😂 😮 😢 🙏, satu per orang per pesan, disimpan di hash `mt:dm:rx:<cid>` (field `idPesan|sub`). Ketuk emoji yang sama = hapus. Daftar emoji ada di `REACTS` (`api/_dm.js`) dan `RX` (`public/js/social.js`); ubah keduanya bersamaan.
+- **Edit pesan** (`edit`): hanya teks milik sendiri, maks 15 menit, ditandai `ed` dan tampil "diedit". Foto, reaksi status, dan pesan terhapus tidak bisa diedit.
+- **Blokir** (`block`): set `mt:dm:blk:<sub>` dan kebalikannya `mt:dm:blkby:<sub>`. Yang memblokir maupun yang diblokir tidak bisa kirim pesan, foto, balasan status, atau reaksi, dan status keduanya saling tersembunyi di feed. Pesan error ke pihak yang diblokir sengaja netral ("tidak bisa dikirim ke pengguna ini"), tidak membuka siapa yang memblokir. Buka blokir dari menu percakapan atau banner di atas kolom ketik.
+- **Sematkan percakapan** (`pin`): maks 3, set `mt:dm:pin:<sub>`, tampil di atas daftar dengan 📌. Tekan lama baris percakapan atau menu ⋮.
+- **Balas status**: `send` menerima `status` (id status milik lawan bicara, masih aktif). Pesan membawa kutipan `sr` (jenis, teks/keterangan, foto bila status foto) yang tampil di chat kedua pihak.
+- **Reaksi cepat ke status** (`sreact`, `api/_story.js`): ❤️ 😂 😮 😢 🙏 🔥 👍 disimpan di `mt:st:rx:<id>` (ikut terhapus bersama status), dihitung sebagai viewer, tampil di daftar "Dilihat oleh" milik pemilik, dan dikirim ke chat pribadinya sebagai pesan `em` berkutip status. Jeda 1,5 detik dan 40 per menit per akun.
+- Tes baru di `tests/social.test.js` (blokir dua arah, reaksi, edit termasuk batas 15 menit, sematan, foto, balasan/reaksi status, pembersihan saat hapus percakapan).
+
+## Perubahan v553 (Beranda konsisten)
+Hanya CSS (`src/redesign.css`, blok "v553" di bagian akhir; jalankan `python3 scripts/build-redesign.py` setelah mengubahnya). Tidak ada perubahan JS, API, atau routing.
+- Satu sistem ukuran untuk beranda: kartu besar (hero, sapaan, kartu sholat, "Apa itu", kartu Baru, kategori) radius 20px; tile dan tombol (pintasan, statistik, pencarian, tombol utama) radius 16px; tombol utama tinggi 48px; padding kartu 16px.
+- Ritme jarak: 12px di dalam grup, 16px antar bagian (sebelumnya campur 4/10/12/14/16/18px). `#hot` kosong tidak lagi menyisakan celah.
+- Kartu statistik rata tengah dan seragam; judul kartu dan judul bagian sama-sama 17px.
+- Mode terang disamakan dengan mode gelap (netral + aksen merah); pastel hijau/kuning/pink/biru di pintasan, statistik, dan kartu sapaan dibuang.
+
+## Perubahan v554 (Bottom bar)
+Hanya CSS (blok "v554" di `src/redesign.css`). Penanda item aktif (`.bni`, digerakkan `ui.js`) kini pil penuh di belakang item aktif, bukan tab merah di tepi atas; item seragam (ikon 22px, label 11px, tinggi 48px, jarak 3px). Mode terang dan gelap sama.
+
+## Perubahan v555 (Animasi konsisten)
+CSS (blok "v555" di `src/redesign.css`) plus satu baris di `public/js/fx.js` (kartu sholat `.sltc` ikut animasi muncul-saat-scroll seperti kartu lain). Token gerak: `--mo-fast` .18s, `--mo-base` .28s, `--mo-slow` .45s, kurva `--mo-ease` (tanpa pantulan).
+- Hover, tekan, dan ganti warna: durasi dan kurva sama di semua elemen beranda; tekan tombol/chip mengecil ke 97%, kartu ke 98,5%.
+- Animasi masuk: satu keyframe `hrIn` (naik 14px + muncul), berurutan dari atas ke bawah; kategori bertahap maksimal 240ms.
+- Buka/tutup kategori: satu durasi untuk tinggi, panah, dan ikon.
+- Bottom bar: pil aktif meluncur 0,28s tanpa memantul; ikon aktif cukup membesar dari 90%. Mode "kurangi gerakan" tetap mematikan semuanya.
+
+## Perubahan v558 (Beranda ala Cloud API)
+Hanya tata letak beranda; tema Malik Tools (kartu datar, satu aksen merah, radius 20/16, mode gelap dan terang) tidak diubah. Tidak ada perubahan API, routing, atau data. CSS di blok "v558" akhir `src/redesign.css` (jalankan `python3 scripts/build-redesign.py` lalu `npm run bump`); JS di `public/js/core.js` (`homeHtml()` dan fungsi `hm*`, `liveDraw()` ditulis ulang).
+- Urutan beranda: sapaan + pencarian + pintasan, `#hot` (favorit, terakhir dipakai), **ringkasan 2x2** (tool aktif, kategori, tool gratis, tool baru), **info langsung 2x2** (jam sesuai zona perangkat, online sekarang, tool dibuka, pengunjung; dari `/api/presence`), kartu sholat (tidak berubah), **grafik pengunjung online** (garis + sumbu, waktu tiap titik disimpan di `sessionStorage` `mt_lvt`) dan **Paling ramai sekarang** + Baru saja dibuka, **Kondisi layanan** (dari `/api/status`: layanan utama, jalur cadangan, layanan tambahan, tool sehat, waktu respons), tiga kartu fitur, **Mulai dalam 3 langkah**, **Baru ditambahkan** (maks. 6, terbaru dulu), daftar kategori, ajakan "Siap mulai?", dan footer berbentuk pil (ditambah Changelog dan Feedback).
+- Dipindah atau dibuang: statistik kecil pribadi (`.lhi`) dan kartu "Apa itu Malik Tools?" (`.lhab`, isinya jadi kartu fitur); bagian "Baru" di `#hot` (pindah ke "Baru ditambahkan"); langkah dekoratif di hero tamu (`.lpw`, diganti bagian 3 langkah untuk semua orang). Mode cari menyembunyikan semua bagian baru.
+- Data yang belum ada di server ikut dilewati: tidak ada hitungan request bulanan/total dan CPU/RAM seperti di Cloud API karena Malik Tools berjalan serverless; kartu info memakai angka yang sudah ada.
