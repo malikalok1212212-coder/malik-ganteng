@@ -44,3 +44,21 @@ Hanya tata letak beranda; tema Malik Tools (kartu datar, satu aksen merah, radiu
 - Urutan beranda: sapaan + pencarian + pintasan, `#hot` (favorit, terakhir dipakai), **ringkasan 2x2** (tool aktif, kategori, tool gratis, tool baru), **info langsung 2x2** (jam sesuai zona perangkat, online sekarang, tool dibuka, pengunjung; dari `/api/presence`), kartu sholat (tidak berubah), **grafik pengunjung online** (garis + sumbu, waktu tiap titik disimpan di `sessionStorage` `mt_lvt`) dan **Paling ramai sekarang** + Baru saja dibuka, **Kondisi layanan** (dari `/api/status`: layanan utama, jalur cadangan, layanan tambahan, tool sehat, waktu respons), tiga kartu fitur, **Mulai dalam 3 langkah**, **Baru ditambahkan** (maks. 6, terbaru dulu), daftar kategori, ajakan "Siap mulai?", dan footer berbentuk pil (ditambah Changelog dan Feedback).
 - Dipindah atau dibuang: statistik kecil pribadi (`.lhi`) dan kartu "Apa itu Malik Tools?" (`.lhab`, isinya jadi kartu fitur); bagian "Baru" di `#hot` (pindah ke "Baru ditambahkan"); langkah dekoratif di hero tamu (`.lpw`, diganti bagian 3 langkah untuk semua orang). Mode cari menyembunyikan semua bagian baru.
 - Data yang belum ada di server ikut dilewati: tidak ada hitungan request bulanan/total dan CPU/RAM seperti di Cloud API karena Malik Tools berjalan serverless; kartu info memakai angka yang sudah ada.
+
+## Perubahan v559 (Halaman Semua Tool)
+Halaman baru `/semua-tool`, terpisah dari beranda, bertata letak seperti API Reference di Cloud API. Tema Malik Tools (kartu datar, satu aksen merah, radius 20/16, mode gelap dan terang) tidak diubah. Tidak ada perubahan API, routing server, atau data.
+- Isi halaman: kartu hero (label Katalog, versi, judul, ringkasan Tool / Kategori / Gratis, alamat situs + tombol Salin), kolom cari, filter akses (Semua, Gratis, Koin, Baru, Favorit; Baru dan Favorit hanya muncul bila ada isinya), hitungan "N dari M tool ditemukan" dengan tombol Buka semua / Tutup semua (menjadi Lihat semua saat ada pencarian atau filter), lalu daftar kategori yang bisa dibuka. Saat mencari atau memfilter, kategori yang cocok otomatis terbuka dan tiap baris menampilkan nama kategorinya. Bintang favorit memakai penyimpanan yang sama dengan beranda (`mt_fav`).
+- Kode: modul halaman di akhir `public/js/pages.js` (`PAGES['semua-tool']`); `PAGE_MOD`, `PGC`, ikon, dan menu samping di `public/js/core.js`; item bottom bar di `public/js/ui.js` (kini 6 item: Beranda, Tools, Riwayat, Chat, Koin, Profil); CSS di blok "v559" akhir `src/redesign.css`.
+- Jalan masuk: item Tools di bottom bar, "Semua Tool" di menu samping, dan tautan "Lihat semua" di judul "Semua tool" pada beranda. Daftar kategori dan pencarian di beranda tidak diubah.
+
+## Perubahan v560 (Drawer)
+Menu samping dirapikan; hanya tata letak dan gaya, isi menu, tautan, dan perilakunya tidak berubah. Markup di `public/js/core.js` (`drw.innerHTML`, kini dibungkus grup `.dgr`), CSS di blok "v560" akhir `src/redesign.css`.
+- Beranda dan Semua Tool jadi dua kartu utama di atas; halaman lain (Global Chat sampai Profil, plus Developer untuk admin) jadi kisi dua kolom yang padat (sebelumnya satu kolom panjang berjarak lebar); Komunitas dua kartu; Tentang, Privasi, Syarat, Bantuan jadi pil.
+- Baris Notifikasi dan Bagikan aplikasi disamakan dengan kartu baru. Mode gelap dan terang sama.
+
+
+## Perubahan v561 (Bottom bar lebih besar)
+Hanya CSS (blok "v561" akhir `src/redesign.css`; jalankan `python3 scripts/build-redesign.py` lalu `npm run bump`). Tidak ada perubahan JS, API, atau routing.
+- Tinggi item 46px jadi 58px, ikon 22px jadi 26px, label 11px jadi 12px, padding bar 6px jadi 8px.
+- Lebar pil aktif dihitung untuk 6 item (sebelumnya masih rumus 5 item sehingga lebih lebar dari itemnya).
+- Padding bawah bar kembali memakai `env(safe-area-inset-bottom)` supaya tidak menempel ke home indicator.

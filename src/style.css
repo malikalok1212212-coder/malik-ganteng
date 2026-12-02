@@ -6315,7 +6315,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme=light] .lhc .lhtip{background:var(--s1)!important;border:1px solid var(--line)!important;border-left:3px solid var(--acc)!important}
 
 /* ===== v554: bottom bar rapi. Penanda aktif jadi pil penuh di belakang item (bukan tab merah di tepi atas), ukuran item seragam ===== */
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav{padding:6px!important;gap:3px!important;grid-template-columns:repeat(5,minmax(0,1fr))}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav{padding:6px!important;gap:3px!important;grid-template-columns:repeat(6,minmax(0,1fr))}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav .bni{top:6px!important;bottom:6px!important;height:auto!important;width:calc((100% - 24px)/5)!important;border-radius:20px!important;background:color-mix(in srgb,var(--acc) 14%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 26%,transparent);z-index:0}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme=light] .bnav .bni{background:color-mix(in srgb,var(--acc) 9%,transparent)!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav a{z-index:1;min-height:46px;border-radius:20px!important;justify-content:center;gap:3px!important}
@@ -6505,5 +6505,67 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 /* mode cari: bagian beranda disembunyikan, hasil saja */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmt,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmi,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hml,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch #hmsv,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmx,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hms,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmn,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmcat,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.srch .hmcta{display:none!important}
 @media (max-width:359px){.hmt b{font-size:26px}.hmb{font-size:22px}}
+
+/* ===== v559: halaman Semua Tool (katalog bergaya API Reference: hero + ringkasan, cari, filter akses, kategori yang bisa dibuka) dan jalan masuknya (bottom bar, menu, beranda). Tema Malik Tools (kartu datar, satu aksen merah, radius 20/16) tidak diubah; daftar kategori dan baris tool memakai komponen beranda yang sama. ===== */
+.tpg{display:grid;gap:var(--hr-gap,12px);min-width:0}
+.tph{position:relative;padding:16px;min-width:0;overflow:hidden;background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%),radial-gradient(color-mix(in srgb,var(--ink) 8%,transparent) 1.2px,transparent 1.5px) 0 0/18px 18px,var(--s2);border:1px solid var(--line2);border-radius:var(--hr-card,20px)}
+.tpb{display:flex;flex-wrap:wrap;gap:8px}
+.tpl,.tpv{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;font:700 12px/1 "Space Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase}
+.tpl{background:var(--acc);color:#fff}
+.tpl svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tpv{background:var(--s1);border:1px solid var(--line2);color:var(--ink)}
+.tph h2{margin:14px 0 6px;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.tph p{margin:0 0 14px;font-size:15px;line-height:1.55;color:var(--muted)}
+.tps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tps div{min-width:0;padding:12px;background:var(--s1);border:1px solid var(--line2);border-radius:var(--hr-tile,16px)}
+.tps div:nth-child(2){background:color-mix(in srgb,var(--acc) 12%,var(--s1));border-color:color-mix(in srgb,var(--acc) 30%,var(--line2))}
+.tps b{display:block;font-size:26px;line-height:1.05;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tps span{display:block;margin-top:6px;font:700 12px/1.2 "Space Mono",ui-monospace,monospace;color:var(--muted)}
+.tpu{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:8px 8px 8px 14px;background:var(--s1);border:1px solid var(--line2);border-radius:var(--hr-tile,16px)}
+.tpu code{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 13px/1.2 "Space Mono",ui-monospace,monospace;color:var(--acc);background:none;padding:0}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tpcp,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tpn button{flex:none;width:auto;height:36px;min-height:0;padding:0 14px!important;border-radius:99px!important;border:1px solid var(--line2)!important;background:var(--s2)!important;color:var(--ink)!important;font:700 13px/1 var(--f-ui)!important;cursor:pointer;box-shadow:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tpcp:active,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tpn button:active{transform:scale(.97)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tpcp:focus-visible,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tpn button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tpa{flex:none;align-self:center;padding-right:2px;font:700 12px/1 "Space Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--muted)}
+.tpn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0}
+.tpn span{min-width:0;font:600 13px/1.3 "Space Mono",ui-monospace,monospace;color:var(--muted)}
+.tpg .nxl{margin:0}
+/* jalan masuk dari beranda */
+.hmcat{display:flex!important;align-items:center;justify-content:space-between;gap:10px}
+.tpgo{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;text-decoration:none;color:var(--acc)}
+.tpgo svg.i{width:16px;height:16px}
+.hmcat::after{order:1}
+.tpgo{order:2}
+@media (max-width:359px){.tph h2{font-size:28px}.tps b{font-size:22px}.tpv{font-size:11px}}
+
+/* ===== v560: drawer (menu samping) dirapikan: halaman jadi kisi dua kolom yang padat, Beranda dan Semua Tool sebagai kartu utama, tautan informasi jadi pil. Hanya tata letak dan gaya; isi, tautan, dan perilaku drawer tidak berubah. ===== */
+.dgr{display:grid;gap:8px;margin:0 0 4px}
+.dg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dgi{display:flex;flex-wrap:wrap}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dgr .dl{display:flex;align-items:center;gap:10px!important;min-width:0;min-height:52px;padding:8px 10px!important;border-radius:var(--hr-tile,16px)!important;background:var(--s2)!important;border:1px solid var(--line)!important;font-size:14px!important;font-weight:600;line-height:1.2;overflow:hidden}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dgr .dl .ic{flex:none;width:34px!important;height:34px!important;border-radius:11px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dgr .dl[aria-current=page]{background:color-mix(in srgb,var(--acc) 13%,var(--s2))!important;border-color:color-mix(in srgb,var(--acc) 42%,var(--line))!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dgr .dl .ext{margin-left:auto;font-size:13px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dgm .dl{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px!important;min-height:84px;padding:12px!important;font-size:15px!important;font-weight:700}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dgm .dl .ic{width:38px!important;height:38px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dgr #downer{grid-column:1/-1}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dgi .dl{width:auto;min-height:36px;padding:0 12px 0 8px!important;gap:6px!important;border-radius:99px!important;font-size:13px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dgi .dl .ic{width:22px!important;height:22px!important;border-radius:99px!important;background:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dgi .dl .ic svg{width:15px;height:15px}
+@media (hover:hover){html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dgr .dl:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))!important}}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dh{margin:18px 2px 10px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dg2:not(.dgm) .dl[data-pg=profil]{grid-column:1/-1}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dapp{margin:14px 0 0;gap:8px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dapp .abtn,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dapp .ains{min-height:56px;padding:10px 12px!important;border-radius:var(--hr-tile,16px)!important;background:var(--s2)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dapp .ains{background:color-mix(in srgb,var(--ok) 10%,var(--s2))!important;border-color:color-mix(in srgb,var(--ok) 40%,var(--line))!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dfoot{margin-top:16px}
+
+
+/* ===== v561: bottom bar lebih besar. Item lebih tinggi, ikon 26px, label 12px; pil aktif dihitung ulang untuk 6 item, jarak aman bawah (home indicator) dipakai lagi ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav{padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))!important;gap:3px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav .bni{top:8px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;width:calc((100% - 31px)/6)!important;border-radius:22px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav a{min-height:58px;border-radius:22px!important;gap:4px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav a span{font-size:12px!important;font-weight:600!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav a svg{width:26px!important;height:26px!important}
 
 /* ===== REDESIGN-END ===== */

@@ -136,6 +136,7 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
  const S=p=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
  const IT=[
   ['','Beranda','#ffc83d','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],
+  ['semua-tool','Tools','#8f9aff','<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>'],
   ['riwayat','Riwayat','#5cd0d8','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
   ['chat','Chat','#ff8fb8','<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'],
   ['role','Koin','#ff9a4d','<path d="M4 19h16M4 8l4 4 4-7 4 7 4-4-2 11H6z"/>'],

@@ -151,3 +151,45 @@ Object.assign(PAGES,{info:{title:'Info',
    paint()};
   $$('#iptest').onclick=async e=>{const b=e.currentTarget;b.disabled=true;const j=await PUSH.post({op:'test'});msg(j.ok?'Tes terkirim. Notifikasi muncul bila situs sedang tidak terlihat (pindah ke aplikasi lain dulu).':(j.error||'Gagal mengirim tes.'),j.ok?'good':'bad');setTimeout(()=>{b.disabled=false},4000)}
  }}});
+
+/* ===== v559: halaman Semua Tool (katalog bergaya API Reference: hero + ringkasan, cari, filter akses, kategori yang bisa dibuka). Tema Malik Tools tidak diubah. ===== */
+(function(){
+ const koin=x=>/koin/i.test((META[x.id]&&META[x.id].note)||''),favs=()=>ls.get('mt_fav')||[];
+ const open=new Set();let Q='',F='all';
+ const star=svg('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),chev=svg('<path d="M6 9l6 6 6-6"/>'),go=svg('<path d="M9 6l6 6-6 6"/>');
+ const test=(x,f,q)=>{const m=META[x.id]||{};
+  if(f==='free'&&koin(x))return false;if(f==='koin'&&!koin(x))return false;if(f==='new'&&!isNew(x.id))return false;if(f==='fav'&&!favs().includes(x.id))return false;
+  return !q||(x.name+' '+(m.lead||'')+' '+(m.tab||'')+' '+(NXN[catOf(x)]||'')+' '+x.id).toLowerCase().includes(q)};
+ Object.assign(PAGES,{'semua-tool':{title:'Semua Tool',
+  html:()=>{Q='';F='all';open.clear();
+   const n=tools.length,cats=CATS.filter(c=>tools.some(x=>catOf(x)===c.k)).length,free=tools.filter(x=>!koin(x)).length;
+   return `<section class="tpg" aria-label="Semua tool"><div class="tph"><div class="tpb"><span class="tpl">${svg('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>')}Katalog</span><span class="tpv">v${esc(MV)} · Gratis, Koin</span></div>
+<h2>Semua Tool</h2><p>Pilih kategori, buka tool, lalu pakai langsung di sini.</p>
+<div class="tps"><div><b data-n="${n}">${nf(n)}</b><span>Tool</span></div><div><b data-n="${cats}">${nf(cats)}</b><span>Kategori</span></div><div><b data-n="${free}">${nf(free)}</b><span>Gratis</span></div></div>
+<div class="tpu"><code>${esc(location.origin)}</code><button type="button" class="tpcp" data-cp="${esc(location.origin)}">Salin</button></div></div>
+<label class="lhs tpq" for="tpq">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<input id="tpq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Cari tool, kategori, atau fungsi..." aria-label="Cari tool"></label>
+<div class="tfl tpf" id="tpf" role="tablist" aria-label="Filter akses"></div>
+<div class="tpn"><span id="tpc" role="status"></span><button type="button" id="tpa"></button></div>
+<div class="nxl in" id="tpl" role="list" aria-label="Kategori tool"></div></section>`},
+  init:r=>{
+   const $l=r.querySelector('#tpl'),$f=r.querySelector('#tpf'),$c=r.querySelector('#tpc'),$a=r.querySelector('#tpa'),$q=r.querySelector('#tpq');
+   const act=()=>!!Q.trim()||F!=='all',groups=()=>{const q=Q.trim().toLowerCase(),fv=favs(),srt=l=>l.slice().sort((p,s)=>fv.includes(s.id)-fv.includes(p.id)),L=tools.filter(x=>test(x,F,q));return{L,G:CATS.map(c=>[c,srt(L.filter(x=>catOf(x)===c.k))]).filter(g=>g[1].length)}};
+   const row=(x,fv,wc)=>{const m=META[x.id],f=fv.includes(x.id),nt=m.note||'GRATIS';return `<a class="tr" role="listitem" href="/${x.id}" style="--tc:${m.c}"><span class="tri" aria-hidden="true">${svg(IC[x.id]||IC.go)}</span><span class="trb"><span class="trh"><b>${esc(x.name)}${isNew(x.id)?'<span class="nwb">BARU</span>':''}</b>${/koin/i.test(nt)?koinBadge(nt):nt==='NONAKTIF'?'<span class="trn">nonaktif</span>':''}</span><span class="trd">${esc(m.lead)}</span>${wc?`<span class="trc">${esc(NXN[catOf(x)]||'')}</span>`:''}</span><span class="trf${f?' on':''}" data-fav="${x.id}" role="button" aria-label="Favorit ${esc(x.name)}" aria-pressed="${f}">${star}</span><span class="trg" aria-hidden="true">${go}</span></a>`};
+   const sync=()=>{open.clear();if(act())groups().G.forEach(g=>open.add(g[0].k))};
+   const draw=()=>{const fv=favs();if(F==='fav'&&!fv.length)F='all';
+    const cnt=f=>tools.filter(x=>test(x,f,'')).length,chip=(k,n,c)=>`<button type="button" role="tab" class="tfc${F===k?' on':''}" data-f="${k}" aria-selected="${F===k}">${n}<i>${c}</i></button>`;
+    $f.innerHTML='<span class="tpa">AKSES</span>'+chip('all','Semua',tools.length)+chip('free','Gratis',cnt('free'))+chip('koin','Koin',cnt('koin'))+(cnt('new')?chip('new','Baru',cnt('new')):'')+(fv.length?chip('fav','Favorit',fv.length):'');
+    const{L,G}=groups(),q=Q.trim();
+    $c.textContent=`${L.length} dari ${tools.length} tool ditemukan`;
+    $a.textContent=act()?'Lihat semua':open.size?'Tutup semua':'Buka semua';
+    $l.innerHTML=G.length?G.map(([c,l],i)=>{const o=open.has(c.k);return `<section class="nxg${o?' open':''}" role="listitem" style="--tc:${c.c};--i:${i}"><button type="button" class="nxh" data-g="${c.k}" aria-expanded="${o}" aria-controls="tp-${c.k}"><span class="nxi">${svg(c.i)}</span><span class="nxt"><b>${esc(c.n)}</b><small>${esc(c.d||'')}</small></span><span class="nxq">${l.length}</span><span class="nxc" aria-hidden="true">${chev}</span></button><div class="nxb" id="tp-${c.k}"><div class="nxin">${l.map(x=>row(x,fv,!!q)).join('')}</div></div></section>`}).join(''):`<div class="es" role="status">${svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8.5 11h5"/>')}<b>Tool tidak ditemukan</b><span>Coba kata lain, misalnya "QR", "gambar", atau "suara".</span></div>`};
+   $q.oninput=()=>{Q=$q.value;sync();draw()};
+   $f.onclick=ev=>{const c=ev.target.closest('[data-f]');if(!c||c.dataset.f===F)return;F=c.dataset.f;sync();draw();const on=$f.querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'})};
+   $a.onclick=()=>{if(act()){Q='';F='all';$q.value='';open.clear()}else if(open.size)open.clear();else CATS.forEach(c=>{if(tools.some(x=>catOf(x)===c.k))open.add(c.k)});draw()};
+   $l.onclick=ev=>{let f=ev.target.closest('[data-fav]');if(f&&ev.detail){const q=f.getBoundingClientRect();if(ev.clientX<q.left-2||ev.clientX>q.right+2||ev.clientY<q.top-2||ev.clientY>q.bottom+2)f=null}
+    if(f){ev.preventDefault();const id=f.dataset.fav,l=ls.get('mt_fav')||[],i=l.indexOf(id);i>-1?l.splice(i,1):l.push(id);ls.set('mt_fav',l);draw();return}
+    const h=ev.target.closest('.nxh');if(!h)return;const g=h.parentElement,k=h.dataset.g,o=!g.classList.contains('open');g.classList.toggle('open',o);h.setAttribute('aria-expanded',o);o?open.add(k):open.delete(k);if(!act())$a.textContent=open.size?'Tutup semua':'Buka semua'};
+   r.querySelector('[data-cp]').onclick=async ev=>{const b=ev.currentTarget,t=b.dataset.cp;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e2){}}
+    b.textContent=ok?'Tersalin':'Gagal';setTimeout(()=>{b.textContent='Salin'},1400)};
+   countUp(r);draw()}}});
+})();
