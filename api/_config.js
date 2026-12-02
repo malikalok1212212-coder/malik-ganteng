@@ -238,8 +238,11 @@ module.exports = {
     // api-cloud: GET /tools/storyclean?mode=story&apikey= -> { status, creator, result:{ mode, job, filename, type, bytes, status:'ready', code, note } }. Membuat job dan kode; kode dikirim pengguna ke bot WhatsApp BOT-1. status:false -> { error }.
     'story-clean': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_STORYCLEAN || '/tools/storyclean', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'storyclean', timeout: 40000,
       fields: [
-        { key: 'mode', label: 'Mode', req: true, kind: 'enum', opts: ['story'] }
-      ] }
+        { key: 'mode', label: 'Mode', req: true, kind: 'enum', opts: ['story', 'upscale', 'job', 'status'] },
+        { key: 'url', label: 'Link video atau foto', kind: 'url', max: 2000 },
+        { key: 'job', label: 'ID job', max: 80 }
+      ],
+      check: (m) => ((m.mode === 'story' || m.mode === 'upscale') && !m.url) ? 'Isi video atau foto yang mau diproses.' : (m.mode === 'job' && !m.job) ? 'ID job wajib diisi.' : '' }
     ,
     // Cek Situs: dikerjakan langsung oleh server ini (tanpa provider), lihat siteCheck() di tool.js.
     'cek-situs': { local: 'sitecheck', type: 'url' },

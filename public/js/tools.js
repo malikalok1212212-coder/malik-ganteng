@@ -1038,18 +1038,39 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
    res.innerHTML=`<div class="out"><code style="display:block;word-break:break-all;max-height:9em;overflow:auto">${esc(d.token||'')}</code><div class="row"><button class="primary" id="cp">Salin token</button></div>${d.mode||d.durasi?`<dl>${d.mode?`<dt>Mode</dt><dd>${esc(d.mode)}</dd>`:''}${d.durasi?`<dt>Durasi</dt><dd>${esc(d.durasi)}</dd>`:''}</dl>`:''}</div>`;
    $(r,'#cp').onclick=x=>copy(d.token||'',x.target)};
   go.onclick=run;$(r,'#u').onkeydown=ev=>{if(ev.key==='Enter')run()}}},
-{id:'story-clean',name:'Story Clean',desc:'Buat kode Story Clean. Kirim kode yang muncul lalu videonya (maks. 100 MB) di grup WhatsApp untuk melanjutkan prosesnya.',
- html:()=>`<label for="md">Mode</label><select id="md"><option value="story">Story</option></select>
+{id:'story-clean',name:'Story Clean',desc:'Perjelas Story WhatsApp jadi HD dan upscale foto AI. Kirim video atau foto, lalu kirim kode yang muncul ke grup WhatsApp untuk melanjutkan prosesnya.',
+ html:()=>`<label for="md">Mode</label><select id="md"><option value="story">Story HD</option><option value="upscale">Upscale foto AI</option><option value="job">Cek job Story HD</option><option value="status">Status bot</option></select>
+<div id="scf"><label for="scp">Video atau foto</label><label class="drop" id="scd" for="scp">${svg(IC.up)}<span><b>Pilih video atau foto dari perangkat</b><span id="sci">Video: MP4, MOV, WebM sampai 100 MB. Foto: JPG, PNG, WebP (dikecilkan otomatis).</span></span></label><input id="scp" type="file" accept="image/*,video/mp4,video/quicktime,video/webm"><label for="scu">Atau link video / foto</label><input id="scu" type="url" inputmode="url" autocomplete="off" placeholder="https://contoh.com/video.mp4"></div>
+<div id="scj" style="display:none"><label for="scn">ID job</label><input id="scn" type="text" maxlength="80" autocomplete="off" placeholder="Tempel ID job dari hasil Story HD"></div>
 <div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div>
-<div class="row"><button class="primary" id="go">Buat kode</button></div><p class="msg" id="m" role="status"></p><div id="res"></div>`,
- init:r=>{const go=$(r,'#go'),m=$(r,'#m'),res=$(r,'#res');
-  const run=async()=>{go.disabled=true;m.className='msg';m.textContent='Membuat kode...';res.innerHTML='';
-   const j=await api('story-clean','',$(r,'#k').value,'',{mode:$(r,'#md').value});go.disabled=false;
-   if(!j.ok){m.className='msg bad';m.textContent=j.error||'Gagal.';if(j.code===401&&!/Masuk dulu/.test(j.error||''))$(r,'#ac').style.display='block';return}
-   const d=j.data||{};m.className='msg good';m.textContent='Kode siap dipakai.';
-   const rows=[['Mode',d.mode],['Job',d.job],['Status',d.status],['File',d.file],['Tipe',d.tipe],['Ukuran',d.ukuran?d.ukuran+' byte':'']].filter(x=>x[1]);
-   res.innerHTML=`<div class="out"><code style="display:block;word-break:break-all;font-size:1.25em;text-align:center">${esc(d.kode||'')}</code><div class="row"><button class="primary" id="cp">Salin kode</button></div><p>Kirim kode ini lalu videonya (maks. 100 MB) di grup WhatsApp.</p>${d.grup?`<div class="row"><a class="btn wag" target="_blank" rel="noopener noreferrer" href="${esc(d.grup)}">Gabung grup</a></div>`:''}${rows.length?`<dl>${rows.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`:''}</div>`;
-   $(r,'#cp').onclick=x=>copy(d.kode||'',x.target)};
+<div class="row"><button class="primary" id="go">Kirim &amp; buat kode</button></div><p class="msg" id="m" role="status"></p><div id="res"></div>`,
+ init:r=>{const go=$(r,'#go'),m=$(r,'#m'),res=$(r,'#res'),md=$(r,'#md'),fi=$(r,'#sci'),fl=$(r,'#scp'),dz=$(r,'#scd'),h=fi.textContent;
+  const BT={story:'Kirim & buat kode',upscale:'Upscale foto',job:'Cek job',status:'Cek status'};
+  const sync=()=>{const v=md.value;$(r,'#scf').style.display=(v==='story'||v==='upscale')?'':'none';$(r,'#scj').style.display=v==='job'?'':'none';go.textContent=BT[v]||'Proses'};
+  md.onchange=sync;sync();
+  fl.onchange=()=>{const x=fl.files[0];dz.classList.toggle('on',!!x);fi.textContent=x?x.name+' · '+mb(x.size):h};
+  const bad=t=>{m.className='msg bad';m.textContent=t};
+  const fail=(t,c)=>{res.innerHTML='';go.disabled=false;m.className='msg bad';m.textContent=t||'Gagal.';if(c===401&&!/Masuk dulu/.test(t||''))$(r,'#ac').style.display='block'};
+  const run=async()=>{const code=$(r,'#k').value,mode=md.value,f={mode};
+   if(mode==='story'||mode==='upscale'){
+    const file=fl.files[0],v=$(r,'#scu').value.trim();
+    if(!file&&!/^https?:\/\//i.test(v))return bad('Pilih video atau foto, atau isi link yang diawali https://');
+    const isVid=!!file&&(/^video\//i.test(file.type)||/\.(mp4|mov|webm)$/i.test(file.name));
+    if(isVid&&file.size>VIDBIG)return bad('Video maksimal 100 MB.');
+    if(file&&!isVid&&file.size>MAXIN)return bad('Ukuran foto maksimal 50 MB.');
+    go.disabled=true;res.innerHTML='';m.className='msg';
+    if(file){const isV=isVid;m.textContent=isV?'Menyiapkan video...':'Menyiapkan foto...';let blob;try{blob=isV?(file.type?file:new Blob([file],{type:/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4'})):await prepare(file)}catch(e){return fail(e.message)}
+     m.textContent='Mengunggah '+mb(blob.size)+'...';const up=isV&&blob.size>VIDMAX?await uploadVideoBig(blob,code,p=>{m.textContent='Mengunggah '+mb(blob.size)+' ('+p+'%)...'}):await upload(blob,code);if(!up.ok)return fail(up.error,up.code);f.url=up.url}
+    else f.url=v}
+   else if(mode==='job'){const jb=$(r,'#scn').value.trim();if(!jb)return bad('ID job wajib diisi.');f.job=jb;go.disabled=true;res.innerHTML=''}
+   else{go.disabled=true;res.innerHTML=''}
+   m.className='msg';m.textContent=mode==='status'?'Mengecek status bot...':'Memproses, mohon tunggu...';
+   const j=await api('story-clean','',code,'',f);go.disabled=false;
+   if(!j.ok)return fail(j.error,j.code);
+   const d=j.data||{};m.className='msg good';m.textContent=d.kode?'Kode siap dipakai.':'Selesai.';
+   const rows=[['Mode',d.mode],['Job',d.job],['Status',d.status],['File',d.file],['Tipe',d.tipe],['Ukuran',d.ukuran?d.ukuran+' byte':''],['Hasil',d.hasil],['Info',d.info]].filter(x=>x[1]);
+   res.innerHTML=`<div class="out">${d.kode?`<code style="display:block;word-break:break-all;font-size:1.25em;text-align:center">${esc(d.kode)}</code><div class="row"><button class="primary" id="cp">Salin kode</button></div><p>Kirim kode ini ke grup WhatsApp untuk melanjutkan prosesnya.</p>`:''}${d.catatan?`<p>${esc(d.catatan)}</p>`:''}${d.grup&&d.kode?`<div class="row"><a class="btn wag" target="_blank" rel="noopener noreferrer" href="${esc(d.grup)}">Gabung grup</a></div>`:''}${rows.length?`<dl>${rows.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`:''}</div>`;
+   const cp=$(r,'#cp');if(cp)cp.onclick=x=>copy(d.kode||'',x.target)};
   go.onclick=run}},
 {id:'link-wa',name:'Link WhatsApp',desc:'Buat link chat WhatsApp dengan pesan yang sudah terisi. Diproses di browser.',
  html:()=>`<label for="n">Nomor WhatsApp</label>

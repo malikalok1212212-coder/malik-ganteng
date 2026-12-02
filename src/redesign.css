@@ -830,3 +830,7 @@
 § .sx .sx-in{align-items:center}
 § .sx .sx-in textarea{min-height:44px!important;height:44px;line-height:1.35!important}
 § .sx .sx-in button.sx-ic{width:44px;height:44px}
+
+/* v546: pastikan tombol ikon Sosial tanpa latar/garis/bayangan bawaan global */
+§ .sx button.sx-ic,§ .sx-sv button.sx-ic{background:transparent!important;box-shadow:none!important;border:0!important}
+§ .sx button.sx-ic:hover:not(:disabled){background:var(--s3,rgba(127,127,127,.15))!important}

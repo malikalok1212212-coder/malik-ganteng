@@ -196,7 +196,7 @@ function dmInit(r) {
         if (!prev || !sameDay(prev.ts, m.ts)) html += `<div class="sx-day">${esc(dayLbl(m.ts))}</div>`;
         const cont = prev && sameDay(prev.ts, m.ts) && prev.mine === m.mine && m.ts - prev.ts < 180000 && !m.reply; prev = m;
         const q = m.reply ? `<div class="sx-q"><b>${m.reply.mine ? 'Kamu' : esc((peer && peer.name) || h)}</b>${esc(m.reply.t)}</div>` : '';
-        html += `<div class="sx-m ${m.mine ? 'me' : 'th'}${cont ? ' cont' : ''}${m.del ? ' del' : ''}" data-id="${esc(m.id)}"><div class="sx-bb">${m.del ? '<i>🚫 Pesan ini dihapus</i>' : q + fmtMsg(m.t)}<span class="sx-mt">${hm(m.ts)}${m.mine ? tickHtml(m) : ''}</span></div>${m.failed ? `<div class="sx-fail">${esc(m.err || 'Gagal terkirim')} · <button type="button" data-a="retry">Kirim ulang</button> · <button type="button" data-a="drop">Batal</button></div>` : ''}</div>`;
+        html += `<div class="sx-m ${m.mine ? 'me' : 'him'}${cont ? ' cont' : ''}${m.del ? ' del' : ''}" data-id="${esc(m.id)}"><div class="sx-bb">${m.del ? '<i>🚫 Pesan ini dihapus</i>' : q + fmtMsg(m.t)}<span class="sx-mt">${hm(m.ts)}${m.mine ? tickHtml(m) : ''}</span></div>${m.failed ? `<div class="sx-fail">${esc(m.err || 'Gagal terkirim')} · <button type="button" data-a="retry">Kirim ulang</button> · <button type="button" data-a="drop">Batal</button></div>` : ''}</div>`;
       }
       tb.innerHTML = html; if (near || stick) { const dn = () => { tb.scrollTop = tb.scrollHeight; }; dn(); requestAnimationFrame(dn); stick = false; }
     }

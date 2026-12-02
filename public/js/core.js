@@ -43,7 +43,7 @@ function crHtml(c){if(c.unlimited)return'<b>Koin tak terbatas</b><span>Akun deve
  return'<b>'+(n>0?'Saldo '+f(n)+' koin':'Koin habis')+'</b><span>'+(sub?sub+' · ':'')+'<a href="/role">Beli koin</a></span>'}
 async function crLoad(){
  try{const j=await(await fetch('/api/tool?credits=1',{credentials:'same-origin'})).json();return j.ok?j.credits:null}catch(e){return null}}
-const MAXIN=50*1024*1024,LIMIT=3.9*1024*1024,VIDMAX=4.3*1024*1024;
+const MAXIN=50*1024*1024,LIMIT=3.9*1024*1024,VIDMAX=4.3*1024*1024,VIDBIG=100*1024*1024;
 const mb=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';
 async function prepare(file){
  if(file.size<=LIMIT&&/^image\/(jpeg|png|webp)$/.test(file.type))return file;
@@ -63,6 +63,23 @@ async function upload(blob,code){
   const j=await r.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));j.code=r.status;return j}
  catch(e){return{ok:false,error:'Tidak bisa terhubung ke server.'}}}
 
+// Video besar (> 4 MB, sampai 100 MB): token dari server, lalu PUT langsung ke Vercel Blob tanpa lewat fungsi.
+async function uploadVideoBig(blob,code,onp){
+ const type=blob.type||'video/mp4';let t;
+ try{const r=await fetch('/api/upload?a=token',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify({type,size:blob.size})});t=await r.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));t.code=r.status}
+ catch(e){return{ok:false,error:'Tidak bisa terhubung ke server.'}}
+ if(!t.ok)return t;
+ let r=null,err='';
+ try{const sdk=await(window.__mtBlob||(window.__mtBlob=import('https://cdn.jsdelivr.net/npm/@vercel/blob@1/+esm')));
+  const up=await sdk.put(t.pathname,blob,{access:'public',token:t.clientToken,contentType:type,addRandomSuffix:false,multipart:false,onUploadProgress:e=>{if(onp&&e&&typeof e.percentage==='number')onp(Math.min(99,Math.round(e.percentage)))}});
+  if(up&&up.url)r={ok:true,j:{url:up.url}}}catch(e){err=String((e&&e.message)||e||'');window.__mtBlob=null}
+ if(!r)r=await new Promise(ok=>{const x=new XMLHttpRequest();x.open('PUT','https://vercel.com/api/blob/?pathname='+encodeURIComponent(t.pathname));
+  x.setRequestHeader('authorization','Bearer '+t.clientToken);x.setRequestHeader('x-api-version','7');x.setRequestHeader('x-content-type',type);
+  x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(Math.min(99,Math.round(e.loaded/e.total*100)))};
+  x.onload=()=>{let j=null;try{j=JSON.parse(x.responseText)}catch(e){}ok({ok:x.status>=200&&x.status<300&&!!(j&&j.url),status:x.status,j})};
+  x.onerror=()=>ok({ok:false,status:0});x.ontimeout=x.onerror;x.timeout=20*60e3;x.send(blob)});
+ if(!r.ok)return{ok:false,error:'Unggahan video gagal ('+(r.status||'jaringan')+')'+(err?' ['+err.slice(0,80)+']':'')+'. Coba lagi atau pakai link.'};
+ return{ok:true,url:r.j.url}}
 // Tombol Unduh untuk semua foto hasil tool (kategori mana pun). Satu penangan klik global lewat atribut data-unduh.
 const IMGK=/(photo|foto|image|images|img|gambar|thumb|cover|avatar|pic|screenshot|slide)/i,IMGX=/\.(jpe?g|png|webp|gif|heic|avif)(\?|#|$)/i;
 function isImg(k,v){v=String(v);return /^https?:\/\//i.test(v)&&(IMGX.test(v)||IMGK.test(String(k)))&&!/\.(mp4|mp3|m4a|webm|mov)(\?|#|$)/i.test(v)}

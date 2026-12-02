@@ -665,8 +665,15 @@ function amFind(raw) {
 function storyClean(raw) {
   // api-cloud /tools/storyclean: { status, result:{ mode, job, filename, type, bytes, status, code, note } }
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
-  if (!r || typeof r.code !== 'string' || !r.code.trim()) return null;
-  const data = { kode: r.code.trim().slice(0, 80) };
+  if (!r) return null;
+  const hasCode = typeof r.code === 'string' && r.code.trim();
+  const out = ['url', 'link', 'image', 'video', 'result_url'].map((k) => r[k]).find((v) => typeof v === 'string' && /^https?:\/\//i.test(v));
+  if (!hasCode && !out && !r.status && !r.job && !r.message && !r.info) return null;
+  const data = {};
+  if (hasCode) data.kode = r.code.trim().slice(0, 80);
+  if (out) data.hasil = out.slice(0, 500);
+  if (r.message) data.info = String(r.message).slice(0, 300);
+  else if (r.info && typeof r.info !== 'object') data.info = String(r.info).slice(0, 300);
   if (r.mode) data.mode = String(r.mode).slice(0, 30);
   if (r.job) data.job = String(r.job).slice(0, 60);
   if (r.status) data.status = String(r.status).slice(0, 30);
@@ -675,7 +682,7 @@ function storyClean(raw) {
   if (Number.isFinite(Number(r.bytes))) data.ukuran = String(Number(r.bytes));
   if (r.note) data.catatan = String(r.note).slice(0, 300);
   const gu = 'https://chat.whatsapp.com/BjlFBWqmJEy3c0DWY8Swv1?s=cl&p=a&iam=2'; // link grup WhatsApp Story Clean tempat kode dikirim (tetap di kode, env lama diabaikan)
-  if (/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+/.test(gu)) data.grup = gu.slice(0, 200);
+  if (hasCode && /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+/.test(gu)) data.grup = gu.slice(0, 200);
   return { link: null, data };
 }
 function gcOpenGraph(raw) {

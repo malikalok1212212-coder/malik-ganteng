@@ -1,11 +1,16 @@
 const { guard, clientIp, accessOk } = require('./_http');
 const { put } = require('@vercel/blob');
+const crypto = require('crypto');
+let bclient = null; try { bclient = require('@vercel/blob/client'); } catch (e) { /* SDK client tidak tersedia */ }
 const { getUser, loginRequired, isOwner } = require('./_auth');
 const store = require('./_store');
 const rate = require('./_rate');
 
 // Batas body fungsi Vercel adalah 4,5 MB. Browser mengecilkan foto besar sebelum dikirim ke sini.
 const MAX = 4.4 * 1024 * 1024;
+// Video besar dikirim langsung dari browser ke Vercel Blob (tidak lewat fungsi), batas ukuran dikunci di token.
+const MAX_BIG = 100 * 1024 * 1024;
+const BIG = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' };
 
 function sniff(b) {
   if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { ext: 'jpg', mime: 'image/jpeg' };
@@ -33,6 +38,27 @@ module.exports = async (req, res) => {
   if (await rate.limited('upload', ip, 20, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
   if (!process.env.BLOB_READ_WRITE_TOKEN)
     return fail(500, 'Vercel Blob belum terhubung. Buat Blob store di tab Storage lalu connect ke project ini.');
+  if (String((req.query && req.query.a) || '') === 'token') {
+    const b = req.body && typeof req.body === 'object' ? req.body : {};
+    const type = String(b.type || ''), size = Number(b.size) || 0;
+    if (!bclient) return fail(500, 'Unggahan besar belum tersedia di server ini.');
+    if (!BIG[type]) return fail(415, 'Format video tidak didukung. Gunakan MP4, MOV, atau WebM.');
+    if (size <= 0) return fail(400, 'File kosong.');
+    if (size > MAX_BIG) return fail(413, 'Video terlalu besar (maksimal ' + Math.round(MAX_BIG / 1048576) + ' MB).');
+    if (await rate.limited('uploadbig', ip, 10, 3600)) return fail(429, 'Terlalu banyak unggahan. Coba lagi nanti.');
+    try {
+      const pathname = 'uploads/video-' + crypto.randomBytes(8).toString('hex') + '.' + BIG[type];
+      const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');
+      const out = await bclient.handleUpload({
+        request: req,
+        body: { type: 'blob.generate-client-token', payload: { pathname, callbackUrl: 'https://' + host + '/api/upload', clientPayload: null, multipart: false } },
+        onBeforeGenerateToken: async () => ({ allowedContentTypes: [type], maximumSizeInBytes: size, addRandomSuffix: false, validUntil: Date.now() + 15 * 60e3 }),
+        onUploadCompleted: async () => {}
+      });
+      if (!out || !out.clientToken) return fail(500, 'Gagal menyiapkan unggahan.');
+      return res.status(200).json({ ok: true, clientToken: out.clientToken, pathname, max: MAX_BIG });
+    } catch (e) { return fail(500, 'Gagal menyiapkan unggahan.'); }
+  }
   if (Number(req.headers['content-length'] || 0) > MAX) return fail(413, 'Ukuran file terlalu besar.');
 
   try {
