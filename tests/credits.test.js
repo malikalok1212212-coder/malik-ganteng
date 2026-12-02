@@ -77,3 +77,9 @@ test('pembeli koin jadi VIP; kode Premium gratis untuk akun VIP tetap memberi ko
   const f = {}; assert.equal(redeem.apply(f, { role: 'premium', days: 7, coins: 100 }, now, act), null);
   assert.equal(f.role, 'premium'); assert.equal(f.coin, START + 100, 'member memakai kode Premium gratis: dapat Premium dan koin bebas');
 });
+
+test('COIN_PRICES memasang harga tool lewat env dan tool lain tetap gratis', () => {
+  const { execFileSync } = require('node:child_process');
+  const out = execFileSync(process.execPath, ['-e', "const c=require('./api/_credits');console.log(JSON.stringify([c.cost('swhd'),c.cost('upscale'),c.cost('rch'),c.cost('qr-code')]))"], { env: { ...process.env, COIN_PRICES: 'swhd=1, upscale=2' }, cwd: __dirname + '/..' }).toString().trim();
+  assert.equal(out, '[1,2,3,0]');
+});

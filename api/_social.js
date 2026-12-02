@@ -11,7 +11,7 @@ const dm = require('./_dm');
 const story = require('./_story');
 
 const GET = { init: 1, badge: 1, streak: 1, search: 1, convs: 1, thread: 1, sfeed: 1, sviewers: 1 };
-const POST = { claim: 1, send: 1, del: 1, clear: 1, typing: 1, spost: 1, smedia: 1, sview: 1, sdel: 1, smtoken: 1, sfinish: 1 };
+const POST = { claim: 1, skshield: 1, send: 1, dmedia: 1, edit: 1, react: 1, block: 1, pin: 1, del: 1, clear: 1, typing: 1, spost: 1, smedia: 1, sview: 1, sreact: 1, sdel: 1, smtoken: 1, sfinish: 1 };
 
 async function handle(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -27,7 +27,7 @@ async function handle(req, res) {
     if (rec && rec.banned && !owner) return fail(403, 'Akun kamu diblokir oleh developer.');
     if (await rate.limited('soc', me.sub, 300, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
     let b = {};
-    if (method === 'POST' && a !== 'smedia') { b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b && typeof b === 'object' ? b : {}; }
+    if (method === 'POST' && a !== 'smedia' && a !== 'dmedia') { b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b && typeof b === 'object' ? b : {}; }
     const ctx = { req, me, rec, owner, q, b, now, ok, fail, profile: null };
 
     if (a === 'badge') { // lencana ringan: pesan belum dibaca, status baru, streak siap diklaim. Satu putaran Redis.
@@ -51,6 +51,13 @@ async function handle(req, res) {
         const out = { claimed: !!r.ok, already: !!r.already, reward: r.reward || null, coins: credits.balanceOf(fresh), status: { ...r, ok: undefined, already: undefined, reward: undefined }, history: await streak.history(me.sub, 20) };
         return ok(out);
       }
+      case 'skshield': {
+        if (await rate.limited('sksh', me.sub, 6, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
+        const r = await streak.buyShield(me, now);
+        const fresh = await store.getUser(me.sub).catch(() => null);
+        if (!r.ok) return res.status(200).json({ ok: false, error: r.error, code: r.code, coins: credits.balanceOf(fresh), status: { ...r, ok: undefined, error: undefined, code: undefined } });
+        return ok({ coins: credits.balanceOf(fresh), status: { ...r, ok: undefined } });
+      }
       case 'search': {
         if (await rate.limited('socq', me.sub, 30, 60)) return fail(429, 'Terlalu banyak pencarian. Tunggu sebentar.');
         return ok({ users: (await P.search(q.q, me.sub, now)).map(P.pub) });
@@ -58,6 +65,11 @@ async function handle(req, res) {
       case 'convs': return dm.convs(ctx);
       case 'thread': return dm.thread(ctx);
       case 'send': return dm.send(ctx);
+      case 'dmedia': return dm.media(ctx);
+      case 'edit': return dm.edit(ctx);
+      case 'react': return dm.react(ctx);
+      case 'block': return dm.block(ctx);
+      case 'pin': return dm.pinChat(ctx);
       case 'del': return dm.del(ctx);
       case 'clear': return dm.clear(ctx);
       case 'typing': return dm.typing(ctx);
@@ -67,6 +79,7 @@ async function handle(req, res) {
       case 'smtoken': return story.token(ctx);
       case 'sfinish': return story.finish(ctx);
       case 'sview': return story.mark(ctx);
+      case 'sreact': return story.react(ctx);
       case 'sviewers': return story.viewers(ctx);
       case 'sdel': return story.remove(ctx);
     }

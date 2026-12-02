@@ -44,7 +44,7 @@
   function startReveal(){
     var main=document.getElementById('main');
     if(!main)return;
-    var SEL='.lhc,.lhs,.lhq,.lhi,.lhab,#hot .hc,.nxg,.tr,.card',pend=[],raf=0,tick=0;
+    var SEL='.lhc,.lhs,.lhq,.lhi,.lhab,.sltc,#hot .hc,.nxg,.tr,.card',pend=[],raf=0,tick=0;
     function vh(){return window.innerHeight||document.documentElement.clientHeight||700}
 
     function show(el,k){

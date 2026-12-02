@@ -15,6 +15,13 @@ const WINDOW = 24 * 60 * 60 * 1000;
 const MAXC = 10000000; // batas saldo, mencegah angka tak wajar
 // Dipotong saat verifikasi AM Generator / AM Prem V2 (langkah 2) berhasil dan saat Reaksi Channel terkirim. Tool lain gratis. Developer bisa mengatur harga lewat panel Tools.
 const CREDIT_TOOLS = { 'am-verif': 1, 'am-verif2': 1, 'rch': 3, 'rch2': 3, 'rch3': 3 };
+// Harga tambahan lewat env tanpa ubah kode: COIN_PRICES="swhd=1,upscale=2" (id tool=koin, 0 sampai 99). Mengganti harga bawaan bila id sama.
+// Harga dari panel Developer (tab Tools) tetap yang paling utama. Jangan pasang untuk tool bermode ganda seperti story-clean
+// (mode status/job ikut terpotong); atur harganya dari panel bila memang mau.
+for (const part of String(process.env.COIN_PRICES || '').split(',')) {
+  const m = /^\s*([a-z0-9-]+)\s*=\s*(\d{1,2})\s*$/i.exec(part);
+  if (m) CREDIT_TOOLS[m[1]] = parseInt(m[2], 10);
+}
 // Harga tool (dalam koin): bawaan dari CREDIT_TOOLS (hanya kunci miliknya sendiri), tool kustom dari field `credit` yang diisi developer.
 const cost = (id, custom) => {
   if (custom) { const n = parseInt(custom.credit, 10); return Number.isFinite(n) ? Math.max(0, Math.min(99, n)) : 1; }

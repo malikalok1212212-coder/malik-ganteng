@@ -568,3 +568,31 @@ Beranda sekarang punya **chip filter kategori** (`#tfl`, menempel di bawah heade
 ## Perubahan v539
 - **Status provider per tool:** `/api/status` kini juga mengirim `health` (id tool -> `down` atau `warn`) dari statistik hari ini (rasio gagal di sisi provider dan waktu kegagalan terakhir). Aturannya di `rateHealth()` di `api/_status.js` (tes: `tests/status.test.js`). Di front-end, `mtBadges()` (core.js) menempelkan lencana "Gangguan" atau "Kurang stabil" di kartu tool, dan `warn()` (ui.js) menampilkan peringatan di halaman tool. Lencana mengikuti pembaruan status tiap 2 menit.
 - **Tool baru (jalan di browser):** Jadwal Imsakiyah (30 hari, WIB/WITA/WIT, memakai rumus yang sama dengan waktu sholat di beranda), Konversi Tanggal Hijriah (kalender Umm al-Qura, bisa beda sehari dengan keputusan pemerintah), Teks ke PDF (font Helvetica bawaan PDF, tanpa huruf Arab dan emoji), Tasbih Digital (hitungan tersimpan di perangkat).
+
+## Perubahan v552 (Chat dan Status)
+Semua lewat `/api/social` (router `api/_social.js`, tanpa fungsi Vercel baru) dan Redis yang sama; data lama tidak diubah.
+- **Foto di chat pribadi** (`dmedia`, `api/_dm.js`): badan permintaan = berkas mentah JPG/PNG/WebP maks 2,5 MB (browser mengecilkan ke 1280 px), isi diperiksa dengan `sniff` dari `_story.js`, disimpan di Blob `dm/<cid>/`. Keterangan (maks 300 huruf) lewat header `x-caption`, lawan bicara lewat `x-h`. Jeda 3 detik dan 30 foto per jam per akun. File ikut dihapus dari Blob saat pesannya dihapus atau saat kedua pihak menghapus percakapan. Foto yang terpotong dari 1000 pesan terakhir tidak dibersihkan otomatis.
+- **Reaksi pesan** (`react`): 👍 ❤️ 😂 😮 😢 🙏, satu per orang per pesan, disimpan di hash `mt:dm:rx:<cid>` (field `idPesan|sub`). Ketuk emoji yang sama = hapus. Daftar emoji ada di `REACTS` (`api/_dm.js`) dan `RX` (`public/js/social.js`); ubah keduanya bersamaan.
+- **Edit pesan** (`edit`): hanya teks milik sendiri, maks 15 menit, ditandai `ed` dan tampil "diedit". Foto, reaksi status, dan pesan terhapus tidak bisa diedit.
+- **Blokir** (`block`): set `mt:dm:blk:<sub>` dan kebalikannya `mt:dm:blkby:<sub>`. Yang memblokir maupun yang diblokir tidak bisa kirim pesan, foto, balasan status, atau reaksi, dan status keduanya saling tersembunyi di feed. Pesan error ke pihak yang diblokir sengaja netral ("tidak bisa dikirim ke pengguna ini"), tidak membuka siapa yang memblokir. Buka blokir dari menu percakapan atau banner di atas kolom ketik.
+- **Sematkan percakapan** (`pin`): maks 3, set `mt:dm:pin:<sub>`, tampil di atas daftar dengan 📌. Tekan lama baris percakapan atau menu ⋮.
+- **Balas status**: `send` menerima `status` (id status milik lawan bicara, masih aktif). Pesan membawa kutipan `sr` (jenis, teks/keterangan, foto bila status foto) yang tampil di chat kedua pihak.
+- **Reaksi cepat ke status** (`sreact`, `api/_story.js`): ❤️ 😂 😮 😢 🙏 🔥 👍 disimpan di `mt:st:rx:<id>` (ikut terhapus bersama status), dihitung sebagai viewer, tampil di daftar "Dilihat oleh" milik pemilik, dan dikirim ke chat pribadinya sebagai pesan `em` berkutip status. Jeda 1,5 detik dan 40 per menit per akun.
+- Tes baru di `tests/social.test.js` (blokir dua arah, reaksi, edit termasuk batas 15 menit, sematan, foto, balasan/reaksi status, pembersihan saat hapus percakapan).
+
+## Perubahan v553 (Beranda konsisten)
+Hanya CSS (`src/redesign.css`, blok "v553" di bagian akhir; jalankan `python3 scripts/build-redesign.py` setelah mengubahnya). Tidak ada perubahan JS, API, atau routing.
+- Satu sistem ukuran untuk beranda: kartu besar (hero, sapaan, kartu sholat, "Apa itu", kartu Baru, kategori) radius 20px; tile dan tombol (pintasan, statistik, pencarian, tombol utama) radius 16px; tombol utama tinggi 48px; padding kartu 16px.
+- Ritme jarak: 12px di dalam grup, 16px antar bagian (sebelumnya campur 4/10/12/14/16/18px). `#hot` kosong tidak lagi menyisakan celah.
+- Kartu statistik rata tengah dan seragam; judul kartu dan judul bagian sama-sama 17px.
+- Mode terang disamakan dengan mode gelap (netral + aksen merah); pastel hijau/kuning/pink/biru di pintasan, statistik, dan kartu sapaan dibuang.
+
+## Perubahan v554 (Bottom bar)
+Hanya CSS (blok "v554" di `src/redesign.css`). Penanda item aktif (`.bni`, digerakkan `ui.js`) kini pil penuh di belakang item aktif, bukan tab merah di tepi atas; item seragam (ikon 22px, label 11px, tinggi 48px, jarak 3px). Mode terang dan gelap sama.
+
+## Perubahan v555 (Animasi konsisten)
+CSS (blok "v555" di `src/redesign.css`) plus satu baris di `public/js/fx.js` (kartu sholat `.sltc` ikut animasi muncul-saat-scroll seperti kartu lain). Token gerak: `--mo-fast` .18s, `--mo-base` .28s, `--mo-slow` .45s, kurva `--mo-ease` (tanpa pantulan).
+- Hover, tekan, dan ganti warna: durasi dan kurva sama di semua elemen beranda; tekan tombol/chip mengecil ke 97%, kartu ke 98,5%.
+- Animasi masuk: satu keyframe `hrIn` (naik 14px + muncul), berurutan dari atas ke bawah; kategori bertahap maksimal 240ms.
+- Buka/tutup kategori: satu durasi untuk tinggi, panah, dan ikon.
+- Bottom bar: pil aktif meluncur 0,28s tanpa memantul; ikon aktif cukup membesar dari 90%. Mode "kurangi gerakan" tetap mematikan semuanya.

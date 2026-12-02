@@ -526,7 +526,7 @@
 § .tk2 .card.form{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
 § .tk2 .card.form .fld{display:flex!important;align-items:center!important;gap:4px!important;height:54px!important;padding:0 7px 0 14px!important;background:var(--field)!important;border:1px solid var(--line2)!important;border-radius:14px!important;box-shadow:none!important}
 § .tk2 .card.form .fld>svg{flex:none;width:20px;height:20px;margin-right:6px;opacity:.7}
-§ .tk2 .card.form .fld input{flex:1 1 auto!important;min-width:0!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;font-size:15px!important;text-overflow:ellipsis}
+§ .tk2 .card.form .fld input{flex:1 1 auto!important;min-width:0!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;font-size:16px!important;text-overflow:ellipsis}
 § .tk2 .card.form .fld .ib{flex:none;width:38px!important;height:38px!important;border-radius:10px!important;background:var(--s3)!important;border:0!important;color:var(--ink)!important}
 § .tk2 .card.form .fld:focus-within{border-color:var(--acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)!important}
 § .tk2 .card.form .gob{margin-top:12px!important;height:52px!important;border-radius:14px!important}
@@ -834,3 +834,86 @@
 /* v546: pastikan tombol ikon Sosial tanpa latar/garis/bayangan bawaan global */
 § .sx button.sx-ic,§ .sx-sv button.sx-ic{background:transparent!important;box-shadow:none!important;border:0!important}
 § .sx button.sx-ic:hover:not(:disabled){background:var(--s3,rgba(127,127,127,.15))!important}
+
+/* ===== Kenyamanan halaman tools (v551): tombol cari di bar filter, hero tool lebih ringkas, pemandu tidak menutupi isian ===== */
+§ .tfl .tfs{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:999px;border:1px solid var(--line2);background:var(--s2);color:var(--ink);cursor:pointer}
+§ .tfl .tfs svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+§ .tfl .tfs:active{transform:scale(.94)}
+§ .thero .tile{width:48px!important;height:48px!important}
+§ .thero .sub{font-size:13.5px!important;line-height:1.45!important}
+§ body:has(#main>.panel) #mg .mgf{width:38px!important;height:38px!important;opacity:.62;transition:opacity .2s}
+§ body:has(#main>.panel) #mg .mgf:active{opacity:1}
+
+/* ===== v553: Beranda konsisten. Satu sistem ukuran: kartu 20px, tile/tombol 16px, jarak dalam grup 12px, jarak antar bagian 16px ===== */
+§{--hr-card:20px;--hr-tile:16px;--hr-gap:12px;--hr-sec:16px}
+/* sudut: semua kartu besar sama, semua tile dan tombol sama */
+§ .lp,§ .sltc,§ .lhab,§ .hc,§ .nxg,§ .lhc{border-radius:var(--hr-card)!important}
+§ .lhq,§ .lhi span,§ .lhs,§ .lpw,§ .lpb1,§ .lpb2,§ #hgo,§ .lhi button,§ .cbal.cbh{border-radius:var(--hr-tile)!important}
+/* tombol utama beranda: tinggi sama */
+§ .lpb1,§ .lpb2,§ #hgo,§ .lhi button{min-height:48px!important;height:48px!important}
+/* ritme vertikal: antar bagian 16px, di dalam grup 12px */
+§ main>.lp,§ main>.lh,§ main>.slt,§ main>#hot{margin:0 0 var(--hr-sec)!important}
+§ #hot:empty{display:none!important}
+§ .lh{display:flex!important;flex-direction:column;gap:var(--hr-gap)}
+§ .lh>*{margin:0!important}
+§ .lhg,§ .lhi,§ .hr,§ .nxl,§ .lpa{gap:var(--hr-gap)!important}
+§ .lhi{padding:0!important}
+/* kartu statistik dan pintasan: isi rata tengah dan ukurannya seragam */
+§ .lhi span{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center;text-align:center!important;padding:12px 8px!important;background-position:50% 0,0 0!important}
+§ .lhq{padding:14px 6px 12px!important}
+/* padding kartu seragam 16px */
+§ .lhab,§ .sltc,§ .lp{padding:16px!important}
+§ .lp{padding-top:20px!important}
+/* judul: kartu dan bagian memakai ukuran yang sama */
+§ .lhab h3,§ .hh{font-size:17px!important;line-height:1.25!important}
+§ .hh{margin:0 0 10px!important}
+/* mode terang: samakan dengan mode gelap (netral + aksen merah), buang pastel hijau/kuning/pink/biru di pintasan, statistik, dan kartu sapaan */
+§[data-theme=light] .lhq,§[data-theme=light] .lhq:nth-child(n){background:var(--s2)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+§[data-theme=light] .lhq span{background:color-mix(in srgb,var(--acc) 9%,var(--s3))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 22%,transparent)!important}
+§[data-theme=light] .hst,§[data-theme=light] .hst:nth-child(n){background:var(--s2)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+§[data-theme=light] .lhc{background:radial-gradient(circle at 1px 1px,rgba(11,11,13,.07) 1px,transparent 1.6px) 0 0/16px 16px,radial-gradient(120% 100% at 100% 0%,rgba(217,31,38,.09),transparent 60%),var(--s2)!important;border:1px solid var(--line)!important}
+§[data-theme=light] .lhc .lht h2{color:var(--muted)!important}
+§[data-theme=light] .lhc .lht small{background:var(--s3)!important;color:var(--muted)!important;border-color:var(--line)!important}
+§[data-theme=light] .lhc .lhtip{background:var(--s1)!important;border:1px solid var(--line)!important;border-left:3px solid var(--acc)!important}
+
+/* ===== v554: bottom bar rapi. Penanda aktif jadi pil penuh di belakang item (bukan tab merah di tepi atas), ukuran item seragam ===== */
+§ .bnav{padding:6px!important;gap:3px!important;grid-template-columns:repeat(5,minmax(0,1fr))}
+§ .bnav .bni{top:6px!important;bottom:6px!important;height:auto!important;width:calc((100% - 24px)/5)!important;border-radius:20px!important;background:color-mix(in srgb,var(--acc) 14%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 26%,transparent);z-index:0}
+§[data-theme=light] .bnav .bni{background:color-mix(in srgb,var(--acc) 9%,transparent)!important}
+§ .bnav a{z-index:1;min-height:46px;border-radius:20px!important;justify-content:center;gap:3px!important}
+§ .bnav a span{font-size:11px!important;line-height:1.1!important;font-weight:600!important;letter-spacing:0!important}
+§ .bnav a svg{width:22px!important;height:22px!important}
+§ .bnav a[aria-current=page] svg{transform:none!important}
+§ .bnav a[aria-current=page]{color:var(--acct)!important}
+§[data-theme=light] .bnav a[aria-current=page]{color:var(--acc)!important}
+
+/* ===== v555: Animasi konsisten. Satu bahasa gerak: cepat .18s, dasar .28s, masuk .45s, satu kurva (--mo-ease), tanpa pantulan/overshoot ===== */
+§{--mo-fast:.18s;--mo-base:.28s;--mo-slow:.45s;--mo-ease:cubic-bezier(.22,1,.36,1)}
+@keyframes hrIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes hrTap{from{transform:scale(.9)}to{transform:none}}
+/* interaksi (hover, tekan, ganti warna): durasi dan kurva sama di semua elemen beranda */
+§ .lhq,§ .hc,§ .tr,§ .nxg,§ .nxh,§ .lhs,§ .lpb1,§ .lpb2,§ #hgo,§ .lhi button,§ .tfc,§ .cbal.cbh{transition:transform var(--mo-base) var(--mo-ease),background-color var(--mo-fast) ease,border-color var(--mo-fast) ease,color var(--mo-fast) ease,box-shadow var(--mo-fast) ease,opacity var(--mo-base) ease!important}
+§ .lhq:active,§ .hc:active,§ .tr:active,§ .nxg:active,§ .lpb1:active,§ .lpb2:active,§ #hgo:active,§ .lhi button:active,§ .tfc:active,§ .cbal.cbh:active{transition-duration:.08s!important}
+§ .lpb1:active,§ .lpb2:active,§ #hgo:active,§ .lhi button:active,§ .tfc:active{transform:scale(.97)}
+§ .nxg:active{transform:none}
+/* buka/tutup kategori */
+§ .nxb{transition:grid-template-rows var(--mo-base) var(--mo-ease),visibility 0s var(--mo-base)!important}
+§ .nxg.open .nxb{transition:grid-template-rows var(--mo-base) var(--mo-ease),visibility 0s!important}
+§ .nxc,§ .nxi,§ .nxin .tr .tri,§ #hot .hc .tri{transition:transform var(--mo-base) var(--mo-ease)!important}
+@media (prefers-reduced-motion:no-preference){
+/* masuk: satu animasi (naik 14px + muncul), berurutan dari atas ke bawah */
+§ .lp,§ .lhc,§ .lhs,§ .cbal.cbh,§ .lhq,§ .lhi span,§ #hgo,§ .lhab{animation:hrIn var(--mo-slow) var(--mo-ease) backwards!important}
+§ .lhs{animation-delay:.05s!important}
+§ .cbal.cbh{animation-delay:.08s!important}
+§ .lhq:nth-child(1){animation-delay:.10s!important}§ .lhq:nth-child(2){animation-delay:.14s!important}§ .lhq:nth-child(3){animation-delay:.18s!important}§ .lhq:nth-child(4){animation-delay:.22s!important}
+§ .lhi span:nth-child(1){animation-delay:.26s!important}§ .lhi span:nth-child(2){animation-delay:.30s!important}§ .lhi span:nth-child(3){animation-delay:.34s!important}
+§ #hgo{animation-delay:.38s!important}
+§ .lhab{animation-delay:.42s!important}
+§ .nxl.in .nxg{animation:hrIn var(--mo-slow) var(--mo-ease) both!important;animation-delay:min(calc(var(--i,0)*40ms),240ms)!important}
+/* bottom bar: penanda meluncur halus tanpa memantul, ikon aktif cukup membesar dari 90% */
+§ .bnav .bni.go{transition:transform var(--mo-base) var(--mo-ease),opacity var(--mo-fast) ease!important}
+§ .bnav a[aria-current=page] svg{animation:hrTap var(--mo-base) var(--mo-ease)!important}
+}
+§ .bnav a svg,§ .bnav a span{transition:color var(--mo-fast) ease,transform var(--mo-base) var(--mo-ease),opacity var(--mo-fast) ease!important}
+§ .bnav a:active svg{transform:scale(.9)}
+§ .bnav a{transition:color var(--mo-fast) ease!important}

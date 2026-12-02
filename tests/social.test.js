@@ -269,3 +269,126 @@ test('selesai unggahan: file dibuang dari Blob bila kuota/jeda posting menolak',
   const u = bigUrl('u:andi', 'video-dddddddddddddddd.mp4'); headInfo[u] = { size: 100 }; bodies[u] = ab(MP4);
   assert.equal((await post(A(), 'sfinish', { url: u })).status, 429); assert.ok(delCalls.includes(u));
 });
+
+/* ---------------- Chat+ : reaksi, edit, blokir, sematan, foto, balasan/reaksi status ---------------- */
+const cool = (name, sub) => fake.exec(['DEL', 'mt:cd:' + name + ':' + sub]);
+const rawDm = async (cookie, buf, headers = {}) => {
+  const out = { status: 200, body: null };
+  const req = { method: 'POST', query: { s: '1', a: 'dmedia' }, headers: { host: 'maliktools.test', origin: 'https://maliktools.test', 'x-real-ip': '9.9.9.8', cookie, 'content-length': String(buf.length), ...headers }, socket: {}, async *[Symbol.asyncIterator]() { yield buf; } };
+  const res = { setHeader() {}, status(c) { out.status = c; return res; }, json(b) { out.body = b; return res; } };
+  await chat(req, res); return out;
+};
+
+test('reaksi pesan: terlihat dua pihak, ganti, hapus dengan ketuk lagi; emoji asing ditolak', async () => {
+  const s = await post(A(), 'send', { h: 'budi', t: 'halo' });
+  assert.equal((await post(B(), 'react', { h: 'andi', id: s.body.id, e: '❤️' })).body.e, '❤️');
+  let ta = await get(A(), 'thread', { h: 'budi' }); assert.equal(ta.body.messages[0].rx.his, '❤️'); assert.equal(ta.body.messages[0].rx.mine, undefined);
+  let tb = await get(B(), 'thread', { h: 'andi' }); assert.equal(tb.body.messages[0].rx.mine, '❤️');
+  await post(B(), 'react', { h: 'andi', id: s.body.id, e: '😂' });
+  assert.equal((await get(A(), 'thread', { h: 'budi' })).body.messages[0].rx.his, '😂');
+  assert.equal((await post(B(), 'react', { h: 'andi', id: s.body.id, e: '😂' })).body.e, ''); // ketuk emoji sama = hapus
+  assert.equal((await get(A(), 'thread', { h: 'budi' })).body.messages[0].rx, undefined);
+  assert.equal((await post(B(), 'react', { h: 'andi', id: s.body.id, e: '💩' })).status, 400);
+  assert.equal((await post(C(), 'react', { h: 'andi', id: s.body.id, e: '👍' })).status, 404); // bukan percakapan Cici
+});
+
+test('edit pesan: hanya milik sendiri, teks saja, jejak "diedit" terlihat lawan bicara', async () => {
+  const s = await post(A(), 'send', { h: 'budi', t: 'tulisan salah' });
+  assert.equal((await post(B(), 'edit', { h: 'andi', id: s.body.id, t: 'dibajak' })).status, 403);
+  assert.equal((await post(A(), 'edit', { h: 'budi', id: s.body.id, t: '   ' })).status, 400);
+  assert.equal((await post(A(), 'edit', { h: 'budi', id: s.body.id, t: 'tulisan benar' })).status, 200);
+  const tb = await get(B(), 'thread', { h: 'andi' }); assert.equal(tb.body.messages[0].t, 'tulisan benar'); assert.ok(tb.body.messages[0].ed > 0);
+  assert.equal((await get(B(), 'convs')).body.convs[0].last.t, 'tulisan benar');
+  const old = JSON.parse(fake.exec(['ZRANGE', 'mt:dm:m:' + require('../api/_dm').cidOf('u:andi', 'u:budi'), 0, -1])[0]); // pesan dibuat 20 menit lalu
+  fake.exec(['DEL', 'mt:dm:m:' + require('../api/_dm').cidOf('u:andi', 'u:budi')]); old.ts -= 20 * 60e3; old.id = (old.ts).toString(36) + '-aaaaaa';
+  fake.exec(['ZADD', 'mt:dm:m:' + require('../api/_dm').cidOf('u:andi', 'u:budi'), old.ts, JSON.stringify(old)]);
+  assert.equal((await post(A(), 'edit', { h: 'budi', id: old.id, t: 'terlambat' })).status, 400);
+});
+
+test('blokir: pesan dua arah ditolak, status saling tersembunyi, buka blokir memulihkan', async () => {
+  await post(A(), 'send', { h: 'budi', t: 'sebelum blokir' }); cool('dm', 'u:budi'); cool('dm', 'u:andi');
+  const p = await post(A(), 'spost', { t: 'status andi' });
+  assert.equal((await get(B(), 'sfeed')).body.users.length, 1);
+  assert.equal((await post(B(), 'block', { h: 'andi', on: true })).body.blocked, true);
+  const ma = await post(A(), 'send', { h: 'budi', t: 'masih bisa?' }); assert.equal(ma.status, 403); assert.doesNotMatch(ma.body.error, /memblokir/); // tidak membocorkan siapa yang memblokir
+  const mb = await post(B(), 'send', { h: 'andi', t: 'balas' }); assert.equal(mb.status, 403); assert.match(mb.body.error, /memblokir/);
+  assert.equal((await get(B(), 'sfeed')).body.users.length, 0); // status pemblokir tidak terlihat oleh yang diblokir, dan sebaliknya
+  await post(B(), 'spost', { t: 'status budi' }); assert.equal((await get(A(), 'sfeed')).body.users.length, 0);
+  assert.equal((await post(B(), 'sview', { id: p.body.item.id })).status, 404);
+  assert.equal((await get(B(), 'thread', { h: 'andi' })).body.blocked, true); assert.equal((await get(A(), 'thread', { h: 'budi' })).body.blocked, false);
+  await post(B(), 'block', { h: 'andi', on: false }); cool('dm', 'u:andi');
+  assert.equal((await post(A(), 'send', { h: 'budi', t: 'sudah baik' })).status, 200);
+  assert.equal((await get(B(), 'sfeed')).body.users.length, 1);
+});
+
+test('sematkan percakapan: naik ke atas daftar, bisa dilepas', async () => {
+  await post(A(), 'send', { h: 'budi', t: 'satu' }); cool('dm', 'u:andi');
+  await new Promise((r) => setTimeout(r, 5));
+  await post(A(), 'send', { h: 'cici', t: 'dua' }); // terbaru: Cici
+  assert.deepEqual((await get(A(), 'convs')).body.convs.map((c) => c.h), ['cici', 'budi']);
+  assert.equal((await post(A(), 'pin', { h: 'budi', on: true })).body.pin, true);
+  const l = await get(A(), 'convs'); assert.deepEqual(l.body.convs.map((c) => c.h), ['budi', 'cici']); assert.equal(l.body.convs[0].pin, true);
+  assert.equal((await get(A(), 'thread', { h: 'budi' })).body.pin, true);
+  await post(A(), 'pin', { h: 'budi', on: false });
+  assert.deepEqual((await get(A(), 'convs')).body.convs.map((c) => c.h), ['cici', 'budi']);
+});
+
+test('foto chat: valid terkirim ke Blob dm/<cid>/, format/ukuran buruk ditolak, hapus pesan membuang file', async () => {
+  const ok = await rawDm(A(), JPG, { 'x-h': 'budi', 'x-caption': encodeURIComponent('Lihat ini') }); assert.equal(ok.status, 200);
+  assert.match(putCalls[0].name, /^dm\/[a-f0-9]{24}\/foto\.jpg$/); assert.equal(putCalls[0].o.contentType, 'image/jpeg');
+  const tb = await get(B(), 'thread', { h: 'andi' }); const m = tb.body.messages[0];
+  assert.equal(m.k, 'i'); assert.equal(m.t, 'Lihat ini'); assert.match(m.u, /blob\.vercel-storage\.com\/dm\//);
+  assert.equal((await get(B(), 'convs')).body.convs[0].last.t, '📷 Lihat ini');
+  cool('dmimg', 'u:andi'); assert.equal((await rawDm(A(), MP4, { 'x-h': 'budi' })).status, 415); // video belum didukung di chat
+  cool('dmimg', 'u:andi'); assert.equal((await rawDm(A(), Buffer.from('<html>'.padEnd(64, ' ')), { 'x-h': 'budi' })).status, 415);
+  cool('dmimg', 'u:andi'); assert.equal((await rawDm(A(), Buffer.concat([JPG, Buffer.alloc(3 * 1024 * 1024)]), { 'x-h': 'budi' })).status, 413);
+  cool('dmimg', 'u:andi'); assert.equal((await rawDm(A(), JPG, { 'x-h': 'tidakada' })).status, 404);
+  cool('dmimg', 'u:andi'); assert.equal((await rawDm(A(), JPG, { 'x-h': 'andi' })).status, 400);
+  assert.equal(putCalls.length, 1);
+  assert.equal((await post(B(), 'edit', { h: 'andi', id: m.id, t: 'x' })).status, 403);
+  assert.equal((await post(A(), 'edit', { h: 'budi', id: m.id, t: 'ubah' })).status, 400); // foto tidak bisa diedit
+  assert.equal((await post(A(), 'del', { h: 'budi', id: m.id })).status, 200);
+  assert.equal(delCalls.length, 1); assert.equal(delCalls[0], m.u);
+  const t2 = await get(B(), 'thread', { h: 'andi' }); assert.equal(t2.body.messages[0].u, undefined);
+});
+
+test('foto chat: ditolak bila diblokir dan butuh login', async () => {
+  await post(B(), 'block', { h: 'andi', on: true });
+  assert.equal((await rawDm(A(), JPG, { 'x-h': 'budi' })).status, 403); assert.equal(putCalls.length, 0);
+  assert.equal((await rawDm('', JPG, { 'x-h': 'budi' })).status, 401);
+});
+
+test('balas status: kutipan status ikut di chat; hanya status aktif milik lawan bicara', async () => {
+  const p = await post(A(), 'spost', { t: 'Lagi liburan' }); cool('stp', 'u:andi');
+  const s = await post(B(), 'send', { h: 'andi', t: 'Seru banget!', status: p.body.item.id }); assert.equal(s.status, 200);
+  const ta = await get(A(), 'thread', { h: 'budi' }); const m = ta.body.messages[0];
+  assert.equal(m.sr.id, p.body.item.id); assert.equal(m.sr.t, 'Lagi liburan'); assert.equal(m.sr.k, 't'); assert.equal(m.t, 'Seru banget!');
+  const pc = await post(C(), 'spost', { t: 'status cici' }); cool('dm', 'u:budi');
+  assert.equal((await post(B(), 'send', { h: 'andi', t: 'x', status: pc.body.item.id })).status, 404); // status bukan milik Andi
+  cool('dm', 'u:budi'); assert.equal((await post(B(), 'send', { h: 'andi', t: 'x', status: 'tidak-ada' })).status, 404);
+  fake.exec(['HSET', 'mt:st:d', p.body.item.id, JSON.stringify({ ...JSON.parse(fake.exec(['HGET', 'mt:st:d', p.body.item.id])), ts: Date.now() - 25 * 3600e3 })]); cool('dm', 'u:budi');
+  assert.equal((await post(B(), 'send', { h: 'andi', t: 'x', status: p.body.item.id })).status, 404); // sudah kedaluwarsa
+});
+
+test('reaksi status: tampil di viewers pemilik dan masuk chat sebagai kutipan; tidak untuk status sendiri', async () => {
+  const p = await post(A(), 'spost', { t: 'Pagi!' }), id = p.body.item.id;
+  assert.equal((await post(B(), 'sreact', { id, e: '❤️' })).body.e, '❤️');
+  const vw = await get(A(), 'sviewers', { id }); assert.equal(vw.body.viewers[0].h, 'budi'); assert.equal(vw.body.viewers[0].rx, '❤️');
+  assert.equal((await get(A(), 'sfeed')).body.mine[0].rxn, 1);
+  const m = (await get(A(), 'thread', { h: 'budi' })).body.messages[0]; assert.equal(m.em, 1); assert.equal(m.t, '❤️'); assert.equal(m.sr.id, id);
+  assert.match((await get(A(), 'convs')).body.convs[0].last.t, /bereaksi ke status/);
+  assert.equal((await post(A(), 'sreact', { id, e: '❤️' })).status, 400); // status sendiri
+  cool('strx', 'u:budi'); assert.equal((await post(B(), 'sreact', { id, e: '💩' })).status, 400);
+  assert.equal((await post(C(), 'sreact', { id: 'tidak-ada', e: '❤️' })).status, 404);
+  await post(A(), 'block', { h: 'budi', on: true }); cool('strx', 'u:budi');
+  assert.equal((await post(B(), 'sreact', { id, e: '🔥' })).status, 403);
+});
+
+test('hapus percakapan oleh dua pihak membuang foto dan reaksinya', async () => {
+  const ok = await rawDm(A(), JPG, { 'x-h': 'budi' }); const tb = await get(B(), 'thread', { h: 'andi' });
+  await post(B(), 'react', { h: 'andi', id: ok.body.id, e: '👍' });
+  await post(A(), 'clear', { h: 'budi' }); await post(B(), 'clear', { h: 'andi' });
+  assert.equal(delCalls.length, 1); assert.equal(delCalls[0], tb.body.messages[0].u);
+  const cid = require('../api/_dm').cidOf('u:andi', 'u:budi');
+  assert.equal(fake.exec(['HGETALL', 'mt:dm:rx:' + cid]).length, 0);
+});

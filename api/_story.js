@@ -4,6 +4,8 @@
 //   mt:st:feed   zset sub -> ts terbaru  (siapa yang punya status aktif)
 //   mt:st:v:<id> zset sub -> ts lihat    (viewers)
 //   mt:st:seen:<s> zset id -> ts         (status yang sudah dilihat pengguna ini)
+//   mt:st:rx:<id> hash sub -> emoji      (reaksi ke status; pemilik melihatnya di daftar viewers)
+// Pengguna yang saling memblokir (mt:dm:blk / blkby, lihat _dm.js) tidak saling melihat status.
 // Kedaluwarsa: tampilan selalu menyaring ts > sekarang - 24 jam (tidak bergantung cron); data + file Blob dibersihkan saat dibaca / diposting,
 // dan cron harian (api/cleanup.js) menyapu sisa file di status/.
 const crypto = require('crypto');
@@ -20,6 +22,8 @@ const MAX_BIG = Math.max(5, Number(process.env.STATUS_MAX_MB) || 200) * 1048576;
 const ALLOW = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' };
 const shash = (sub) => crypto.createHash('sha256').update(String(sub)).digest('hex').slice(0, 12);
 const D = 'mt:st:d', FEED = 'mt:st:feed';
+const REACTS = ['❤️', '😂', '😮', '😢', '🙏', '🔥', '👍'];
+const rk = (id) => 'mt:st:rx:' + id;
 const uk = (s) => 'mt:st:u:' + s, vk = (id) => 'mt:st:v:' + id, sk = (s) => 'mt:st:seen:' + s;
 const num = (v) => Number(v) || 0;
 
@@ -37,7 +41,7 @@ const blobUrl = (u) => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+\.blob\.v
 async function drop(items) {
   if (!items.length) return;
   const cmds = [];
-  for (const it of items) cmds.push(['HDEL', D, it.id], ['DEL', vk(it.id)], ['ZREM', uk(it.sub), it.id]);
+  for (const it of items) cmds.push(['HDEL', D, it.id], ['DEL', vk(it.id)], ['DEL', rk(it.id)], ['ZREM', uk(it.sub), it.id]);
   await R.run(cmds).catch(() => {});
   const urls = items.map((i) => i.u).filter(blobUrl);
   if (urls.length && blob && process.env.BLOB_READ_WRITE_TOKEN) { try { await blob.del(urls); } catch (e) { /* abaikan */ } }
@@ -47,9 +51,9 @@ const view = (it) => ({ id: it.id, ts: it.ts, exp: it.ts + TTL, k: it.k, t: it.t
 // Beranda Status: milik sendiri + milik orang lain yang masih aktif. Yang belum dilihat lebih dulu.
 async function feed(ctx) {
   const { me, now } = ctx, cut = now - TTL;
-  const [, , feedList, seenList] = await R.run([['ZREMRANGEBYSCORE', FEED, 0, cut], ['ZREMRANGEBYSCORE', sk(me.sub), 0, cut], ['ZRANGE', FEED, -60, -1], ['ZRANGE', sk(me.sub), 0, -1]]);
-  const seen = new Set(seenList || []);
-  const subs = [...new Set([...(feedList || []).reverse(), me.sub])];
+  const [, , feedList, seenList, b1, b2] = await R.run([['ZREMRANGEBYSCORE', FEED, 0, cut], ['ZREMRANGEBYSCORE', sk(me.sub), 0, cut], ['ZRANGE', FEED, -60, -1], ['ZRANGE', sk(me.sub), 0, -1], ['SMEMBERS', 'mt:dm:blk:' + me.sub], ['SMEMBERS', 'mt:dm:blkby:' + me.sub]]);
+  const seen = new Set(seenList || []), hidden = new Set([...(b1 || []), ...(b2 || [])]);
+  const subs = [...new Set([...(feedList || []).reverse().filter((x) => !hidden.has(x)), me.sub])];
   const lists = await R.run(subs.map((s) => ['ZRANGE', uk(s), -MAX_ACTIVE - 5, -1, 'WITHSCORES']));
   const ids = [], map = {}, dead = [];
   subs.forEach((s, i) => { const f = lists[i] || []; map[s] = []; for (let j = 0; j < f.length; j += 2) { const ts = num(f[j + 1]); if (ts > cut) { map[s].push(f[j]); ids.push(f[j]); } else dead.push(f[j]); } });
@@ -61,8 +65,8 @@ async function feed(ctx) {
   }
   const pr = await P.many(subs, now);
   const mineIds = map[me.sub].filter((id) => items[id]);
-  const counts = mineIds.length ? await R.run(mineIds.map((id) => ['ZCARD', vk(id)])) : [];
-  const mine = mineIds.map((id, i) => ({ ...view(items[id]), views: num(counts[i]) }));
+  const counts = mineIds.length ? await R.run([...mineIds.map((id) => ['ZCARD', vk(id)]), ...mineIds.map((id) => ['HVALS', rk(id)])]) : [];
+  const mine = mineIds.map((id, i) => ({ ...view(items[id]), views: num(counts[i]), rxn: (counts[mineIds.length + i] || []).length }));
   const users = [];
   for (const s of subs) {
     if (s === me.sub) continue;
@@ -162,6 +166,7 @@ async function mark(ctx) { // pengguna melihat sebuah status (milik orang lain)
   const it = P.parse(raw);
   if (!it || it.ts <= now - TTL) return ctx.fail(404, 'Status sudah tidak ada.');
   if (it.sub === me.sub) return ctx.ok({});
+  if (require('./_dm').blockErr(await require('./_dm').blockState(me.sub, it.sub))) return ctx.fail(404, 'Status sudah tidak ada.');
   await R.run([['ZADD', vk(id), 'NX', now, me.sub], ['EXPIRE', vk(id), 90000], ['ZADD', sk(me.sub), now, id], ['EXPIRE', sk(me.sub), 90000]]);
   return ctx.ok({});
 }
@@ -172,13 +177,33 @@ async function viewers(ctx) {
   const it = P.parse(raw);
   if (!it || it.ts <= now - TTL) return ctx.fail(404, 'Status sudah tidak ada.');
   if (it.sub !== me.sub) return ctx.fail(403, 'Hanya pemilik status yang bisa melihat daftar viewers.');
-  const [r] = await R.run([['ZRANGE', vk(id), -200, -1, 'WITHSCORES']]);
+  const [r, rxAll] = await R.run([['ZRANGE', vk(id), -200, -1, 'WITHSCORES'], ['HGETALL', rk(id)]]);
+  const emo = {}; for (let i = 0; i < (rxAll || []).length; i += 2) if (REACTS.includes(rxAll[i + 1])) emo[rxAll[i]] = rxAll[i + 1];
   const flat = r || [], subs = [], ts = {};
   for (let i = 0; i < flat.length; i += 2) { subs.push(flat[i]); ts[flat[i]] = num(flat[i + 1]); }
   const pr = await P.many(subs, now);
-  const list = subs.filter((s) => pr[s]).map((s) => ({ ...P.pub(pr[s]), ts: ts[s] })).sort((a, b) => b.ts - a.ts);
+  const list = subs.filter((s) => pr[s]).map((s) => ({ ...P.pub(pr[s]), ts: ts[s], rx: emo[s] || undefined })).sort((a, b) => b.ts - a.ts);
   const [n] = await R.run([['ZCARD', vk(id)]]);
   return ctx.ok({ viewers: list, total: num(n) });
+}
+
+// Reaksi emoji cepat ke status orang lain. Tersimpan untuk pemilik (daftar viewers) dan terkirim ke chat pribadinya sebagai kutipan status.
+async function react(ctx) {
+  const { me, b, now } = ctx, id = String(b.id || ''), e = String(b.e || '');
+  if (!REACTS.includes(e)) return ctx.fail(400, 'Reaksi tidak dikenal.');
+  const [raw] = await R.run([['HGET', D, id]]);
+  const it = P.parse(raw);
+  if (!it || it.ts <= now - TTL) return ctx.fail(404, 'Status sudah tidak ada.');
+  if (it.sub === me.sub) return ctx.fail(400, 'Tidak bisa bereaksi ke statusmu sendiri.');
+  if (await rate.cooling('strx', me.sub, 1500)) return ctx.fail(429, 'Pelan-pelan, tunggu sebentar.');
+  if (await rate.limited('strx1', me.sub, 40, 60)) return ctx.fail(429, 'Terlalu banyak reaksi. Coba lagi sebentar lagi.');
+  const dm = require('./_dm');
+  const sr = { id: it.id, k: it.k, t: String(it.k === 't' ? it.t : it.cap || '').slice(0, 80) };
+  if (it.k === 'i' && typeof it.u === 'string' && /^https:\/\//.test(it.u)) sr.u = it.u;
+  const r = await dm.toSub(ctx, it.sub, { t: e, em: 1, sr });
+  if (r.err) return ctx.fail(...r.err);
+  await R.run([['ZADD', vk(id), 'NX', now, me.sub], ['EXPIRE', vk(id), 90000], ['ZADD', sk(me.sub), now, id], ['EXPIRE', sk(me.sub), 90000], ['HSET', rk(id), me.sub, e], ['EXPIRE', rk(id), 90000]]);
+  return ctx.ok({ e });
 }
 
 async function remove(ctx) {
@@ -193,4 +218,4 @@ async function remove(ctx) {
   return ctx.ok({});
 }
 
-module.exports = { feed, post, media, token, finish, mark, viewers, remove, sniff, TTL, MAX_BODY };
+module.exports = { feed, post, media, token, finish, mark, viewers, react, remove, sniff, TTL, MAX_BODY, REACTS };

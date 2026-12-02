@@ -22,17 +22,25 @@ function reward(n) {
 }
 const nextMile = (cur) => MILE_LIST.find((m) => m > cur) || (Math.floor(cur / 100) + 1) * 100;
 
+// Pelindung streak: dibeli dengan koin saldo (bukan jatah gratis), maksimal SHIELD_MAX disimpan. Tiap hari yang terlewat memakai satu
+// pelindung secara otomatis saat klaim berikutnya; bila pelindung kurang untuk menutup semua hari yang terlewat, streak tetap putus
+// (pelindung tidak terpakai). Boleh dibeli setelah bolos selama streak belum diklaim ulang.
+const SHIELD_COST = Math.max(1, parseInt(process.env.STREAK_SHIELD_COST, 10) || 5), SHIELD_MAX = 2;
+const missedOf = (rec, today) => (rec && rec.last && rec.last < today - 1 ? today - 1 - rec.last : 0);
+
 const parse = (raw) => { try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; } };
 const blank = () => ({ cur: 0, best: 0, total: 0, coins: 0, last: 0 });
 
 // Bentuk tampilan dari catatan tersimpan. cur otomatis 0 bila kemarin terlewat.
 function view(rec, now) {
   rec = rec || blank();
-  const today = dayNum(now), claimedToday = rec.last === today, alive = claimedToday || rec.last === today - 1;
+  const today = dayNum(now), claimedToday = rec.last === today, miss = missedOf(rec, today), sh = Math.max(0, Math.min(SHIELD_MAX, rec.sh || 0));
+  const saved = !claimedToday && miss > 0 && miss <= sh, alive = claimedToday || rec.last === today - 1 || saved;
   const cur = alive ? rec.cur : 0;
   const nm = nextMile(cur + 1 > 0 ? cur : 0);
   return {
     streak: cur, best: Math.max(rec.best || 0, cur), total: rec.total || 0, coinsEarned: rec.coins || 0,
+    shields: sh, shieldMax: SHIELD_MAX, shieldCost: SHIELD_COST, shieldWillSave: saved ? miss : 0, canBuyShield: sh < SHIELD_MAX,
     claimedToday, canClaim: !claimedToday, today: dayStr(today), last: rec.last ? dayStr(rec.last) : null,
     next: reward(cur + 1), nextMilestone: { day: nm, bonus: MILE[nm] || (nm > 365 ? 200 : 0), left: Math.max(0, nm - cur) },
     ladder: MILE_LIST.map((m) => ({ day: m, bonus: MILE[m], reached: cur >= m }))
@@ -69,9 +77,11 @@ async function claim(me, now = Date.now()) {
   const old = parse(raw) || blank();
   try {
     if (old.last === today) { return { ok: false, already: true, ...(await status(sub, now)) }; }
-    const cur = old.last === today - 1 ? old.cur + 1 : 1, rw = reward(cur);
-    const nw = { cur, best: Math.max(old.best || 0, cur), total: (old.total || 0) + 1, coins: (old.coins || 0) + rw.coins, last: today };
+    const miss = missedOf(old, today), sh = Math.max(0, Math.min(SHIELD_MAX, old.sh || 0)), used = miss > 0 && miss <= sh ? miss : 0;
+    const cur = old.last === today - 1 || used ? old.cur + 1 : 1, rw = reward(cur);
+    const nw = { cur, best: Math.max(old.best || 0, cur), total: (old.total || 0) + 1, coins: (old.coins || 0) + rw.coins, last: today, sh: sh - used };
     const entry = { d: dayStr(today), n: cur, coins: rw.coins, bonus: rw.bonus, ts: now };
+    if (used) entry.shield = used;
     await R.run([['HSET', REC, sub, JSON.stringify(nw)], ['ZADD', daysKey(sub), today, dayStr(today)], ['ZREMRANGEBYSCORE', daysKey(sub), 0, today - 800], ['LPUSH', histKey(sub), JSON.stringify(entry)], ['LTRIM', histKey(sub), 0, 199]]);
     try {
       await store.mutateUser(sub, (r) => { r = r || { firstSeen: now, logins: 0, email: me.email, name: me.name }; credits.add(r, rw.coins); return r; });
@@ -79,11 +89,39 @@ async function claim(me, now = Date.now()) {
       await R.run([old.last || old.cur ? ['HSET', REC, sub, JSON.stringify(old)] : ['HDEL', REC, sub], ['ZREM', daysKey(sub), dayStr(today)], ['LPOP', histKey(sub)]]).catch(() => {});
       throw e;
     }
-    return { ok: true, reward: rw, ...(await status(sub, now)) };
+    return { ok: true, reward: rw, shieldUsed: used, ...(await status(sub, now)) };
   } catch (e) {
     await R.run([['DEL', lockKey(sub, today)]]).catch(() => {});
     throw e;
   }
 }
 
-module.exports = { dayNum, dayStr, reward, view, status, claim, history, calendar, MILE };
+// Beli satu pelindung. Koin diambil dari saldo beli (bukan jatah gratis) secara atomik lewat mutateUser; bila penyimpanan streak gagal, koin dikembalikan.
+// Hasil: { ok, error?, code?, ...status }.
+async function buyShield(me, now = Date.now()) {
+  const sub = me.sub;
+  const [raw] = await R.run([['HGET', REC, sub]]);
+  const old = parse(raw) || blank(), have = Math.max(0, Math.min(SHIELD_MAX, old.sh || 0));
+  if (have >= SHIELD_MAX) return { ok: false, code: 'max', error: 'Pelindungmu sudah penuh (' + SHIELD_MAX + ').', ...(await status(sub, now)) };
+  let paid = false;
+  await store.mutateUser(sub, (r) => {
+    r = r || { firstSeen: now, logins: 0, email: me.email, name: me.name };
+    const bal = credits.balanceOf(r);
+    if (bal < SHIELD_COST) return r; // koin kurang: tidak ada perubahan
+    credits.set(r, bal - SHIELD_COST); paid = true; return r;
+  });
+  if (!paid) return { ok: false, code: 'coin', error: 'Koin belum cukup. Pelindung streak ' + SHIELD_COST + ' koin dari saldo (jatah gratis tidak bisa dipakai).', ...(await status(sub, now)) };
+  try {
+    const [raw2] = await R.run([['HGET', REC, sub]]);
+    const cur = parse(raw2) || blank();
+    if ((cur.sh || 0) >= SHIELD_MAX) throw new Error('SHIELD_FULL');
+    await R.run([['HSET', REC, sub, JSON.stringify({ ...cur, sh: (cur.sh || 0) + 1 })]]);
+  } catch (e) {
+    await store.mutateUser(sub, (r) => { if (!r) return null; credits.add(r, SHIELD_COST); return r; }).catch(() => {});
+    if (e && e.message === 'SHIELD_FULL') return { ok: false, code: 'max', error: 'Pelindungmu sudah penuh (' + SHIELD_MAX + ').', ...(await status(sub, now)) };
+    throw e;
+  }
+  return { ok: true, ...(await status(sub, now)) };
+}
+
+module.exports = { buyShield, SHIELD_COST, SHIELD_MAX, dayNum, dayStr, reward, view, status, claim, history, calendar, MILE };

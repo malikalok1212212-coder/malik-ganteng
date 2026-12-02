@@ -40,7 +40,10 @@ module.exports = async (req, res) => {
   const who = getUser(req);
   if (who && !isOwner(who.email) && await store.isBanned(who.sub)) return fail(403, 'Akun kamu diblokir oleh developer.');
   const ip = clientIp(req);
-  if (await rate.limited('upload', ip, 20, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
+  // Batas per akun (IP bersama seperti kantor/warnet tidak saling menghalangi); batas IP longgar tetap ada sebagai pengaman.
+  const rk = who ? 'u' + who.sub : ip;
+  if (await rate.limited('upload-ip', ip, 60, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
+  if (await rate.limited('upload', rk, 20, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
   const wantToken = String((req.query && req.query.a) || '') === 'token';
   if (!process.env.BLOB_READ_WRITE_TOKEN && !(wantToken && SB_OK))
     return fail(500, 'Penyimpanan belum terhubung. Isi env Supabase (SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY) atau buat Blob store di tab Storage lalu connect ke project ini.');
@@ -50,7 +53,8 @@ module.exports = async (req, res) => {
     if (!BIG[type]) return fail(415, 'Format video tidak didukung. Gunakan MP4, MOV, atau WebM.');
     if (size <= 0) return fail(400, 'File kosong.');
     if (size > MAX_BIG) return fail(413, 'Video terlalu besar (maksimal ' + Math.round(MAX_BIG / 1048576) + ' MB).');
-    if (await rate.limited('uploadbig', ip, 10, 3600)) return fail(429, 'Terlalu banyak unggahan. Coba lagi nanti.');
+    if (await rate.limited('uploadbig', rk, 10, 3600)) return fail(429, 'Terlalu banyak unggahan. Coba lagi nanti.');
+    const t0 = Date.now();
     if (SB_OK) { // Supabase: server membuat signed upload URL sekali pakai, browser PUT langsung ke Supabase
       try {
         const name = 'uploads/video-' + crypto.randomBytes(8).toString('hex') + '.' + BIG[type];
@@ -59,6 +63,7 @@ module.exports = async (req, res) => {
         const tk = /[?&]token=([^&]+)/.exec(String(j.url || ''));
         if (r.ok && tk) {
           const base = SB_URL + '/storage/v1/object/';
+          console.info('[upload] sign supabase', Date.now() - t0, 'ms', size, 'bytes');
           return res.status(200).json({ ok: true, provider: 'supabase', uploadUrl: base + 'upload/sign/' + encodeURIComponent(SB_BUCKET) + '/' + name + '?token=' + tk[1], publicUrl: base + 'public/' + encodeURIComponent(SB_BUCKET) + '/' + name, max: MAX_BIG });
         }
         console.error('[upload] supabase sign gagal', r.status, JSON.stringify(j).slice(0, 200));
