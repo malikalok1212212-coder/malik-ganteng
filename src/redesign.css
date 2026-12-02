@@ -1149,3 +1149,40 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 §[data-theme] .lhq:nth-child(n) span{width:40px!important;height:40px!important;border-radius:12px!important}
 §[data-theme] .lhq:nth-child(n) span svg{width:20px!important;height:20px!important}
 §[data-theme] .lhq:nth-child(n) b{font-size:12px!important;line-height:1.2!important}
+
+/* v561d: daftar kategori tool tidak lagi di beranda (pindah ke /semua-tool); #bn hanya terisi saat mencari */
+§ #bn:empty{display:none!important}
+
+/* ===== v561e: drawer lebih lega. Satu kolom; tiap grup jadi SATU kartu berisi baris dengan garis tipis (bukan puluhan kotak terpisah); tautan informasi jadi teks; blok Aplikasi jadi satu kartu ===== */
+§ #drw .dgr:not(.dgi){display:flex;flex-direction:column;gap:0;margin:0;background:var(--s2);border:1px solid var(--line);border-radius:var(--hr-card,20px);overflow:hidden}
+§ #drw .dgm{margin-top:12px}
+§ #drw .dgr:not(.dgi) .dl{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;min-height:50px!important;padding:8px 14px!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:14.5px!important;font-weight:600!important}
+§ #drw .dgr:not(.dgi) .dl+.dl{border-top:1px solid var(--line)!important}
+§ #drw .dgr:not(.dgi) .dl .ic{width:32px!important;height:32px!important;border-radius:10px!important}
+§ #drw .dgr:not(.dgi) .dl[aria-current=page]{background:color-mix(in srgb,var(--acc) 12%,transparent)!important}
+§ #drw .dgr:not(.dgi) #downer{grid-column:auto}
+§ #drw .dh{margin:22px 4px 8px}
+§ #drw .dgi{display:flex;flex-wrap:wrap;gap:2px 18px;padding:0 4px}
+§ #drw .dgi .dl{min-height:34px!important;padding:0!important;gap:0!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:13px!important;font-weight:500!important;color:var(--muted)!important}
+§ #drw .dgi .dl .ic{display:none!important}
+§ #drw .dapp{display:flex;flex-direction:column;gap:0;margin:22px 0 0;background:var(--s2);border:1px solid var(--line);border-radius:var(--hr-card,20px);overflow:hidden}
+§ #drw .dapp .abtn,§ #drw .dapp .ains{min-height:52px;padding:8px 14px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+§ #drw .dapp>:not([hidden])~:not([hidden]){border-top:1px solid var(--line)!important}
+§ #drw .dapp .ic{width:32px!important;height:32px!important;border-radius:10px!important}
+§ #drw .dapp .ains small{display:none}
+§ #drw .dfoot{margin-top:22px}
+
+/* ===== v561f: rapikan bottom bar dan kartu Semua Tool ===== */
+/* bottom bar: tanpa jarak antar item dan padding samping kecil, pil aktif pas selebar item sehingga label tidak mepet tepi */
+§ .bnav{padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))!important;gap:0!important}
+§ .bnav .bni{width:calc((100% - 8px)/6)!important}
+/* Semua Tool: tiga angka sama rata (tanpa tile tengah yang menyala), jarak 12px, alamat situs satu baris */
+§ .tps{gap:12px!important}
+§[data-theme] .tps div:nth-child(n){background:var(--s1)!important;border-color:var(--line2)!important}
+§ .tpu code{font-size:13px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;word-break:normal!important}
+/* v562: Semua Tool, kategori yang belum diklik selalu tertutup (tinggi 0, isi tak terlihat); terbuka hanya dengan kelas .open */
+§ .tpg .nxg:not(.open) .nxb{grid-template-rows:0fr!important;visibility:hidden!important}
+§ .tpg .nxg:not(.open) .nxin{max-height:0!important;min-height:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+§ .tpg .nxg:not(.open) .nxh{border-bottom:0!important}
+§ .tpg .nxg.open .nxb{grid-template-rows:1fr!important;visibility:visible!important}
+§ .tpg .nxg.open .nxin{max-height:none!important;overflow:hidden}
