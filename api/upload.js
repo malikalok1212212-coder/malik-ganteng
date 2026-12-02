@@ -10,6 +10,11 @@ const rate = require('./_rate');
 const MAX = 4.4 * 1024 * 1024;
 // Video besar dikirim langsung dari browser ke Vercel Blob (tidak lewat fungsi), batas ukuran dikunci di token.
 const MAX_BIG = 100 * 1024 * 1024;
+// Supabase Storage (opsional, lebih cepat bila project dibuat di region Singapore). Bila env terisi, dipakai lebih dulu; bila tidak, Vercel Blob.
+const SB_URL = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SB_BUCKET = process.env.SUPABASE_BUCKET || 'uploads';
+const SB_OK = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SB_URL) && !!SB_KEY;
 const BIG = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' };
 
 function sniff(b) {
@@ -36,16 +41,31 @@ module.exports = async (req, res) => {
   if (who && !isOwner(who.email) && await store.isBanned(who.sub)) return fail(403, 'Akun kamu diblokir oleh developer.');
   const ip = clientIp(req);
   if (await rate.limited('upload', ip, 20, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
-  if (!process.env.BLOB_READ_WRITE_TOKEN)
-    return fail(500, 'Vercel Blob belum terhubung. Buat Blob store di tab Storage lalu connect ke project ini.');
+  const wantToken = String((req.query && req.query.a) || '') === 'token';
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !(wantToken && SB_OK))
+    return fail(500, 'Penyimpanan belum terhubung. Isi env Supabase (SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY) atau buat Blob store di tab Storage lalu connect ke project ini.');
   if (String((req.query && req.query.a) || '') === 'token') {
     const b = req.body && typeof req.body === 'object' ? req.body : {};
     const type = String(b.type || ''), size = Number(b.size) || 0;
-    if (!bclient) return fail(500, 'Unggahan besar belum tersedia di server ini.');
     if (!BIG[type]) return fail(415, 'Format video tidak didukung. Gunakan MP4, MOV, atau WebM.');
     if (size <= 0) return fail(400, 'File kosong.');
     if (size > MAX_BIG) return fail(413, 'Video terlalu besar (maksimal ' + Math.round(MAX_BIG / 1048576) + ' MB).');
     if (await rate.limited('uploadbig', ip, 10, 3600)) return fail(429, 'Terlalu banyak unggahan. Coba lagi nanti.');
+    if (SB_OK) { // Supabase: server membuat signed upload URL sekali pakai, browser PUT langsung ke Supabase
+      try {
+        const name = 'uploads/video-' + crypto.randomBytes(8).toString('hex') + '.' + BIG[type];
+        const r = await fetch(SB_URL + '/storage/v1/object/upload/sign/' + encodeURIComponent(SB_BUCKET) + '/' + name, { method: 'POST', headers: { Authorization: 'Bearer ' + SB_KEY, apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' });
+        const j = await r.json().catch(() => ({}));
+        const tk = /[?&]token=([^&]+)/.exec(String(j.url || ''));
+        if (r.ok && tk) {
+          const base = SB_URL + '/storage/v1/object/';
+          return res.status(200).json({ ok: true, provider: 'supabase', uploadUrl: base + 'upload/sign/' + encodeURIComponent(SB_BUCKET) + '/' + name + '?token=' + tk[1], publicUrl: base + 'public/' + encodeURIComponent(SB_BUCKET) + '/' + name, max: MAX_BIG });
+        }
+        console.error('[upload] supabase sign gagal', r.status, JSON.stringify(j).slice(0, 200));
+      } catch (e) { console.error('[upload] supabase', e && e.message); }
+      if (!process.env.BLOB_READ_WRITE_TOKEN) return fail(500, 'Supabase belum bisa dipakai. Cek env dan nama bucket (harus ada dan public).');
+    }
+    if (!bclient) return fail(500, 'Unggahan besar belum tersedia di server ini.');
     try {
       const pathname = 'uploads/video-' + crypto.randomBytes(8).toString('hex') + '.' + BIG[type];
       const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');

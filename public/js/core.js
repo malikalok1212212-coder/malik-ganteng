@@ -69,6 +69,12 @@ async function uploadVideoBig(blob,code,onp){
  try{const r=await fetch('/api/upload?a=token',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify({type,size:blob.size})});t=await r.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));t.code=r.status}
  catch(e){return{ok:false,error:'Tidak bisa terhubung ke server.'}}
  if(!t.ok)return t;
+ if(t.provider==='supabase'){
+  const r=await new Promise(ok=>{const x=new XMLHttpRequest();x.open('PUT',t.uploadUrl);x.setRequestHeader('Content-Type',type);x.setRequestHeader('x-upsert','false');
+   x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(Math.min(99,Math.round(e.loaded/e.total*100)))};
+   x.onload=()=>ok({ok:x.status>=200&&x.status<300,status:x.status,t:x.responseText});x.onerror=()=>ok({ok:false,status:0});x.ontimeout=x.onerror;x.timeout=20*60e3;x.send(blob)});
+  if(!r.ok)return{ok:false,error:'Unggahan video gagal ('+(r.status||'jaringan')+'). Coba lagi atau pakai link.'};
+  return{ok:true,url:t.publicUrl}}
  let r=null,err='';
  try{const sdk=await(window.__mtBlob||(window.__mtBlob=import('https://cdn.jsdelivr.net/npm/@vercel/blob@1/+esm')));
   const up=await sdk.put(t.pathname,blob,{access:'public',token:t.clientToken,contentType:type,addRandomSuffix:false,multipart:true,onUploadProgress:e=>{if(onp&&e&&typeof e.percentage==='number')onp(Math.min(99,Math.round(e.percentage)))}});
