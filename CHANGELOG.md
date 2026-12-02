@@ -62,3 +62,6 @@ Hanya CSS (blok "v561" akhir `src/redesign.css`; jalankan `python3 scripts/build
 - Tinggi item 46px jadi 58px, ikon 22px jadi 26px, label 11px jadi 12px, padding bar 6px jadi 8px.
 - Lebar pil aktif dihitung untuk 6 item (sebelumnya masih rumus 5 item sehingga lebih lebar dari itemnya).
 - Padding bawah bar kembali memakai `env(safe-area-inset-bottom)` supaya tidak menempel ke home indicator.
+- Beranda: bagian "Terakhir dipakai" dan "Paling sering kamu pakai" dihapus; hanya "Favorit" yang tetap tampil bila ada (`hotHtml()` di `public/js/core.js`). Pencatatan pemakaian (`mt_use`, `mt_recent`) tidak diubah.
+- Label "Beranda" di bottom bar diberi ruang supaya tidak menempel ke tepi pil aktif.
+- Beranda, bagian atas (sapaan, kolom cari, empat pintasan) diringkas dan disamakan dengan kartu `.hc` di bawahnya: logo 132px jadi 76px, kartu sapaan padding 16px tanpa tinggi minimum, nama 30px, kolom cari 48px, pintasan tinggi 92px dengan radius 20 serta latar dan garis yang sama dengan kartu tool. Blok "v561c" di `src/redesign.css`.

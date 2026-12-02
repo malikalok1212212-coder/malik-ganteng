@@ -1129,3 +1129,23 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .bnav a{min-height:58px;border-radius:22px!important;gap:4px!important}
 § .bnav a span{font-size:12px!important;font-weight:600!important}
 § .bnav a svg{width:26px!important;height:26px!important}
+
+/* v561b: label "Beranda" tidak lagi menyentuh tepi pil aktif */
+§ .bnav{padding-left:5px!important;padding-right:5px!important}
+§ .bnav .bni{width:calc((100% - 25px)/6)!important}
+§ .bnav a span{font-size:11.5px!important;letter-spacing:-.1px!important}
+
+/* ===== v561c: bagian atas beranda (sapaan, cari, pintasan) diringkas dan disamakan dengan kartu .hc di bawahnya: radius 20, latar dan garis sama, jarak 12/16 ===== */
+§[data-theme] .lhc{--ps:76px;min-height:0!important;padding:16px!important}
+§[data-theme] .lhc::after,§[data-theme] .lhc .lhp{top:16px!important;right:16px!important;border-radius:16px!important;box-shadow:none!important;border:1px solid var(--line2)!important}
+§[data-theme] .lhc::before{top:calc(16px + var(--ps) - 18px)!important;right:8px!important;width:24px!important;height:24px!important;font-size:12px!important}
+§[data-theme] .lhc .lht{min-height:var(--ps)!important}
+§[data-theme] .lhc .lht h2{margin:8px 0 0!important;font-size:18px!important}
+§[data-theme] .lhc .lht h2 b{font-size:30px!important;margin-top:0!important}
+§[data-theme] .lhc .lhtip{max-width:100%!important;margin:12px 0 0!important;padding:10px 12px!important;font-size:12.5px!important;line-height:1.4!important}
+§[data-theme] .lhs{min-height:48px!important;height:48px!important}
+§[data-theme] .lhs input[type=search]{min-height:46px!important}
+§[data-theme] .lhq:nth-child(n){min-height:92px!important;padding:12px 4px 10px!important;gap:8px!important;justify-content:center!important;border-radius:var(--hr-card)!important;background:linear-gradient(160deg,var(--s3),var(--s2) 58%)!important;border:1px solid var(--line2)!important}
+§[data-theme] .lhq:nth-child(n) span{width:40px!important;height:40px!important;border-radius:12px!important}
+§[data-theme] .lhq:nth-child(n) span svg{width:20px!important;height:20px!important}
+§[data-theme] .lhq:nth-child(n) b{font-size:12px!important;line-height:1.2!important}
