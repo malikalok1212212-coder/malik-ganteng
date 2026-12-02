@@ -191,7 +191,7 @@ def cards(body, label):
         out.append('<section class="cd">' + sec.strip() + '</section>')
     return head + '\n'.join(out) + '\n' + ''.join(c.replace('<p>', '').replace('</p>', '') for c in ctas)
 
-WA = 'https://wa.me/6285772295147'
+WA = 'https://wa.me/6285726471452'
 CH = 'https://whatsapp.com/channel/0029VbEOTvX6GcGLFkDqfv22'
 N = len(tools)
 LABELS = {'tentang': 'Tentang', 'privasi': 'Privasi', 'syarat': 'Syarat', 'bantuan': 'Bantuan'}

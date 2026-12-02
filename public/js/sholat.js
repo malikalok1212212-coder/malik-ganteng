@@ -310,7 +310,15 @@
       + '@keyframes sltring{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent),0 0 0 0 color-mix(in srgb,var(--acc) 35%,transparent)}50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 55%,transparent),0 0 18px 2px color-mix(in srgb,var(--acc) 38%,transparent)}}'
       + '.slti.past{opacity:.55}.slti.past b{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}'
       + '.slt.sltz .sltc *,.slt.sltz .sltc *::before,.slt.sltz .sltc *::after{animation-play-state:paused!important}'
-      + '@media (prefers-reduced-motion:reduce){.sltb .zbm,.sltb .zlt,.sltb .zms,.sltb .zms2,.sltb .zrw,.sltb .zpl,.sltb .brd path,.sltb .zsp,.sltb .zfg,.sltr::after,.sltk::before,.slti,.slti.on,.sltn b.pop,.sltdg b.tk{animation:none!important}.sltb .zfg{opacity:.12}}';
+      + '@media (prefers-reduced-motion:reduce){.sltb .zbm,.sltb .zlt,.sltb .zms,.sltb .zms2,.sltb .zrw,.sltb .zpl,.sltb .brd path,.sltb .zsp,.sltb .zfg,.sltr::after,.sltk::before,.slti,.slti.on,.sltn b.pop,.sltdg b.tk{animation:none!important}.sltb .zfg{opacity:.12}}'
+      + '/* v544: ringan, tanpa glow */'
+      + '.sltc,.sltr,.slti.on,.sltpb s,.sltpb s::after,.sltk::before{box-shadow:none!important}'
+      + '.sltr::after{display:none!important}'
+      + '.sltk,.sltdg>div{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
+      + '.sltk{background:rgba(8,12,22,.8)!important}.sltdg>div{background:rgba(255,255,255,.14)!important}'
+      + '.sltk::before{animation:none!important}.slti.on{animation:sltup .55s both!important}'
+      + '.sltn b{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ink)!important}'
+      + '.sltb .zbm,.sltb .zfg,.sltb .mh,.sltb .zsp,.sltb .ff,.sltb .rf,.sltb .zpl{animation:none!important}.sltb .zfg,.sltb .mh{display:none}.sltb .zbm{opacity:.25}';
     document.head.appendChild(s);
   }
   function mount(host) {

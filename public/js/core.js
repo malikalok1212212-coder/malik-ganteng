@@ -462,7 +462,7 @@ try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
 if(!root.dataset.theme)root.dataset.theme='dark';
 $(document,'#th').onclick=()=>{const n=light()?'dark':'light';root.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}themeIcon()};
 themeIcon();
-const CONTACT_WA='6285772295147';
+const CONTACT_WA='6285726471452';
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const nf=n=>Number(n).toLocaleString('id-ID');
 // Label koin: hanya tool berkoin yang diberi lencana; tool gratis tidak diberi label apa pun.

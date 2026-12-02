@@ -279,14 +279,21 @@ function upload(blob, caption, onp) {
 async function uploadBig(blob, caption, onp) {
   const t = await api('smtoken', { b: { type: blob.type, size: blob.size } });
   if (!t.ok) return t;
-  const r = await new Promise((ok) => {
+  // Utama: SDK resmi @vercel/blob (protokol selalu terbaru). Cadangan: PUT manual bila SDK gagal dimuat.
+  let r = null, sdkErr = '';
+  try {
+    const sdk = await (window.__mtBlob || (window.__mtBlob = import('https://cdn.jsdelivr.net/npm/@vercel/blob@1/+esm')));
+    const up = await sdk.put(t.pathname, blob, { access: 'public', token: t.clientToken, contentType: blob.type, addRandomSuffix: false, multipart: false, onUploadProgress: (e) => { if (onp && e && typeof e.percentage === 'number') onp(Math.min(98, Math.round(e.percentage))); } });
+    if (up && up.url) r = { ok: true, status: 200, j: { url: up.url } };
+  } catch (e) { sdkErr = String((e && e.message) || e || ''); window.__mtBlob = null; }
+  if (!r) r = await new Promise((ok) => {
     const x = new XMLHttpRequest(); x.open('PUT', 'https://vercel.com/api/blob/?pathname=' + encodeURIComponent(t.pathname));
     x.setRequestHeader('authorization', 'Bearer ' + t.clientToken); x.setRequestHeader('x-api-version', '7'); x.setRequestHeader('x-content-type', blob.type);
     x.upload.onprogress = (e) => { if (e.lengthComputable && onp) onp(Math.min(98, Math.round((e.loaded / e.total) * 100))); };
     x.onload = () => { let j = null; try { j = JSON.parse(x.responseText); } catch (e) { /* abaikan */ } ok({ ok: x.status >= 200 && x.status < 300 && !!(j && j.url), status: x.status, j }); };
     x.onerror = () => ok({ ok: false, status: 0 }); x.ontimeout = x.onerror; x.timeout = 20 * 60e3; x.send(blob);
   });
-  if (!r.ok) return { ok: false, error: 'Unggahan ke penyimpanan gagal (' + (r.status || 'jaringan') + (r.j && r.j.error && r.j.error.message ? ': ' + r.j.error.message : '') + ').' };
+  if (!r.ok) return { ok: false, error: 'Unggahan ke penyimpanan gagal (' + (r.status || 'jaringan') + (r.j && r.j.error && r.j.error.message ? ': ' + r.j.error.message : '') + ')' + (sdkErr ? ' [' + sdkErr.slice(0, 80) + ']' : '') + '.' };
   if (onp) onp(100);
   return api('sfinish', { b: { url: r.j.url, cap: caption } });
 }

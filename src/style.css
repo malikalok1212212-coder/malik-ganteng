@@ -6234,4 +6234,13 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #ccap{border-radius:12px!important;padding:0 12px!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #drw .dh[hidden]{display:none!important}
 
+/* v542: tombol ikon Sosial (Pesan/Status/Streak) — padding & border global button membuat ikon menyusut jadi 6px; kotak tulis min-height 90px */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx button.sx-ic,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sheet button.sx-ic,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sv button.sx-ic{padding:0!important;border:0!important;background:transparent;width:40px;height:40px;min-height:0;min-width:0;border-radius:12px;font-size:20px;line-height:1}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx button.sx-ic:hover:not(:disabled),html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sv button.sx-ic:hover:not(:disabled){background:var(--s3,rgba(127,127,127,.15))}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx button.sx-ic svg.i,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sv button.sx-ic svg.i,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sheet button.sx-ic svg.i{width:20px!important;height:20px!important;flex:none}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx .sx-in button.sx-send,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx button.sx-send{padding:0!important;border:0!important;width:44px;height:44px;min-height:0;min-width:0;border-radius:50%}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx .sx-in{align-items:center}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx .sx-in textarea{min-height:44px!important;height:44px;line-height:1.35!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx .sx-in button.sx-ic{width:44px;height:44px}
+
 /* ===== REDESIGN-END ===== */

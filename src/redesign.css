@@ -821,3 +821,12 @@
 § .sx-pv textarea{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#fff!important;outline:0!important}
 § #ccap{border-radius:12px!important;padding:0 12px!important}
 § #drw .dh[hidden]{display:none!important}
+
+/* v542: tombol ikon Sosial (Pesan/Status/Streak) — padding & border global button membuat ikon menyusut jadi 6px; kotak tulis min-height 90px */
+§ .sx button.sx-ic,§ .sx-sheet button.sx-ic,§ .sx-sv button.sx-ic{padding:0!important;border:0!important;background:transparent;width:40px;height:40px;min-height:0;min-width:0;border-radius:12px;font-size:20px;line-height:1}
+§ .sx button.sx-ic:hover:not(:disabled),§ .sx-sv button.sx-ic:hover:not(:disabled){background:var(--s3,rgba(127,127,127,.15))}
+§ .sx button.sx-ic svg.i,§ .sx-sv button.sx-ic svg.i,§ .sx-sheet button.sx-ic svg.i{width:20px!important;height:20px!important;flex:none}
+§ .sx .sx-in button.sx-send,§ .sx button.sx-send{padding:0!important;border:0!important;width:44px;height:44px;min-height:0;min-width:0;border-radius:50%}
+§ .sx .sx-in{align-items:center}
+§ .sx .sx-in textarea{min-height:44px!important;height:44px;line-height:1.35!important}
+§ .sx .sx-in button.sx-ic{width:44px;height:44px}

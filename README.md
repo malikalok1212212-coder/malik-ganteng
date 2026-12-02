@@ -49,7 +49,7 @@ Halaman dan tool dibuka lewat path satu segmen, misalnya `/auralys-v2`, `/chat`,
 ## Halaman tambahan
 **Riwayat hasil** (`#riwayat`, kode di `public/js/pages.js`, penangkap di `RH` pada `public/js/core.js`): foto dan video hasil tool dicatat otomatis di perangkat (IndexedDB `mt_riwayat`, maksimal 60 entri terbaru). Yang dicatat: tombol `data-unduh` bertipe foto/video dan hasil foto tool gambar (`.bax`/`.cmp`). Hasil berupa `data:`/`blob:` (maks. 8 MB) disimpan penuh sehingga tetap bisa diunduh setelah tutup tab; hasil berupa tautan luar hanya disimpan alamatnya (bisa kedaluwarsa, pratinjau diganti keterangan bila gagal dimuat). Beranda juga menampilkan bagian **Favorit** dan **Terakhir dipakai** (`mt_fav`, `mt_recent` di localStorage). Tombol bintang di daftar kategori tetap menyematkan tool.
 
-Changelog, Feedback, Stats, dan Profil ada di `public/js/pages.js`. `CONTACT_WA` (di `public/js/core.js`) sudah diisi 6285772295147; dipakai untuk tombol Feedback dan Chat Developer. Entri changelog ada di array `CHANGELOG`. Stats dan Profil disimpan di browser tiap perangkat (localStorage).
+Changelog, Feedback, Stats, dan Profil ada di `public/js/pages.js`. `CONTACT_WA` (di `public/js/core.js`) sudah diisi 6285726471452; dipakai untuk tombol Feedback dan Chat Developer. Entri changelog ada di array `CHANGELOG`. Stats dan Profil disimpan di browser tiap perangkat (localStorage).
 
 ## Sistem Developer
 1. Isi `DEVELOPER_EMAILS` (email Google kamu, pisahkan koma bila lebih dari satu), pastikan Login Google dan Vercel Blob sudah aktif, lalu redeploy. `OWNER_EMAILS` lama tetap dibaca, jadi deploy yang sudah jalan tidak perlu diubah.
@@ -309,7 +309,7 @@ File foto sampai 50 MB diterima. Karena batas body fungsi Vercel 4,5 MB, foto di
 ## Halaman tambahan
 **Riwayat hasil** (`#riwayat`, kode di `public/js/pages.js`, penangkap di `RH` pada `public/js/core.js`): foto dan video hasil tool dicatat otomatis di perangkat (IndexedDB `mt_riwayat`, maksimal 60 entri terbaru). Yang dicatat: tombol `data-unduh` bertipe foto/video dan hasil foto tool gambar (`.bax`/`.cmp`). Hasil berupa `data:`/`blob:` (maks. 8 MB) disimpan penuh sehingga tetap bisa diunduh setelah tutup tab; hasil berupa tautan luar hanya disimpan alamatnya (bisa kedaluwarsa, pratinjau diganti keterangan bila gagal dimuat). Beranda juga menampilkan bagian **Favorit** dan **Terakhir dipakai** (`mt_fav`, `mt_recent` di localStorage). Tombol bintang di daftar kategori tetap menyematkan tool.
 
-Changelog, Feedback, Stats, dan Profil ada di `public/js/pages.js`. `CONTACT_WA` (di `public/js/core.js`) sudah diisi 6285772295147; dipakai untuk tombol Feedback dan Chat Developer. Entri changelog ada di array `CHANGELOG`. Stats dan Profil disimpan di browser tiap perangkat (localStorage).
+Changelog, Feedback, Stats, dan Profil ada di `public/js/pages.js`. `CONTACT_WA` (di `public/js/core.js`) sudah diisi 6285726471452; dipakai untuk tombol Feedback dan Chat Developer. Entri changelog ada di array `CHANGELOG`. Stats dan Profil disimpan di browser tiap perangkat (localStorage).
 
 ## Sistem Developer
 1. Isi `DEVELOPER_EMAILS` (email Google kamu, pisahkan koma bila lebih dari satu), pastikan Login Google dan Vercel Blob sudah aktif, lalu redeploy. `OWNER_EMAILS` lama tetap dibaca, jadi deploy yang sudah jalan tidak perlu diubah.

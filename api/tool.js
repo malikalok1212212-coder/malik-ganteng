@@ -674,7 +674,7 @@ function storyClean(raw) {
   if (r.type) data.tipe = String(r.type).slice(0, 60);
   if (Number.isFinite(Number(r.bytes))) data.ukuran = String(Number(r.bytes));
   if (r.note) data.catatan = String(r.note).slice(0, 300);
-  const gu = String(process.env.STORYCLEAN_GROUP_URL || '').trim(); // link grup WhatsApp tempat kode dikirim (opsional)
+  const gu = 'https://chat.whatsapp.com/BjlFBWqmJEy3c0DWY8Swv1?s=cl&p=a&iam=2'; // link grup WhatsApp Story Clean tempat kode dikirim (tetap di kode, env lama diabaikan)
   if (/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+/.test(gu)) data.grup = gu.slice(0, 200);
   return { link: null, data };
 }
