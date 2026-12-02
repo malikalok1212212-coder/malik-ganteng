@@ -1,166 +1,218 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
+const test = require('node:test'), assert = require('node:assert');
 const { fake, call } = require('./helpers');
-const auth = require('../api/_auth');
-const store = require('../api/_store');
-const social = require('../api/social');
-const R = require('../api/_redis');
-const crypto = require('node:crypto');
-
-const todayJakarta = () => {
-  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
-  const x = Object.fromEntries(p.map(v => [v.type, v.value])); return `${x.year}-${x.month}-${x.day}`;
+process.env.BLOB_READ_WRITE_TOKEN = 'tok';
+const putCalls = [], delCalls = [];
+const stub = {
+  put: async (name, buf, o) => { putCalls.push({ name, len: buf.length, o }); return { url: 'https://abc.public.blob.vercel-storage.com/' + name.replace('.', '-x.') }; },
+  del: async (u) => { delCalls.push(...[].concat(u)); },
+  head: async () => { const e = new Error('does not exist'); e.name = 'BlobNotFoundError'; throw e; } // impor data lama: tidak ada
 };
-const shiftDay = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-function cookie(sub, email, name) {
-  const token = auth.sign({ sub, email, name, picture: '', exp: Math.floor(Date.now() / 1000) + 3600 });
-  return 'mt_session=' + encodeURIComponent(token);
-}
-async function seedUser(username, email, name) {
-  await store.accCreate('users', username, { username, email, salt: 'salt', hash: 'hash', created: Date.now() });
-  await store.mutateUser('u:' + username, () => ({ firstSeen: Date.now(), logins: 1, email, name, dname: name, dpic: '' }));
-  return { username, sub: 'u:' + username, email, name, cookie: cookie('u:' + username, email, name) };
-}
-const get = (action, user, query = {}) => call(social, { method: 'GET', query: { action, ...query }, cookie: user.cookie });
-const post = (op, user, body = {}) => call(social, { method: 'POST', body: { op, ...body }, cookie: user.cookie });
+const Module = require('module'), origLoad = Module._load; // @vercel/blob tidak dipasang di lingkungan tes: ganti dengan stub
+Module._load = function (req, ...rest) { return req === '@vercel/blob' ? stub : origLoad.call(this, req, ...rest); };
+const chat = require('../api/chat'), streak = require('../api/_streak'), store = require('../api/_store'), { sign } = require('../api/_auth');
 
-test('daily streak memberi koin sekali sehari, menaikkan milestone, dan reset saat hari terlewat', async () => {
-  fake.reset();
-  const user = await seedUser('malik_01', 'malik01@example.test', 'Malik');
-  const first = await post('checkin', user);
-  assert.equal(first.status, 200);
-  assert.equal(first.body.streak, 1);
-  assert.equal(first.body.reward.total, 1);
-  assert.equal(first.body.credit.coins, 1);
+const cookieFor = (sub, name, email) => { const now = Math.floor(Date.now() / 1000); return 'mt_session=' + encodeURIComponent(sign({ sub, email: email || sub.replace(/\W/g, '') + '@contoh.id', name, iat: now, exp: now + 3600 })); };
+const A = () => cookieFor('u:andi', 'andi'), B = () => cookieFor('u:budi', 'budi'), C = () => cookieFor('u:cici', 'cici');
+const get = (cookie, a, query = {}) => call(chat, { method: 'GET', query: { s: '1', a, ...query }, cookie });
+const post = (cookie, a, body = {}, query = {}) => call(chat, { method: 'POST', query: { s: '1', a, ...query }, body, cookie });
+const raw = async (cookie, buf, headers = {}) => { // badan mentah seperti upload.js
+  const out = { status: 200, body: null };
+  const req = { method: 'POST', query: { s: '1', a: 'smedia' }, headers: { host: 'maliktools.test', origin: 'https://maliktools.test', 'x-real-ip': '9.9.9.9', cookie, 'content-length': String(buf.length), ...headers }, socket: {}, async *[Symbol.asyncIterator]() { yield buf; } };
+  const res = { setHeader() {}, status(c) { out.status = c; return res; }, json(b) { out.body = b; return res; } };
+  await chat(req, res); return out;
+};
+const JPG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64, 1)]);
+const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(64, 2)]);
 
-  const duplicate = await post('checkin', user);
-  assert.equal(duplicate.status, 200);
-  assert.equal(duplicate.body.duplicate, true);
-  assert.equal(duplicate.body.reward.total, 0);
-  assert.equal((await store.getUser(user.sub)).coin, 1);
+test.beforeEach(async () => { fake.reset(); putCalls.length = 0; delCalls.length = 0; for (const [c, n] of [[A(), 'andi'], [B(), 'budi'], [C(), 'cici']]) await get(c, 'init'); });
 
-  await store.mutateUser(user.sub, rec => { rec.streak.lastDay = shiftDay(todayJakarta(), -1); rec.streak.count = 6; return rec; });
-  const milestone = await post('checkin', user);
-  assert.equal(milestone.body.streak, 7);
-  assert.equal(milestone.body.reward.total, 8); // 1 koin harian + bonus 7 hari
-  assert.equal((await store.getUser(user.sub)).coin, 9);
-
-  await store.mutateUser(user.sub, rec => { rec.streak.lastDay = shiftDay(todayJakarta(), -2); rec.streak.count = 15; return rec; });
-  const reset = await post('checkin', user);
-  assert.equal(reset.body.streak, 1);
+/* ---------------- Streak ---------------- */
+test('klaim streak pertama: koin masuk, dan klaim kedua di hari sama ditolak (tanpa koin ganda)', async () => {
+  const r1 = await post(A(), 'claim');
+  assert.equal(r1.body.claimed, true); assert.equal(r1.body.reward.coins, 1); assert.equal(r1.body.coins, 1); assert.equal(r1.body.status.streak, 1);
+  const r2 = await post(A(), 'claim');
+  assert.equal(r2.body.claimed, false); assert.equal(r2.body.already, true); assert.equal(r2.body.coins, 1);
+  const st = await get(A(), 'streak'); assert.equal(st.body.streak, 1); assert.equal(st.body.claimedToday, true); assert.equal(st.body.canClaim, false);
+  assert.equal(st.body.history.length, 1);
 });
 
-test('private chat hanya menampilkan pesan pasangan, mencatat dibaca, dan menghapus pesan milik sendiri', async () => {
-  fake.reset();
-  const a = await seedUser('budi_01', 'budi01@example.test', 'Budi');
-  const b = await seedUser('siti_02', 'siti02@example.test', 'Siti');
-  const outsider = await seedUser('andi_03', 'andi03@example.test', 'Andi');
-
-  const search = await get('search', a, { q: 'siti' });
-  assert.equal(search.status, 200);
-  assert.ok(search.body.users.some(x => x.username === 'siti_02'));
-
-  const send = await post('send', a, { to: b.username, text: 'Halo 👋 ini pesan privat.' });
-  assert.equal(send.status, 200, JSON.stringify(send.body));
-  const thread = await get('threads', b);
-  assert.equal(thread.status, 200);
-  assert.equal(thread.body.threads.length, 1);
-  assert.equal(thread.body.threads[0].unread, 1);
-
-  const received = await get('messages', b, { with: a.username });
-  assert.equal(received.status, 200);
-  assert.equal(received.body.messages.length, 1);
-  assert.equal(received.body.messages[0].text, 'Halo 👋 ini pesan privat.');
-  const senderView = await get('messages', a, { with: b.username });
-  assert.equal(senderView.body.messages[0].delivery, 'read');
-
-  const deniedDelete = await post('delete-message', b, { with: a.username, id: send.body.message.id });
-  assert.equal(deniedDelete.status, 403);
-  const deleted = await post('delete-message', a, { with: b.username, id: send.body.message.id });
-  assert.equal(deleted.status, 200);
-  assert.equal((await get('messages', b, { with: a.username })).body.messages.length, 0);
-
-  // Pihak ketiga tidak dapat membaca percakapan Budi-Siti dengan menebak username.
-  const isolated = await get('messages', outsider, { with: b.username });
-  assert.equal(isolated.status, 200);
-  assert.equal(isolated.body.messages.length, 0);
+test('klaim paralel (refresh / manipulasi request) hanya menghasilkan satu reward', async () => {
+  const rs = await Promise.all(Array.from({ length: 6 }, () => post(A(), 'claim')));
+  assert.equal(rs.filter((r) => r.body.claimed).length, 1);
+  const u = await store.getUser('u:andi'); assert.equal(u.coin, 1);
 });
 
-test('status publik 24 jam mencatat viewers dan hanya pemilik yang dapat menghapus', async () => {
-  fake.reset();
-  const a = await seedUser('owner_01', 'owner01@example.test', 'Pemilik');
-  const b = await seedUser('viewer_02', 'viewer02@example.test', 'Penonton');
-  const created = await post('status-create', a, { text: 'Hari ini mencoba fitur status baru ✨' });
-  assert.equal(created.status, 200, JSON.stringify(created.body));
-
-  const feed = await get('statuses', b);
-  assert.equal(feed.status, 200);
-  const status = feed.body.statuses.find(x => x.id === created.body.status.id);
-  assert.ok(status);
-  assert.equal(status.text, 'Hari ini mencoba fitur status baru ✨');
-  assert.equal(status.viewed, false);
-
-  const viewed = await post('status-view', b, { id: status.id });
-  assert.equal(viewed.status, 200);
-  assert.equal(viewed.body.viewerCount, 1);
-  const ownerFeed = await get('statuses', a);
-  const own = ownerFeed.body.statuses.find(x => x.id === status.id);
-  assert.equal(own.viewerCount, 1);
-  assert.equal(own.viewers[0].username, b.username);
-
-  const denied = await post('status-delete', b, { id: status.id });
-  assert.equal(denied.status, 403);
-  const removed = await post('status-delete', a, { id: status.id });
-  assert.equal(removed.status, 200);
-  assert.equal((await get('statuses', b)).body.statuses.some(x => x.id === status.id), false);
+test('streak naik tiap hari, reward bertingkat + milestone, dan reset ke 0 bila bolos sehari', async () => {
+  const me = { sub: 'u:andi', email: 'andi@contoh.id', name: 'andi' }, day = 86400e3, t0 = Date.UTC(2026, 10, 1, 5);
+  let total = 0; const got = [];
+  for (let i = 0; i < 7; i++) { const r = await streak.claim(me, t0 + i * day); assert.equal(r.ok, true); got.push(r.reward.coins); total += r.reward.coins; }
+  assert.deepEqual(got, [1, 1, 3, 1, 1, 1, 7]); // hari ke-3 bonus +2, hari ke-7 dasar 2 + bonus 5
+  assert.equal((await store.getUser('u:andi')).coin, total);
+  const ok7 = await streak.status('u:andi', t0 + 7 * day - 3600e3); assert.equal(ok7.streak, 7);
+  const alive = await streak.status('u:andi', t0 + 7 * day); assert.equal(alive.streak, 7); assert.equal(alive.canClaim, true); // kemarin sudah klaim: masih hidup
+  const dead = await streak.status('u:andi', t0 + 8 * day); assert.equal(dead.streak, 0); // satu hari terlewat
+  const again = await streak.claim(me, t0 + 8 * day); assert.equal(again.status === undefined, true); assert.equal(again.streak, 1); assert.equal(again.reward.day, 1);
 });
 
-
-test('unggahan status harus punya klaim server, terikat ke pemilik dan hanya dapat dipakai sekali', async () => {
-  fake.reset();
-  const owner = await seedUser('media_owner', 'media-owner@example.test', 'Pemilik Media');
-  const other = await seedUser('media_other', 'media-other@example.test', 'Pengguna Lain');
-  const media = 'https://malik-tools.public.blob.vercel-storage.com/status/photo-test.webp';
-  const key = 'mt:social:upload:' + crypto.createHash('sha256').update(media).digest('hex');
-  await R.run([['SET', key, JSON.stringify({ sub: owner.sub, kind: 'image', url: media }), 'EX', 86400, 'NX']]);
-
-  const deniedOther = await post('status-create', other, { text: 'Coba pakai media orang lain', media, kind: 'image' });
-  assert.equal(deniedOther.status, 403);
-  const created = await post('status-create', owner, { text: 'Foto milik sendiri', media, kind: 'image' });
-  assert.equal(created.status, 200, JSON.stringify(created.body));
-  const feed = await get('statuses', owner);
-  assert.equal(feed.body.statuses.find(x => x.id === created.body.status.id).media, '/api/social-media?id=' + created.body.status.id);
-  assert.equal(feed.body.statuses.some(x => x.media === media), false);
-
-  await R.run([['DEL', 'mt:cd:status-create:' + owner.sub]]); // lewati jeda anti-spam agar menguji klaim sekali-pakai
-  const replay = await post('status-create', owner, { text: 'Pakai ulang URL', media, kind: 'image' });
-  assert.equal(replay.status, 403);
+test('hari streak dihitung menurut WIB', async () => {
+  const me = { sub: 'u:andi', email: 'andi@contoh.id', name: 'andi' };
+  const a = Date.UTC(2026, 10, 1, 16, 59), b = Date.UTC(2026, 10, 1, 17, 1); // 23:59 WIB dan 00:01 WIB hari berikutnya
+  assert.equal((await streak.claim(me, a)).ok, true);
+  const r = await streak.claim(me, b); assert.equal(r.ok, true); assert.equal(r.streak, 2);
 });
 
-test('dua check-in bersamaan hanya memberi satu hadiah', async () => {
-  fake.reset();
-  const user = await seedUser('race_01', 'race01@example.test', 'Race Test');
-  const [a, b] = await Promise.all([post('checkin', user), post('checkin', user)]);
-  assert.equal(a.status, 200);
-  assert.equal(b.status, 200);
-  assert.equal([a, b].filter(x => !x.body.duplicate && x.body.reward.total > 0).length, 1);
-  assert.equal([a, b].reduce((n, x) => n + x.body.reward.total, 0), 1);
-  assert.equal((await store.getUser(user.sub)).coin, 1);
+test('kalender menandai hari yang diklaim', async () => {
+  const r = await post(A(), 'claim'); const cal = (await get(A(), 'streak')).body.calendar;
+  assert.ok(cal.claimed.length === 1 && cal.length >= 28);
 });
 
-test('status yang melewati 24 jam dikeluarkan dari feed dan metadata dihapus', async () => {
-  fake.reset();
-  const owner = await seedUser('expire_01', 'expire01@example.test', 'Status Kedaluwarsa');
-  const created = await post('status-create', owner, { text: 'Status ini sudah lama.' });
-  assert.equal(created.status, 200);
-  const id = created.body.status.id;
-  const key = 'mt:social:status:data';
-  const [raw] = await R.run([['HGET', key, id]]);
-  const status = JSON.parse(raw);
-  status.expiresAt = Date.now() - 1;
-  await R.run([['HSET', key, id, JSON.stringify(status)], ['ZADD', 'mt:social:status:feed', Date.now() - 86400001, id]]);
-  const feed = await get('statuses', owner);
-  assert.equal(feed.body.statuses.some(x => x.id === id), false);
-  const [remaining] = await R.run([['HGET', key, id]]);
-  assert.equal(remaining, null);
+test('streak butuh login', async () => { assert.equal((await call(chat, { method: 'GET', query: { s: '1', a: 'streak' } })).status, 401); });
+
+/* ---------------- Private Chat ---------------- */
+test('cari pengguna menurut username dan tidak menampilkan diri sendiri', async () => {
+  const r = await get(A(), 'search', { q: 'bu' }); assert.deepEqual(r.body.users.map((u) => u.h), ['budi']);
+  assert.equal((await get(A(), 'search', { q: 'an' })).body.users.length, 0);
+});
+
+test('kirim, terima, tanda terkirim/dibaca, dan belum dibaca', async () => {
+  const s = await post(A(), 'send', { h: 'budi', t: 'Halo Budi 😀' }); assert.equal(s.body.ok, true);
+  const bad = await get(B(), 'badge'); assert.equal(bad.body.dm, 1);
+  const list = await get(B(), 'convs'); assert.equal(list.body.convs[0].h, 'andi'); assert.equal(list.body.convs[0].unread, 1); assert.equal(list.body.convs[0].last.t, 'Halo Budi 😀');
+  let t = await get(A(), 'thread', { h: 'budi', read: '1' }); assert.equal(t.body.messages[0].st, 2); // sudah sampai (Budi memuat daftar), belum dibaca
+  const tb = await get(B(), 'thread', { h: 'andi', read: '1' }); assert.equal(tb.body.messages[0].mine, false); assert.equal(tb.body.messages[0].t, 'Halo Budi 😀');
+  assert.equal((await get(B(), 'badge')).body.dm, 0);
+  t = await get(A(), 'thread', { h: 'budi', read: '1' }); assert.equal(t.body.messages[0].st, 3);
+});
+
+test('polling dengan versi yang sama mengembalikan balasan kecil', async () => {
+  await post(A(), 'send', { h: 'budi', t: 'a' });
+  const t1 = await get(A(), 'thread', { h: 'budi' }); const again = await get(A(), 'thread', { h: 'budi', v: t1.body.v });
+  assert.equal(again.body.same, true); assert.equal(again.body.messages, undefined);
+});
+
+test('pengguna ketiga tidak bisa membaca percakapan orang lain', async () => {
+  await post(A(), 'send', { h: 'budi', t: 'rahasia' });
+  const spy = await get(C(), 'thread', { h: 'budi', read: '1' }); assert.deepEqual(spy.body.messages, []);
+  const spy2 = await get(C(), 'thread', { h: 'andi' }); assert.deepEqual(spy2.body.messages, []);
+  assert.equal((await get(C(), 'convs')).body.convs.length, 0);
+  assert.equal(JSON.stringify(spy.body).includes('rahasia'), false);
+  assert.equal((await post(C(), 'del', { h: 'budi', id: 'x' })).status, 404);
+});
+
+test('ID akun tidak bocor ke klien', async () => {
+  await post(A(), 'send', { h: 'budi', t: 'hai' });
+  const out = JSON.stringify([(await get(B(), 'convs')).body, (await get(B(), 'thread', { h: 'andi' })).body, (await get(B(), 'search', { q: 'an' })).body]);
+  assert.equal(out.includes('u:andi'), false); assert.equal(out.includes('u:budi'), false);
+});
+
+test('validasi pesan: kosong, terlalu panjang dipotong, ke diri sendiri, ke pengguna yang tidak ada', async () => {
+  assert.equal((await post(A(), 'send', { h: 'budi', t: '   ' })).status, 400);
+  assert.equal((await post(A(), 'send', { h: 'andi', t: 'x' })).status, 400);
+  assert.equal((await post(A(), 'send', { h: 'tidakada', t: 'x' })).status, 404);
+  await post(A(), 'send', { h: 'budi', t: 'x'.repeat(5000) });
+  const t = await get(A(), 'thread', { h: 'budi' }); assert.equal(t.body.messages[0].t.length, 1000);
+});
+
+test('anti spam: jeda antar pesan', async () => {
+  assert.equal((await post(A(), 'send', { h: 'budi', t: '1' })).status, 200);
+  assert.equal((await post(A(), 'send', { h: 'budi', t: '2' })).status, 429);
+});
+
+test('hapus pesan: hanya milik sendiri; pesan lawan tidak bisa dihapus', async () => {
+  const s = await post(A(), 'send', { h: 'budi', t: 'salah kirim' });
+  assert.equal((await post(B(), 'del', { h: 'andi', id: s.body.id })).status, 403);
+  assert.equal((await post(A(), 'del', { h: 'budi', id: s.body.id })).status, 200);
+  const t = await get(B(), 'thread', { h: 'andi' }); assert.equal(t.body.messages[0].del, true); assert.equal(t.body.messages[0].t, '');
+});
+
+test('hapus percakapan hanya menghapus tampilan sendiri, lalu pesan baru memunculkannya lagi', async () => {
+  await post(A(), 'send', { h: 'budi', t: 'satu' });
+  assert.equal((await post(B(), 'clear', { h: 'andi' })).status, 200);
+  assert.equal((await get(B(), 'convs')).body.convs.length, 0);
+  assert.equal((await get(A(), 'convs')).body.convs.length, 1); // milik Andi tetap ada
+  assert.deepEqual((await get(B(), 'thread', { h: 'andi' })).body.messages, []);
+  await new Promise((r) => setTimeout(r, 5)); fake.exec(['DEL', 'mt:cd:dm:u:andi']);
+  await post(A(), 'send', { h: 'budi', t: 'dua' });
+  const l = await get(B(), 'convs'); assert.equal(l.body.convs.length, 1); assert.equal(l.body.convs[0].last.t, 'dua');
+  assert.deepEqual((await get(B(), 'thread', { h: 'andi' })).body.messages.map((m) => m.t), ['dua']);
+});
+
+/* ---------------- Status ---------------- */
+test('status teks terlihat oleh semua pengguna login, viewers hanya untuk pemilik', async () => {
+  const p = await post(A(), 'spost', { t: 'Halo dunia', bg: 3 }); assert.equal(p.body.ok, true);
+  const f = await get(B(), 'sfeed'); assert.equal(f.body.users.length, 1); assert.equal(f.body.users[0].h, 'andi'); assert.equal(f.body.users[0].items[0].t, 'Halo dunia'); assert.equal(f.body.users[0].unseen, 1);
+  assert.equal((await post(B(), 'sview', { id: p.body.item.id })).status, 200);
+  const f2 = await get(B(), 'sfeed'); assert.equal(f2.body.users[0].unseen, 0); assert.equal(f2.body.users[0].items[0].seen, true);
+  const mine = await get(A(), 'sfeed'); assert.equal(mine.body.mine[0].views, 1);
+  const vw = await get(A(), 'sviewers', { id: p.body.item.id }); assert.equal(vw.body.viewers[0].h, 'budi'); assert.equal(vw.body.total, 1);
+  assert.equal((await get(B(), 'sviewers', { id: p.body.item.id })).status, 403);
+  assert.equal((await get(C(), 'sviewers', { id: p.body.item.id })).status, 403);
+});
+
+test('pemilik tidak tercatat sebagai viewer statusnya sendiri', async () => {
+  const p = await post(A(), 'spost', { t: 'x' }); await post(A(), 'sview', { id: p.body.item.id });
+  assert.equal((await get(A(), 'sviewers', { id: p.body.item.id })).body.total, 0);
+});
+
+test('status kedaluwarsa setelah 24 jam dan hilang dari feed', async () => {
+  const p = await post(A(), 'spost', { t: 'lama' });
+  const raw0 = JSON.parse(fake.exec(['HGET', 'mt:st:d', p.body.item.id]));
+  const old = Date.now() - 25 * 3600e3; raw0.ts = old;
+  fake.exec(['HSET', 'mt:st:d', p.body.item.id, JSON.stringify(raw0)]); fake.exec(['ZADD', 'mt:st:u:u:andi', old, p.body.item.id]); fake.exec(['ZADD', 'mt:st:feed', old, 'u:andi']);
+  assert.equal((await get(B(), 'sfeed')).body.users.length, 0);
+  assert.equal((await post(B(), 'sview', { id: p.body.item.id })).status, 404);
+});
+
+test('hapus status: hanya pemilik, data hilang dari feed', async () => {
+  const p = await post(A(), 'spost', { t: 'hapus aku' });
+  assert.equal((await post(B(), 'sdel', { id: p.body.item.id })).status, 403);
+  assert.equal((await post(A(), 'sdel', { id: p.body.item.id })).status, 200);
+  assert.equal((await get(B(), 'sfeed')).body.users.length, 0);
+});
+
+test('unggah foto/video valid berhasil; format berbahaya, tipe palsu, dan file besar ditolak', async () => {
+  const ok = await raw(A(), JPG, { 'x-caption': encodeURIComponent('Pantai') }); assert.equal(ok.status, 200); assert.equal(ok.body.item.k, 'i'); assert.equal(ok.body.item.cap, 'Pantai');
+  assert.match(ok.body.item.u, /^https:\/\/.*blob\.vercel-storage\.com\/status\//); assert.equal(putCalls[0].o.contentType, 'image/jpeg');
+  fake.exec(['DEL', 'mt:cd:stp:u:andi']);
+  const vid = await raw(A(), MP4); assert.equal(vid.status, 200); assert.equal(vid.body.item.k, 'v');
+  fake.exec(['DEL', 'mt:cd:stp:u:andi']);
+  assert.equal((await raw(A(), Buffer.from('<html><script>alert(1)</script></html>'.padEnd(64, ' ')), { 'content-type': 'image/jpeg' })).status, 415);
+  assert.equal((await raw(A(), Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>'.padEnd(64, ' ')))).status, 415);
+  assert.equal((await raw(A(), Buffer.concat([Buffer.from('GIF89a'), Buffer.alloc(64)]))).status, 415);
+  assert.equal((await raw(A(), Buffer.concat([JPG, Buffer.alloc(3 * 1024 * 1024)]))).status, 413); // foto > 2,5 MB
+  assert.equal((await raw(A(), Buffer.concat([MP4, Buffer.alloc(4.3 * 1024 * 1024)]))).status, 413); // video > 4 MB
+  assert.equal(putCalls.length, 2);
+});
+
+test('batas posting: jeda antar status dan teks kosong', async () => {
+  assert.equal((await post(A(), 'spost', { t: '   ' })).status, 400);
+  assert.equal((await post(A(), 'spost', { t: 'satu' })).status, 200);
+  assert.equal((await post(A(), 'spost', { t: 'dua' })).status, 429);
+});
+
+test('lencana: status baru dari orang lain dihitung, milik sendiri tidak', async () => {
+  await post(A(), 'spost', { t: 'x' });
+  assert.equal((await get(B(), 'badge')).body.st, 1); assert.equal((await get(A(), 'badge')).body.st, 0);
+  assert.equal((await get(B(), 'badge', { since: Date.now() + 1000 })).body.st, 0);
+});
+
+test('lencana streak: siap klaim lalu tidak', async () => {
+  assert.equal((await get(A(), 'badge')).body.sk.can, true);
+  await post(A(), 'claim'); const b = await get(A(), 'badge'); assert.equal(b.body.sk.can, false); assert.equal(b.body.sk.n, 1);
+});
+
+test('akun diblokir developer tidak bisa memakai fitur sosial', async () => {
+  await store.mutateUser('u:cici', (r) => { r = r || {}; r.banned = true; return r; });
+  assert.equal((await post(C(), 'claim')).status, 403);
+  assert.equal((await get(A(), 'search', { q: 'ci' })).body.users.length, 0);
+});
+
+test('Global Chat tetap jalan (tanpa ?s=1)', async () => {
+  const r = await call(chat, { method: 'GET', query: {}, cookie: A() });
+  assert.equal(r.status, 200); assert.ok(Array.isArray(r.body.messages));
+});
+
+test('aksi tidak dikenal dan metode salah ditolak', async () => {
+  assert.equal((await get(A(), 'nope')).status, 405); assert.equal((await post(A(), 'badge')).status, 405);
+  assert.equal((await call(chat, { method: 'POST', query: { s: '1', a: 'claim' }, headers: { origin: 'https://evil.example' }, cookie: A(), body: {} })).status, 403); // CSRF
 });

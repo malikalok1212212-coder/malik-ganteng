@@ -22,38 +22,6 @@ const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 const USER_RE = /^[a-z0-9_]{3,20}$/;
 const CODE_TTL = 10 * 60 * 1000;
 
-// Beri akun Google handle stabil, termasuk sesi lama yang masih aktif setelah deployment.
-async function ensureSocialHandle(user, rec) {
-  if (!user || !user.sub || String(user.sub).startsWith('u:')) {
-    if (user && String(user.sub).startsWith('u:')) user.username = String(user.sub).slice(2);
-    return user && user.username || '';
-  }
-  let handle = rec && typeof rec.handle === 'string' && /^[a-z0-9_]{3,20}$/.test(rec.handle) ? rec.handle : '';
-  const digest = crypto.createHash('sha256').update(String(user.sub)).digest('hex');
-  if (handle) {
-    const [claimed] = await R.run([['HSETNX', 'mt:social:handles', handle, user.sub]]);
-    if (claimed !== 1) {
-      const [ownerSub] = await R.run([['HGET', 'mt:social:handles', handle]]);
-      if (ownerSub !== user.sub) handle = '';
-    }
-  }
-  if (!handle) {
-    const base = String(user.email || user.name || 'malik').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 11) || 'malik';
-    for (const suffix of [digest.slice(0, 6), digest.slice(0, 8), digest.slice(0, 10)]) {
-      const candidate = (base + '_' + suffix).slice(0, 20);
-      const [claimed] = await R.run([['HSETNX', 'mt:social:handles', candidate, user.sub]]);
-      if (claimed === 1) { handle = candidate; break; }
-      const [ownerSub] = await R.run([['HGET', 'mt:social:handles', candidate]]);
-      if (ownerSub === user.sub) { handle = candidate; break; }
-    }
-  }
-  if (handle) {
-    if (!rec || rec.handle !== handle) await store.mutateUser(user.sub, (u) => { if (!u) return null; u.handle = handle; return u; });
-    user.username = handle;
-  }
-  return handle;
-}
-
 // Catat pengguna di daftar developer + cek blokir, lalu pasang cookie sesi.
 async function startSession(res, user) {
   const now = Math.floor(Date.now() / 1000);
@@ -71,11 +39,7 @@ async function startSession(res, user) {
         return u;
       });
       if (banned) return { error: 'Akun ini diblokir oleh developer.' };
-      if (rec) {
-        role = roleOf(user.email, rec); roleUntil = roleUntilOf(user.email, rec); badge = badgeOf(rec);
-        // Akun Google memiliki username publik stabil; akun lokal memakai username akun.
-        await ensureSocialHandle(user, rec);
-      }
+      if (rec) { role = roleOf(user.email, rec); roleUntil = roleUntilOf(user.email, rec); badge = badgeOf(rec); }
     }
   } catch (e) { /* login tetap jalan bila penyimpanan bermasalah */ }
   res.setHeader('Set-Cookie', cookie(sign({ ...user, iat: now, exp: now + MAX_AGE }), MAX_AGE));
@@ -97,7 +61,7 @@ module.exports = async (req, res) => {
       try { const u = await store.getUser(user.sub); if (u && u.warning) user.warning = u.warning; if (u && !isOwner(user.email) && Date.now() - (u.lastSeen || 0) > 30 * 60e3) { // tandai aktif (paling sering tiap 30 menit), untuk statistik dan filter terakhir aktif
         await Promise.all([store.mutateUser(user.sub, (r) => { if (!r) return null; r.lastSeen = Date.now(); return r; }).catch(() => {}), stats.active(user.sub)]);
       }
-      if (u) { user.role = roleOf(user.email, u); user.roleUntil = roleUntilOf(user.email, u); user.badge = badgeOf(u); if (u.dname) user.name = u.dname; if (typeof u.dpic === 'string') user.picture = u.dpic; if (typeof u.dban === 'string') user.banner = u.dban; } await ensureSocialHandle(user, u); } catch (e) { /* abaikan */ }
+      if (u) { user.role = roleOf(user.email, u); user.roleUntil = roleUntilOf(user.email, u); user.badge = badgeOf(u); if (u.dname) user.name = u.dname; if (typeof u.dpic === 'string') user.picture = u.dpic; if (typeof u.dban === 'string') user.banner = u.dban; } } catch (e) { /* abaikan */ }
     }
     return res.status(200).json({ ok: true, user, clientId, requireLogin: loginRequired(), smtp: mail.ready() });
   }

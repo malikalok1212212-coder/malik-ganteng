@@ -62,4 +62,13 @@ async function notifyChat(msg) {
   await deliver(list, { title: msg.all ? nm + ' menandai semua orang' : nm + ' menyebut kamu', body: String(msg.text).slice(0, 90), url: '/chat', tag: 'mt-chat' });
 }
 
-module.exports = { add, remove, purgeUser, mine, deliver, notifyChat, uidOf };
+// Pesan pribadi baru: dikirim ke perangkat penerima saja (langganan milik akunnya).
+async function notifyDm({ to, from, text }) {
+  if (!W.enabled() || !R.configured() || !to) return;
+  const list = await mine(to);
+  if (!list.length) return;
+  const nm = String((from && (from.n || from.h)) || 'Seseorang').split(' ')[0];
+  await deliver(list, { title: nm, body: String(text || '').slice(0, 90), url: '/dm' + (from && from.h ? '?u=' + from.h : ''), tag: 'mt-dm' });
+}
+
+module.exports = { add, remove, purgeUser, mine, deliver, notifyChat, notifyDm, uidOf };

@@ -1,6 +1,6 @@
 /* UI tambahan: tombol melayang, dropdown kustom, Coba lagi / banner gangguan / Bagikan. Dimuat setelah core.js. */
 (function(){const f=document.getElementById('fabs'),up=document.getElementById('fup'),ch=document.getElementById('fchat');if(!f)return;
- const sync=()=>{const g=document.querySelector('.gate'),gateOn=!!g&&g.getClientRects().length>0;f.hidden=RH()==='chat'||gateOn;{const h=RH();ch.style.display=(h===''||h==='changelog'||h==='stats')?'':'none'}up.classList.toggle('on',scrollY>400)};
+ const sync=()=>{const g=document.querySelector('.gate'),gateOn=!!g&&g.getClientRects().length>0;f.hidden=RH()==='chat'||RH()==='dm'||gateOn;{const h=RH();ch.style.display=(h===''||h==='changelog'||h==='stats')?'':'none'}up.classList.toggle('on',scrollY>400)};
  ch.onclick=()=>{RGO('chat')};
  up.onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
  let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,upward=y<lastY-6;if(Math.abs(y-lastY)>6)lastY=y;/* tombol naik hanya muncul saat menggulir ke atas, supaya tidak menutupi kartu */up.classList.toggle('on',y>400&&upward);const m=document.documentElement.scrollHeight-innerHeight;up.style.setProperty('--p',m>0?Math.min(100,Math.round(scrollY/m*100)):0)},{passive:true});
@@ -151,7 +151,7 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
  let typing=false;
  const isTyping=a=>!!a&&((a.tagName==='INPUT'&&!/^(checkbox|radio|range|button|submit|reset|file|color|image)$/i.test(a.type))||a.tagName==='TEXTAREA'||a.isContentEditable);
  const sync=()=>{
-  const h=RH(),g=document.querySelector('.gate'),gate=!!g&&g.getClientRects().length>0,off=h==='chat'||h==='owner'||gate;
+  const h=RH(),g=document.querySelector('.gate'),gate=!!g&&g.getClientRects().length>0,off=h==='chat'||h==='dm'||h==='owner'||gate;
   bar.hidden=off;bar.classList.toggle('kb',typing);document.body.classList.toggle('hasbn',!off&&!typing);
   links.forEach(a=>a.dataset.k===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   requestAnimationFrame(place);

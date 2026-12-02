@@ -1,253 +1,416 @@
-/* Modul komunitas Malik Tools: Streak, Private Chat, Status. Semua data berasal dari API server. */
+/* Modul Daily Streak, Private Chat (#dm) dan Status (#status). Dimuat lazy oleh core.js (PAGE_MOD). Backend: /api/social (api/_social.js).
+   Realtime memakai polling ringan (versi percakapan, ~2,5 dtk saat layar terbuka) karena Vercel serverless tidak mendukung WebSocket. */
 (function () {
-  const api = async (action, query = {}, body = null) => {
-    const qs = new URLSearchParams({ action, ...query }).toString();
-    const res = await fetch('/api/social?' + qs, {
-      method: body ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store',
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined
+'use strict';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const qs = (o) => Object.entries(o || {}).filter((x) => x[1] !== undefined && x[1] !== null && x[1] !== '').map((x) => encodeURIComponent(x[0]) + '=' + encodeURIComponent(x[1])).join('&');
+async function api(a, o) {
+  o = o || {};
+  try {
+    const r = await fetch('/api/social?a=' + a + (o.q ? '&' + qs(o.q) : ''), { method: o.b ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: o.b ? JSON.stringify(o.b) : undefined });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'Tidak bisa terhubung ke server.' }; }
+}
+let initP = null;
+const ready = () => initP || (initP = api('init').then((j) => { if (!j.ok) initP = null; return j; }));
+
+/* ---------- util tampilan ---------- */
+const ICO = {
+  back: '<path d="M15 6l-6 6 6 6"/>', send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', more: '<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',
+  cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', reply: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 016 6v3"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', left: '<path d="M15 6l-6 6 6 6"/>', right: '<path d="M9 6l6 6-6 6"/>'
+};
+const ic = (k) => svg(ICO[k]);
+const COL = ['#e3262e', '#8f9aff', '#4fd69a', '#ffc83d', '#5cd0d8', '#ff8fb8', '#ff9a4d'];
+const hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COL[h % COL.length]; };
+const av = (p, cls) => `<span class="sx-av ${cls || ''}" style="--c:${hue(p.h)}"><b>${esc(String(p.name || p.h || '?').charAt(0).toUpperCase())}</b>${p.pic && /^https:\/\//.test(p.pic) ? `<img src="${esc(p.pic)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}${p.online ? '<i class="on" title="online"></i>' : ''}</span>`;
+const hm = (ts) => new Date(ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+const dayLbl = (ts) => { const n = Date.now(); return sameDay(ts, n) ? 'Hari ini' : sameDay(ts, n - 864e5) ? 'Kemarin' : new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const stamp = (ts) => (sameDay(ts, Date.now()) ? hm(ts) : sameDay(ts, Date.now() - 864e5) ? 'Kemarin' : new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }));
+const ago = (ts) => { const s = Math.max(0, (Date.now() - ts) / 1000); return s < 60 ? 'baru saja' : s < 3600 ? Math.floor(s / 60) + ' mnt lalu' : s < 86400 ? Math.floor(s / 3600) + ' jam lalu' : Math.floor(s / 86400) + ' hari lalu'; };
+const seenLbl = (p) => (p && p.online ? 'online' : p && p.seen ? 'terakhir dilihat ' + ago(p.seen) : 'offline');
+const fmtMsg = (t) => esc(t).replace(/(https?:\/\/[^\s<]+)/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u.length > 38 ? u.slice(0, 36) + '…' : u}</a>`).replace(/\n/g, '<br>');
+const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const dateLbl = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? +m[3] + ' ' + MONTHS[+m[2] - 1].slice(0, 3) + ' ' + m[1] : ''; };
+
+function toast(msg, kind) {
+  const old = document.querySelector('.sx-toast'); if (old) old.remove();
+  const t = document.createElement('div'); t.className = 'sx-toast ' + (kind || ''); t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 2800); setTimeout(() => t.remove(), 3200);
+}
+const gate = (t) => `<section class="sx"><div class="sx-empty"><div class="sx-eic">🔒</div><h3>${esc(t)}</h3><p>Masuk dulu lewat Profil untuk memakai fitur ini.</p><a class="sx-btn" href="/profil">Buka Profil</a></div></section>`;
+const errBox = (m, retry) => `<div class="sx-empty"><div class="sx-eic">⚠️</div><h3>Gagal memuat</h3><p>${esc(m || 'Coba lagi.')}</p><button type="button" class="sx-btn" data-retry="${retry || 1}">Coba lagi</button></div>`;
+const loadBox = (t) => `<div class="sx-load"><i></i><span>${esc(t || 'Memuat...')}</span></div>`;
+
+// Lembar bawah generik. items = [{k, label, danger, icon}] -> memanggil on(k)
+function sheet(title, items, on) {
+  const d = document.createElement('div'); d.className = 'sx-sheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title || 'Menu');
+  d.innerHTML = `<div class="sx-sb"></div><div class="sx-sp"><i class="grab" aria-hidden="true"></i>${title ? `<h3>${esc(title)}</h3>` : ''}${items.map((x) => `<button type="button" data-k="${x.k}" class="${x.danger ? 'dg' : ''}">${x.icon ? ic(x.icon) : ''}<span>${esc(x.label)}</span></button>`).join('')}<button type="button" data-k="" class="cn">Batal</button></div>`;
+  const kd = (e) => { if (e.key === 'Escape') close(); }, close = () => { d.classList.add('out'); document.removeEventListener('keydown', kd); setTimeout(() => d.remove(), 180); };
+  d.onclick = (e) => { if (e.target.classList.contains('sx-sb')) return close(); const b = e.target.closest('button[data-k]'); if (!b) return; close(); if (b.dataset.k) on(b.dataset.k); };
+  document.addEventListener('keydown', kd); document.body.appendChild(d); const f = d.querySelector('button'); if (f) f.focus();
+  return { close };
+}
+
+/* ============================ STREAK ============================ */
+const TIERS = [['1-6', 1], ['7-13', 2], ['14-29', 3], ['30-59', 4], ['60+', 5]];
+function calHtml(cal, today) {
+  const [y, m] = cal.month.split('-').map(Number), tY = +today.slice(0, 4), tM = +today.slice(5, 7), tD = +today.slice(8, 10);
+  let cells = ''; for (let i = 0; i < cal.first; i++) cells += '<i class="e"></i>';
+  for (let d = 1; d <= cal.length; d++) {
+    const c = cal.claimed.includes(d), t = y === tY && m === tM && d === tD, f = y > tY || (y === tY && (m > tM || (m === tM && d > tD)));
+    cells += `<i class="${c ? 'c' : ''}${t ? ' t' : ''}${f ? ' f' : ''}" title="${d} ${MONTHS[m - 1]} ${y}${c ? ' · streak diklaim' : ''}">${c ? '🔥' : d}</i>`;
+  }
+  const atNow = y > tY || (y === tY && m >= tM), atMin = y <= 2024 && m <= 1;
+  return `<div class="sx-calh"><button type="button" class="sx-ic" data-m="-1" aria-label="Bulan sebelumnya"${atMin ? ' disabled' : ''}>${ic('left')}</button><b>${MONTHS[m - 1]} ${y}</b><button type="button" class="sx-ic" data-m="1" aria-label="Bulan berikutnya"${atNow ? ' disabled' : ''}>${ic('right')}</button></div><div class="sx-cal"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>${cells}</div>`;
+}
+function confetti(host) {
+  const cols = ['#ffc83d', '#e3262e', '#4fd69a', '#5cd0d8', '#ff8fb8', '#8f9aff']; let h = '';
+  for (let i = 0; i < 42; i++) h += `<i style="left:${Math.round(Math.random() * 100)}%;--d:${(Math.random() * .7).toFixed(2)}s;--x:${Math.round(Math.random() * 160 - 80)}px;--r:${Math.round(Math.random() * 720 - 360)}deg;background:${cols[i % 6]}"></i>`;
+  host.insertAdjacentHTML('beforeend', '<div class="sx-cf" aria-hidden="true">' + h + '</div>');
+}
+function rewardPopup(j) {
+  const s = j.status, r = j.reward, d = document.createElement('div'); d.className = 'sx-pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Streak bertambah');
+  d.innerHTML = `<div class="sx-card ${r.milestone ? 'ms' : ''}"><div class="sx-flame big">🔥</div><h2>Streak ${s.streak} hari!</h2>${r.milestone ? `<p class="sx-msn">🎉 Milestone hari ke-${r.day}! Bonus +${r.bonus} koin</p>` : '<p class="sx-sub">Kamu menjaga streak hari ini. Terus lanjutkan!</p>'}<div class="sx-gain"><span>🪙</span><b id="sxg">+0</b><small>koin</small></div><p class="sx-sub">Saldo koin: <b>${Number(j.coins) || 0}</b></p><button type="button" class="sx-btn">Mantap</button></div>`;
+  document.body.appendChild(d); if (r.milestone && !reduce) confetti(d);
+  const g = d.querySelector('#sxg'); if (reduce) g.textContent = '+' + r.coins; else { const t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / 700); g.textContent = '+' + Math.round(r.coins * k); if (k < 1 && d.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 200); document.removeEventListener('keydown', kd); }, kd = (e) => { if (e.key === 'Escape') close(); };
+  d.onclick = (e) => { if (e.target === d || e.target.closest('.sx-btn')) close(); }; document.addEventListener('keydown', kd); d.querySelector('.sx-btn').focus();
+}
+function streakInit(r) {
+  const root = $(r, '#sxsk'); let S = null, H = [], busy = false;
+  const alive = () => root.isConnected && RH() === 'streak';
+  function draw() {
+    const s = S, nm = s.nextMilestone, pct = Math.max(4, Math.min(100, Math.round((s.streak / nm.day) * 100)));
+    $(root, '#skb').innerHTML = `<div class="sx-hero"><div class="sx-flame ${s.streak ? 'on' : ''}" aria-hidden="true">🔥</div><div class="sx-bignum"><b>${s.streak}</b><span>hari berturut-turut</span></div>
+      <div class="sx-stats"><div><b>${s.best}</b><span>Terbaik</span></div><div><b>${s.total}</b><span>Total klaim</span></div><div><b>${s.coinsEarned}</b><span>Koin didapat</span></div></div>
+      ${s.canClaim ? `<button type="button" class="sx-btn big" id="skc">🔥 Klaim hari ini · +${s.next.coins} koin</button>` : `<div class="sx-done">✓ Sudah diklaim hari ini<small>Besok: +${s.next.coins} koin${s.next.milestone ? ' (milestone!)' : ''}</small></div>`}
+      ${s.canClaim && s.streak === 0 && s.last ? '<p class="sx-warn">Streakmu sempat putus. Klaim hari ini untuk mulai lagi dari hari ke-1.</p>' : ''}</div>
+      <div class="sx-sec"><div class="sx-sech"><b>Milestone berikutnya</b><span>Hari ke-${nm.day}${nm.bonus ? ' · +' + nm.bonus + ' koin bonus' : ''}</span></div><div class="sx-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${nm.day}" aria-valuenow="${s.streak}"><i style="width:${pct}%"></i></div><small>${nm.left} hari lagi</small></div>
+      <div class="sx-sec" id="skcal">${calHtml(s.calendar, s.today)}</div>
+      <div class="sx-sec"><div class="sx-sech"><b>Hadiah bertingkat</b><span>per hari</span></div><div class="sx-tiers">${TIERS.map((t) => `<span><b>${t[1]}</b> koin<small>hari ${t[0]}</small></span>`).join('')}</div><div class="sx-lad">${s.ladder.map((l) => `<span class="${l.reached ? 'r' : ''}">${l.reached ? '✓' : '🔒'} Hari ${l.day}<b>+${l.bonus}</b></span>`).join('')}</div><small class="sx-note">Lewatkan satu hari penuh (zona WIB) dan streak kembali ke 0.</small></div>
+      <div class="sx-sec"><div class="sx-sech"><b>Riwayat reward</b></div>${H.length ? `<ul class="sx-hist">${H.map((h) => `<li><span class="d">${dateLbl(h.d)}</span><span class="n">🔥 ${h.n}</span>${h.bonus ? `<em>+${h.bonus} bonus</em>` : ''}<b>+${h.coins} 🪙</b></li>`).join('')}</ul>` : '<p class="sx-sub">Belum ada reward. Klaim streak pertamamu hari ini!</p>'}</div>`;
+  }
+  async function load() {
+    $(root, '#skb').innerHTML = loadBox('Memuat streak...');
+    await ready(); const j = await api('streak'); if (!alive()) return;
+    if (!j.ok) { $(root, '#skb').innerHTML = errBox(j.error, 'sk'); return; }
+    S = j; H = j.history || []; draw();
+  }
+  root.onclick = async (e) => {
+    if (e.target.closest('[data-retry]')) { load(); return; }
+    const mb = e.target.closest('[data-m]');
+    if (mb && S && !mb.disabled) {
+      const [y, m] = S.calendar.month.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + Number(mb.dataset.m), 1)), mo = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+      mb.disabled = true; const j = await api('streak', { q: { month: mo } }); if (!alive()) return;
+      if (j.ok) { S.calendar = j.calendar; const el = $(root, '#skcal'); if (el) el.innerHTML = calHtml(S.calendar, S.today); } else { toast(j.error || 'Gagal memuat kalender.', 'bad'); mb.disabled = false; }
+      return;
+    }
+    if (e.target.closest('#skc') && !busy) {
+      busy = true; const b = $(root, '#skc'); b.disabled = true; b.textContent = 'Mengklaim...';
+      const j = await api('claim', { b: {} }); busy = false; if (!alive()) return;
+      if (!j.ok) { toast(j.error || 'Gagal klaim, coba lagi.', 'bad'); draw(); return; }
+      S = Object.assign({}, S, j.status); H = j.history || H; draw();
+      if (j.claimed) { toast('🔥 Streak ' + S.streak + ' hari! +' + j.reward.coins + ' koin diterima', 'good'); rewardPopup(j); } else toast('Streak hari ini sudah diklaim.');
+      if (window.SOCB) SOCB.refresh();
+    }
+  };
+  load();
+}
+PAGES.streak = { title: 'Streak', html: () => (AUTH.user ? `<section class="sx sx-sk" id="sxsk"><div class="sx-top"><a class="sx-ic" href="/" aria-label="Kembali">${ic('back')}</a><h2>Daily Streak 🔥</h2><span class="sp"></span></div><div class="sx-body" id="skb"></div></section>` : gate('Daily Streak')), init: (r) => { if (AUTH.user) streakInit(r); } };
+
+/* ============================ PESAN (Private Chat) ============================ */
+const EMO = ['😀', '😁', '😂', '🤣', '😊', '😍', '🥰', '😘', '😎', '🤔', '😅', '😭', '😢', '😡', '🥳', '😴', '🙏', '👍', '👎', '👏', '🙌', '🤝', '💪', '🔥', '❤️', '💔', '💯', '🎉', '✨', '✅', '❌', '👀', '😉', '😏', '🙄', '🤯', '😱', '🥺', '😇', '🤗', '😋', '🤩', '😜', '🤭', '🫶', '👋', '☕', '🍜'];
+const tickHtml = (m) => (m.pending ? `<span class="sx-tk wait" title="Mengirim">${svg('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')}</span>` : m.failed ? '<span class="sx-tk bad" title="Gagal">!</span>' : m.st === 3 ? `<span class="sx-tk read" title="Dibaca">${svg('<path d="M2 13l4 4L14 8M10 15l2 2 8-9"/>')}</span>` : m.st === 2 ? `<span class="sx-tk" title="Sampai">${svg('<path d="M2 13l4 4L14 8M10 15l2 2 8-9"/>')}</span>` : `<span class="sx-tk" title="Terkirim">${svg('<path d="M5 13l4 4L19 7"/>')}</span>`);
+
+function dmInit(r) {
+  const root = $(r, '#sxdm'); let cur = '', stopList = null, stopThread = null;
+  const alive = () => root.isConnected && RH() === 'dm';
+  const urlH = () => (new URLSearchParams(location.search).get('u') || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20);
+  const fit = () => { const vh = window.visualViewport ? visualViewport.height : innerHeight, top = root.getBoundingClientRect().top + scrollY; root.style.height = Math.max(380, Math.round(vh - top - 6)) + 'px'; };
+  fit(); addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  const stopAll = () => { if (stopList) stopList(); if (stopThread) stopThread(); stopList = stopThread = null; };
+  const show = () => { stopAll(); if (cur) stopThread = thread(cur); else stopList = list(); };
+  function open(h, replace) { h = String(h || '').toLowerCase(); history[replace ? 'replaceState' : 'pushState'](null, '', '/dm' + (h ? '?u=' + encodeURIComponent(h) : '')); cur = h; show(); }
+  const onpop = () => { if (!alive()) { removeEventListener('popstate', onpop); removeEventListener('sx-open', onopen); removeEventListener('resize', fit); if (window.visualViewport) visualViewport.removeEventListener('resize', fit); stopAll(); return; } const h = urlH(); if (h !== cur) { cur = h; show(); } };
+  const onopen = (e) => { if (alive() && e.detail) open(e.detail); };
+  addEventListener('popstate', onpop); addEventListener('sx-open', onopen);
+
+  /* ---- daftar percakapan + pencarian ---- */
+  function list() {
+    root.innerHTML = `<div class="sx-top"><a class="sx-ic" href="/" aria-label="Kembali">${ic('back')}</a><h2>Pesan</h2><span class="sp"></span></div><div class="sx-sbar"><span>${ic('search')}</span><input id="sq" type="search" placeholder="Cari username untuk mulai chat" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" aria-label="Cari username"></div><div class="sx-body" id="lb" aria-live="polite">${loadBox()}</div>`;
+    const lb = $(root, '#lb'), sq = $(root, '#sq'); let key = '', timer = 0, term = '', dead = false, convs = null, ver = 0;
+    const row = (c) => `<button type="button" class="sx-row" data-h="${esc(c.h)}">${av(c)}<span class="sx-rm"><span class="sx-rt"><b>${esc(c.name)}</b><time>${c.last ? stamp(c.last.ts) : ''}</time></span><span class="sx-rs">${c.last ? (c.last.mine ? '<em class="you">Kamu:</em> ' : '') + `<span class="${c.unread ? 'u' : ''}${c.last.del ? ' dl' : ''}">${esc(String(c.last.t).slice(0, 80))}</span>` : `<span>@${esc(c.h)}</span>`}${c.unread ? `<em class="sx-bd">${c.unread > 99 ? '99+' : c.unread}</em>` : ''}</span></span></button>`;
+    function draw() {
+      if (term.length >= 2) return;
+      if (!convs) return;
+      const k = JSON.stringify(convs.map((c) => [c.h, c.unread, c.last && c.last.ts, c.last && c.last.t, c.online, c.name, c.pic]));
+      if (k === key) return; key = k;
+      lb.innerHTML = convs.length ? convs.map(row).join('') : `<div class="sx-empty"><div class="sx-eic">💬</div><h3>Belum ada percakapan</h3><p>Cari username temanmu di atas untuk mulai chat pribadi.</p></div>`;
+    }
+    async function pull() {
+      const v = ++ver; const j = await api('convs'); if (v !== ver || dead || !alive()) return;
+      if (!j.ok) { if (!convs) lb.innerHTML = errBox(j.error, 'l'); return; }
+      convs = j.convs; draw(); if (window.SOCB) SOCB.refresh();
+    }
+    async function search() {
+      const t = term, j = await api('search', { q: { q: t } }); if (dead || t !== term || !alive()) return;
+      if (!j.ok) { lb.innerHTML = errBox(j.error, 's'); return; }
+      key = ''; lb.innerHTML = j.users.length ? `<div class="sx-lbl">Hasil pencarian</div>` + j.users.map((u) => `<button type="button" class="sx-row" data-h="${esc(u.h)}">${av(u)}<span class="sx-rm"><span class="sx-rt"><b>${esc(u.name)}</b></span><span class="sx-rs"><span>@${esc(u.h)} · ${esc(seenLbl(u))}</span></span></span></button>`).join('') : `<div class="sx-empty"><div class="sx-eic">🔎</div><h3>Tidak ditemukan</h3><p>Tidak ada pengguna dengan username “${esc(t)}”. Pengguna baru muncul setelah membuka Malik Tools.</p></div>`;
+    }
+    sq.oninput = () => { term = sq.value.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, ''); clearTimeout(timer); if (term.length < 2) { key = ''; draw(); if (!term && convs) lb.innerHTML = convs.length ? convs.map(row).join('') : ''; return; } lb.innerHTML = loadBox('Mencari...'); timer = setTimeout(search, 300); };
+    let pt = 0, lp = null;
+    lb.onclick = (e) => { if (e.target.closest('[data-retry]')) { convs = null; lb.innerHTML = loadBox(); pull(); return; } const b = e.target.closest('.sx-row'); if (b && !lp) open(b.dataset.h); lp = null; };
+    lb.addEventListener('pointerdown', (e) => { const b = e.target.closest('.sx-row'); if (!b || term.length >= 2) return; clearTimeout(pt); pt = setTimeout(() => { lp = b; delChat(b.dataset.h, () => pull()); }, 600); });
+    ['pointerup', 'pointerleave', 'pointercancel', 'scroll'].forEach((ev) => lb.addEventListener(ev, () => clearTimeout(pt), { passive: true }));
+    lb.addEventListener('contextmenu', (e) => { const b = e.target.closest('.sx-row'); if (b && term.length < 2) { e.preventDefault(); lp = b; delChat(b.dataset.h, () => pull()); } });
+    let n = 0; const t = setInterval(() => { if (!alive()) { dead = true; clearInterval(t); return; } if (document.hidden || term.length >= 2) return; if (++n % 3 === 0) pull(); }, 2000);
+    ready().then(pull);
+    return () => { dead = true; clearInterval(t); clearTimeout(timer); clearTimeout(pt); };
+  }
+  function delChat(h, done) {
+    mconfirm('Hapus percakapan?', 'Percakapan dengan @' + h + ' hilang dari daftarmu. Lawan bicara tetap menyimpannya.', 'Hapus').then(async (y) => {
+      if (!y) return; const j = await api('clear', { b: { h } }); if (j.ok) { toast('Percakapan dihapus.'); done && done(); } else toast(j.error || 'Gagal menghapus.', 'bad');
     });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) throw new Error(data.error || 'Tidak dapat terhubung ke server.');
-    return data;
-  };
-  const escLine = (v) => esc(String(v == null ? '' : v)).replace(/\n/g, '<br>');
-  const initials = (n) => esc((String(n || '?').trim()[0] || '?').toUpperCase());
-  const avatar = (u, cls = '') => `<span class="sc-avatar ${cls}">${u && u.picture ? `<img src="${esc(u.picture)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : initials(u && (u.name || u.username))}</span>`;
-  const stamp = (ts) => {
-    const d = new Date(Number(ts) || Date.now());
-    return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  };
-  const ago = (ts) => {
-    const m = Math.max(0, Math.floor((Date.now() - Number(ts || Date.now())) / 60000));
-    if (m < 1) return 'Baru saja'; if (m < 60) return m + ' menit lalu';
-    if (m < 1440) return Math.floor(m / 60) + ' jam lalu';
-    return Math.floor(m / 1440) + ' hari lalu';
-  };
-  const toast = (root, text, tone = 'good') => {
-    const el = root.querySelector('[data-sc-toast]'); if (!el) return;
-    el.textContent = text; el.className = 'sc-toast ' + tone; el.hidden = false;
-    clearTimeout(el._hide); el._hide = setTimeout(() => { el.hidden = true; }, 3800);
-  };
-  const errorBox = (root, text) => {
-    const el = root.querySelector('[data-sc-error]'); if (el) { el.textContent = text; el.hidden = !text; }
-  };
-  const needsLogin = () => !AUTH.user;
-  const loginPanel = () => `<div class="sc-login"><b>Masuk untuk menggunakan fitur komunitas</b><p>Streak, Private Chat, dan Status terhubung ke akun Malik Tools kamu.</p><a class="btn primary" href="/profil">Masuk / Daftar</a></div>`;
-  const wrapper = (ic, title, desc, body) => shell(title, hero(ic, title, desc) + body + `<p class="sc-toast" data-sc-toast hidden role="status"></p><p class="msg bad" data-sc-error hidden role="alert"></p>`);
+  }
 
-  PAGES.streak = {
-    title: 'Daily Streak',
-    html: () => wrapper('streak', 'Daily Streak & Coin Rewards', 'Jaga aktivitas harianmu dan kumpulkan koin dari milestone streak.', needsLogin() ? loginPanel() : `
-      <section class="sc-streak-head"><div class="sc-fire">🔥</div><div><small>STREAK SAAT INI</small><div class="sc-streak-num" id="sc-streak-num">— <span>hari</span></div><p id="sc-streak-caption">Memuat aktivitas...</p></div><div class="sc-best"><small>TERBAIK</small><b id="sc-best">—</b></div></section>
-      <div class="sc-stats"><div><small>Saldo koin</small><b id="sc-coin">—</b></div><div><small>Check-in hari ini</small><b id="sc-done">—</b></div></div>
-      <button class="primary sc-checkin" id="sc-checkin" type="button">🔥 Klaim streak hari ini</button>
-      <section class="sc-card"><div class="sc-card-title"><b>Kalender aktivitas</b><small>35 hari terakhir · WIB</small></div><div class="sc-cal-legend"><span><i class="on"></i>Aktif</span><span><i></i>Belum aktif</span></div><div class="sc-calendar" id="sc-calendar" aria-label="Kalender aktivitas harian"></div></section>
-      <section class="sc-card"><div class="sc-card-title"><b>Hadiah milestone</b><small>Koin bonus</small></div><div class="sc-milestones" id="sc-milestones"></div></section>
-      <section class="sc-card"><div class="sc-card-title"><b>Riwayat reward</b><small>30 terakhir</small></div><div id="sc-rewards" class="sc-rewards"><p class="sub">Memuat riwayat...</p></div></section>`),
-    init: (r) => {
-      if (needsLogin()) return;
-      let busy = false;
-      const load = async () => {
-        try {
-          const j = await api('streak');
-          const $s = (id) => r.querySelector('#' + id);
-          $s('sc-streak-num').innerHTML = `${nf(j.streak)} <span>hari</span>`;
-          $s('sc-best').textContent = nf(j.best);
-          $s('sc-coin').textContent = (j.credit && j.credit.unlimited ? '∞' : nf(j.credit && j.credit.coins != null ? j.credit.coins : 0)) + ' 🪙';
-          $s('sc-done').textContent = j.todayDone ? 'Sudah' : 'Belum';
-          $s('sc-streak-caption').textContent = j.todayDone ? 'Mantap! Aktivitas hari ini sudah tercatat.' : 'Check-in hari ini agar streak tetap berlanjut.';
-          const active = new Set(j.activity || []), dates = [];
-          const now = new Date(), parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
-          const pp = Object.fromEntries(parts.map(x => [x.type, x.value]));
-          const today = `${pp.year}-${pp.month}-${pp.day}`;
-          const base = new Date(today + 'T12:00:00Z');
-          for (let i = 34; i >= 0; i--) { const d = new Date(base); d.setUTCDate(d.getUTCDate() - i); dates.push(d.toISOString().slice(0, 10)); }
-          $s('sc-calendar').innerHTML = dates.map(d => `<span class="sc-day${active.has(d) ? ' active' : ''}${d === today ? ' today' : ''}" title="${d}${active.has(d) ? ' · Aktif' : ''}"><small>${d.slice(8)}</small><i>${active.has(d) ? '✓' : ''}</i></span>`).join('');
-          const ms = j.milestones || {};
-          $s('sc-milestones').innerHTML = Object.entries(ms).map(([days, coins]) => `<div class="sc-ms${j.streak >= Number(days) ? ' reached' : ''}"><b>${days} hari</b><span>+${nf(coins)} koin</span><small>${j.streak >= Number(days) ? 'Tercapai' : 'Target streak'}</small></div>`).join('');
-          const rows = j.rewards || [];
-          $s('sc-rewards').innerHTML = rows.length ? rows.map(x => `<div class="sc-reward-row"><span class="sc-reward-icon">🪙</span><div><b>Streak ${nf(x.streak)} hari</b><small>${esc(x.date)} · ${x.bonus ? 'Bonus milestone +' + nf(x.bonus) : 'Reward harian'}</small></div><strong>+${nf(x.total)}</strong></div>`).join('') : '<p class="sc-empty">Belum ada reward. Klaim streak pertamamu hari ini!</p>';
-          $s('sc-checkin').disabled = !!j.todayDone;
-          $s('sc-checkin').textContent = j.todayDone ? '✓ Streak hari ini sudah diklaim' : '🔥 Klaim streak hari ini';
-        } catch (e) { errorBox(r, e.message); }
-      };
-      r.querySelector('#sc-checkin').onclick = async () => {
-        if (busy) return; busy = true; const b = r.querySelector('#sc-checkin'); b.disabled = true;
-        try {
-          const j = await api('', {}, { op: 'checkin' });
-          if (j.duplicate) toast(r, 'Streak hari ini sudah pernah diklaim.', '');
-          else {
-            toast(r, j.reward && j.reward.total ? `🔥 Streak ${j.streak} hari! +${nf(j.reward.total)} koin berhasil ditambahkan.` : 'Streak hari ini berhasil dicatat!');
-            const panel = r.querySelector('.sc-streak-head'); if (panel && !matchMedia('(prefers-reduced-motion: reduce)').matches) { panel.classList.remove('pop'); void panel.offsetWidth; panel.classList.add('pop'); }
-          }
-          await load();
-        } catch (e) { errorBox(r, e.message); b.disabled = false; }
-        finally { busy = false; }
-      };
-      load();
+  /* ---- satu percakapan ---- */
+  function thread(h) {
+    root.innerHTML = `<div class="sx-top sx-th"><button type="button" class="sx-ic" id="tbk" aria-label="Kembali ke daftar pesan">${ic('back')}</button><div class="sx-pi"><span id="tav">${av({ h, name: h })}</span><div><b id="tnm">@${esc(h)}</b><small id="tst">memuat...</small></div></div><button type="button" class="sx-ic" id="tmn" aria-label="Menu percakapan">${ic('more')}</button></div>
+      <div class="sx-msgs" id="tb" aria-live="polite">${loadBox()}</div><div class="sx-typ" id="ty" aria-live="polite"></div><div class="sx-rp" id="rp" hidden></div><div class="sx-emo" id="em" hidden>${EMO.map((e) => `<button type="button" data-e="${e}" aria-label="Emoji ${e}">${e}</button>`).join('')}</div>
+      <div class="sx-in"><button type="button" class="sx-ic" id="eb" aria-label="Emoji" aria-pressed="false">😊</button><textarea id="ti" rows="1" maxlength="1000" placeholder="Tulis pesan..." aria-label="Tulis pesan" enterkeyhint="send"></textarea><button type="button" class="sx-send" id="tsd" aria-label="Kirim">${ic('send')}</button></div>`;
+    const tb = $(root, '#tb'), ti = $(root, '#ti'), rp = $(root, '#rp'), em = $(root, '#em');
+    let msgs = [], old = [], pend = [], ver = '', peer = null, more = false, rep = null, key = '', stick = true, dead = false, loading = false, idle = 0, lastTy = 0, lastSend = 0, chain = Promise.resolve();
+    const header = (j) => { if (j.peer) { peer = Object.assign({}, peer || {}, j.peer); $(root, '#tav').innerHTML = av(peer); $(root, '#tnm').textContent = peer.name; } const p = Object.assign({}, peer || {}, { online: j.online, seen: j.seen }); $(root, '#tst').textContent = j.typing ? 'sedang mengetik...' : seenLbl(p); $(root, '#tst').classList.toggle('on', !!j.online || !!j.typing); $(root, '#ty').textContent = ''; };
+    const all = () => { const ids = new Set(msgs.map((m) => m.id)); return old.filter((o) => !ids.has(o.id) && (!msgs.length || o.ts < msgs[0].ts)).concat(msgs).concat(pend); };
+    function draw(force) {
+      const l = all(), k = l.map((m) => m.id + (m.st || '') + (m.del ? 'd' : '') + (m.pending ? 'p' : '') + (m.failed ? 'f' : '')).join() + (more ? 'm' : '');
+      if (k === key && !force) return; key = k;
+      const near = tb.scrollHeight - tb.scrollTop - tb.clientHeight < 90; let prev = null, html = more ? '<button type="button" class="sx-old" data-a="old">Muat pesan lama</button>' : '';
+      if (!l.length) html += `<div class="sx-empty"><div class="sx-eic">👋</div><h3>Mulai percakapan</h3><p>Kirim pesan pertamamu ke @${esc(h)}.</p></div>`;
+      for (const m of l) {
+        if (!prev || !sameDay(prev.ts, m.ts)) html += `<div class="sx-day">${esc(dayLbl(m.ts))}</div>`;
+        const cont = prev && sameDay(prev.ts, m.ts) && prev.mine === m.mine && m.ts - prev.ts < 180000 && !m.reply; prev = m;
+        const q = m.reply ? `<div class="sx-q"><b>${m.reply.mine ? 'Kamu' : esc((peer && peer.name) || h)}</b>${esc(m.reply.t)}</div>` : '';
+        html += `<div class="sx-m ${m.mine ? 'me' : 'th'}${cont ? ' cont' : ''}${m.del ? ' del' : ''}" data-id="${esc(m.id)}"><div class="sx-bb">${m.del ? '<i>🚫 Pesan ini dihapus</i>' : q + fmtMsg(m.t)}<span class="sx-mt">${hm(m.ts)}${m.mine ? tickHtml(m) : ''}</span></div>${m.failed ? `<div class="sx-fail">${esc(m.err || 'Gagal terkirim')} · <button type="button" data-a="retry">Kirim ulang</button> · <button type="button" data-a="drop">Batal</button></div>` : ''}</div>`;
+      }
+      tb.innerHTML = html; if (near || stick) { const dn = () => { tb.scrollTop = tb.scrollHeight; }; dn(); requestAnimationFrame(dn); stick = false; }
     }
-  };
+    async function pull(force) {
+      if (dead || !alive()) return;
+      const j = await api('thread', { q: { h, v: force ? '' : ver, read: document.hidden ? '' : '1' } }); if (dead || !alive()) return;
+      if (!j.ok) { if (!msgs.length && !old.length) tb.innerHTML = errBox(j.error, 't') + `<div class="sx-center"><button type="button" class="sx-btn ghost" id="tbk2">Kembali ke daftar</button></div>`; $(root, '#tst').textContent = ''; return; }
+      header(j);
+      if (j.same) return;
+      idle = 0; ver = j.v; msgs = j.messages || []; more = !!j.more && !old.length; pend = pend.filter((p) => !msgs.some((m) => m.mine && m.t === p.t && m.ts >= p.ts - 5000)); draw(); if (window.SOCB) SOCB.refresh();
+    }
+    async function loadOld() {
+      if (loading) return; loading = true; const first = all().find((m) => !m.pending && !m.failed); const j = await api('thread', { q: { h, before: first && first.ts } }); loading = false; if (dead) return;
+      if (j.ok) { old = (j.messages || []).concat(old); more = !!j.more; key = ''; draw(true); } else toast(j.error || 'Gagal memuat.', 'bad');
+    }
+    function setRep(m) { rep = m ? { id: m.id, t: m.t, mine: m.mine } : null; rp.hidden = !rep; rp.innerHTML = rep ? `<span>Membalas <b>${rep.mine ? 'diri sendiri' : esc((peer && peer.name) || h)}</b>: ${esc(String(rep.t).slice(0, 60))}</span><button type="button" aria-label="Batal balas">${ic('x')}</button>` : ''; if (rep) ti.focus(); }
+    rp.onclick = (e) => { if (e.target.closest('button')) setRep(null); };
+    const grow = () => { ti.style.height = 'auto'; ti.style.height = Math.min(120, ti.scrollHeight) + 'px'; };
+    function enqueue(p) {
+      chain = chain.then(async () => {
+        if (dead) return; const wait = 700 - (Date.now() - lastSend); if (wait > 0) await sleep(wait); lastSend = Date.now();
+        p.pending = true; p.failed = false; const j = await api('send', { b: { h, t: p.t, reply: p.reply && p.reply.id } }); lastSend = Date.now();
+        if (dead) return;
+        if (j.ok) { p.pending = false; p.done = true; await pull(true); pend = pend.filter((x) => x !== p); draw(true); } else { p.pending = false; p.failed = true; p.err = j.error || 'Gagal terkirim'; draw(true); }
+      });
+    }
+    function send() {
+      const t = ti.value.trim(); if (!t) return; const p = { id: 'p' + Date.now() + Math.random().toString(36).slice(2, 5), ts: Date.now(), mine: true, t, reply: rep ? { id: rep.id, t: rep.t, mine: rep.mine } : null, pending: true };
+      pend.push(p); ti.value = ''; grow(); setRep(null); em.hidden = true; $(root, '#eb').setAttribute('aria-pressed', 'false'); stick = true; draw(true); enqueue(p);
+    }
+    $(root, '#tsd').onclick = send;
+    ti.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+    ti.oninput = () => { grow(); idle = 0; const n = Date.now(); if (ti.value && n - lastTy > 3000) { lastTy = n; api('typing', { b: { h } }); } };
+    $(root, '#eb').onclick = () => { em.hidden = !em.hidden; $(root, '#eb').setAttribute('aria-pressed', String(!em.hidden)); };
+    em.onclick = (e) => { const b = e.target.closest('button[data-e]'); if (!b) return; const s = ti.selectionStart == null ? ti.value.length : ti.selectionStart; ti.value = ti.value.slice(0, s) + b.dataset.e + ti.value.slice(ti.selectionEnd == null ? s : ti.selectionEnd); const p = s + b.dataset.e.length; ti.focus(); try { ti.setSelectionRange(p, p); } catch (x) { /* abaikan */ } grow(); };
+    $(root, '#tbk').onclick = () => { if (history.length > 1 && /[?&]u=/.test(location.search)) history.back(); else open(''); };
+    $(root, '#tmn').onclick = () => sheet('@' + h, [{ k: 'clear', label: 'Hapus percakapan', icon: 'trash', danger: true }], (k) => { if (k === 'clear') delChat(h, () => open('', true)); });
+    tb.onclick = (e) => {
+      if (e.target.closest('#tbk2')) { open(''); return; }
+      if (e.target.closest('[data-retry]')) { tb.innerHTML = loadBox(); pull(true); return; }
+      const a = e.target.closest('[data-a]'), mEl = e.target.closest('.sx-m'); if (a && a.dataset.a === 'old') { loadOld(); return; }
+      if (e.target.closest('a')) return;
+      if (!mEl) return; const m = all().find((x) => x.id === mEl.dataset.id); if (!m) return;
+      if (a && a.dataset.a === 'retry') { m.failed = false; m.pending = true; draw(true); enqueue(m); return; }
+      if (a && a.dataset.a === 'drop') { pend = pend.filter((x) => x !== m); draw(true); return; }
+      if (m.pending || m.failed || m.del) return;
+      const items = [{ k: 'rep', label: 'Balas', icon: 'reply' }, { k: 'cp', label: 'Salin teks', icon: 'copy' }]; if (m.mine && Date.now() - m.ts < 48 * 3600e3) items.push({ k: 'del', label: 'Hapus untuk semua orang', icon: 'trash', danger: true });
+      sheet('Pesan', items, async (k) => {
+        if (k === 'rep') setRep(m);
+        else if (k === 'cp') { try { await navigator.clipboard.writeText(m.t); toast('Teks disalin.'); } catch (x) { toast('Tidak bisa menyalin.', 'bad'); } }
+        else if (k === 'del' && await mconfirm('Hapus pesan ini?', 'Pesan diganti tanda "Pesan ini dihapus" untuk kamu dan @' + h + '.', 'Hapus')) { const j = await api('del', { b: { h, id: m.id } }); if (j.ok) { toast('Pesan dihapus.'); pull(true); } else toast(j.error || 'Gagal menghapus.', 'bad'); }
+      });
+    };
+    const wake = () => { idle = 0; }; ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => root.addEventListener(ev, wake, { passive: true }));
+    const onvis = () => { if (!document.hidden) { idle = 0; pull(true); } }; document.addEventListener('visibilitychange', onvis);
+    const t = setInterval(() => { if (!alive()) { stop(); return; } if (document.hidden) return; idle = Math.min(idle + 1, 40); if (idle > 20 && idle % 3) return; pull(); }, 2500);
+    function stop() { dead = true; clearInterval(t); document.removeEventListener('visibilitychange', onvis); }
+    ready().then((j) => { if (!j.ok) { tb.innerHTML = errBox(j.error, 't'); return; } pull(true); });
+    return stop;
+  }
 
-  PAGES.dm = {
-    title: 'Private Chat',
-    html: () => wrapper('dm', 'Private Chat', 'Percakapan pribadi antar pengguna Malik Tools.', needsLogin() ? loginPanel() : `
-      <div class="sc-dm"><aside class="sc-dm-side" id="sc-dm-side"><form class="sc-search" id="sc-search"><input id="sc-search-q" type="search" minlength="2" maxlength="20" placeholder="Cari username..." autocomplete="off"><button type="submit" aria-label="Cari">⌕</button></form><div id="sc-search-results" class="sc-search-results"></div><div class="sc-list-title">Percakapan</div><div id="sc-threads" class="sc-threads"><p class="sc-empty">Memuat percakapan...</p></div></aside>
-      <section class="sc-dm-chat" id="sc-dm-chat"><div class="sc-chat-placeholder"><span>💬</span><b>Pilih percakapan</b><p>Cari username untuk memulai chat pribadi.</p></div></section></div>
-      <div class="sc-privacy-note">🔒 Pesan hanya dapat dibaca oleh dua akun yang terlibat. Pesan teks dan emoji didukung. <button type="button" class="sc-enable-notif" data-enable-notifications>Aktifkan notifikasi</button></div>`),
-    init: (r) => {
-      if (needsLogin()) return;
-      let selected = '', peer = null, timer = null, firstLoad = true, seenIds = new Set(), lastUnread = 0, firstThreads = true;
-      const side = r.querySelector('#sc-dm-side'), chat = r.querySelector('#sc-dm-chat');
-      const threadLoad = async () => {
-        const j = await api('threads');
-        const threads = j.threads || [];
-        const unreadNow = threads.reduce((sum, t) => sum + (Number(t.unread) || 0), 0);
-        if (!firstThreads && unreadNow > lastUnread) toast(r, 'Ada pesan pribadi baru.');
-        firstThreads = false; lastUnread = unreadNow;
-        r.querySelector('#sc-threads').innerHTML = threads.length ? threads.map(t => `<button type="button" class="sc-thread${selected === t.user.username ? ' selected' : ''}" data-open-chat="${esc(t.user.username)}">${avatar(t.user)}<span class="sc-thread-info"><b>${esc(t.user.name)} <small>@${esc(t.user.username)}</small></b><small>${esc(t.lastText || 'Mulai percakapan')}</small></span>${t.unread ? `<i class="sc-unread">${Math.min(99, t.unread)}</i>` : ''}<em class="sc-online${t.user.online ? ' yes' : ''}"></em></button>`).join('') : '<p class="sc-empty">Belum ada percakapan. Cari username untuk memulai.</p>';
-      };
-      const showChat = (p) => {
-        peer = p; selected = p.username; side.classList.add('mobile-hide');
-        chat.innerHTML = `<header class="sc-chat-head"><button type="button" class="sc-back" data-chat-back aria-label="Kembali">‹</button>${avatar(p)}<span><b>${esc(p.name)}</b><small>@${esc(p.username)} · <i class="sc-online${p.online ? ' yes' : ''}"></i> ${p.online ? 'Online' : 'Offline'}</small></span><button type="button" class="sc-delete-thread" data-delete-thread="${esc(p.username)}" title="Hapus percakapan">⋯</button></header><div class="sc-messages" id="sc-messages" aria-live="polite"><p class="sc-empty">Memuat pesan...</p></div><form class="sc-compose" id="sc-compose"><div class="sc-emoji-row"><button type="button" data-emoji="😀">😀</button><button type="button" data-emoji="❤️">❤️</button><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="🔥">🔥</button><button type="button" data-emoji="👍">👍</button></div><div class="sc-compose-row"><textarea id="sc-message" rows="1" maxlength="1500" placeholder="Tulis pesan..." aria-label="Tulis pesan"></textarea><button class="primary" type="submit" aria-label="Kirim pesan">➤</button></div></form>`;
-        loadMessages(true).catch(e => errorBox(r, e.message)); threadLoad().catch(() => {});
-      };
-      const renderMessages = (msgs, forceBottom) => {
-        const box = chat.querySelector('#sc-messages'); if (!box) return;
-        const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
-        const html = msgs.length ? msgs.map(m => `<div class="sc-message ${m.mine ? 'mine' : 'theirs'}" data-message-id="${esc(m.id)}"><div class="sc-bubble">${escLine(m.text)}${m.mine ? `<button type="button" class="sc-msg-del" data-delete-message="${esc(m.id)}" data-peer="${esc(peer.username)}" aria-label="Hapus pesan">×</button>` : ''}</div><small>${stamp(m.ts)}${m.mine ? `<span class="sc-ticks ${m.delivery === 'read' ? 'read' : ''}" title="${m.delivery === 'read' ? 'Dibaca' : m.delivery === 'delivered' ? 'Terkirim' : 'Terkirim ke server'}">${m.delivery === 'read' ? '✓✓' : m.delivery === 'delivered' ? '✓✓' : '✓'}</span>` : ''}</small></div>`).join('') : '<p class="sc-empty">Belum ada pesan. Sapa dulu 👋</p>';
-        if (box.innerHTML !== html) box.innerHTML = html;
-        if (forceBottom || nearBottom) box.scrollTop = box.scrollHeight;
-      };
-      const loadMessages = async (force = false) => {
-        if (!peer || RH() !== 'dm') return;
-        const j = await api('messages', { with: peer.username });
-        const msgs = j.messages || [];
-        if (!firstLoad) {
-          const incoming = msgs.filter(m => !m.mine && !seenIds.has(m.id));
-          if (incoming.length && document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('Pesan baru dari @' + peer.username, { body: incoming[incoming.length - 1].text.slice(0, 100), icon: peer.picture || '/icon-192.png' });
-        }
-        seenIds = new Set(msgs.map(m => m.id)); firstLoad = false;
-        renderMessages(msgs, force); peer = j.peer || peer;
-      };
-      const openByName = async (username) => {
-        try {
-          const found = await api('search', { q: username });
-          const p = (found.users || []).find(x => x.username === username);
-          if (!p) throw new Error('Pengguna tidak ditemukan.');
-          firstLoad = true; seenIds.clear(); showChat(p);
-        } catch (e) { toast(r, e.message, 'bad'); }
-      };
-      const search = async (q) => {
-        const box = r.querySelector('#sc-search-results'); if (q.length < 2) { box.innerHTML = ''; return; }
-        try {
-          const j = await api('search', { q });
-          box.innerHTML = (j.users || []).length ? j.users.map(u => `<button type="button" class="sc-search-user" data-open-chat="${esc(u.username)}">${avatar(u)}<span><b>${esc(u.name)}</b><small>@${esc(u.username)}</small></span><i class="sc-online${u.online ? ' yes' : ''}"></i></button>`).join('') : '<p class="sc-empty">Username tidak ditemukan.</p>';
-        } catch (e) { box.innerHTML = `<p class="sc-empty">${esc(e.message)}</p>`; }
-      };
-      r.querySelector('#sc-search').onsubmit = (e) => { e.preventDefault(); search(r.querySelector('#sc-search-q').value.trim().replace(/^@/, '').toLowerCase()); };
-      r.querySelector('#sc-search-q').oninput = (e) => { clearTimeout(r._searchTimer); r._searchTimer = setTimeout(() => search(e.target.value.trim().replace(/^@/, '').toLowerCase()), 300); };
-      r.addEventListener('click', async (e) => {
-        const open = e.target.closest('[data-open-chat]'), back = e.target.closest('[data-chat-back]'), delMsg = e.target.closest('[data-delete-message]'), delThread = e.target.closest('[data-delete-thread]'), emoji = e.target.closest('[data-emoji]'), enableNotif = e.target.closest('[data-enable-notifications]');
-        if (enableNotif) { if (!('Notification' in window)) toast(r, 'Browser ini tidak mendukung notifikasi.', 'bad'); else { const permission = await Notification.requestPermission(); toast(r, permission === 'granted' ? 'Notifikasi pesan berhasil diaktifkan.' : 'Izin notifikasi belum diberikan.', permission === 'granted' ? 'good' : 'bad'); } }
-        if (open) { openByName(open.dataset.openChat); }
-        if (back) { side.classList.remove('mobile-hide'); chat.innerHTML = '<div class="sc-chat-placeholder"><span>💬</span><b>Pilih percakapan</b><p>Cari username untuk memulai chat pribadi.</p></div>'; selected = ''; peer = null; threadLoad().catch(() => {}); }
-        if (emoji) { const t = chat.querySelector('#sc-message'); if (t) { t.value += emoji.dataset.emoji; t.focus(); } }
-        if (delMsg && confirm('Hapus pesan ini?')) { try { await api('', {}, { op: 'delete-message', with: delMsg.dataset.peer, id: delMsg.dataset.deleteMessage }); await loadMessages(true); } catch (x) { toast(r, x.message, 'bad'); } }
-        if (delThread && confirm('Hapus percakapan dari daftar kamu? Pesan lawan bicara tidak ikut dihapus.')) { try { await api('', {}, { op: 'delete-thread', with: delThread.dataset.deleteThread }); peer = null; selected = ''; side.classList.remove('mobile-hide'); chat.innerHTML = '<div class="sc-chat-placeholder"><span>💬</span><b>Percakapan dihapus</b><p>Pilih pengguna untuk memulai lagi.</p></div>'; await threadLoad(); } catch (x) { toast(r, x.message, 'bad'); } }
-      });
-      r.addEventListener('submit', async (e) => {
-        if (e.target.id !== 'sc-compose') return; e.preventDefault();
-        const input = e.target.querySelector('#sc-message'), text = input.value.trim(); if (!text || !peer) return;
-        const b = e.target.querySelector('button[type="submit"]'); b.disabled = true;
-        try { await api('', {}, { op: 'send', to: peer.username, text }); input.value = ''; await loadMessages(true); await threadLoad(); }
-        catch (x) { toast(r, x.message, 'bad'); }
-        finally { b.disabled = false; input.focus(); }
-      });
-      const init = async () => {
-        try { await threadLoad(); } catch (e) { errorBox(r, e.message); }
-        timer = setInterval(async () => {
-          if (RH() !== 'dm' || !r.isConnected) { clearInterval(timer); return; }
-          try { await threadLoad(); if (peer) await loadMessages(false); } catch (e) { /* polling berikutnya mencoba lagi */ }
-        }, 2800);
-      };
-      init();
-    }
-  };
+  ready().then((j) => { if (!alive()) return; if (!j.ok) { root.innerHTML = `<div class="sx-top"><a class="sx-ic" href="/" aria-label="Kembali">${ic('back')}</a><h2>Pesan</h2></div>${errBox(j.error, 'i')}`; root.onclick = (e) => { if (e.target.closest('[data-retry]')) location.reload(); }; return; } const next = window.SX_NEXT; window.SX_NEXT = ''; if (next) { cur = String(next).toLowerCase(); history.replaceState(null, '', '/dm?u=' + encodeURIComponent(cur)); } else cur = urlH(); show(); });
+  root.innerHTML = loadBox();
+}
+PAGES.dm = { title: 'Pesan', html: () => (AUTH.user ? '<section class="sx sx-dm" id="sxdm"></section>' : gate('Pesan pribadi')), init: (r) => { if (AUTH.user) dmInit(r); } };
 
-  PAGES.status = {
-    title: 'Status',
-    html: () => wrapper('status', 'Status Pengguna', 'Bagikan kabar melalui teks, foto, atau video. Status hilang otomatis setelah 24 jam.', needsLogin() ? loginPanel() : `
-      <section class="sc-card sc-status-compose"><div class="sc-card-title"><b>Buat status</b><small>Terlihat oleh pengguna login</small></div><textarea id="sc-status-text" maxlength="500" rows="3" placeholder="Apa yang sedang kamu pikirkan? (maks. 500 karakter)"></textarea><div class="sc-status-actions"><label class="btn" for="sc-status-file">＋ Foto / Video</label><input id="sc-status-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" hidden><span id="sc-status-file-name">Tidak ada media dipilih</span><button class="primary" id="sc-status-post" type="button">Bagikan status</button></div><p class="hint">Maksimal 4,4 MB per file. Foto JPG, PNG, WebP; video MP4, MOV, WebM.</p><div id="sc-status-preview"></div></section>
-      <section class="sc-card"><div class="sc-card-title"><b>Status terbaru</b><button type="button" class="sc-refresh" id="sc-status-refresh">↻ Muat ulang</button></div><div id="sc-status-feed" class="sc-status-feed"><p class="sc-empty">Memuat status...</p></div></section>
-      <div id="sc-story-view" class="sc-story-view" hidden role="dialog" aria-modal="true" aria-label="Lihat status"></div>`),
-    init: (r) => {
-      if (needsLogin()) return;
-      let statuses = [], chosenFile = null, activeStatus = null, feedTimer = null, previewUrl = '';
-      const fmtLeft = (ts) => { const h = Math.max(0, Math.ceil((Number(ts) - Date.now()) / 3600000)); return h + ' jam lagi'; };
-      const load = async () => {
-        try {
-          const j = await api('statuses'); statuses = j.statuses || [];
-          const feed = r.querySelector('#sc-status-feed');
-          feed.innerHTML = statuses.length ? statuses.map(s => `<article class="sc-story-card"><div class="sc-story-author">${avatar(s.author)}<div><b>${esc(s.author.name)} <small>@${esc(s.author.username)}</small></b><small>${ago(s.createdAt)} · ${fmtLeft(s.expiresAt)}</small></div><span class="sc-seen ${s.viewed ? 'seen' : 'new'}">${s.author.username === AUTH.user.username ? 'Status saya' : s.viewed ? 'Dilihat' : 'Baru'}</span></div><button type="button" class="sc-story-open" data-view-status="${esc(s.id)}">${s.media ? (s.kind === 'video' ? '<span class="sc-media-thumb">▶ VIDEO</span>' : `<img src="${esc(s.media)}" loading="lazy" alt="Foto status">`) : `<span class="sc-text-thumb">${esc(s.text || 'Status')}</span>`}${s.text && s.media ? `<span class="sc-story-caption">${esc(s.text)}</span>` : ''}</button><div class="sc-story-foot"><span>◉ ${nf(s.viewerCount)} dilihat</span>${s.author.username === AUTH.user.username ? `<button type="button" data-delete-status="${esc(s.id)}">Hapus status</button>` : ''}</div></article>`).join('') : '<p class="sc-empty">Belum ada status. Jadilah yang pertama berbagi!</p>';
-        } catch (e) { errorBox(r, e.message); }
-      };
-      const closeViewer = () => { const box = r.querySelector('#sc-story-view'); box.hidden = true; box.innerHTML = ''; activeStatus = null; };
-      const openViewer = async (s) => {
-        activeStatus = s;
-        try { await api('', {}, { op: 'status-view', id: s.id }); } catch (e) { toast(r, e.message, 'bad'); return; }
-        const own = s.author.username === AUTH.user.username;
-        if (own) { try { const fresh = await api('statuses'); const latest = (fresh.statuses || []).find(x => x.id === s.id); if (latest) { s.viewers = latest.viewers; s.viewerCount = latest.viewerCount; } } catch (e) {} }
-        const media = s.media ? (s.kind === 'video' ? `<video src="${esc(s.media)}" controls autoplay playsinline></video>` : `<img src="${esc(s.media)}" alt="Foto status">`) : '';
-        const viewers = own ? `<section class="sc-viewers"><b>◉ ${nf(s.viewerCount)} dilihat</b>${(s.viewers || []).map(v => `<span>${avatar(v)} ${esc(v.name)} <small>@${esc(v.username)}</small></span>`).join('') || '<small>Belum ada yang melihat.</small>'}</section>` : '';
-        const box = r.querySelector('#sc-story-view');
-        box.innerHTML = `<div class="sc-story-modal"><header>${avatar(s.author)}<span><b>${esc(s.author.name)}</b><small>@${esc(s.author.username)} · ${ago(s.createdAt)}</small></span><button type="button" data-close-story aria-label="Tutup">×</button></header><div class="sc-story-content">${media}${s.text ? `<p>${escLine(s.text)}</p>` : ''}</div>${viewers}<footer><span>${fmtLeft(s.expiresAt)}</span>${own ? `<button type="button" data-delete-status="${esc(s.id)}">Hapus status</button>` : ''}</footer></div>`;
-        box.hidden = false;
-      };
-      const postStatus = async () => {
-        const text = r.querySelector('#sc-status-text').value.trim(), b = r.querySelector('#sc-status-post');
-        if (!text && !chosenFile) { toast(r, 'Tulis teks atau pilih foto/video.', 'bad'); return; }
-        b.disabled = true; b.textContent = 'Mengunggah...';
-        try {
-          let media = '', kind = '';
-          if (chosenFile) {
-            if (chosenFile.size > 4.4 * 1024 * 1024) throw new Error('Ukuran file melebihi batas 4,4 MB.');
-            const isImage = /^image\/(jpeg|png|webp)$/.test(chosenFile.type), isVideo = /^video\/(mp4|quicktime|webm)$/.test(chosenFile.type);
-            if (!isImage && !isVideo) throw new Error('Format file tidak didukung.');
-            const up = await fetch('/api/upload', { method: 'POST', credentials: 'same-origin', headers: { 'x-upload-purpose': 'status', 'Content-Type': 'application/octet-stream' }, body: chosenFile });
-            const uj = await up.json().catch(() => ({})); if (!up.ok || !uj.ok) throw new Error(uj.error || 'Gagal mengunggah media.');
-            media = uj.url; kind = isVideo ? 'video' : 'image';
-          }
-          await api('', {}, { op: 'status-create', text, media, kind });
-          r.querySelector('#sc-status-text').value = ''; r.querySelector('#sc-status-file').value = ''; r.querySelector('#sc-status-file-name').textContent = 'Tidak ada media dipilih'; r.querySelector('#sc-status-preview').innerHTML = ''; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; chosenFile = null;
-          toast(r, 'Status berhasil dibagikan. Status akan hilang dalam 24 jam.'); await load();
-        } catch (e) { toast(r, e.message, 'bad'); }
-        finally { b.disabled = false; b.textContent = 'Bagikan status'; }
-      };
-      r.querySelector('#sc-status-file').onchange = (e) => {
-        chosenFile = e.target.files && e.target.files[0] || null;
-        const label = r.querySelector('#sc-status-file-name'), preview = r.querySelector('#sc-status-preview');
-        if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = '';
-        if (!chosenFile) { label.textContent = 'Tidak ada media dipilih'; preview.innerHTML = ''; return; }
-        label.textContent = chosenFile.name;
-        if (chosenFile.size > 4.4 * 1024 * 1024) { toast(r, 'Ukuran file melebihi batas 4,4 MB.', 'bad'); e.target.value = ''; chosenFile = null; label.textContent = 'Tidak ada media dipilih'; return; }
-        previewUrl = URL.createObjectURL(chosenFile); const url = previewUrl; preview.innerHTML = chosenFile.type.startsWith('video/') ? `<video src="${url}" controls muted playsinline></video>` : `<img src="${url}" alt="Pratinjau status">`;
-      };
-      r.querySelector('#sc-status-post').onclick = postStatus;
-      r.querySelector('#sc-status-refresh').onclick = load;
-      r.addEventListener('click', async (e) => {
-        const view = e.target.closest('[data-view-status]'), close = e.target.closest('[data-close-story]'), del = e.target.closest('[data-delete-status]');
-        if (view) { const s = statuses.find(x => x.id === view.dataset.viewStatus); if (s) openViewer(s); }
-        if (close) closeViewer();
-        if (del && confirm('Hapus status ini?')) {
-          try { await api('', {}, { op: 'status-delete', id: del.dataset.deleteStatus }); closeViewer(); toast(r, 'Status berhasil dihapus.'); await load(); }
-          catch (x) { toast(r, x.message, 'bad'); }
-        }
-      });
-      r.querySelector('#sc-story-view').addEventListener('click', e => { if (e.target.id === 'sc-story-view') closeViewer(); });
-      r.addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
-      load();
-      feedTimer = setInterval(() => { if (RH() !== 'status' || !r.isConnected) { clearInterval(feedTimer); if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; return; } if (!document.hidden) load(); }, 12000);
-    }
+/* ============================ STATUS ============================ */
+const BGS = ['linear-gradient(135deg,#e3262e,#8f1d4a)', 'linear-gradient(135deg,#8f9aff,#3b2a8c)', 'linear-gradient(135deg,#4fd69a,#0e6b6f)', 'linear-gradient(135deg,#ffc83d,#e0561d)', 'linear-gradient(135deg,#5cd0d8,#2a5bd7)', 'linear-gradient(135deg,#ff8fb8,#a62b8c)', 'linear-gradient(135deg,#ff9a4d,#c1272d)', 'linear-gradient(135deg,#2b2b33,#0b0b0d)'];
+const okU = (u) => typeof u === 'string' && /^https:\/\//.test(u);
+const shrink = (file, max, q) => new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { let w = im.naturalWidth, h = im.naturalHeight; const k = Math.min(1, max / Math.max(w, h)); w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k)); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(u); c.toBlob((b) => (b ? ok(b) : no(new Error('fmt'))), 'image/jpeg', q); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('fmt')); }; im.src = u; });
+function upload(blob, caption, onp) {
+  return new Promise((ok) => {
+    const x = new XMLHttpRequest(); x.open('POST', '/api/social?a=smedia'); x.withCredentials = true; x.setRequestHeader('Content-Type', 'application/octet-stream'); x.setRequestHeader('x-caption', encodeURIComponent(caption || ''));
+    x.upload.onprogress = (e) => { if (e.lengthComputable && onp) onp(Math.round((e.loaded / e.total) * 100)); };
+    x.onload = () => { let j; try { j = JSON.parse(x.responseText); } catch (e) { j = { ok: false, error: 'Respons server tidak valid.' }; } ok(j); };
+    x.onerror = () => ok({ ok: false, error: 'Tidak bisa terhubung ke server.' }); x.ontimeout = x.onerror; x.timeout = 60000; x.send(blob);
+  });
+}
+function composer(done) {
+  let mode = 't', bg = 0, blob = null, kind = '', url = '', busy = false;
+  const d = document.createElement('div'); d.className = 'sx-sheet full'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Buat status');
+  d.innerHTML = `<div class="sx-sb"></div><div class="sx-sp comp"><i class="grab" aria-hidden="true"></i><div class="sx-tabs" role="tablist"><button type="button" role="tab" data-t="t" aria-selected="true">${ic('pen')} Teks</button><button type="button" role="tab" data-t="m" aria-selected="false">${ic('cam')} Foto / Video</button></div>
+    <div id="cp1"><div class="sx-pv" id="cpv" style="background:${BGS[0]}"><textarea id="ctx" maxlength="280" placeholder="Tulis status..." aria-label="Teks status"></textarea></div><div class="sx-bgs" id="cbg">${BGS.map((g, i) => `<button type="button" data-i="${i}" style="background:${g}" aria-label="Warna ${i + 1}" aria-pressed="${i === 0}"></button>`).join('')}</div><div class="sx-cnt"><span id="ccn">0/280</span></div></div>
+    <div id="cp2" hidden><label class="sx-pick" id="cpk"><input type="file" id="cfl" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" hidden><span>${ic('plus')}</span><b>Pilih foto atau video</b><small>Foto otomatis dikecilkan. Video maks. 4 MB dan 30 detik.</small></label><div class="sx-mv" id="cmv" hidden></div><input id="ccap" maxlength="150" placeholder="Tambahkan keterangan (opsional)" aria-label="Keterangan" hidden></div>
+    <div class="sx-prg" id="cpg" hidden><i></i></div><p class="sx-err" id="cer" role="alert"></p><div class="sx-acts"><button type="button" class="sx-btn ghost" id="ccl">Batal</button><button type="button" class="sx-btn" id="cpost">Kirim status</button></div></div>`;
+  const kd = (e) => { if (e.key === 'Escape' && !busy) close(); }, close = () => { if (url) URL.revokeObjectURL(url); d.classList.add('out'); document.removeEventListener('keydown', kd); setTimeout(() => d.remove(), 180); };
+  const er = (t) => { $(d, '#cer').textContent = t || ''; };
+  d.querySelector('.sx-tabs').onclick = (e) => { const b = e.target.closest('button[data-t]'); if (!b || busy) return; mode = b.dataset.t; d.querySelectorAll('.sx-tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); $(d, '#cp1').hidden = mode !== 't'; $(d, '#cp2').hidden = mode !== 'm'; er(''); };
+  const ctx = $(d, '#ctx'); ctx.oninput = () => { $(d, '#ccn').textContent = ctx.value.length + '/280'; };
+  $(d, '#cbg').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; bg = +b.dataset.i; $(d, '#cpv').style.background = BGS[bg]; d.querySelectorAll('#cbg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
+  $(d, '#cfl').onchange = async (ev) => {
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return; er(''); blob = null; if (url) { URL.revokeObjectURL(url); url = ''; }
+    const mv = $(d, '#cmv'); mv.hidden = true; mv.innerHTML = '';
+    try {
+      if (/^image\//.test(f.type)) { if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { er('Format foto harus JPG, PNG, atau WebP.'); return; } let b = await shrink(f, 1080, .82); if (b.size > 2.4 * 1048576) b = await shrink(f, 800, .6); if (b.size > 2.4 * 1048576) { er('Foto terlalu besar.'); return; } blob = b; kind = 'i'; url = URL.createObjectURL(b); mv.innerHTML = `<img src="${url}" alt="Pratinjau foto">`; }
+      else if (/^video\/(mp4|quicktime|webm)$/.test(f.type)) {
+        if (f.size > 4 * 1048576) { er('Video terlalu besar (maks. 4 MB). Pangkas atau kompres dulu.'); return; }
+        const u = URL.createObjectURL(f), dur = await new Promise((ok) => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => ok(v.duration); v.onerror = () => ok(-1); v.src = u; });
+        if (!(dur > 0)) { URL.revokeObjectURL(u); er('Video tidak bisa dibaca di browser ini.'); return; } if (dur > 31) { URL.revokeObjectURL(u); er('Video maksimal 30 detik.'); return; }
+        blob = f; kind = 'v'; url = u; mv.innerHTML = `<video src="${u}" controls muted playsinline></video>`;
+      } else { er('Format tidak didukung. Gunakan JPG, PNG, WebP, MP4, MOV, atau WebM.'); return; }
+      mv.hidden = false; $(d, '#cpk').hidden = true; $(d, '#ccap').hidden = false;
+    } catch (e) { er('File tidak bisa diproses.'); }
   };
+  $(d, '#ccl').onclick = () => { if (!busy) close(); }; d.querySelector('.sx-sb').onclick = () => { if (!busy) close(); };
+  $(d, '#cpost').onclick = async () => {
+    if (busy) return; er(''); let j;
+    if (mode === 't') { const t = ctx.value.trim(); if (!t) { er('Tulis sesuatu dulu.'); return; } busy = true; $(d, '#cpost').disabled = true; j = await api('spost', { b: { t, bg } }); }
+    else { if (!blob) { er('Pilih foto atau video dulu.'); return; } busy = true; $(d, '#cpost').disabled = true; const pg = $(d, '#cpg'); pg.hidden = false; const bar = pg.firstElementChild; j = await upload(blob, $(d, '#ccap').value.trim(), (p) => { bar.style.width = p + '%'; }); }
+    busy = false; $(d, '#cpost').disabled = false;
+    if (j.ok) { close(); toast('Status terkirim.', 'good'); done && done(); } else { er(j.error || 'Gagal mengirim status.'); $(d, '#cpg').hidden = true; }
+  };
+  document.addEventListener('keydown', kd); document.body.appendChild(d); ctx.focus();
+}
+
+// Penampil status layar penuh. groups = [{h,name,pic,items,mine}], mulai dari grup gi0.
+function viewer(groups, gi0, onClose) {
+  let gi = gi0, ii = 0, el = 0, last = 0, paused = false, dur = 6000, raf = 0, closed = false, vid = null, held = false, downT = 0, down = null;
+  const ov = document.createElement('div'); ov.className = 'sx-sv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Status');
+  ov.innerHTML = '<div class="sx-svb"><div class="sx-bars" id="vb"></div><div class="sx-svh" id="vh"></div><div class="sx-svc" id="vc"></div><div class="sx-svf" id="vf"></div></div>';
+  document.body.appendChild(ov); document.body.classList.add('sx-lock');
+  const g = () => groups[gi], it = () => groups[gi].items[ii], vc = $(ov, '#vc');
+  const kd = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev(); else if (e.key === ' ') { e.preventDefault(); if (paused) resume(); else pause(); } };
+  function close() { if (closed) return; closed = true; cancelAnimationFrame(raf); if (vid) vid.pause(); document.removeEventListener('keydown', kd); document.body.classList.remove('sx-lock'); ov.classList.add('out'); setTimeout(() => ov.remove(), 180); if (onClose) onClose(); }
+  function startAt() { const first = g().items.findIndex((x) => !x.seen); ii = g().mine || first < 0 ? 0 : first; }
+  function next() { if (ii < g().items.length - 1) { ii++; show(); } else if (gi < groups.length - 1) { gi++; startAt(); show(); } else close(); }
+  function prev() { if (ii > 0) { ii--; show(); } else if (gi > 0) { gi--; ii = groups[gi].items.length - 1; show(); } else show(); }
+  function pause() { if (paused) return; paused = true; if (vid) vid.pause(); }
+  function resume() { if (!paused) return; paused = false; last = performance.now(); if (vid) vid.play().catch(() => {}); }
+  function tick(now) {
+    if (closed) return; now = now || performance.now();
+    if (!paused) el += now - last; last = now;
+    const k = vid && vid.duration > 0 ? vid.currentTime / vid.duration : el / dur;
+    const bar = ov.querySelectorAll('#vb i')[ii], u = bar && bar.firstElementChild; if (u) u.style.width = Math.min(100, Math.round(k * 1000) / 10) + '%';
+    if (k >= 1 || (vid && vid.ended)) { next(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function show() {
+    cancelAnimationFrame(raf); vid = null; paused = false; held = false; el = 0;
+    const G = g(), s = it();
+    $(ov, '#vb').innerHTML = G.items.map((x, i) => `<i><u style="width:${i < ii ? 100 : 0}%"></u></i>`).join('');
+    $(ov, '#vh').innerHTML = `${av(G)}<span class="sx-vn"><b>${esc(G.mine ? 'Status saya' : G.name)}</b><small>${esc(ago(s.ts))}</small></span><span class="sp"></span>${G.mine ? `<button type="button" class="sx-ic" data-a="del" aria-label="Hapus status">${ic('trash')}</button>` : ''}<button type="button" class="sx-ic" data-a="close" aria-label="Tutup">${ic('x')}</button>`;
+    dur = s.k === 't' ? 7000 : 6000;
+    if (s.k === 't') vc.innerHTML = `<div class="sx-vt" style="background:${BGS[s.bg] || BGS[0]}"><p>${fmtMsg(s.t)}</p></div>`;
+    else if (s.k === 'i' && okU(s.u)) vc.innerHTML = `<div class="sx-vm"><img src="${esc(s.u)}" alt="Status foto" decoding="async"></div>`;
+    else if (s.k === 'v' && okU(s.u)) {
+      vc.innerHTML = `<div class="sx-vm"><video src="${esc(s.u)}" playsinline autoplay preload="auto"></video></div>`; vid = vc.querySelector('video');
+      const pl = vid.play(); if (pl && pl.catch) pl.catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+      vid.onloadedmetadata = () => { if (vid && vid.duration > 0) dur = Math.min(vid.duration * 1000, 31000); };
+    } else vc.innerHTML = '<div class="sx-vt"><p>Status tidak bisa ditampilkan.</p></div>';
+    $(ov, '#vf').innerHTML = (s.cap ? `<p class="sx-cap">${fmtMsg(s.cap)}</p>` : '') + (G.mine ? `<button type="button" class="sx-vw" data-a="vw">${ic('eye')}<b>${Number(s.views) || 0}</b> dilihat</button>` : `<button type="button" class="sx-vw" data-a="dm">${ic('chat')} Kirim pesan ke @${esc(G.h)}</button>`);
+    if (!G.mine && !s.seen) { s.seen = true; api('sview', { b: { id: s.id } }); }
+    last = performance.now(); tick(last);
+  }
+  vc.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; held = false; clearTimeout(downT); downT = setTimeout(() => { held = true; pause(); }, 220); });
+  vc.addEventListener('pointerup', (e) => {
+    clearTimeout(downT); if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
+    if (held) { resume(); held = false; if (dy > 110) close(); return; }
+    if (dy > 110 && Math.abs(dy) > Math.abs(dx)) { close(); return; }
+    const r = vc.getBoundingClientRect(); if (e.clientX - r.left < r.width * 0.33) prev(); else next();
+  });
+  vc.addEventListener('pointercancel', () => { clearTimeout(downT); if (held) resume(); held = false; down = null; });
+  ov.addEventListener('click', async (e) => {
+    if (e.target === ov) { close(); return; }
+    const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, s = it();
+    if (a === 'close') close();
+    else if (a === 'dm') { const h = g().h; close(); if (window.sxOpenDm) window.sxOpenDm(h); }
+    else if (a === 'vw') {
+      pause(); const j = await api('sviewers', { q: { id: s.id } });
+      if (!j.ok) { toast(j.error || 'Gagal memuat viewers.', 'bad'); resume(); return; }
+      s.views = j.total; const vb = ov.querySelector('.sx-vw b'); if (vb) vb.textContent = j.total;
+      const sh = document.createElement('div'); sh.className = 'sx-sheet vwr'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'Dilihat oleh');
+      sh.innerHTML = `<div class="sx-sb"></div><div class="sx-sp"><i class="grab" aria-hidden="true"></i><h3>Dilihat oleh ${j.total}</h3>${j.viewers.length ? j.viewers.map((v) => `<div class="sx-row static">${av(v)}<span class="sx-rm"><span class="sx-rt"><b>${esc(v.name)}</b><time>${esc(ago(v.ts))}</time></span><span class="sx-rs"><span>@${esc(v.h)}</span></span></span></div>`).join('') : '<p class="sx-sub c">Belum ada yang melihat.</p>'}<button type="button" class="cn" data-k="">Tutup</button></div>`;
+      const shut = () => { sh.classList.add('out'); setTimeout(() => { sh.remove(); resume(); }, 180); };
+      sh.onclick = (ev) => { if (ev.target.classList.contains('sx-sb') || ev.target.closest('.cn')) shut(); }; document.body.appendChild(sh);
+    } else if (a === 'del') {
+      pause(); if (!(await mconfirm('Hapus status ini?', 'Status dihapus untuk semua orang dan tidak bisa dikembalikan.', 'Hapus'))) { resume(); return; }
+      const j = await api('sdel', { b: { id: s.id } }); if (!j.ok) { toast(j.error || 'Gagal menghapus.', 'bad'); resume(); return; }
+      toast('Status dihapus.'); g().items.splice(ii, 1);
+      if (!g().items.length) { groups.splice(gi, 1); if (!groups.length) { close(); return; } if (gi >= groups.length) gi = groups.length - 1; startAt(); }
+      else if (ii >= g().items.length) ii = g().items.length - 1;
+      show();
+    }
+  });
+  document.addEventListener('keydown', kd); startAt(); show();
+}
+
+function statusInit(r) {
+  const root = $(r, '#sxst'); let F = null, dead = false, key = '';
+  const alive = () => root.isConnected && RH() === 'status';
+  const ring = (u) => `<span class="sx-ring ${u.unseen ? 'new' : ''}">${av(u)}</span>`;
+  function draw() {
+    const k = JSON.stringify(F); if (k === key) return; key = k;
+    const me = F.me || { h: '', name: 'Saya' }, mine = F.mine || [], last = mine[mine.length - 1];
+    $(root, '#sb').innerHTML = `<div class="sx-sec"><button type="button" class="sx-row mine" data-a="${mine.length ? 'vmine' : 'add'}"><span class="sx-ring ${mine.length ? 'own' : ''}">${av(me)}${mine.length ? '' : `<i class="plus">${ic('plus')}</i>`}</span><span class="sx-rm"><span class="sx-rt"><b>Status saya</b></span><span class="sx-rs"><span>${mine.length ? mine.length + ' status · ' + esc(ago(last.ts)) + ' · ' + mine.reduce((s, x) => s + (x.views || 0), 0) + ' dilihat' : 'Ketuk untuk menambah status 24 jam'}</span></span></span></button></div>
+      <div class="sx-lbl">Pembaruan terbaru</div>${F.users.length ? F.users.map((u, i) => `<button type="button" class="sx-row" data-a="v" data-i="${i}">${ring(u)}<span class="sx-rm"><span class="sx-rt"><b>${esc(u.name)}</b><time>${esc(ago(u.latest))}</time></span><span class="sx-rs"><span class="${u.unseen ? 'u' : ''}">@${esc(u.h)} · ${u.items.length} status${u.unseen ? ' · ' + u.unseen + ' baru' : ''}</span></span></span></button>`).join('') : '<div class="sx-empty sm"><div class="sx-eic">🖼️</div><h3>Belum ada status</h3><p>Status dari pengguna lain akan tampil di sini selama 24 jam.</p></div>'}`;
+  }
+  async function pull(first) {
+    if (dead || !alive()) return; await ready(); const j = await api('sfeed'); if (dead || !alive()) return;
+    if (!j.ok) { if (first || !F) $(root, '#sb').innerHTML = errBox(j.error, 'f'); return; }
+    F = { mine: j.mine, users: j.users, me: j.me }; draw();
+  }
+  const seenNow = () => { ls.set('mt_stseen', Date.now()); if (window.SOCB) SOCB.refresh(); };
+  const open = (groups, i) => viewer(groups, i, () => { seenNow(); key = ''; pull(); });
+  root.onclick = (e) => {
+    if (e.target.closest('[data-retry]')) { $(root, '#sb').innerHTML = loadBox(); pull(true); return; }
+    const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+    if (a === 'add' || a === 'fab') composer(() => { key = ''; pull(); });
+    else if (!F) return;
+    else if (a === 'vmine') open([{ h: (F.me || {}).h, name: 'Saya', pic: (F.me || {}).pic, mine: true, items: F.mine.map((x) => ({ ...x })) }], 0);
+    else if (a === 'v') { const gs = F.users.map((u) => ({ h: u.h, name: u.name, pic: u.pic, online: u.online, items: u.items.map((x) => ({ ...x })) })); open(gs, +b.dataset.i); }
+  };
+  seenNow(); pull(true);
+  const t = setInterval(() => { if (!alive()) { dead = true; clearInterval(t); return; } if (!document.hidden && !document.querySelector('.sx-sv,.sx-sheet')) pull(); }, 20000);
+}
+PAGES.status = { title: 'Status', html: () => (AUTH.user ? `<section class="sx sx-st" id="sxst"><div class="sx-top"><a class="sx-ic" href="/" aria-label="Kembali">${ic('back')}</a><h2>Status</h2><span class="sp"></span><button type="button" class="sx-ic" data-a="fab" aria-label="Buat status baru">${ic('plus')}</button></div><div class="sx-body" id="sb">${loadBox()}</div><button type="button" class="sx-fab" data-a="fab" aria-label="Buat status baru">${ic('cam')}</button></section>` : gate('Status')), init: (r) => { if (AUTH.user) statusInit(r); } };
 })();

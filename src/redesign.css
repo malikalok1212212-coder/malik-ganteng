@@ -748,6 +748,7 @@
 § .nxin .tr .trd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 12.5px/1.4 var(--f-ui)!important;color:var(--muted)!important}
 § .nxin .tr .trc{align-self:flex-start;margin-top:3px;padding:2px 8px;border-radius:99px;background:var(--s3);color:var(--muted);font:600 11px/1.5 var(--f-ui)}
 § .nxin .tr .trf{grid-column:3!important;grid-row:1!important;position:relative!important;justify-self:end;width:40px;height:40px;display:grid;place-items:center;border-radius:12px!important;background:none!important;border:0!important;color:var(--muted)!important}
+§ .nxin .tr .trf::after{inset:0!important}
 § .nxin .tr .trf svg{width:20px;height:20px}
 § .nxin .tr .trf.on{color:var(--acc)!important}
 § .nxin .tr .trf.on svg{fill:currentColor}

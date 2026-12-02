@@ -38,6 +38,7 @@ async function dropImgs(msgs) {
 
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;
+  if (req.query && req.query.s === '1') return require('./_social').handle(req, res); // Streak, Private Chat, Status (dialihkan dari /api/social)
   res.setHeader('Cache-Control', 'no-store');
   const fail = (c, e) => res.status(c).json({ ok: false, error: e });
   const me = getUser(req);

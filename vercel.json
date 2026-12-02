@@ -16,12 +16,6 @@
     "api/chat.js": {
       "maxDuration": 30
     },
-    "api/social.js": {
-      "maxDuration": 30
-    },
-    "api/social-media.js": {
-      "maxDuration": 20
-    },
     "api/cleanup.js": {
       "maxDuration": 30
     },
@@ -146,6 +140,10 @@
     {
       "source": "/api/status",
       "destination": "/api/presence?s=1"
+    },
+    {
+      "source": "/api/social",
+      "destination": "/api/chat?s=1"
     },
     {
       "source": "/:id([a-z0-9-]+)",
