@@ -1060,7 +1060,7 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
     if(file&&!isVid&&file.size>MAXIN)return bad('Ukuran foto maksimal 50 MB.');
     go.disabled=true;res.innerHTML='';m.className='msg';
     if(file){const isV=isVid;m.textContent=isV?'Menyiapkan video...':'Menyiapkan foto...';let blob;try{blob=isV?(file.type?file:new Blob([file],{type:/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4'})):await prepare(file)}catch(e){return fail(e.message)}
-     m.textContent='Mengunggah '+mb(blob.size)+'...';const up=isV&&blob.size>VIDMAX?await uploadVideoBig(blob,code,p=>{m.textContent='Mengunggah '+mb(blob.size)+' ('+p+'%)...'}):await upload(blob,code);if(!up.ok)return fail(up.error,up.code);f.url=up.url}
+     m.textContent='Mengunggah '+mb(blob.size)+'...';let lastP=Date.now(),pc=0;const wd=setInterval(()=>{if(Date.now()-lastP>30000)m.textContent='Mengunggah '+mb(blob.size)+' ('+pc+'%)... koneksi lambat, mohon tunggu atau coba pakai Wi-Fi.'},5000);const up=isV&&blob.size>VIDMAX?await uploadVideoBig(blob,code,p=>{if(p!==pc)lastP=Date.now();pc=p;m.textContent='Mengunggah '+mb(blob.size)+' ('+p+'%)...'}).finally(()=>clearInterval(wd)):await upload(blob,code).finally(()=>clearInterval(wd));if(!up.ok)return fail(up.error,up.code);f.url=up.url}
     else f.url=v}
    else if(mode==='job'){const jb=$(r,'#scn').value.trim();if(!jb)return bad('ID job wajib diisi.');f.job=jb;go.disabled=true;res.innerHTML=''}
    else{go.disabled=true;res.innerHTML=''}

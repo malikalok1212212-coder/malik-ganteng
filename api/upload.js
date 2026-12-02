@@ -51,7 +51,7 @@ module.exports = async (req, res) => {
       const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');
       const out = await bclient.handleUpload({
         request: req,
-        body: { type: 'blob.generate-client-token', payload: { pathname, callbackUrl: 'https://' + host + '/api/upload', clientPayload: null, multipart: false } },
+        body: { type: 'blob.generate-client-token', payload: { pathname, callbackUrl: 'https://' + host + '/api/upload', clientPayload: null, multipart: true } },
         onBeforeGenerateToken: async () => ({ allowedContentTypes: [type], maximumSizeInBytes: size, addRandomSuffix: false, validUntil: Date.now() + 15 * 60e3 }),
         onUploadCompleted: async () => {}
       });

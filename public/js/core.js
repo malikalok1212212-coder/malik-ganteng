@@ -71,7 +71,7 @@ async function uploadVideoBig(blob,code,onp){
  if(!t.ok)return t;
  let r=null,err='';
  try{const sdk=await(window.__mtBlob||(window.__mtBlob=import('https://cdn.jsdelivr.net/npm/@vercel/blob@1/+esm')));
-  const up=await sdk.put(t.pathname,blob,{access:'public',token:t.clientToken,contentType:type,addRandomSuffix:false,multipart:false,onUploadProgress:e=>{if(onp&&e&&typeof e.percentage==='number')onp(Math.min(99,Math.round(e.percentage)))}});
+  const up=await sdk.put(t.pathname,blob,{access:'public',token:t.clientToken,contentType:type,addRandomSuffix:false,multipart:true,onUploadProgress:e=>{if(onp&&e&&typeof e.percentage==='number')onp(Math.min(99,Math.round(e.percentage)))}});
   if(up&&up.url)r={ok:true,j:{url:up.url}}}catch(e){err=String((e&&e.message)||e||'');window.__mtBlob=null}
  if(!r)r=await new Promise(ok=>{const x=new XMLHttpRequest();x.open('PUT','https://vercel.com/api/blob/?pathname='+encodeURIComponent(t.pathname));
   x.setRequestHeader('authorization','Bearer '+t.clientToken);x.setRequestHeader('x-api-version','7');x.setRequestHeader('x-content-type',type);
