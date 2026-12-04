@@ -1271,3 +1271,52 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § #drw .dp{order:5;margin:10px 0 0;padding:12px 6px 0;border-top:1px solid var(--line)}
 § #drw .dfoot{order:6;margin-top:12px;font-size:12px}
 @media (max-width:380px){§ #drw .dgr:not(.dgi) .dl,§ #drw .dgm .dl{min-height:68px!important;gap:14px!important}§ #drw .dl .ic,§ #drw .dgr:not(.dgi) .dl .ic{width:50px!important;height:50px!important}§ #drw .dl .tx b{font-size:16px}§ #drw .dl .tx small{font-size:14px}}
+
+/* ===== v567: perbaikan warna kartu hitung mundur sholat + urutan/tumpang tindih drawer ===== */
+/* Kartu hitung mundur: --acc di mode gelap hampir putih, jadi gradien + teks putih tidak terbaca. Pakai permukaan gelap + teks --ink. */
+§ .sltr{background:var(--s3)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--line2)!important;box-shadow:none!important}
+§ .sltrl{color:var(--muted)!important;opacity:1!important}
+§ .sltdg>div{background:var(--s1)!important;border:1px solid var(--line2)!important;color:var(--ink)!important}
+§ .sltdg b{color:var(--ink)!important}
+§ .sltdg small{color:var(--muted)!important;opacity:1!important}
+§ .sltdg em{color:var(--muted)!important;opacity:1!important}
+§ .sltpb{background:color-mix(in srgb,var(--ink) 14%,transparent)!important}
+§ .sltpb s{background:var(--ink)!important}
+
+/* Drawer: bisa digulir, anak tidak boleh menyusut (penyebab teks bertumpuk), urutan jelas dari atas ke bawah */
+§ #drw{overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+§ #drw>*{flex:0 0 auto!important;min-height:0}
+§ #drw .dh.dhm{order:0}
+§ #drw .dgm{order:1}
+§ #drw .dgr.dg2:not(.dgm):not(.dgk):not(.dgi){order:2}
+§ #drw .dh.dhk{order:3;padding-top:16px}
+§ #drw .dgr.dgk{order:4}
+§ #drw .dh.dhi{order:5;padding-top:16px}
+§ #drw .dgi{order:6;display:flex;flex-wrap:wrap;gap:4px 6px;padding:0 6px}
+§ #drw .dgi .dl{display:inline-flex!important;min-height:36px!important;padding:6px 10px!important;border-radius:99px!important;font-size:14px!important;font-weight:600;color:var(--muted)!important;background:transparent!important;border:0!important}
+§ #drw .dgi .dl .ic{display:none!important}
+§ #drw .dapp{order:7;margin:14px 0 0!important}
+§ #drw .pwab{order:7}
+§ #drw .dp{order:8;display:flex!important;align-items:center;gap:12px;margin:14px 0 0!important;padding:12px!important;border:1px solid var(--line2)!important;border-radius:16px!important;background:var(--s2)!important}
+§ #drw .dp .av{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+§ #drw .dp .av img{width:100%;height:100%;object-fit:cover}
+§ #drw .dp .g{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+§ #drw .dp .g b{display:flex;align-items:center;gap:6px;max-width:100%;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+§ #drw .dp #dout{flex:none;margin-left:auto}
+§ #drw .dfoot{order:9;margin-top:14px!important;padding:0 6px 4px;text-align:center;position:static!important;display:flex;flex-direction:column;gap:2px}
+§ #drw .dfoot{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:8px 6px 4px!important;min-height:0!important;height:auto!important}
+§ #drw .dfoot::before,§ #drw .dfoot::after{display:none!important}
+
+/* ===== v568: bottom bar melayang, ukuran besar ===== */
+§ .bnav{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;width:calc(100% - 28px)!important;max-width:520px!important;transform:translateX(-50%)!important;padding:8px!important;gap:4px!important;border:1px solid var(--line2)!important;border-radius:30px!important;background:color-mix(in srgb,var(--s1) 94%,transparent)!important;box-shadow:0 14px 36px -8px rgba(0,0,0,.65),0 2px 8px rgba(0,0,0,.3)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;backdrop-filter:blur(18px) saturate(1.4)!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+§[data-theme=light] .bnav{background:color-mix(in srgb,var(--s1) 94%,transparent)!important;box-shadow:0 14px 34px -8px rgba(11,11,13,.28),0 2px 8px rgba(11,11,13,.1)!important}
+§ .bnav a{min-height:64px!important;border-radius:22px!important;gap:5px!important;justify-content:center}
+§ .bnav a svg{width:27px!important;height:27px!important}
+§ .bnav a span{font:600 12px/1.1 var(--f-ui)!important}
+§ .bnav a[aria-current=page]{background:color-mix(in srgb,var(--ink) 12%,transparent)!important;color:var(--ink)!important}
+§ .bnav a[aria-current=page]::before{display:none!important}
+/* ruang di bawah konten supaya tidak tertutup bar melayang */
+§ main,§ #main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+@media (max-width:360px){§ .bnav{width:calc(100% - 20px)!important;padding:6px!important}§ .bnav a{min-height:60px!important}§ .bnav a span{font-size:11px!important}}
+§ .bnav a span{font-size:11.5px!important;letter-spacing:-.1px!important}
+§ .bnav a[aria-current=page] span{font-weight:600!important}

@@ -83,3 +83,11 @@ Hanya `public/index.html` (blok `#ldcss` dan markup `#ld`) dan `public/js/core.j
 - Bottom bar datar: tanpa pil/bubble, full lebar, penanda aktif = warna teks + garis tipis di atas ikon.
 - Menu drawer jadi kartu di bawah header: label MENU, tiap item ikon dalam kotak + judul + subjudul (`DSUB` di `public/js/core.js`). Fungsi drawer tidak berubah.
 - Hanya CSS (`src/redesign.css`, blok v566; jalankan `python3 scripts/build-redesign.py`) dan template drawer di `core.js`.
+
+## Perubahan v567 (Perbaikan kartu hitung mundur dan drawer)
+Hanya CSS (blok "v567" akhir `src/redesign.css`, jalankan `python3 scripts/build-redesign.py`) dan dua class tambahan di template drawer `public/js/core.js` (`dhk`, `dgk`, `dhi`).
+- Kartu hitung mundur sholat: `--acc` di mode gelap hampir putih sehingga gradien jadi abu terang dan teks putih ("TINGGAL", angka) tidak terbaca. Kini permukaan gelap (`--s3`) dengan kotak angka `--s1`, teks `--ink`/`--muted`, progres `--ink`. Mode terang ikut benar.
+- Drawer: label "Komunitas" dan "Informasi" tampil di bawah daftarnya karena urutan flex salah; item juga menyusut dan bertumpuk. Urutan kini Menu, Beranda/Semua Tool, daftar menu, Komunitas, Informasi, Aplikasi, akun, footer. Anak drawer tidak menyusut dan drawer bisa digulir. Kartu akun (avatar, nama, lencana, Keluar) dirapikan, footer tidak lagi tertimpa garis pil.
+
+## Perubahan v568 (Bottom bar melayang)
+Hanya CSS (blok "v568" akhir `src/redesign.css`). Bar tidak lagi menempel ke tepi: melayang 14px di atas bawah layar (plus safe-area), lebar layar dikurangi 28px (maks. 520px), radius 30px, bayangan dan garis tipis. Item lebih besar: tinggi 64px, ikon 27px, label 11,5px. Item aktif = pil `--ink` 12%. Padding bawah `main` jadi 112px agar konten tidak tertutup.
