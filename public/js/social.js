@@ -26,7 +26,7 @@ const ICO = {
 };
 const RX = ['👍', '❤️', '😂', '😮', '😢', '🙏'], SRX = ['❤️', '😂', '😮', '😢', '🙏', '🔥', '👍']; // sama dengan REACTS di api/_dm.js dan api/_story.js
 const ic = (k) => svg(ICO[k]);
-const COL = ['#e3262e', '#8f9aff', '#4fd69a', '#ffc83d', '#5cd0d8', '#ff8fb8', '#ff9a4d'];
+const COL = ['#fbbf24', '#8f9aff', '#4fd69a', '#ffc83d', '#5cd0d8', '#ff8fb8', '#ff9a4d'];
 const hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COL[h % COL.length]; };
 const av = (p, cls) => `<span class="sx-av ${cls || ''}" style="--c:${hue(p.h)}"><b>${esc(String(p.name || p.h || '?').charAt(0).toUpperCase())}</b>${p.pic && /^https:\/\//.test(p.pic) ? `<img src="${esc(p.pic)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}${p.online ? '<i class="on" title="online"></i>' : ''}</span>`;
 const hm = (ts) => new Date(ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
@@ -71,7 +71,7 @@ function calHtml(cal, today) {
   return `<div class="sx-calh"><button type="button" class="sx-ic" data-m="-1" aria-label="Bulan sebelumnya"${atMin ? ' disabled' : ''}>${ic('left')}</button><b>${MONTHS[m - 1]} ${y}</b><button type="button" class="sx-ic" data-m="1" aria-label="Bulan berikutnya"${atNow ? ' disabled' : ''}>${ic('right')}</button></div><div class="sx-cal"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>${cells}</div>`;
 }
 function confetti(host) {
-  const cols = ['#ffc83d', '#e3262e', '#4fd69a', '#5cd0d8', '#ff8fb8', '#8f9aff']; let h = '';
+  const cols = ['#ffc83d', '#fbbf24', '#4fd69a', '#5cd0d8', '#ff8fb8', '#8f9aff']; let h = '';
   for (let i = 0; i < 42; i++) h += `<i style="left:${Math.round(Math.random() * 100)}%;--d:${(Math.random() * .7).toFixed(2)}s;--x:${Math.round(Math.random() * 160 - 80)}px;--r:${Math.round(Math.random() * 720 - 360)}deg;background:${cols[i % 6]}"></i>`;
   host.insertAdjacentHTML('beforeend', '<div class="sx-cf" aria-hidden="true">' + h + '</div>');
 }
@@ -327,7 +327,7 @@ function uploadDm(blob, h, caption) {
 }
 
 /* ============================ STATUS ============================ */
-const BGS = ['linear-gradient(135deg,#e3262e,#8f1d4a)', 'linear-gradient(135deg,#8f9aff,#3b2a8c)', 'linear-gradient(135deg,#4fd69a,#0e6b6f)', 'linear-gradient(135deg,#ffc83d,#e0561d)', 'linear-gradient(135deg,#5cd0d8,#2a5bd7)', 'linear-gradient(135deg,#ff8fb8,#a62b8c)', 'linear-gradient(135deg,#ff9a4d,#c1272d)', 'linear-gradient(135deg,#2b2b33,#0b0b0d)'];
+const BGS = ['linear-gradient(135deg,#fbbf24,#8f1d4a)', 'linear-gradient(135deg,#8f9aff,#3b2a8c)', 'linear-gradient(135deg,#4fd69a,#0e6b6f)', 'linear-gradient(135deg,#ffc83d,#e0561d)', 'linear-gradient(135deg,#5cd0d8,#2a5bd7)', 'linear-gradient(135deg,#ff8fb8,#a62b8c)', 'linear-gradient(135deg,#ff9a4d,#c1272d)', 'linear-gradient(135deg,#2b2b33,#0b0b0d)'];
 const okU = (u) => typeof u === 'string' && /^https:\/\//.test(u);
 const shrink = (file, max, q) => new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { let w = im.naturalWidth, h = im.naturalHeight; const k = Math.min(1, max / Math.max(w, h)); w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k)); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(u); c.toBlob((b) => (b ? ok(b) : no(new Error('fmt'))), 'image/jpeg', q); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error('fmt')); }; im.src = u; });
 function upload(blob, caption, onp) {
