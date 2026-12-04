@@ -72,19 +72,34 @@
     return 0;
   }
   function minaret(cx, top) {
-    var b = 152, x = cx;
-    return '<path class="zmd" d="M' + (x - 6) + ' ' + (top + 15) + 'C' + (x - 6) + ' ' + (top + 6) + ' ' + (x - 2) + ' ' + (top + 4) + ' ' + x + ' ' + top + 'C' + (x + 2) + ' ' + (top + 4) + ' ' + (x + 6) + ' ' + (top + 6) + ' ' + (x + 6) + ' ' + (top + 15) + 'Z"/>'
-      + '<path class="zrm" d="M' + (x + 6) + ' ' + (top + 15) + 'C' + (x + 6) + ' ' + (top + 7) + ' ' + (x + 3) + ' ' + (top + 4.5) + ' ' + x + ' ' + (top + 1.5) + 'C' + (x + 3.5) + ' ' + (top + 6) + ' ' + (x + 4.5) + ' ' + (top + 10) + ' ' + (x + 4.4) + ' ' + (top + 15) + 'Z"/>'
-      + '<path class="mfs" d="M' + x + ' ' + top + 'V' + (top - 7) + '" stroke-width="1.4" fill="none"/>'
-      + '<g transform="translate(' + x + ',' + (top - 10) + ') scale(.78)"><circle class="zfg" r="9" fill="#f6d58a"/><circle r="4.6" fill="#f6d58a" mask="url(#sltfin)"/></g>'
-      + '<rect class="mf" x="' + (x - 8.5) + '" y="' + (top + 15) + '" width="17" height="3" rx="1"/>'
-      + '<rect class="zmd" x="' + (x - 4) + '" y="' + (top + 18) + '" width="8" height="24"/>'
-      + '<rect class="zrm" x="' + (x + 2.4) + '" y="' + (top + 18) + '" width="1.4" height="24"/>'
-      + '<rect class="mf" x="' + (x - 10) + '" y="' + (top + 42) + '" width="20" height="3.5" rx="1"/>'
-      + '<path d="M' + (x - 10) + ' ' + (top + 42) + 'v-3M' + (x - 5) + ' ' + (top + 42) + 'v-2.4M' + x + ' ' + (top + 42) + 'v-2.4M' + (x + 5) + ' ' + (top + 42) + 'v-2.4M' + (x + 10) + ' ' + (top + 42) + 'v-3" stroke-width="1" class="mfs" fill="none"/>'
-      + '<path class="zmd" d="M' + (x - 5.5) + ' ' + (top + 45.5) + 'H' + (x + 5.5) + 'L' + (x + 7) + ' ' + b + 'H' + (x - 7) + 'Z"/>'
-      + '<rect class="zrm" x="' + (x + 3.4) + '" y="' + (top + 46) + '" width="1.7" height="' + (b - top - 46) + '"/>'
-      + '<rect class="mf" x="' + (x - 8.5) + '" y="' + (top + 78) + '" width="17" height="2.6" rx="1"/>';
+    var b = 152, x = cx, t = top, s = '';
+    s += '<path class="mfs" d="M' + x + ' ' + t + 'V' + (t - 6) + '" stroke-width="1.3" fill="none"/><circle cx="' + x + '" cy="' + (t - 7) + '" r="1.7" fill="#f6d58a"/>';
+    s += '<path class="zmd" d="M' + (x - 5.6) + ' ' + (t + 17) + 'C' + (x - 5.6) + ' ' + (t + 9) + ' ' + (x - 2.2) + ' ' + (t + 5) + ' ' + x + ' ' + t + 'C' + (x + 2.2) + ' ' + (t + 5) + ' ' + (x + 5.6) + ' ' + (t + 9) + ' ' + (x + 5.6) + ' ' + (t + 17) + 'Z"/>';
+    s += '<path class="zrm" d="M' + (x + 5.6) + ' ' + (t + 17) + 'C' + (x + 5.6) + ' ' + (t + 9) + ' ' + (x + 2.2) + ' ' + (t + 5) + ' ' + x + ' ' + (t + 1.5) + 'C' + (x + 3.4) + ' ' + (t + 7) + ' ' + (x + 4.4) + ' ' + (t + 11) + ' ' + (x + 4.3) + ' ' + (t + 17) + 'Z"/>';
+    s += '<rect class="mf" x="' + (x - 9) + '" y="' + (t + 17) + '" width="18" height="3" rx="1"/>';
+    s += '<path class="mfs" d="M' + (x - 9) + ' ' + (t + 17) + 'v-2.6M' + (x - 4.5) + ' ' + (t + 17) + 'v-2M' + x + ' ' + (t + 17) + 'v-2M' + (x + 4.5) + ' ' + (t + 17) + 'v-2M' + (x + 9) + ' ' + (t + 17) + 'v-2.6" stroke-width=".9" fill="none"/>';
+    s += '<path class="zmd" d="M' + (x - 4) + ' ' + (t + 20) + 'H' + (x + 4) + 'L' + (x + 4.6) + ' ' + (t + 44) + 'H' + (x - 4.6) + 'Z"/>';
+    s += '<rect class="zrm" x="' + (x + 2.2) + '" y="' + (t + 20) + '" width="1.3" height="24"/>';
+    s += '<rect class="mf" x="' + (x - 11) + '" y="' + (t + 44) + '" width="22" height="3.4" rx="1.2"/>';
+    s += '<path class="mfs" d="M' + (x - 11) + ' ' + (t + 44) + 'v-3M' + (x - 5.5) + ' ' + (t + 44) + 'v-2.2M' + x + ' ' + (t + 44) + 'v-2.2M' + (x + 5.5) + ' ' + (t + 44) + 'v-2.2M' + (x + 11) + ' ' + (t + 44) + 'v-3" stroke-width=".9" fill="none"/>';
+    s += '<path class="zmd" d="M' + (x - 5.2) + ' ' + (t + 47.4) + 'H' + (x + 5.2) + 'L' + (x + 7.2) + ' ' + b + 'H' + (x - 7.2) + 'Z"/>';
+    s += '<rect class="zrm" x="' + (x + 3.4) + '" y="' + (t + 48) + '" width="1.6" height="' + (b - t - 48) + '"/>';
+    s += '<rect class="mf" x="' + (x - 8.6) + '" y="' + (t + 70) + '" width="17.2" height="2.6" rx="1"/>';
+    s += '<rect x="' + (x - 8.6) + '" y="' + (t + 70) + '" width="17.2" height=".8" fill="#f6d58a" opacity=".35"/>';
+    return s;
+  }
+  function wing(x0) {
+    var s = '<rect class="zmd" x="' + x0 + '" y="130" width="26" height="22"/><rect class="mf" x="' + (x0 - 2) + '" y="127.5" width="30" height="3.4" rx="1.2"/><rect x="' + (x0 - 2) + '" y="127.5" width="30" height=".9" fill="#f6d58a" opacity=".35"/>', i;
+    s += '<g style="opacity:var(--wo)">';
+    for (i = 0; i < 3; i++) s += arch(x0 + 5 + i * 8, 136, 152, 5.4);
+    return s + '</g>';
+  }
+  function sdome(cx) {
+    var l = cx - 14, r = cx + 14;
+    return '<rect class="mf" x="' + (l - 1) + '" y="104" width="30" height="3" rx="1"/>'
+      + '<path class="zmd" d="M' + l + ' 104C' + l + ' 96 ' + (cx - 7) + ' 92 ' + (cx - 2) + ' 88.5C' + (cx - 1) + ' 87.6 ' + cx + ' 86.6 ' + cx + ' 85C' + cx + ' 86.6 ' + (cx + 1) + ' 87.6 ' + (cx + 2) + ' 88.5C' + (cx + 7) + ' 92 ' + r + ' 96 ' + r + ' 104Z"/>'
+      + '<path class="zrm" d="M' + r + ' 104C' + r + ' 96 ' + (cx + 7) + ' 92 ' + (cx + 2) + ' 88.5C' + (cx + 1) + ' 87.6 ' + cx + ' 86.6 ' + cx + ' 85.4C' + (cx + 4) + ' 90 ' + (r - 3) + ' 95 ' + (r - 3.4) + ' 104Z"/>'
+      + '<path class="mfs" d="M' + cx + ' 85V80" stroke-width="1.3" fill="none"/><circle cx="' + cx + '" cy="79" r="1.7" fill="#f6d58a"/>';
   }
   function slits(cx, top) {
     var s = '', i, o = [[22, 10], [54, 14], [76, 10]];
@@ -106,10 +121,10 @@
       + '<path d="M' + (x - 2.4) + ' ' + (y + len) + 'h4.8" stroke="#f6d58a" stroke-width="1" fill="none"/></g>';
   }
   function lights() {
-    var o = '<path d="M100 113Q170 131 240 113" fill="none" stroke="#f6d58a" stroke-width=".4" opacity=".35"/>', i, t, x, y;
+    var o = '', i, x;
     for (i = 0; i <= 12; i++) {
-      t = i / 12; x = (1 - t) * (1 - t) * 100 + 2 * (1 - t) * t * 170 + t * t * 240; y = (1 - t) * (1 - t) * 113 + 2 * (1 - t) * t * 131 + t * t * 113;
-      o += '<circle class="tw" style="animation-delay:-' + (i * .37).toFixed(2) + 's;animation-duration:' + (1.8 + (i % 3) * .6) + 's" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="1" fill="#ffe7a8"/>';
+      x = 112 + i * 9.67;
+      o += '<circle class="tw" style="animation-delay:-' + (i * .37).toFixed(2) + 's;animation-duration:' + (1.8 + (i % 3) * .6) + 's" cx="' + x.toFixed(1) + '" cy="115.6" r="1" fill="#ffe7a8"/>';
     }
     return o;
   }
@@ -121,6 +136,7 @@
     + '<radialGradient id="sltglow" cx=".5" cy="1" r=".62"><stop offset="0" style="stop-color:var(--acc,#e5232e)" stop-opacity=".5"/><stop offset="1" style="stop-color:var(--acc,#e5232e)" stop-opacity="0"/></radialGradient>'
     + '<linearGradient id="sltwin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffeab0"/><stop offset="1" stop-color="#e0a94a"/></linearGradient>'
     + '<linearGradient id="sltdome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16233d" style="stop-color:color-mix(in srgb,var(--mf) 68%,var(--k3))"/><stop offset=".7" stop-color="#0b1020" style="stop-color:var(--mf)"/></linearGradient>'
+    + '<radialGradient id="sltaura" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#f6d58a" stop-opacity=".26"/><stop offset=".6" stop-color="#f6d58a" stop-opacity=".07"/><stop offset="1" stop-color="#f6d58a" stop-opacity="0"/></radialGradient>'
     + '<linearGradient id="sltpool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2640" style="stop-color:color-mix(in srgb,var(--k3) 58%,var(--mf))"/><stop offset="1" stop-color="#0b1020" style="stop-color:var(--mf)"/></linearGradient>'
     + '<linearGradient id="sltbeam" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-170" y2="140"><stop offset="0" style="stop-color:var(--bc)" stop-opacity=".5"/><stop offset="1" style="stop-color:var(--bc)" stop-opacity="0"/></linearGradient>'
     + '<clipPath id="sltcp"><rect x="0" y="158" width="340" height="18"/></clipPath>'
@@ -142,20 +158,26 @@
     + palm(26, 62, 1, 0) + palm(316, 50, -1, 2.5)
     + '<rect class="mf" y="150" width="340" height="8"/>'
     + '<g class="zms" style="opacity:calc(.1 + var(--so)*.12 + var(--co)*.12)"><ellipse cx="86" cy="152" rx="64" ry="6" fill="#fff" opacity=".5"/><ellipse class="zms2" cx="256" cy="153" rx="58" ry="5" fill="#fff" opacity=".5"/></g>'
-    + '<g id="sltmsj">' + minaret(66, 58) + minaret(274, 58)
-    + '<rect class="zmd" x="100" y="118" width="140" height="34"/>'
-    + '<path class="zmd" d="M104 119C104 102 136 102 136 119Z"/><path class="zmd" d="M204 119C204 102 236 102 236 119Z"/>'
-    + '<path class="zrm" d="M136 119C136 110 133 105 127 103.2C131 107 133.6 112 133.2 119Z"/><path class="zrm" d="M236 119C236 110 233 105 227 103.2C231 107 233.6 112 233.2 119Z"/>'
-    + '<path class="mfs" d="M120 105V98M220 105V98" stroke-width="1.4" fill="none"/><circle cx="120" cy="96.6" r="1.5" fill="#f6d58a"/><circle cx="220" cy="96.6" r="1.5" fill="#f6d58a"/>'
-    + '<rect class="zmd" x="140" y="96" width="60" height="24"/><rect class="mf" x="136" y="93" width="68" height="4" rx="1.5"/><rect x="136" y="93" width="68" height="1" fill="#f6d58a" opacity=".35"/>'
-    + '<path class="zmd" d="M140 94C140 72 156 60 170 52C184 60 200 72 200 94Z"/>'
-    + '<path class="zrm" d="M170 52C184 60 200 72 200 94L195.2 94C194.6 76 183 63 170 55Z"/>'
-    + '<path class="zrb" d="M170 53C165 64 159 78 156 94M170 53V94M170 53C175 64 181 78 184 94" fill="none"/>'
-    + '<path class="zrb" d="M170 52C184 60 200 72 200 94" fill="none" stroke-width="1" style="opacity:calc(var(--mo)*.45 + var(--su)*.2)"/>'
-    + '<path class="mfs" d="M170 52V41" stroke-width="1.6" fill="none"/><circle cx="170" cy="40" r="2.3" fill="#f6d58a"/><g transform="translate(170,32)"><circle class="zfg" r="11" fill="#f6d58a"/><circle r="4.6" fill="#f6d58a" mask="url(#sltfin)"/></g>'
-    + '<g style="opacity:var(--wo)">' + arch(158, 101, 118, 6) + arch(170, 98, 118, 7) + arch(182, 101, 118, 6)
-    + arch(170, 126, 152, 16) + arch(148, 133, 152, 9) + arch(192, 133, 152, 9) + arch(121, 134, 152, 8) + arch(219, 134, 152, 8)
-    + slits(66, 58) + slits(274, 58) + lights() + lantern(157, 122, 5, 0) + lantern(183, 122, 7, 1.7) + '</g></g>'
+    + '<ellipse cx="170" cy="112" rx="118" ry="62" fill="url(#sltaura)" style="opacity:calc(var(--wo)*.9 + var(--su)*.15)"/>'
+    + '<g id="sltmsj">' + minaret(66, 56) + minaret(274, 56) + wing(82) + wing(232)
+    + '<rect class="zmd" x="108" y="112" width="124" height="40"/>'
+    + '<rect class="mf" x="104" y="109.5" width="132" height="4" rx="1.4"/><rect x="104" y="109.5" width="132" height="1" fill="#f6d58a" opacity=".4"/>'
+    + sdome(126) + sdome(214)
+    + '<rect class="zmd" x="140" y="90" width="60" height="22"/><rect class="mf" x="136" y="87" width="68" height="4" rx="1.5"/><rect x="136" y="87" width="68" height="1" fill="#f6d58a" opacity=".4"/>'
+    + '<path class="zmd" d="M136 88C136 73 146 64 157 58C163 54.5 167.5 51 170 46C172.5 51 177 54.5 183 58C194 64 204 73 204 88Z"/>'
+    + '<path class="zrm" d="M170 46C172.5 51 177 54.5 183 58C194 64 204 73 204 88L199.4 88C198.8 76 191 67 181.5 61.5C176.5 58.5 172.5 53 170 47.6Z"/>'
+    + '<path class="zrb" d="M170 48C166 62 160.5 76 157.5 88M170 48V88M170 48C174 62 179.5 76 182.5 88" fill="none"/>'
+    + '<path class="zrb" d="M136 88C136 73 146 64 157 58C163 54.5 167.5 51 170 46" fill="none" stroke-width="1" style="opacity:calc(var(--mo)*.3 + var(--su)*.15)"/>'
+    + '<path class="mfs" d="M170 46V41" stroke-width="1.6" fill="none"/><circle cx="170" cy="39.8" r="2.1" fill="#f6d58a"/><g transform="translate(170,31)"><circle class="zfg" r="11" fill="#f6d58a"/><circle r="4.6" fill="#f6d58a" mask="url(#sltfin)"/></g>'
+    + '<path class="zmd" d="M150 152V128C150 119 160 113 170 107C180 113 190 119 190 128V152Z"/>'
+    + '<path d="M150 152V128C150 119 160 113 170 107C180 113 190 119 190 128V152" fill="none" stroke="#f6d58a" stroke-width=".8" opacity=".55"/>'
+    + '<g style="opacity:var(--wo)">'
+    + '<path class="wn" d="M158 152V133C158 127 164 122.5 170 118.5C176 122.5 182 127 182 133V152Z" fill="url(#sltwin)"/>'
+    + '<path d="M170 122V152M158 140H182" stroke="#6b4a18" stroke-width=".9" opacity=".45"/>'
+    + arch(170, 94, 112, 8) + arch(159, 96, 112, 6) + arch(181, 96, 112, 6) + arch(148, 98, 112, 5) + arch(192, 98, 112, 5)
+    + arch(126, 128, 152, 8) + arch(214, 128, 152, 8) + arch(143, 132, 152, 6) + arch(197, 132, 152, 6)
+    + arch(116, 133, 152, 5) + arch(224, 133, 152, 5)
+    + slits(66, 56) + slits(274, 56) + lights() + lantern(147, 113, 5, 0) + lantern(193, 113, 7, 1.7) + '</g></g>'
     + '<rect x="0" y="158" width="340" height="18" fill="url(#sltpool)"/>'
     + '<g clip-path="url(#sltcp)"><g class="zrw"><use href="#sltmsj" transform="translate(0,310) scale(1,-1)" opacity=".24"/></g></g>'
     + '<path d="M0 158.4H340" stroke="#fff" stroke-width=".6" opacity=".18"/>'

@@ -1224,3 +1224,50 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 /* menu samping ikut pindah ke kanan */
 § .drw{left:auto!important;right:0!important;border-right:0!important;border-left:1px solid var(--line2)!important;transform:translateX(102%)!important}
 § .drw.on{transform:none!important}
+
+/* ===== v566: gaya IZZXD. Font satu keluarga (Plus Jakarta Sans), bottom bar datar tanpa bubble, drawer jadi kartu menu di bawah header (judul + subjudul, ikon dalam kotak) ===== */
+§{--f-ui:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--f-d:"Plus Jakarta Sans","Inter",system-ui,sans-serif;--f-m:"Space Mono",ui-monospace,monospace}
+§ body,§ button,§ input,§ textarea,§ select{font-family:var(--f-ui)}
+§ h1,§ h2,§ h3,§ .brand,§ .bt{letter-spacing:-.025em}
+
+/* --- bottom bar: datar, tanpa pil/bubble, penanda aktif = warna + garis tipis di atas --- */
+§ .bnav{left:0!important;right:0!important;width:100%!important;max-width:none;transform:none!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important;gap:0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:var(--bg)!important;box-shadow:none!important}
+§ .bnav .bni,§ .bnav a[aria-current=page]::after,§ .bnav a[aria-current=page]::before{display:none!important}
+§ .bnav a{min-height:52px;border-radius:0!important;background:transparent!important;gap:4px!important;color:var(--muted)!important}
+§ .bnav a svg{width:22px!important;height:22px!important;transform:none!important;animation:none!important}
+§ .bnav a span{font:600 11px/1.1 var(--f-ui)!important;letter-spacing:0!important}
+§ .bnav a[aria-current=page]{color:var(--ink)!important}
+§ .bnav a[aria-current=page] span{font-weight:700!important}
+§ .bnav a[aria-current=page] svg{color:var(--ink)!important;stroke-width:2.3}
+§ .bnav a[aria-current=page]::before{display:block!important;content:"";position:absolute;top:-7px;left:50%;width:24px;height:2px;margin-left:-12px;border-radius:0 0 2px 2px;background:var(--ink)!important}
+§ .bnav a.nw::after{display:block!important}
+
+/* --- drawer: kartu dropdown di bawah header, gaya IZZXD --- */
+§ .drw{display:flex;flex-direction:column;left:12px!important;right:12px!important;bottom:auto!important;width:auto!important;max-width:536px;margin:0 auto;top:calc(var(--hh,60px) + 10px)!important;max-height:calc(100dvh - var(--hh,60px) - 24px - env(safe-area-inset-bottom,0px));padding:14px 12px 12px!important;border:1px solid var(--line2)!important;border-radius:22px!important;background:var(--s1)!important;box-shadow:0 18px 50px var(--sh)!important;transform:translateY(-10px) scale(.985)!important;opacity:0;transform-origin:50% 0}
+§ .drw.on{transform:none!important;opacity:1}
+@media (prefers-reduced-motion:no-preference){§ .drw{transition:transform .2s ease,opacity .18s ease,visibility .2s!important}}
+§ #drw .dh{margin:0!important;padding:0 6px 8px;display:flex;align-items:center;justify-content:space-between}
+§ #drw .dh span,§ #drw .dh button{font:700 12px var(--f-m)!important;letter-spacing:.12em!important;text-transform:uppercase;color:var(--muted)!important}
+§ #drw .dh.dhm{order:0}
+§ #drw .dgr:not(.dgi),§ #drw .dgm{order:1;margin:0!important;padding:0;background:transparent!important;border:0!important;border-radius:0!important;display:flex;flex-direction:column;gap:0;overflow:visible}
+§ #drw .dgr:not(.dgi) .dl+.dl{border-top:0!important}
+§ #drw .dgr:not(.dgi) .dl,§ #drw .dgm .dl{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;min-height:62px!important;padding:6px 6px!important;border:0!important;border-radius:14px!important;background:transparent!important;font-size:inherit!important}
+§ #drw .dl .ic,§ #drw .dgr:not(.dgi) .dl .ic,§ #drw .dgm .dl .ic{flex:none;display:grid;place-items:center;width:48px!important;height:48px!important;border-radius:14px!important;border:1px solid var(--line2)!important;background:var(--s2)!important;color:var(--ink)!important}
+§ #drw .dl .ic svg{width:22px!important;height:22px!important;color:var(--ink)!important;opacity:1!important}
+§ #drw .dl .tx{display:flex;flex-direction:column;gap:3px;min-width:0;line-height:1.2;text-align:left}
+§ #drw .dl .tx b{font:700 16px/1.2 var(--f-ui);letter-spacing:-.02em;color:var(--ink)}
+§ #drw .dl .tx small{font:500 13.5px/1.25 var(--f-ui);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+§ #drw .dl .ext{margin-left:auto;font:600 16px var(--f-ui);color:var(--ink)}
+§ #drw .dgr:not(.dgi) .dl[aria-current=page],§ #drw .dgm .dl[aria-current=page]{background:var(--s2)!important}
+§ #drw .dgr:not(.dgi) .dl[aria-current=page] .ic{background:var(--ink)!important;border-color:var(--ink)!important}
+§ #drw .dgr:not(.dgi) .dl[aria-current=page] .ic svg{color:var(--on)!important}
+@media (hover:hover){§ #drw .dgr:not(.dgi) .dl:hover{background:var(--s2)!important}}
+§ #drw .dgr:not(.dgi) #downer .tg2{margin-left:auto}
+/* tautan kecil, komunitas, akun, dan blok aplikasi menyusul di bawah daftar */
+§ #drw .dh:not(.dhm){order:2;padding-top:14px}
+§ #drw .dgi{order:3;padding:0 6px}
+§ #drw .dapp{order:4;margin:14px 0 0;border-radius:16px}
+§ #drw .pwab{order:4}
+§ #drw .dp{order:5;margin:10px 0 0;padding:12px 6px 0;border-top:1px solid var(--line)}
+§ #drw .dfoot{order:6;margin-top:12px;font-size:12px}
+@media (max-width:380px){§ #drw .dgr:not(.dgi) .dl,§ #drw .dgm .dl{min-height:68px!important;gap:14px!important}§ #drw .dl .ic,§ #drw .dgr:not(.dgi) .dl .ic{width:50px!important;height:50px!important}§ #drw .dl .tx b{font-size:16px}§ #drw .dl .tx small{font-size:14px}}

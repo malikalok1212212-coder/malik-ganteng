@@ -77,3 +77,9 @@ Hanya `public/index.html` (blok `#ldcss` dan markup `#ld`) dan `public/js/core.j
 - Tampilan intro mengikuti splash referensi: latar polos ikut tema, logo muncul sendirian di tengah lalu naik, cincin tipis dengan busur berputar, judul huruf kapital dengan garis merah, tagline, dan bar tipis.
 - Durasi total **8 detik** (`LOADER_MS=8000` di core.js). Urutan: logo 0-1,5 dtk, naik dan cincin 1,5-2,6 dtk, judul + garis + tagline 2,3-3,8 dtk, bar terisi 2,8-7,3 dtk (`LOADER_BAR0`/`LOADER_BAR1`), jeda singkat lalu memudar 0,45 dtk.
 - Bar memakai kurva smoothstep (pelan di awal dan akhir) agar gerakannya halus; persen dihapus, teks status tetap. Tombol Lewati dan mode "kurangi gerakan" tetap berfungsi.
+
+## Perubahan v566 (gaya IZZXD)
+- Font UI seragam Plus Jakarta Sans (Inter jadi cadangan); label kecil tetap Space Mono.
+- Bottom bar datar: tanpa pil/bubble, full lebar, penanda aktif = warna teks + garis tipis di atas ikon.
+- Menu drawer jadi kartu di bawah header: label MENU, tiap item ikon dalam kotak + judul + subjudul (`DSUB` di `public/js/core.js`). Fungsi drawer tidak berubah.
+- Hanya CSS (`src/redesign.css`, blok v566; jalankan `python3 scripts/build-redesign.py`) dan template drawer di `core.js`.
