@@ -27,7 +27,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   b.innerHTML='';paint(s);b.setAttribute('aria-expanded','true');document.documentElement.style.overflow='hidden';
   requestAnimationFrame(()=>{scrim.classList.add('on');sheet.classList.add('on');const a=L.querySelector('[aria-selected="true"]');if(a)a.scrollIntoView({block:'center'})})}
  function paint(s){const b=s._ddb;if(!b)return;b.innerHTML='<span></span>'+CH;b.firstChild.textContent=label(s)}
- function enhance(s){if(s._ddb||s.multiple||s.closest('.owp,.rrow,.dd'))return;
+ function enhance(s){if(s._ddb||s.multiple||s.hidden||s.closest('.owp,.rrow,.dd'))return;
   const w=document.createElement('div');w.className='dd';s.parentNode.insertBefore(w,s);
   const b=document.createElement('button');b.type='button';b.className='ddb';b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');
   const lb=s.id&&document.querySelector('label[for="'+s.id+'"]');if(lb)b.setAttribute('aria-label',lb.textContent.trim()+': '+label(s));

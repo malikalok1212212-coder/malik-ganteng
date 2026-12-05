@@ -176,3 +176,11 @@ Tool baru **Stiker Suara** (`stiker-suara`, kategori Maker, gratis): bikin stike
 ## Perubahan v589 (Stiker Suara lebih jelas)
 - **Pilihan suara jelas:** dropdown "Sumber suara" diganti dua tombol, **Pakai suara video** dan **＋ Tambah audio**, plus keterangan singkat di bawahnya. Ketuk "＋ Tambah audio" langsung membuka pemilih file audio. Untuk foto dan GIF (tidak punya suara), tombol "Pakai suara video" dinonaktifkan dan keterangan menyuruh menambah audio.
 - **Batas ukuran:** video, GIF, foto maksimal **50 MB** dan file audio maksimal **50 MB** (sebelumnya 100 MB dan 20 MB). Durasi audio tetap maksimal 5 menit. Batas ini hanya di tool Stiker Suara (`SSMAX` di `public/js/tools.js`); batas unggah tool lain (`VIDBIG` 100 MB di `core.js`, `MAX_BIG` di `api/upload.js`) tidak diubah.
+
+## Perubahan v590 (Stiker Suara lebih rapi)
+Hanya tampilan tool Stiker Suara; logika unggah, kode, dan API tidak berubah. Markup di `public/js/tools.js` (tool `stiker-suara`), CSS di blok "v590" akhir `src/redesign.css` (jalankan `python3 scripts/build-redesign.py` setelah mengubahnya).
+- **Empat langkah berurutan** dalam kartu: 1 Pilih media, 2 Atur tampilan, 3 Suara stiker, 4 Buat stiker. Semua gaya inline diganti kelas `ss-*` yang dibatasi `[data-tool=stiker-suara]`, jadi tidak bocor ke tool lain.
+- **Preview** di atas papan kotak-kotak dengan bingkai tegas, sehingga bentuk (persegi, membulat, bulat) terlihat jelas. **Bentuk** kini tiga tombol dengan ikon bentuk (dulu dropdown); `#ssb` tetap ada tersembunyi supaya logika lama jalan.
+- Setiap slider (zoom, mulai/durasi video, mulai/durasi audio) punya nilai di sisi kanan labelnya; zoom menampilkan `1,0x`. Waveform audio memakai warna aksen netral/amber, bukan hijau.
+- Tombol **Putar potongan audio** selebar kartu dengan ikon putar. Kartu hasil berbentuk tiket: kode `STC-XXXXXX` besar dalam kotak putus-putus, tombol Salin kode dan Buka grup WhatsApp, catatan masa berlaku. Terang dan gelap sama-sama diperiksa.
+- **Perbaikan bug:** dropdown tersembunyi `#ssb` dan `#ssm` ikut dibungkus dropdown kustom dan tampil ganda di halaman. `enhance()` di `public/js/ui.js` kini melewati `<select hidden>`.

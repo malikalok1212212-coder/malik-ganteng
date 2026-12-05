@@ -1926,29 +1926,37 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
     m.textContent='Selesai. '+pages.length+' halaman, '+(blob.size>=1048576?(blob.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(blob.size/1024))+' KB')+'.'}
    catch(e){bad('Foto tidak bisa diproses. Coba foto lain.')}}}},
 {id:'stiker-suara',name:'Stiker Suara',desc:'Bikin stiker WhatsApp yang bersuara dari video, GIF, atau foto. Atur bentuk, zoom, potongan video (maks 25 detik) dan suaranya (suara video atau MP3), lalu dapat KODE. Kirim kode itu ke grup WhatsApp Malik Tools, dan bot membalas dengan stikernya.',
- html:()=>`<label class="drop" id="ssd" for="ssf">${svg(IC.up)}<span><b>Pilih video, GIF, atau foto</b><span id="ssi">Maksimal 50 MB. MP4, MOV, WebM, GIF, JPG, PNG, atau WebP.</span></span></label><input id="ssf" type="file" accept="video/*,image/*">
+ html:()=>`<div class="ss">
+<section class="ss-st"><h3 class="ss-h"><span class="ss-n">1</span>Pilih media</h3>
+<label class="drop" id="ssd" for="ssf">${svg(IC.up)}<span><b>Pilih video, GIF, atau foto</b><span id="ssi">Maksimal 50 MB. MP4, MOV, WebM, GIF, JPG, PNG, atau WebP.</span></span></label><input id="ssf" type="file" accept="video/*,image/*"></section>
 <div id="ssw" hidden>
-<label>Atur bentuk, zoom, dan geser (seret gambar)</label>
-<div id="sst" style="position:relative;width:min(100%,320px);aspect-ratio:1/1;margin:8px auto;overflow:hidden;background:rgba(128,128,128,.18);touch-action:none;cursor:grab;border-radius:0"></div>
-<label for="ssz">Zoom</label><input id="ssz" type="range" min="1" max="4" step="0.05" value="1" style="width:100%">
-<label for="ssb">Bentuk</label><select id="ssb"><option value="persegi">Persegi 1:1</option><option value="rounded">Sudut membulat</option><option value="bulat">Bulat</option></select>
-<div id="sstr"><label for="sss">Mulai potong video: <b id="sssv">0,0</b> dtk</label><input id="sss" type="range" min="0" max="0" step="0.1" value="0" style="width:100%">
-<label for="ssl">Durasi: <b id="sslv">5,0</b> dtk (maks 25)</label><input id="ssl" type="range" min="0.5" max="25" step="0.1" value="5" style="width:100%"></div>
-<label>Suara stiker</label>
-<div class="row" id="ssmb" role="group" aria-label="Pilih sumber suara"><button type="button" class="btn" data-m="video">Pakai suara video</button><button type="button" class="btn" data-m="mp3">＋ Tambah audio</button></div>
-<p class="hint" id="ssmh" style="margin:6px 0 0"></p>
+<section class="ss-st"><h3 class="ss-h"><span class="ss-n">2</span>Atur tampilan</h3>
+<div class="ss-stage"><div id="sst" class="ss-pv"></div></div>
+<p class="ss-tip">Seret gambar untuk menggeser posisinya.</p>
+<div class="ss-fl"><label for="ssz">Zoom</label><b id="sszv">1,0x</b></div><input id="ssz" type="range" min="1" max="4" step="0.05" value="1">
+<div class="ss-fl"><label id="ssbl">Bentuk</label></div>
+<div class="seg ss-shape" id="ssbb" role="group" aria-labelledby="ssbl"><button type="button" data-s="persegi" aria-pressed="true"><i class="ss-sq"></i>Persegi</button><button type="button" data-s="rounded" aria-pressed="false"><i class="ss-rd"></i>Membulat</button><button type="button" data-s="bulat" aria-pressed="false"><i class="ss-ci"></i>Bulat</button></div>
+<select id="ssb" hidden><option value="persegi">Persegi 1:1</option><option value="rounded">Sudut membulat</option><option value="bulat">Bulat</option></select>
+<div id="sstr"><div class="ss-fl"><label for="sss">Mulai potong video</label><b><span id="sssv">0,0</span> dtk</b></div><input id="sss" type="range" min="0" max="0" step="0.1" value="0">
+<div class="ss-fl"><label for="ssl">Durasi (maks 25 dtk)</label><b><span id="sslv">5,0</span> dtk</b></div><input id="ssl" type="range" min="0.5" max="25" step="0.1" value="5"></div>
+</section>
+<section class="ss-st"><h3 class="ss-h"><span class="ss-n">3</span>Suara stiker</h3>
+<div class="seg ss-snd" id="ssmb" role="group" aria-label="Pilih sumber suara"><button type="button" data-m="video">Pakai suara video</button><button type="button" data-m="mp3">＋ Tambah audio</button></div>
+<p class="ss-tip" id="ssmh"></p>
 <select id="ssm" hidden><option value="video">Suara asli video</option><option value="mp3">Lagu / suara dari file audio</option></select>
 <div id="ssaw" hidden><label class="drop" id="ssad" for="ssaf">${svg(IC.up)}<span><b>Pilih file audio</b><span id="ssai">MP3, M4A, atau WAV. Maksimal 50 MB (dan 5 menit).</span></span></label><input id="ssaf" type="file" accept="audio/*">
-<canvas id="ssc" width="600" height="72" style="width:100%;height:72px;display:block;margin:8px 0;border-radius:10px;background:rgba(128,128,128,.14)"></canvas>
-<label for="ssas">Mulai audio: <b id="ssasv">0,0</b> dtk</label><input id="ssas" type="range" min="0" max="0" step="0.1" value="0" style="width:100%">
-<label for="ssal">Durasi audio: <b id="ssalv">5,0</b> dtk (maks 25)</label><input id="ssal" type="range" min="0.5" max="25" step="0.1" value="5" style="width:100%">
-<div class="row"><button type="button" id="ssp">Putar potongan audio</button></div></div>
-<label for="ssv">Volume</label><select id="ssv"><option value="1">Normal</option><option value="1.5">Keras (1,5x)</option><option value="2">Lebih keras (2x)</option><option value="0.6">Pelan</option></select>
-<label for="ssn">Nama pack stiker (opsional)</label><input id="ssn" maxlength="30" autocomplete="off" placeholder="Malik Tools">
+<div class="ss-wv"><canvas id="ssc" width="600" height="72" aria-label="Gelombang audio"></canvas></div>
+<div class="ss-fl"><label for="ssas">Mulai audio</label><b><span id="ssasv">0,0</span> dtk</b></div><input id="ssas" type="range" min="0" max="0" step="0.1" value="0">
+<div class="ss-fl"><label for="ssal">Durasi audio (maks 25 dtk)</label><b><span id="ssalv">5,0</span> dtk</b></div><input id="ssal" type="range" min="0.5" max="25" step="0.1" value="5">
+<button type="button" class="ss-play" id="ssp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Putar potongan audio</span></button></div>
+<div class="ss-fl"><label for="ssv">Volume</label></div><select id="ssv"><option value="1">Normal</option><option value="1.5">Keras (1,5x)</option><option value="2">Lebih keras (2x)</option><option value="0.6">Pelan</option></select>
+</section>
+<section class="ss-st"><h3 class="ss-h"><span class="ss-n">4</span>Buat stiker</h3>
+<div class="ss-fl"><label for="ssn">Nama pack stiker (opsional)</label></div><input id="ssn" maxlength="30" autocomplete="off" placeholder="Malik Tools">
 <div id="ac" style="display:none"><label for="k">Kode akses</label><input id="k" autocomplete="off"></div>
-<div class="row"><button class="primary" id="go">Buat stiker suara</button></div></div>
-<p class="msg" id="m" role="status"></p><div id="res"></div>`,
- init:r=>{const f=$(r,'#ssf'),dz=$(r,'#ssd'),fi=$(r,'#ssi'),h0=fi.textContent,w=$(r,'#ssw'),st=$(r,'#sst'),zr=$(r,'#ssz'),sh=$(r,'#ssb'),tr=$(r,'#sstr'),sr=$(r,'#sss'),lr=$(r,'#ssl'),md=$(r,'#ssm'),aw=$(r,'#ssaw'),af=$(r,'#ssaf'),ai=$(r,'#ssai'),ah0=ai.textContent,cv=$(r,'#ssc'),asr=$(r,'#ssas'),alr=$(r,'#ssal'),go=$(r,'#go'),m=$(r,'#m'),res=$(r,'#res'),mb2=$(r,'#ssmb'),mh=$(r,'#ssmh');
+<div class="row"><button class="primary ss-go" id="go">Buat stiker suara</button></div></section></div>
+<p class="msg" id="m" role="status"></p><div id="res"></div></div>`,
+ init:r=>{const f=$(r,'#ssf'),dz=$(r,'#ssd'),fi=$(r,'#ssi'),h0=fi.textContent,w=$(r,'#ssw'),st=$(r,'#sst'),zr=$(r,'#ssz'),sh=$(r,'#ssb'),tr=$(r,'#sstr'),sr=$(r,'#sss'),lr=$(r,'#ssl'),md=$(r,'#ssm'),aw=$(r,'#ssaw'),af=$(r,'#ssaf'),ai=$(r,'#ssai'),ah0=ai.textContent,cv=$(r,'#ssc'),asr=$(r,'#ssas'),alr=$(r,'#ssal'),go=$(r,'#go'),m=$(r,'#m'),res=$(r,'#res'),mb2=$(r,'#ssmb'),mh=$(r,'#ssmh'),sbb=$(r,'#ssbb'),zv=$(r,'#sszv');
   const SSMAX=50*1024*1024;
   const S={file:null,kind:'video',gif:false,url:'',el:null,nw:0,nh:0,dur:0,px:.5,py:.5,zoom:1,aud:null,audFile:null,peaks:null,src:null};
   const fmt=n=>(Math.round(n*10)/10).toFixed(1).replace('.',',');
@@ -1957,7 +1965,7 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
   function layout(){const el=S.el;if(!el||!S.nw)return;const Z=st.clientWidth,s0=Z/Math.min(S.nw,S.nh),s=s0*S.zoom,W=S.nw*s,H=S.nh*s;
    const hx=Z/2/W,hy=Z/2/H;S.px=Math.min(1-hx,Math.max(hx,S.px));S.py=Math.min(1-hy,Math.max(hy,S.py));
    el.style.cssText='position:absolute;max-width:none;user-select:none;pointer-events:none;width:'+W+'px;height:'+H+'px;left:'+(Z/2-S.px*W)+'px;top:'+(Z/2-S.py*H)+'px';
-   const sp=sh.value;st.style.borderRadius=sp==='bulat'?'50%':sp==='rounded'?'18%':'0'}
+   const sp=sh.value;st.style.borderRadius=sp==='bulat'?'50%':sp==='rounded'?'18%':'0';sbb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sp?'true':'false'))}
   function setMedia(){st.innerHTML='';const u=S.url;let el;
    if(S.kind==='image'||S.gif){el=new Image();el.onload=()=>{S.nw=el.naturalWidth;S.nh=el.naturalHeight;layout()};el.src=u}
    else{el=document.createElement('video');el.muted=true;el.loop=true;el.playsInline=true;el.setAttribute('playsinline','');el.onloadedmetadata=()=>{S.nw=el.videoWidth;S.nh=el.videoHeight;S.dur=el.duration||0;
@@ -1966,7 +1974,7 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
    S.el=el;st.appendChild(el);layout()}
   function trimUp(){const lim=Math.max(.5,Math.min(25,S.dur-(+sr.value)));if(+lr.value>lim)lr.value=String(Math.floor(lim*10)/10);$(r,'#sssv').textContent=fmt(+sr.value);$(r,'#sslv').textContent=fmt(+lr.value);if(S.el&&S.el.tagName==='VIDEO'){const a=+sr.value;if(S.el.currentTime<a||S.el.currentTime>a+ +lr.value)S.el.currentTime=a}
    if(md.value==='mp3'&&!S.audFile)return;}
-  sr.oninput=trimUp;lr.oninput=trimUp;zr.oninput=()=>{S.zoom=+zr.value;layout()};sh.onchange=layout;addEventListener('resize',layout);
+  sr.oninput=trimUp;lr.oninput=trimUp;zr.oninput=()=>{S.zoom=+zr.value;zv.textContent=fmt(S.zoom)+'x';layout()};sbb.onclick=e=>{const b=e.target.closest&&e.target.closest('button[data-s]');if(!b)return;sh.value=b.dataset.s;layout()};sh.onchange=layout;addEventListener('resize',layout);
   let drag=null;st.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,px:S.px,py:S.py};st.setPointerCapture(e.pointerId);st.style.cursor='grabbing'};
   st.onpointermove=e=>{if(!drag)return;const Z=st.clientWidth,s=Z/Math.min(S.nw,S.nh)*S.zoom;S.px=drag.px-(e.clientX-drag.x)/(S.nw*s);S.py=drag.py-(e.clientY-drag.y)/(S.nh*s);layout()};
   st.onpointerup=st.onpointercancel=()=>{drag=null;st.style.cursor='grab'};
@@ -1981,12 +1989,12 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
    const isG=/gif/i.test(x.type)||/\.gif$/i.test(x.name),isV=/^video\//.test(x.type)||/\.(mp4|mov|webm|m4v)$/i.test(x.name),isI=/^image\//.test(x.type);
    if(!isV&&!isI&&!isG)return bad('Pilih video, GIF, atau foto.');
    if(x.size>SSMAX)return bad('Ukuran file maksimal 50 MB.');
-   if(S.url)URL.revokeObjectURL(S.url);S.file=x;S.gif=isG;S.kind=(isV||isG)?'video':'image';S.url=URL.createObjectURL(x);S.px=.5;S.py=.5;S.zoom=1;zr.value='1';
+   if(S.url)URL.revokeObjectURL(S.url);S.file=x;S.gif=isG;S.kind=(isV||isG)?'video':'image';S.url=URL.createObjectURL(x);S.px=.5;S.py=.5;S.zoom=1;zr.value='1';zv.textContent='1,0x';
    dz.classList.add('on');fi.textContent=x.name+' · '+mb(x.size);m.className='msg';m.textContent='';res.innerHTML='';w.hidden=false;
    md.querySelector('option[value=video]').disabled=S.kind==='image'||isG;md.value=(S.kind==='image'||isG)?'mp3':'video';modeUp();setMedia()};
   function drawWave(){const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);if(!S.peaks||!S.aud)return;const n=S.peaks.length,tot=S.aud.duration,a=+asr.value/tot*W,b=(+asr.value+ +alr.value)/tot*W;
-   c.fillStyle='rgba(120,120,120,.5)';for(let i=0;i<n;i++){const x=i/n*W,h=Math.max(2,S.peaks[i]*H*.9);c.fillRect(x,(H-h)/2,Math.max(1,W/n-1),h)}
-   c.fillStyle='rgba(34,197,94,.28)';c.fillRect(a,0,Math.max(2,b-a),H);c.fillStyle='#22c55e';c.fillRect(a,0,2,H);c.fillRect(Math.min(W-2,b),0,2,H)}
+   c.fillStyle='rgba(150,150,158,.55)';for(let i=0;i<n;i++){const x=i/n*W,h=Math.max(2,S.peaks[i]*H*.9);c.fillRect(x,(H-h)/2,Math.max(1,W/n-1),h)}
+   c.fillStyle='rgba(251,191,36,.3)';c.fillRect(a,0,Math.max(2,b-a),H);c.fillStyle='#fbbf24';c.fillRect(a,0,2,H);c.fillRect(Math.min(W-2,b),0,2,H)}
   function audUp(){if(!S.aud)return;const tot=S.aud.duration;const lim=Math.max(.5,Math.min(25,tot-(+asr.value)));if(+alr.value>lim)alr.value=String(Math.floor(lim*10)/10);$(r,'#ssasv').textContent=fmt(+asr.value);$(r,'#ssalv').textContent=fmt(+alr.value);drawWave()}
   asr.oninput=audUp;alr.oninput=audUp;
   af.onchange=async()=>{const x=af.files[0];if(!x)return;
@@ -2017,11 +2025,11 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
     const body={visual:{url:vurl,kind:vkind,start:vkind==='video'&&!S.gif?+sr.value:0,dur:vkind==='video'&&!S.gif?+lr.value:(aud?aud.dur:5)},audio:aud,params:{shape:sh.value,zoom:S.zoom,px:S.px,py:S.py,volume:+$(r,'#ssv').value},pack:$(r,'#ssn').value.trim()};
     const rr=await fetch('/api/upload?stc=new',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify(body)});
     const j=await rr.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));if(!j.ok)return fail(j.error,rr.status);
-    go.disabled=false;m.className='msg';m.textContent='Kode siap. Berlaku '+Math.round((j.ttl||5400)/60)+' menit.';
+    go.disabled=false;m.className='msg';m.textContent='';
     const wa='https://chat.whatsapp.com/KsJdKUqOT7xLcDpKzmABlb?s=cl&p=a&iam=2'; // grup WhatsApp tempat bot membalas kode
-    res.innerHTML=`<div class="out" style="text-align:center"><div style="font-size:12px;letter-spacing:.08em;opacity:.7">KODE GRUP WHATSAPP</div><div style="font-size:30px;font-weight:800;letter-spacing:.06em;margin:8px 0" id="ssk">${esc(j.code)}</div>
-<div class="row" style="justify-content:center"><button type="button" class="primary" id="ssy">Salin kode</button><a class="btn" href="${wa}" target="_blank" rel="noopener noreferrer">Buka grup WhatsApp</a></div>
-<p style="font-size:13px;opacity:.8;margin:10px 0 0">Salin kodenya, buka grup, lalu kirim kode itu di sana. Bot akan membalas dengan stiker bersuara.</p></div>`;
+    res.innerHTML=`<div class="out ss-ok"><div class="ss-ok-t">Kode siap dikirim</div><div class="ss-code" id="ssk">${esc(j.code)}</div><div class="ss-ok-s">Berlaku ${Math.round((j.ttl||5400)/60)} menit</div>
+<div class="row"><button type="button" class="primary" id="ssy">Salin kode</button><a class="btn" href="${wa}" target="_blank" rel="noopener noreferrer">Buka grup WhatsApp</a></div>
+<p class="ss-ok-n">Salin kodenya, buka grup, lalu kirim kode itu di sana. Bot akan membalas dengan stiker bersuara.</p></div>`;
     $(r,'#ssy').onclick=async()=>{try{await navigator.clipboard.writeText(j.code);$(r,'#ssy').textContent='Tersalin'}catch(e){$(r,'#ssy').textContent=j.code}}}
    catch(e){fail('Gagal memproses. Coba file lain.')}}}},
 {id:'arah-kiblat',name:'Arah Kiblat',desc:'Cari arah kiblat dari kota atau lokasimu dalam derajat dari utara, lengkap dengan kompas di layar HP. Dihitung di browser, lokasi tidak dikirim ke server.',

@@ -1373,3 +1373,42 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 §[data-theme=light] .tile,§[data-theme=light] .thero .tile,§[data-theme=light] .tri,§[data-theme=light] .nxi{box-shadow:none!important}
 §[data-theme=light] .lhq span,§[data-theme=light] .lhq span svg{color:var(--ink)!important;stroke:var(--ink)!important}
 §[data-theme=light] #main .tile,§[data-theme=light] #main .thero .tile,§[data-theme=light] main span.tile{box-shadow:none!important;filter:none!important}
+
+/* ===== v590: Stiker Suara. Isi tool dibagi 4 langkah berurutan (media, tampilan, suara, buat) dalam kartu; preview di atas papan kotak-kotak dengan bentuk yang terlihat; bentuk dan sumber suara jadi tombol pilihan; setiap slider punya nilai di sebelah labelnya; kartu kode berbentuk tiket. Dropdown tersembunyi (#ssb, #ssm) benar-benar tidak tampil lagi. Hanya CSS dan markup tool, tanpa perubahan API. ===== */
+§ [data-tool=stiker-suara] select[hidden]{display:none}
+§ [data-tool=stiker-suara] .ss{display:flex;flex-direction:column;gap:12px}
+§ [data-tool=stiker-suara] .ss-st{background:var(--field);border:1px solid var(--line);border-radius:var(--r2);padding:16px}
+§ [data-tool=stiker-suara] .ss-h{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:600 15px/1.2 "Space Grotesk",sans-serif;letter-spacing:-.01em;color:var(--ink);text-transform:none}
+§ [data-tool=stiker-suara] .ss-n{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:var(--on)!important;font-size:12.5px;font-weight:700;line-height:1}
+§ [data-tool=stiker-suara] .ss-st .drop{margin:0}
+§ [data-tool=stiker-suara] .ss-stage{display:grid;place-items:center;padding:14px;border-radius:var(--r3);border:1px solid var(--line);background-color:color-mix(in srgb,var(--ink) 7%,var(--panel));background-image:linear-gradient(45deg,var(--line) 25%,transparent 25%,transparent 75%,var(--line) 75%),linear-gradient(45deg,var(--line) 25%,transparent 25%,transparent 75%,var(--line) 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+§ [data-tool=stiker-suara] .ss-pv{position:relative;width:min(100%,280px);aspect-ratio:1/1;margin:0;overflow:hidden;background:var(--panel);touch-action:none;cursor:grab;border-radius:0;box-shadow:0 0 0 2px var(--ink)}
+§ [data-tool=stiker-suara] .ss-tip{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+§ [data-tool=stiker-suara] .ss-fl{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:16px 0 6px}
+§ [data-tool=stiker-suara] .ss-fl label{margin:0;font-size:13.5px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
+§ [data-tool=stiker-suara] .ss-fl b{font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+§ [data-tool=stiker-suara] .ss input[type=range]{display:block;width:100%;margin:0;padding:0;height:28px;accent-color:var(--acct);background:none;border:0}
+§ [data-tool=stiker-suara] .ss-shape,§ [data-tool=stiker-suara] .ss-snd{margin:0}
+§ [data-tool=stiker-suara] .ss .seg button{min-height:44px;gap:8px;font-size:13.5px;font-weight:600;border-radius:var(--r3);box-shadow:none}
+§ [data-tool=stiker-suara] .ss .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+§ [data-tool=stiker-suara] .ss .seg button:disabled{opacity:.4;cursor:not-allowed}
+§ [data-tool=stiker-suara] .ss-shape i{flex:none;width:16px;height:16px;border:2px solid currentColor;display:block}
+§ [data-tool=stiker-suara] .ss-sq{border-radius:2px}
+§ [data-tool=stiker-suara] .ss-rd{border-radius:6px}
+§ [data-tool=stiker-suara] .ss-ci{border-radius:50%}
+§ [data-tool=stiker-suara] #ssaw{margin-top:14px}
+§ [data-tool=stiker-suara] .ss-wv{margin:12px 0 0}
+§ [data-tool=stiker-suara] .ss-wv canvas{display:block;width:100%;height:72px;margin:0;border-radius:var(--r3);border:1px solid var(--line);background:var(--panel)}
+§ [data-tool=stiker-suara] .ss-play{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:16px 0 0;font-size:14px;font-weight:600;border-radius:var(--r3)}
+§ [data-tool=stiker-suara] .ss-play svg{width:16px;height:16px;fill:currentColor;stroke:none}
+§ [data-tool=stiker-suara] .ss-go{width:100%;min-height:52px;margin-top:16px;font-size:16px;font-weight:700;border-radius:var(--r2)}
+§ [data-tool=stiker-suara] .ss-st .row{gap:0}
+§ [data-tool=stiker-suara] .ss-ok{margin:12px 0 0;padding:18px 16px;text-align:center;border:1px solid var(--line)!important;border-radius:var(--r2);background:var(--field)}
+§ [data-tool=stiker-suara] .ss-ok-t{font-size:13.5px;font-weight:600;color:var(--muted)}
+§ [data-tool=stiker-suara] .ss-code{margin:12px 0 8px;padding:16px 10px;border:2px dashed var(--line2);border-radius:var(--r2);background:var(--panel);font:800 30px/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--ink);user-select:all;word-break:break-all}
+§ [data-tool=stiker-suara] .ss-ok-s{font-size:12.5px;color:var(--muted)}
+§ [data-tool=stiker-suara] .ss-ok .row{justify-content:center;margin-top:16px;gap:10px}
+§ [data-tool=stiker-suara] .ss-ok .row>*{flex:1 1 150px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;text-align:center;border-radius:var(--r3)}
+§ [data-tool=stiker-suara] .ss-ok-n{margin:14px 0 0;font-size:13px;line-height:1.55;color:var(--muted)}
+@media (max-width:360px){§ [data-tool=stiker-suara] .ss-st{padding:14px}§ [data-tool=stiker-suara] .ss-code{font-size:26px}}
+§ [data-tool=stiker-suara] .ss-ok .row>a.btn{background:var(--field);color:var(--ink);border:1px solid var(--line2)}
