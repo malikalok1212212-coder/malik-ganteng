@@ -169,3 +169,6 @@ Tool baru **Stiker Suara** (`stiker-suara`, kategori Maker, gratis): bikin stike
 
 ## Perubahan v587 (Label BARU hanya untuk yang benar-benar baru)
 - Label **BARU**, filter Baru di Semua Tool, hitungan Baru di beranda, dan daftar Baru/Populer kini memakai jendela **7 hari** (dulu 14 hari), jadi tool lama tidak lagi berlabel BARU. Aturan di `isNew` pada `public/js/core.js`; tanggal tiap tool tetap di `NEWT`.
+
+## Perubahan v588 (Perbaikan filter Akses yang tumpang tindih)
+- Perbaikan bug v586: chip filter **AKSES** saling bertumpuk dan baris filter menimpa tulisan "100 dari 100 tool ditemukan". Penyebab 1: aturan lama di `src/redesign.css` (`.tfl.tpf:has(.tfc:nth-of-type(4))...`) memaksa chip menyusut hingga ~64px; aturan itu dihapus. Penyebab 2: aturan `.tfl` bawaan punya `top` untuk posisi sticky, dan saat `position:relative` dipakai baris filter ikut turun 60px; kini `top:auto`. `scroll-snap` juga dibuang karena membuat label AKSES tergulir keluar layar saat dibuka. Diperiksa lewat render Chromium lebar 360px.
