@@ -148,6 +148,10 @@
     {
       "source": "/:id([A-Za-z0-9_-]+)",
       "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

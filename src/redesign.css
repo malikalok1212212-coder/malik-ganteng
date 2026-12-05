@@ -1330,10 +1330,11 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .top .mu[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:transparent!important}
 § .top .mu[aria-pressed=true] svg{color:var(--bg)!important;opacity:1!important}
 
-/* ===== v576: filter Akses di halaman Semua Tool. Semua chip (Semua, Gratis, Koin, Baru, Favorit) kelihatan sekaligus: label AKSES di baris sendiri, chip rata dan sama lebar, turun ke baris kedua bila perlu (tidak lagi digeser ke samping dan terpotong). ===== */
-§ .tfl.tpf{display:flex;flex-wrap:wrap;overflow:visible;position:static;margin:0 0 4px;padding:0;gap:8px;border-bottom:0;background:transparent!important}
-§ .tpf .tpa{flex:0 0 100%;padding:0 2px;font-size:11.5px}
-§ .tpf .tfc{flex:1 1 calc(33.333% - 8px);min-width:0;justify-content:center;gap:6px;height:42px;padding:0 10px;white-space:nowrap}
+/* ===== v586: filter Akses di halaman Semua Tool kembali satu baris yang digeser ke samping (seperti kategori di docs izzxd): label AKSES di awal baris, chip tidak menyusut, scrollbar disembunyikan, chip aktif otomatis digulir ke tengah. ===== */
+§ .tfl.tpf{display:flex;flex-wrap:nowrap;align-items:center;overflow-x:auto;overflow-y:hidden;position:relative;margin:0 0 4px;padding:2px 0 4px;gap:8px;border-bottom:0;background:transparent!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none}
+§ .tfl.tpf::-webkit-scrollbar{display:none}
+§ .tpf .tpa{flex:none;align-self:center;padding:0 4px 0 2px;font-size:11.5px}
+§ .tpf .tfc{flex:none;min-width:0;justify-content:center;gap:7px;height:42px;padding:0 16px;white-space:nowrap;scroll-snap-align:start}
 
 /* ===== v579: menu drawer (hamburger) lebih ringkas. Baris 62-68px -> 48px, ikon 48-50px -> 36px, judul 16px -> 14.5px, deskripsi 13.5px -> 12px, panel lebih rapat; semua menu muat tanpa terlalu besar. ===== */
 § .drw{padding:10px 10px 10px!important;border-radius:20px!important}

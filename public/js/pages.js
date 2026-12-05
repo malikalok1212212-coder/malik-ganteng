@@ -178,7 +178,9 @@ Object.assign(PAGES,{info:{title:'Info',
    const sync=()=>{open.clear();if(act())groups().G.forEach(g=>open.add(g[0].k))};
    const draw=()=>{const fv=favs();if(F==='fav'&&!fv.length)F='all';
     const cnt=f=>tools.filter(x=>test(x,f,'')).length,chip=(k,n,c)=>`<button type="button" role="tab" class="tfc${F===k?' on':''}" data-f="${k}" aria-selected="${F===k}">${n}<i>${c}</i></button>`;
+    const sl=$f.scrollLeft;
     $f.innerHTML='<span class="tpa">AKSES</span>'+chip('all','Semua',tools.length)+chip('free','Gratis',cnt('free'))+chip('koin','Koin',cnt('koin'))+(cnt('new')?chip('new','Baru',cnt('new')):'')+(fv.length?chip('fav','Favorit',fv.length):'');
+    $f.scrollLeft=sl;{const on=$f.querySelector('.tfc.on');if(on){const x=Math.max(0,on.offsetLeft-($f.clientWidth-on.offsetWidth)/2);if(Math.abs(x-sl)>2)$f.scrollTo({left:x,behavior:sl?'smooth':'auto'})}}
     const{L,G}=groups(),q=Q.trim();
     $c.textContent=`${L.length} dari ${tools.length} tool ditemukan`;
     $a.textContent=act()?'Lihat semua':open.size?'Tutup semua':'Buka semua';

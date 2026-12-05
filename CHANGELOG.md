@@ -160,3 +160,12 @@ Tool baru **Stiker Suara** (`stiker-suara`, kategori Maker, gratis): bikin stike
 
 ## Perubahan v584
 - Stiker Suara: tautan grup WhatsApp pada tombol **Buka grup WhatsApp** diganti ke grup baru (variabel `wa` di `public/js/tools.js`).
+
+## Perubahan v585 (Refresh tidak 404, tahap 2)
+- `vercel.json`: ditambah rewrite terakhir `/(.*)` ke `index.html` sebagai cadangan. Berkas asli (JS, gambar, fungsi `/api/...`, halaman statis `/tools/...`) tetap dilayani lebih dulu; alamat lain yang tidak cocok dengan aturan sebelumnya (beda pola, lebih dari satu segmen, dll.) tidak lagi berakhir di 404 NOT_FOUND Vercel, tapi dibuka lewat `index.html`.
+
+## Perubahan v586 (Filter Akses digeser)
+- Halaman Semua Tool: baris filter **AKSES** (Semua, Gratis, Koin, Baru, Favorit) kembali satu baris yang bisa digeser ke samping, tidak lagi turun ke baris kedua. Chip tidak menyusut, scrollbar disembunyikan, dan chip yang aktif otomatis digulir ke tengah saat dipilih (posisi geser dipertahankan saat daftar digambar ulang). CSS di blok "v586" `src/redesign.css` (menggantikan blok v576), logika gulir di `public/js/pages.js`.
+
+## Perubahan v587 (Label BARU hanya untuk yang benar-benar baru)
+- Label **BARU**, filter Baru di Semua Tool, hitungan Baru di beranda, dan daftar Baru/Populer kini memakai jendela **7 hari** (dulu 14 hari), jadi tool lama tidak lagi berlabel BARU. Aturan di `isNew` pada `public/js/core.js`; tanggal tiap tool tetap di `NEWT`.
