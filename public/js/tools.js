@@ -2009,7 +2009,7 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
     const rr=await fetch('/api/upload?stc=new',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify(body)});
     const j=await rr.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));if(!j.ok)return fail(j.error,rr.status);
     go.disabled=false;m.className='msg';m.textContent='Kode siap. Berlaku '+Math.round((j.ttl||5400)/60)+' menit.';
-    const wa='https://chat.whatsapp.com/J9cZkMPn78fEgoi7RIUOAD?s=cl&p=a&iam=2'; // grup WhatsApp tempat bot membalas kode
+    const wa='https://chat.whatsapp.com/KsJdKUqOT7xLcDpKzmABlb?s=cl&p=a&iam=2'; // grup WhatsApp tempat bot membalas kode
     res.innerHTML=`<div class="out" style="text-align:center"><div style="font-size:12px;letter-spacing:.08em;opacity:.7">KODE GRUP WHATSAPP</div><div style="font-size:30px;font-weight:800;letter-spacing:.06em;margin:8px 0" id="ssk">${esc(j.code)}</div>
 <div class="row" style="justify-content:center"><button type="button" class="primary" id="ssy">Salin kode</button><a class="btn" href="${wa}" target="_blank" rel="noopener noreferrer">Buka grup WhatsApp</a></div>
 <p style="font-size:13px;opacity:.8;margin:10px 0 0">Salin kodenya, buka grup, lalu kirim kode itu di sana. Bot akan membalas dengan stiker bersuara.</p></div>`;

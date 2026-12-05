@@ -157,3 +157,6 @@ Tool baru **Stiker Suara** (`stiker-suara`, kategori Maker, gratis): bikin stike
 
 ## Perubahan v583
 - Stiker Suara: tombol di kartu hasil kini **Buka grup WhatsApp** (grup tempat bot membalas kode) menggantikan "Kirim ke WhatsApp". Tautan grup ada di variabel `wa` pada tool `stiker-suara` di `public/js/tools.js`.
+
+## Perubahan v584
+- Stiker Suara: tautan grup WhatsApp pada tombol **Buka grup WhatsApp** diganti ke grup baru (variabel `wa` di `public/js/tools.js`).
