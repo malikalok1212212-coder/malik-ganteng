@@ -172,3 +172,7 @@ Tool baru **Stiker Suara** (`stiker-suara`, kategori Maker, gratis): bikin stike
 
 ## Perubahan v588 (Perbaikan filter Akses yang tumpang tindih)
 - Perbaikan bug v586: chip filter **AKSES** saling bertumpuk dan baris filter menimpa tulisan "100 dari 100 tool ditemukan". Penyebab 1: aturan lama di `src/redesign.css` (`.tfl.tpf:has(.tfc:nth-of-type(4))...`) memaksa chip menyusut hingga ~64px; aturan itu dihapus. Penyebab 2: aturan `.tfl` bawaan punya `top` untuk posisi sticky, dan saat `position:relative` dipakai baris filter ikut turun 60px; kini `top:auto`. `scroll-snap` juga dibuang karena membuat label AKSES tergulir keluar layar saat dibuka. Diperiksa lewat render Chromium lebar 360px.
+
+## Perubahan v589 (Stiker Suara lebih jelas)
+- **Pilihan suara jelas:** dropdown "Sumber suara" diganti dua tombol, **Pakai suara video** dan **＋ Tambah audio**, plus keterangan singkat di bawahnya. Ketuk "＋ Tambah audio" langsung membuka pemilih file audio. Untuk foto dan GIF (tidak punya suara), tombol "Pakai suara video" dinonaktifkan dan keterangan menyuruh menambah audio.
+- **Batas ukuran:** video, GIF, foto maksimal **50 MB** dan file audio maksimal **50 MB** (sebelumnya 100 MB dan 20 MB). Durasi audio tetap maksimal 5 menit. Batas ini hanya di tool Stiker Suara (`SSMAX` di `public/js/tools.js`); batas unggah tool lain (`VIDBIG` 100 MB di `core.js`, `MAX_BIG` di `api/upload.js`) tidak diubah.

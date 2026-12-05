@@ -1926,7 +1926,7 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
     m.textContent='Selesai. '+pages.length+' halaman, '+(blob.size>=1048576?(blob.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(blob.size/1024))+' KB')+'.'}
    catch(e){bad('Foto tidak bisa diproses. Coba foto lain.')}}}},
 {id:'stiker-suara',name:'Stiker Suara',desc:'Bikin stiker WhatsApp yang bersuara dari video, GIF, atau foto. Atur bentuk, zoom, potongan video (maks 25 detik) dan suaranya (suara video atau MP3), lalu dapat KODE. Kirim kode itu ke grup WhatsApp Malik Tools, dan bot membalas dengan stikernya.',
- html:()=>`<label class="drop" id="ssd" for="ssf">${svg(IC.up)}<span><b>Pilih video, GIF, atau foto</b><span id="ssi">Maksimal 100 MB. MP4, MOV, WebM, GIF, JPG, PNG, atau WebP.</span></span></label><input id="ssf" type="file" accept="video/*,image/*">
+ html:()=>`<label class="drop" id="ssd" for="ssf">${svg(IC.up)}<span><b>Pilih video, GIF, atau foto</b><span id="ssi">Maksimal 50 MB. MP4, MOV, WebM, GIF, JPG, PNG, atau WebP.</span></span></label><input id="ssf" type="file" accept="video/*,image/*">
 <div id="ssw" hidden>
 <label>Atur bentuk, zoom, dan geser (seret gambar)</label>
 <div id="sst" style="position:relative;width:min(100%,320px);aspect-ratio:1/1;margin:8px auto;overflow:hidden;background:rgba(128,128,128,.18);touch-action:none;cursor:grab;border-radius:0"></div>
@@ -1934,8 +1934,11 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
 <label for="ssb">Bentuk</label><select id="ssb"><option value="persegi">Persegi 1:1</option><option value="rounded">Sudut membulat</option><option value="bulat">Bulat</option></select>
 <div id="sstr"><label for="sss">Mulai potong video: <b id="sssv">0,0</b> dtk</label><input id="sss" type="range" min="0" max="0" step="0.1" value="0" style="width:100%">
 <label for="ssl">Durasi: <b id="sslv">5,0</b> dtk (maks 25)</label><input id="ssl" type="range" min="0.5" max="25" step="0.1" value="5" style="width:100%"></div>
-<label for="ssm">Sumber suara</label><select id="ssm"><option value="video">Suara asli video</option><option value="mp3">Lagu / suara dari file audio</option></select>
-<div id="ssaw" hidden><label class="drop" id="ssad" for="ssaf">${svg(IC.up)}<span><b>Pilih file audio</b><span id="ssai">MP3, M4A, atau WAV. Maksimal 5 menit dan 20 MB.</span></span></label><input id="ssaf" type="file" accept="audio/*">
+<label>Suara stiker</label>
+<div class="row" id="ssmb" role="group" aria-label="Pilih sumber suara"><button type="button" class="btn" data-m="video">Pakai suara video</button><button type="button" class="btn" data-m="mp3">＋ Tambah audio</button></div>
+<p class="hint" id="ssmh" style="margin:6px 0 0"></p>
+<select id="ssm" hidden><option value="video">Suara asli video</option><option value="mp3">Lagu / suara dari file audio</option></select>
+<div id="ssaw" hidden><label class="drop" id="ssad" for="ssaf">${svg(IC.up)}<span><b>Pilih file audio</b><span id="ssai">MP3, M4A, atau WAV. Maksimal 50 MB (dan 5 menit).</span></span></label><input id="ssaf" type="file" accept="audio/*">
 <canvas id="ssc" width="600" height="72" style="width:100%;height:72px;display:block;margin:8px 0;border-radius:10px;background:rgba(128,128,128,.14)"></canvas>
 <label for="ssas">Mulai audio: <b id="ssasv">0,0</b> dtk</label><input id="ssas" type="range" min="0" max="0" step="0.1" value="0" style="width:100%">
 <label for="ssal">Durasi audio: <b id="ssalv">5,0</b> dtk (maks 25)</label><input id="ssal" type="range" min="0.5" max="25" step="0.1" value="5" style="width:100%">
@@ -1945,7 +1948,8 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
 <div id="ac" style="display:none"><label for="k">Kode akses</label><input id="k" autocomplete="off"></div>
 <div class="row"><button class="primary" id="go">Buat stiker suara</button></div></div>
 <p class="msg" id="m" role="status"></p><div id="res"></div>`,
- init:r=>{const f=$(r,'#ssf'),dz=$(r,'#ssd'),fi=$(r,'#ssi'),h0=fi.textContent,w=$(r,'#ssw'),st=$(r,'#sst'),zr=$(r,'#ssz'),sh=$(r,'#ssb'),tr=$(r,'#sstr'),sr=$(r,'#sss'),lr=$(r,'#ssl'),md=$(r,'#ssm'),aw=$(r,'#ssaw'),af=$(r,'#ssaf'),ai=$(r,'#ssai'),ah0=ai.textContent,cv=$(r,'#ssc'),asr=$(r,'#ssas'),alr=$(r,'#ssal'),go=$(r,'#go'),m=$(r,'#m'),res=$(r,'#res');
+ init:r=>{const f=$(r,'#ssf'),dz=$(r,'#ssd'),fi=$(r,'#ssi'),h0=fi.textContent,w=$(r,'#ssw'),st=$(r,'#sst'),zr=$(r,'#ssz'),sh=$(r,'#ssb'),tr=$(r,'#sstr'),sr=$(r,'#sss'),lr=$(r,'#ssl'),md=$(r,'#ssm'),aw=$(r,'#ssaw'),af=$(r,'#ssaf'),ai=$(r,'#ssai'),ah0=ai.textContent,cv=$(r,'#ssc'),asr=$(r,'#ssas'),alr=$(r,'#ssal'),go=$(r,'#go'),m=$(r,'#m'),res=$(r,'#res'),mb2=$(r,'#ssmb'),mh=$(r,'#ssmh');
+  const SSMAX=50*1024*1024;
   const S={file:null,kind:'video',gif:false,url:'',el:null,nw:0,nh:0,dur:0,px:.5,py:.5,zoom:1,aud:null,audFile:null,peaks:null,src:null};
   const fmt=n=>(Math.round(n*10)/10).toFixed(1).replace('.',',');
   const bad=t=>mkBad(m,t);
@@ -1966,12 +1970,17 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
   let drag=null;st.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,px:S.px,py:S.py};st.setPointerCapture(e.pointerId);st.style.cursor='grabbing'};
   st.onpointermove=e=>{if(!drag)return;const Z=st.clientWidth,s=Z/Math.min(S.nw,S.nh)*S.zoom;S.px=drag.px-(e.clientX-drag.x)/(S.nw*s);S.py=drag.py-(e.clientY-drag.y)/(S.nh*s);layout()};
   st.onpointerup=st.onpointercancel=()=>{drag=null;st.style.cursor='grab'};
-  function modeUp(){const v=md.value==='mp3';aw.hidden=!v;if(S.kind==='image'||S.gif){md.value='mp3';aw.hidden=false}tr.hidden=S.kind==='image'||S.gif}
+  function paintMode(){const noSnd=S.kind==='image'||S.gif;
+   mb2.querySelectorAll('button').forEach(b=>{const on=b.dataset.m===md.value;b.classList.toggle('primary',on);b.setAttribute('aria-pressed',on?'true':'false');if(b.dataset.m==='video')b.disabled=noSnd});
+   mh.textContent=!S.file?'Pilih video, GIF, atau foto dulu.':noSnd?'Foto dan GIF tidak punya suara, jadi tambahkan audio (MP3, M4A, atau WAV). Durasi stiker mengikuti durasi audio yang kamu pilih.':md.value==='mp3'?'Suara asli video diganti dengan audio yang kamu tambahkan. Durasi stiker mengikuti durasi audio.':'Stiker memakai suara asli dari video. Mau ganti dengan lagu atau suara lain? Ketuk "＋ Tambah audio".'}
+  function modeUp(){const v=md.value==='mp3';aw.hidden=!v;if(S.kind==='image'||S.gif){md.value='mp3';aw.hidden=false}tr.hidden=S.kind==='image'||S.gif;paintMode()}
   md.onchange=modeUp;
+  mb2.onclick=e=>{const b=e.target.closest&&e.target.closest('button[data-m]');if(!b||b.disabled)return;md.value=b.dataset.m;modeUp();if(md.value==='mp3'&&!S.audFile&&S.file){try{af.click()}catch(x){}}};
+  paintMode();
   f.onchange=()=>{const x=f.files[0];if(!x)return;
    const isG=/gif/i.test(x.type)||/\.gif$/i.test(x.name),isV=/^video\//.test(x.type)||/\.(mp4|mov|webm|m4v)$/i.test(x.name),isI=/^image\//.test(x.type);
    if(!isV&&!isI&&!isG)return bad('Pilih video, GIF, atau foto.');
-   if(x.size>VIDBIG)return bad('Ukuran file maksimal 100 MB.');
+   if(x.size>SSMAX)return bad('Ukuran file maksimal 50 MB.');
    if(S.url)URL.revokeObjectURL(S.url);S.file=x;S.gif=isG;S.kind=(isV||isG)?'video':'image';S.url=URL.createObjectURL(x);S.px=.5;S.py=.5;S.zoom=1;zr.value='1';
    dz.classList.add('on');fi.textContent=x.name+' · '+mb(x.size);m.className='msg';m.textContent='';res.innerHTML='';w.hidden=false;
    md.querySelector('option[value=video]').disabled=S.kind==='image'||isG;md.value=(S.kind==='image'||isG)?'mp3':'video';modeUp();setMedia()};
@@ -1981,7 +1990,7 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
   function audUp(){if(!S.aud)return;const tot=S.aud.duration;const lim=Math.max(.5,Math.min(25,tot-(+asr.value)));if(+alr.value>lim)alr.value=String(Math.floor(lim*10)/10);$(r,'#ssasv').textContent=fmt(+asr.value);$(r,'#ssalv').textContent=fmt(+alr.value);drawWave()}
   asr.oninput=audUp;alr.oninput=audUp;
   af.onchange=async()=>{const x=af.files[0];if(!x)return;
-   if(x.size>20*1024*1024){af.value='';return bad('File audio maksimal 20 MB.')}
+   if(x.size>SSMAX){af.value='';return bad('File audio maksimal 50 MB.')}
    m.className='msg';m.textContent='Membaca audio...';
    try{const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();const buf=await ctx.decodeAudioData(await x.arrayBuffer());if(ctx.close)ctx.close();
     if(buf.duration>300){return bad('Audio maksimal 5 menit.')}
