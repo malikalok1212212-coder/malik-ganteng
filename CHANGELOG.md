@@ -146,3 +146,14 @@ Hanya CSS (blok "v581" di `src/redesign.css`; jalankan `python3 scripts/build-re
 - Filter segmen (mis. Riwayat: Semua, Foto, Video) satu baris dengan lebar sama (dulu "Video" turun ke baris kedua); segmen dengan 4 pilihan atau lebih jadi 2 kolom.
 - Chip filter Akses di Semua Tool: bila ada empat chip dibuat 2x2 (dulu 3 + 1 melebar).
 - Ikon "!" di pesan error tidak lagi terpotong, dan tautan di dalam pesan memakai warna pesan (dulu cyan).
+
+## Perubahan v582 (Stiker Suara)
+Tool baru **Stiker Suara** (`stiker-suara`, kategori Maker, gratis): bikin stiker WhatsApp bersuara lalu kirim lewat KODE.
+- **Website** (`public/js/tools.js`): pilih video / GIF / foto (maks 100 MB), atur zoom + geser (seret), bentuk (persegi, membulat, bulat), potongan video maks 25 detik, sumber suara (suara video atau file audio MP3/M4A/WAV maks 5 menit dengan waveform + pemilih potongan). Hasilnya KODE `STC-XXXXXX` (tombol Salin dan Kirim ke WhatsApp).
+- **Server** (`api/_stc.js`, lewat router `/api/upload?stc=...` supaya fungsi Vercel tetap 12): `?stc=new` (POST, wajib masuk bila login diwajibkan, 15 kode per jam per akun) menyimpan bahan + pengaturan ke Redis (`mt:stc:<KODE>`, umur 90 menit karena berkas di `uploads/` disapu cron tiap 2 jam); `?stc=get&code=` (GET, dipakai bot) membaca kode. Alamat berkas hanya diterima bila dari Vercel Blob / Supabase milik sendiri. Env opsional `STC_BOT_KEY`: bila diisi, bot wajib mengirim header `x-bot-key`.
+- Unggahan besar (`?a=token`) kini juga menerima audio (MP3, M4A, AAC, OGG, WAV) dan GIF.
+- Pemotongan/zoom/bentuk dikerjakan bot (ffmpeg), bukan Vercel: website hanya mengunggah berkas asli + angka pengaturan.
+- Tes: `tests/stc.test.js`.
+
+## Perubahan v583
+- Stiker Suara: tombol di kartu hasil kini **Buka grup WhatsApp** (grup tempat bot membalas kode) menggantikan "Kirim ke WhatsApp". Tautan grup ada di variabel `wa` pada tool `stiker-suara` di `public/js/tools.js`.

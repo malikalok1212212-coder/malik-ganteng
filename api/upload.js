@@ -15,7 +15,7 @@ const SB_URL = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const SB_BUCKET = process.env.SUPABASE_BUCKET || 'uploads';
 const SB_OK = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SB_URL) && !!SB_KEY;
-const BIG = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' };
+const BIG = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'image/gif': 'gif' };
 
 function sniff(b) {
   if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { ext: 'jpg', mime: 'image/jpeg' };
@@ -28,6 +28,7 @@ function sniff(b) {
 }
 
 module.exports = async (req, res) => {
+  if (req.query && req.query.stc) return require('./_stc')(req, res); // Stiker Suara: ?stc=new (browser) / ?stc=get (bot), lihat api/_stc.js
   if (!guard(req, res)) return;
   res.setHeader('Cache-Control', 'no-store');
   const fail = (code, error) => res.status(code).json({ ok: false, error });
@@ -50,7 +51,7 @@ module.exports = async (req, res) => {
   if (String((req.query && req.query.a) || '') === 'token') {
     const b = req.body && typeof req.body === 'object' ? req.body : {};
     const type = String(b.type || ''), size = Number(b.size) || 0;
-    if (!BIG[type]) return fail(415, 'Format video tidak didukung. Gunakan MP4, MOV, atau WebM.');
+    if (!BIG[type]) return fail(415, 'Format tidak didukung. Gunakan video MP4, MOV, WebM, GIF atau audio MP3, M4A, WAV.');
     if (size <= 0) return fail(400, 'File kosong.');
     if (size > MAX_BIG) return fail(413, 'Video terlalu besar (maksimal ' + Math.round(MAX_BIG / 1048576) + ' MB).');
     if (await rate.limited('uploadbig', rk, 10, 3600)) return fail(429, 'Terlalu banyak unggahan. Coba lagi nanti.');
@@ -72,7 +73,7 @@ module.exports = async (req, res) => {
     }
     if (!bclient) return fail(500, 'Unggahan besar belum tersedia di server ini.');
     try {
-      const pathname = 'uploads/video-' + crypto.randomBytes(8).toString('hex') + '.' + BIG[type];
+      const pathname = 'uploads/' + (type.startsWith('audio/') ? 'audio' : 'video') + '-' + crypto.randomBytes(8).toString('hex') + '.' + BIG[type];
       const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');
       const out = await bclient.handleUpload({
         request: req,
