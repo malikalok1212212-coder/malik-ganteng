@@ -91,3 +91,17 @@ Hanya CSS (blok "v567" akhir `src/redesign.css`, jalankan `python3 scripts/build
 
 ## Perubahan v568 (Bottom bar melayang)
 Hanya CSS (blok "v568" akhir `src/redesign.css`). Bar tidak lagi menempel ke tepi: melayang 14px di atas bawah layar (plus safe-area), lebar layar dikurangi 28px (maks. 520px), radius 30px, bayangan dan garis tipis. Item lebih besar: tinggi 64px, ikon 27px, label 11,5px. Item aktif = pil `--ink` 12%. Padding bawah `main` jadi 112px agar konten tidak tertutup.
+
+## Perubahan v571 (Halaman info lebih rapi)
+Hanya `public/page.css` (blok "v571"), `scripts/build-seo.py`, dan HTML hasil generate (`tentang`, `privasi`, `syarat`, `bantuan`, `tools/*`). Tidak ada perubahan API, JS aplikasi, atau isi kebijakan; tanggal "Diperbarui" di Privasi dan Syarat tetap 1 Desember 2026.
+- Perbaikan: teks tombol "Buka" dan CTA di mode gelap putih di atas kuning (sulit dibaca), kini gelap. Label tanggal di mode terang tidak lagi abu-abu.
+- Semua halaman info: tab pindah halaman di atas, jarak kartu lebih rapat, `theme-color` ikut tema.
+- Tentang: kartu fakta (jumlah tool, gratis, browser), daftar isi berbentuk kartu, "Cara kerjanya" jadi 3 langkah bernomor.
+- Privasi dan Syarat: baris "Lompat ke" (anchor per bagian), Privasi punya kartu "Ringkasnya", tombol Chat developer, tautan silang ke Bantuan/Privasi.
+- Bantuan: pertanyaan jadi FAQ lipat (`<details>`), tombol kontak WhatsApp dan Saluran, JSON-LD `FAQPage`.
+- Versi `page.css` kini satu sumber (`CSSV` di build-seo.py) dan semua halaman memakai `?v=571`; lastmod sitemap 2026-12-04. Jalankan `python3 scripts/build-seo.py` setelah mengubah template.
+
+## Perubahan v572 (Musik latar)
+- Berkas musik dari rekaman yang dikirim: `public/musik.ogg` (Opus, asli) dan `public/musik.m4a` (AAC 64 kbps untuk Safari yang belum bisa Ogg Opus). Durasi 26 detik, diputar berulang.
+- `public/js/musik.js` (berdiri sendiri, versinya dikelola `scripts/bump.js` sebagai SOLO): tombol bulat mengambang di kanan bawah (di atas bottom bar bila ada). Tidak bunyi otomatis di kunjungan pertama; pilihan tersimpan di `localStorage` `mt_music`, posisi putar di `sessionStorage` `mt_music_t` supaya lanjut antar halaman. Berhenti saat tab disembunyikan, fade 0,6 detik saat nyala/mati. Volume default 0,6 (`VOL`).
+- Dimuat di `index.html` dan semua halaman hasil `build-seo.py` (info dan tool). `public/sw.js` melewatkan berkas audio supaya permintaan Range tidak lewat cache.

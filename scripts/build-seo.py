@@ -5,13 +5,15 @@ Jalankan dari folder proyek setiap kali menambah atau mengubah tool:
     python3 scripts/build-seo.py
 Hasil: public/tools/<id>.html (tampil di /tools/<id>), public/sitemap.xml, public/robots.txt
 """
-import re, json, html, colorsys, pathlib, collections
+import re, json, html, colorsys, pathlib, collections, hashlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / 'public'
 SITE = 'https://www.maliktools.biz.id'
-LASTMOD = '2026-12-01'
-LASTMOD_ID = '1 Desember 2026'
+LASTMOD = '2026-12-04'  # lastmod sitemap
+LASTMOD_ID = '1 Desember 2026'  # tanggal teks kebijakan; ubah hanya bila isi Privasi/Syarat berubah
+MUV = str(int(hashlib.sha1((pathlib.Path(__file__).resolve().parent.parent / 'public' / 'js' / 'musik.js').read_bytes()).hexdigest()[:7], 16))  # sama dengan scripts/bump.js
+CSSV = 571  # versi ?v= page.css, naikkan setiap page.css diubah
 
 src = (PUB / 'js' / 'tools.js').read_text(encoding='utf8')
 start = src.index('const TOOLS_FULL=[')
@@ -88,7 +90,7 @@ PAGE = """<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Montserrat:ital,wght@1,800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/page.css?v=540">
+<link rel="stylesheet" href="/page.css?v=@CSSV@">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
 <body>
@@ -103,7 +105,8 @@ PAGE = """<!DOCTYPE html>
 <section class="cd"><h2>Tools lainnya</h2><ul class="tl">@LIST@</ul></section>
 </main>
 <div class="wrap"><footer><nav class="fl" aria-label="Informasi"><a href="/tentang">Tentang</a><a href="/privasi">Privasi</a><a href="/syarat">Syarat</a><a href="/bantuan">Bantuan</a></nav><p>Malik Tools, kumpulan tools gratis di browser.</p></footer></div>
-<script>document.getElementById('th').onclick=function(){var r=document.documentElement,n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}}</script>
+<script src="/js/musik.js?v=@MUV@" defer></script>
+<script>(function(){var r=document.documentElement,m=document.querySelector('meta[name=theme-color]');function tc(){if(m)m.content=r.dataset.theme==='light'?'#f4f4f5':'#0b0c0f'}tc();document.getElementById('th').onclick=function(){var n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;tc();try{localStorage.setItem('theme',n)}catch(e){}}})()</script>
 </body>
 </html>
 """
@@ -172,37 +175,87 @@ for tid, name, desc in tools:
     page = (PAGE.replace('@TITLE@', html.escape(f'{name} gratis online | Malik Tools'))
             .replace('@DESC@', html.escape(d, quote=True)).replace('@URL@', url).replace('@SITE@', SITE)
             .replace('@LD@', ld).replace('@ACCENT@', accent).replace('@NAME@', html.escape(name))
-            .replace('@ID@', tid).replace('@LIST@', items).replace('@HOWTO@', hw_html))
+            .replace('@ID@', tid).replace('@LIST@', items).replace('@HOWTO@', hw_html).replace('@CSSV@', str(CSSV)).replace('@MUV@', MUV))
     (out / f'{tid}.html').write_text(page, encoding='utf8')
 
 # ---- Halaman informasi (kepercayaan): /tentang /privasi /syarat /bantuan ----
 INFO = re.sub(r'<main class="wrap">.*?</main>', '<main class="wrap prose">@BODY@</main>', PAGE, flags=re.S)
 assert '@BODY@' in INFO
 
-
-def cards(body, label):
-    body = body.replace('<h1>', f'<span class="tag">{label}</span>\n<h1>', 1)
-    head, *secs = re.split(r'(?=<h2>)', body)
-    ctas, out = [], []
-    for sec in secs:
-        for m in re.findall(r'<p><a class="cta".*?</a></p>', sec, flags=re.S):
-            ctas.append(m)
-            sec = sec.replace(m, '')
-        out.append('<section class="cd">' + sec.strip() + '</section>')
-    return head + '\n'.join(out) + '\n' + ''.join(c.replace('<p>', '').replace('</p>', '') for c in ctas)
-
 WA = 'https://wa.me/6285726471452'
 CH = 'https://whatsapp.com/channel/0029VbEOTvX6GcGLFkDqfv22'
 N = len(tools)
 LABELS = {'tentang': 'Tentang', 'privasi': 'Privasi', 'syarat': 'Syarat', 'bantuan': 'Bantuan'}
+TOC_PAGES = {'privasi', 'syarat'}  # halaman panjang: tampilkan "Lompat ke"
+INAV = '<nav class="inav" aria-label="Halaman informasi">' + ''.join(f'<a href="/{k}">{v}</a>' for k, v in LABELS.items()) + '</nav>'
+ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>'
+ICON_CH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg>'
+
+
+def slug_of(text):
+    t = re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', text).lower()).strip('-')
+    return t or 'bagian'
+
+
+def cards(body, slug):
+    """Bungkus tiap <h2> jadi kartu; beri id supaya bisa dilompati; sisipkan 'Lompat ke' untuk halaman panjang."""
+    head, *secs = re.split(r'(?=<h2>)', body)
+    ctas, out, toc = [], [], []
+    for sec in secs:
+        for m in re.findall(r'<p><a class="cta[ "].*?</a></p>', sec, flags=re.S):
+            ctas.append(m)
+            sec = sec.replace(m, '')
+        title = re.match(r'<h2>(.*?)</h2>', sec, flags=re.S).group(1)
+        sid = slug_of(title)
+        toc.append((sid, title))
+        out.append(f'<section class="cd" id="{sid}">' + sec.replace('<h2>', '<h2>', 1).strip() + '</section>')
+    if slug in TOC_PAGES:
+        nav = '<nav class="toc" aria-label="Lompat ke"><span>Lompat ke</span>' + ''.join(f'<a href="#{i}">{t}</a>' for i, t in toc) + '</nav>'
+        head = head.rstrip() + '\n' + nav + '\n'
+    return INAV + '\n' + head + '\n'.join(out) + '\n' + ''.join(c.replace('<p>', '', 1).replace('</p>', '', 1) for c in ctas)
+
+
+# Pertanyaan umum: satu sumber untuk tampilan (accordion) dan JSON-LD FAQPage.
+FAQ = [
+    ('Apakah Malik Tools gratis?',
+     'Ya, tool bisa dipakai gratis. Tool yang punya batas harian bisa dinaikkan jatahnya dengan role Premium atau VIP.'),
+    ('Kenapa harus masuk akun?',
+     'Untuk membatasi penyalahgunaan dan menghitung jatah harian per akun. Kamu bisa masuk dengan Google atau email.'),
+    ('Tool-nya error atau tidak mau jalan, harus bagaimana?',
+     'Coba lagi beberapa menit kemudian. Banyak tool bergantung pada penyedia pihak ketiga yang kadang gangguan. Kalau terus berlanjut, kirim laporan lewat menu Feedback di aplikasi atau chat developer.'),
+    ('Bagaimana cara membeli role Premium atau VIP?',
+     'Buka menu Beli Role di aplikasi, lalu chat developer lewat WhatsApp. Kalau punya kode redeem, masukkan di halaman Beli Role atau Profil.'),
+    ('Lupa kata sandi?',
+     'Di layar masuk pilih Lupa kata sandi. Kode reset dikirim ke email akunmu.'),
+    ('Bagaimana data saya diperlakukan?',
+     'Lihat <a href="/privasi">Kebijakan Privasi</a>.'),
+]
+FAQ_HTML = '<div class="faq">' + ''.join(
+    f'<details{" open" if i == 0 else ""}><summary>{q}</summary><div class="a"><p>{a}</p></div></details>' for i, (q, a) in enumerate(FAQ)
+) + '</div>'
+FAQ_LD = {'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': 'id',
+          'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', a)}} for q, a in FAQ]}
+
 info_pages = [
 ('tentang', 'Tentang Malik Tools', 'Malik Tools adalah kumpulan tools gratis yang dipakai langsung dari browser di HP, tanpa pasang aplikasi.', f'''
 <h1>Tentang Malik Tools</h1>
 <p class="lead">Malik Tools adalah kumpulan tools gratis yang dipakai langsung dari browser di HP, tanpa memasang aplikasi.</p>
+<div class="facts"><div class="fact"><b>{N}</b><span>tool tersedia</span></div><div class="fact"><b>Gratis</b><span>untuk dipakai</span></div><div class="fact"><b>Browser</b><span>tanpa pasang aplikasi</span></div></div>
 <h2>Isinya</h2>
-<p>Saat ini ada {N} tool. Sebagian besar untuk mengunduh video dan audio (TikTok, Instagram, YouTube, MediaFire, SoundCloud, Dailymotion), membuat gambar dan video pendek (Brat, fake chat, quote card), dan mengolah gambar (hapus background, perbesar resolusi, konversi format). Ada juga QR Code, cek situs, screenshot website, suara dari teks, dan tool Alight Motion.</p>
+<p>Saat ini ada {N} tool. Sebagian besar untuk:</p>
+<ul class="chips">
+<li>Mengunduh video dan audio (TikTok, Instagram, YouTube, MediaFire, SoundCloud, Dailymotion)</li>
+<li>Membuat gambar dan video pendek (Brat, fake chat, quote card)</li>
+<li>Mengolah gambar (hapus background, perbesar resolusi, konversi format)</li>
+</ul>
+<p>Ada juga QR Code, cek situs, screenshot website, suara dari teks, dan tool Alight Motion.</p>
 <h2>Cara kerjanya</h2>
-<p>Kamu memasukkan tautan, teks, atau foto. Permintaan itu diproses lewat penyedia API pihak ketiga, lalu hasilnya dikirim ke browser kamu. Karena bergantung pada penyedia, sebuah tool kadang bisa gangguan. Saat itu terjadi, halaman tool menampilkan pesan gangguan sampai diaktifkan lagi.</p>
+<ol class="steps">
+<li>Kamu memasukkan tautan, teks, atau foto.</li>
+<li>Permintaan itu diproses lewat penyedia API pihak ketiga.</li>
+<li>Hasilnya dikirim ke browser kamu.</li>
+</ol>
+<p>Karena bergantung pada penyedia, sebuah tool kadang bisa gangguan. Saat itu terjadi, halaman tool menampilkan pesan gangguan sampai diaktifkan lagi.</p>
 <h2>Kenapa perlu masuk akun</h2>
 <p>Akun dipakai untuk membatasi penyalahgunaan dan menghitung jatah pemakaian harian per akun. Kamu bisa masuk dengan Google, atau daftar dengan email dan kata sandi.</p>
 <h2>Gratis dan role</h2>
@@ -214,6 +267,13 @@ info_pages = [
 <h1>Kebijakan Privasi</h1>
 <p class="upd">Diperbarui {LASTMOD_ID}</p>
 <p class="lead">Halaman ini menjelaskan data apa yang disimpan Malik Tools, untuk apa, dan bagaimana kamu bisa memintanya dihapus.</p>
+<h2>Ringkasnya</h2>
+<ul class="keys">
+<li>Kata sandi disimpan sebagai hash, bukan teks asli.</li>
+<li>Kami tidak menjual data pengguna.</li>
+<li>Tautan, teks, dan foto yang kamu kirim ke tool diteruskan ke penyedia pihak ketiga.</li>
+<li>Akun atau data bisa dihapus lewat permintaan ke developer.</li>
+</ul>
 <h2>Data yang kami simpan</h2>
 <ul>
 <li>Akun: email, nama, dan foto profil (jika masuk dengan Google), atau username dan email (jika daftar manual). Kata sandi disimpan sebagai hash, bukan teks asli.</li>
@@ -238,9 +298,11 @@ info_pages = [
 <h2>Penjualan data</h2>
 <p>Kami tidak menjual data pengguna.</p>
 <h2>Menghapus data</h2>
-<p>Untuk menghapus akun atau data kamu, hubungi developer lewat <a href="{WA}" rel="noopener">WhatsApp</a> dan sebutkan email akunmu.</p>
+<p>Untuk menghapus akun atau data kamu, hubungi developer lewat WhatsApp dan sebutkan email akunmu.</p>
+<div class="cbtns"><a class="cbtn" href="{WA}" rel="noopener">{ICON_WA}<span>Chat developer<small>Sebutkan email akunmu</small></span></a></div>
 <h2>Perubahan</h2>
-<p>Kebijakan ini bisa diperbarui. Tanggal pembaruan terbaru ada di bagian atas halaman.</p>'''),
+<p>Kebijakan ini bisa diperbarui. Tanggal pembaruan terbaru ada di bagian atas halaman.</p>
+<p><a class="cta alt" href="/bantuan">Ada pertanyaan? Buka Bantuan</a></p>'''),
 ('syarat', 'Syarat Penggunaan', 'Aturan memakai Malik Tools: pemakaian yang wajar, akun, batas harian, dan batas tanggung jawab layanan.', f'''
 <h1>Syarat Penggunaan</h1>
 <p class="upd">Diperbarui {LASTMOD_ID}</p>
@@ -260,37 +322,27 @@ info_pages = [
 <h2>Konten pihak ketiga</h2>
 <p>Malik Tools tidak memiliki video, audio, atau gambar yang diunduh lewat tool. Hak atas konten itu tetap ada pada pemiliknya.</p>
 <h2>Perubahan syarat</h2>
-<p>Syarat ini bisa diperbarui. Memakai layanan setelah pembaruan berarti kamu menerima syarat yang baru. Pertanyaan bisa dikirim lewat halaman <a href="/bantuan">Bantuan</a>.</p>'''),
+<p>Syarat ini bisa diperbarui. Memakai layanan setelah pembaruan berarti kamu menerima syarat yang baru. Pertanyaan bisa dikirim lewat halaman <a href="/bantuan">Bantuan</a>.</p>
+<p><a class="cta alt" href="/privasi">Baca Kebijakan Privasi</a></p>'''),
 ('bantuan', 'Bantuan', 'Jawaban pertanyaan umum soal Malik Tools: gratis atau tidak, login, tool error, beli role, dan cara menghubungi developer.', f'''
 <h1>Bantuan</h1>
-<p class="lead">Jawaban untuk pertanyaan yang paling sering muncul.</p>
-<h2>Apakah Malik Tools gratis?</h2>
-<p>Ya, tool bisa dipakai gratis. Tool yang punya batas harian bisa dinaikkan jatahnya dengan role Premium atau VIP.</p>
-<h2>Kenapa harus masuk akun?</h2>
-<p>Untuk membatasi penyalahgunaan dan menghitung jatah harian per akun. Kamu bisa masuk dengan Google atau email.</p>
-<h2>Tool-nya error atau tidak mau jalan, harus bagaimana?</h2>
-<p>Coba lagi beberapa menit kemudian. Banyak tool bergantung pada penyedia pihak ketiga yang kadang gangguan. Kalau terus berlanjut, kirim laporan lewat menu Feedback di aplikasi atau chat developer.</p>
-<h2>Bagaimana cara membeli role Premium atau VIP?</h2>
-<p>Buka menu Beli Role di aplikasi, lalu chat developer lewat WhatsApp. Kalau punya kode redeem, masukkan di halaman Beli Role atau Profil.</p>
-<h2>Lupa kata sandi?</h2>
-<p>Di layar masuk pilih Lupa kata sandi. Kode reset dikirim ke email akunmu.</p>
-<h2>Bagaimana data saya diperlakukan?</h2>
-<p>Lihat <a href="/privasi">Kebijakan Privasi</a>.</p>
-<h2>Hubungi developer</h2>
-<ul>
-<li><a href="{WA}" rel="noopener">Chat developer</a></li>
-<li><a href="{CH}" rel="noopener">Saluran WhatsApp</a></li>
-</ul>'''),
+<p class="lead">Jawaban untuk pertanyaan yang paling sering muncul. Ketuk pertanyaan untuk membuka jawabannya.</p>
+{FAQ_HTML}
+<h2>Belum ketemu jawabannya?</h2>
+<p>Hubungi developer langsung. Sebutkan nama tool dan apa yang terjadi supaya cepat dicek.</p>
+<div class="cbtns"><a class="cbtn" href="{WA}" rel="noopener">{ICON_WA}<span>Chat developer<small>Lewat WhatsApp</small></span></a><a class="cbtn" href="{CH}" rel="noopener">{ICON_CH}<span>Saluran WhatsApp<small>Kabar dan pembaruan</small></span></a></div>
+<p><a class="cta" href="/">Buka Malik Tools</a></p>'''),
 ]
 for slug, title, d, body in info_pages:
     url = f'{SITE}/{slug}'
-    ld = json.dumps({'@context': 'https://schema.org', '@type': 'WebPage', 'name': title, 'description': d, 'url': url,
+    ld = json.dumps(FAQ_LD if slug == 'bantuan' else
+                    {'@context': 'https://schema.org', '@type': 'WebPage', 'name': title, 'description': d, 'url': url,
                      'inLanguage': 'id', 'isPartOf': {'@type': 'WebSite', 'name': 'Malik Tools', 'url': SITE + '/'}},
                     ensure_ascii=False).replace('</', '<\\/')
     (PUB / f'{slug}.html').write_text(
         INFO.replace('@TITLE@', html.escape(f'{title} | Malik Tools')).replace('@DESC@', html.escape(d, quote=True))
         .replace('@URL@', url).replace('@SITE@', SITE).replace('@LD@', ld).replace('@ACCENT@', accent)
-        .replace('@BODY@', cards(body, LABELS.get(slug, 'Info')))
+        .replace('@CSSV@', str(CSSV)).replace('@MUV@', MUV).replace('@BODY@', cards(body, slug))
         .replace(f'<a href="/{slug}">', f'<a href="/{slug}" aria-current="page">'), encoding='utf8')
 
 urls = [(SITE + '/', '1.0')] + [(f'{SITE}/tools/{t[0]}', '0.8') for t in tools] + [(f'{SITE}/{p[0]}', '0.5') for p in info_pages]
