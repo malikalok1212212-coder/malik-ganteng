@@ -255,5 +255,9 @@ module.exports = {
     'rch2': { local: 'nexarch', variant: 'v2', type: 'multi' }
     ,
     'rch3': { local: 'nexarch', variant: 'v3', type: 'multi' }
+    ,
+    // izzxd: GET /api/tools/capcut-pro?apikey= -> akun CapCut Pro siap pakai (email, password, trial). Tanpa isian; ditangani capcutPro() di api/tool.js.
+    // Kunci hanya dari env IZZXD_API_KEY (server). Koin sama dengan AM Generator (lihat _credits.js).
+    'capcut-pro': { local: 'capcutpro', type: 'none' }
   }
 };

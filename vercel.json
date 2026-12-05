@@ -146,7 +146,7 @@
       "destination": "/api/chat?s=1"
     },
     {
-      "source": "/:id([a-z0-9-]+)",
+      "source": "/:id([A-Za-z0-9_-]+)",
       "destination": "/index.html"
     }
   ]

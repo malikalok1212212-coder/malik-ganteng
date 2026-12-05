@@ -1,9 +1,10 @@
 /* UI tambahan: tombol melayang, dropdown kustom, Coba lagi / banner gangguan / Bagikan. Dimuat setelah core.js. */
 (function(){const f=document.getElementById('fabs'),up=document.getElementById('fup'),ch=document.getElementById('fchat');if(!f)return;
- const sync=()=>{const g=document.querySelector('.gate'),gateOn=!!g&&g.getClientRects().length>0;f.hidden=RH()==='chat'||RH()==='dm'||gateOn;{const h=RH();ch.style.display=(h===''||h==='changelog'||h==='stats')?'':'none'}up.classList.toggle('on',scrollY>400)};
+ const sync=()=>{const g=document.querySelector('.gate'),gateOn=!!g&&g.getClientRects().length>0;f.hidden=RH()==='chat'||RH()==='dm'||gateOn;{const h=RH();ch.style.display=(h===''||h==='changelog'||h==='stats')?'':'none'}if(scrollY<=400)up.classList.remove('on')};
  ch.onclick=()=>{RGO('chat')};
  up.onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
- let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,upward=y<lastY-6;if(Math.abs(y-lastY)>6)lastY=y;/* tombol naik hanya muncul saat menggulir ke atas, supaya tidak menutupi kartu */up.classList.toggle('on',y>400&&upward);const m=document.documentElement.scrollHeight-innerHeight;up.style.setProperty('--p',m>0?Math.min(100,Math.round(scrollY/m*100)):0)},{passive:true});
+ /* v578: tombol naik tidak lagi kedap-kedip. Hanya berubah saat arah gulir benar-benar berganti (selisih > 12px); gerakan kecil/jitter dan momentum diabaikan, status dipertahankan. */
+ let lastY=scrollY,raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const y=scrollY,d=y-lastY;if(y<=400)up.classList.remove('on');else if(d<-12)up.classList.add('on');else if(d>12)up.classList.remove('on');if(Math.abs(d)>12||y<=400)lastY=y;const m=document.documentElement.scrollHeight-innerHeight;up.style.setProperty('--p',m>0?Math.min(100,Math.round(y/m*100)):0)})},{passive:true});
  addEventListener('hashchange',sync);try{new MutationObserver(sync).observe(document.body,{childList:true})}catch(e){setInterval(sync,1500)}setTimeout(sync,600);sync();
 })();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));

@@ -975,6 +975,46 @@ async function reactChannel(f, variant) {
   return { ok: true, data: { status: 'Reaksi terkirim', postingan: url, reaksi: reaction, waktu_respons: String((j && j.response_time) || '') } };
 }
 
+// CapCut Pro (izzxd): GET /api/tools/capcut-pro?apikey= -> { status, result:{ account:{ user_id, screen_name, email, password, is_pro, trial:{claimed,share_link,trial_activation_url}, storage:{quota,used}, workspace, cookies } } }.
+// Tanpa isian dari pengguna. cookies, user_id, screen_name, dan workspace adalah data sesi/akun TIDAK diteruskan ke browser. Kunci hanya dari env IZZXD_API_KEY (server).
+async function capcutPro() {
+  const key = process.env.IZZXD_API_KEY || '';
+  if (!key) return { ok: false, code: 500, error: 'IZZXD_API_KEY belum diatur di Environment Variables Vercel.' };
+  const base = (process.env.IZZXD_BASE_URL || 'https://api.izzxd.my.id').replace(/\/$/, '');
+  const path = process.env.IZZXD_PATH_CAPCUT || '/api/tools/capcut-pro';
+  const u = new URL(base + path);
+  u.searchParams.set('apikey', key);
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
+  let j;
+  try {
+    const r = await fetch(u, { signal: ac.signal, headers: { Accept: 'application/json' } });
+    const t = await r.text();
+    try { j = JSON.parse(t); } catch { return { ok: false, code: 502, error: 'Provider mengirim balasan yang tidak bisa dibaca. Coba lagi nanti.' }; }
+  } catch (e) {
+    return { ok: false, code: 504, error: 'Provider tidak merespons. Coba lagi sebentar lagi.' };
+  } finally { clearTimeout(tm); }
+  const acc = j && j.result && j.result.account;
+  if (!j || j.status !== true || !acc || typeof acc !== 'object') {
+    const msg = String((j && (j.error || j.message)) || '');
+    if (/limit|quota|habis/i.test(msg)) return { ok: false, code: 503, error: 'Kuota provider sedang habis. Hubungi developer.' };
+    return { ok: false, code: 502, error: 'Gagal membuat akun CapCut Pro. Coba lagi nanti.' };
+  }
+  const trial = acc.trial && typeof acc.trial === 'object' ? acc.trial : {};
+  const storage = acc.storage && typeof acc.storage === 'object' ? acc.storage : {};
+  return {
+    ok: true,
+    data: {
+      email: String(acc.email || '').slice(0, 200),
+      password: String(acc.password || '').slice(0, 200),
+      statusPro: !!acc.is_pro,
+      trialDiklaim: !!trial.claimed,
+      kuotaPenyimpanan: String(storage.quota || '').slice(0, 40),
+      linkKlaimTrial: String(trial.share_link || '').slice(0, 500),
+      linkAktivasiTrial: String(trial.trial_activation_url || '').slice(0, 500)
+    }
+  };
+}
+
 // ---- Daftar episode anime (tool tersembunyi "anime-detail", dipakai pemutar): membaca halaman anime Otakudesu (link dari hasil Search/Ongoing/Completed) lalu mengambil judul, poster, sinopsis, batch, dan daftar episode.
 // Hanya host otakudesu lewat https yang diizinkan (juga setelah redirect), jadi tidak bisa dipakai untuk mengakses alamat lain.
 const adCache = new Map();
@@ -1117,6 +1157,47 @@ module.exports = async (req, res) => {
     }
     let r;
     try { r = await reactChannel(fl, tool.variant); } catch (e) { r = { ok: false, code: 504, error: 'Gagal menghubungi provider.' }; }
+    if (!r.ok) {
+      if (reserved) {
+        try { await store.mutateUser(me.sub, (r0) => { if (!r0) return null; credits.refund(r0, reserved, Date.now(), fromBonus); return r0; }); }
+        catch (e) { console.error('[refund]', e && e.message); }
+      }
+      return fail(r.code || 400, r.error);
+    }
+    return res.status(200).json({ ok: true, link: null, data: r.data, credits: cr });
+  }
+  if (tool.local === 'capcutpro') {
+    if (await rate.limited('capcutpro', ip, 10, 600)) return fail(429, 'Terlalu sering. Tunggu beberapa menit sebelum membuat akun lagi.');
+    // Koin (1, sama seperti AM Generator; lihat _credits.js). Dipotong dulu, dikembalikan bila gagal.
+    let price = credits.cost(tid, null), reserved = 0, fromBonus = 0, cr = null;
+    if (store.ready()) {
+      try { const ov = await store.getTool(tid); const n = ov ? parseInt(ov.credit, 10) : NaN; if (Number.isFinite(n)) price = Math.max(0, Math.min(99, n)); }
+      catch (e) { /* Redis bermasalah: pakai harga bawaan */ }
+    }
+    if (price) {
+      if (!me) return fail(401, 'Masuk dulu untuk memakai tool ini.');
+      if (isOwner(me.email)) cr = credits.info(null, 'developer');
+      else if (store.ready()) {
+        try {
+          const rec = await store.mutateUser(me.sub, (r0) => {
+            r0 = r0 || { firstSeen: Date.now(), logins: 0, email: me.email, name: me.name };
+            const ci = credits.info(r0, roleOf(me.email, r0));
+            if (!ci.unlimited) {
+              if (ci.left < price) { const err = new Error('NOCREDIT'); err.ci = ci; throw err; }
+              fromBonus = credits.charge(r0, price);
+            }
+            return r0;
+          });
+          reserved = price; cr = credits.info(rec, roleOf(me.email, rec));
+        } catch (e) {
+          if (e && e.message === 'NOCREDIT')
+            return res.status(429).json({ ok: false, error: 'Koin tidak cukup. Tool ini butuh ' + price + ' koin, saldomu ' + (e.ci && e.ci.left != null ? e.ci.left : 0) + '. Beli koin di menu Beli Koin.', need: price, credits: e.ci });
+          return fail(503, 'Data koin belum bisa dibaca. Coba lagi sebentar lagi.');
+        }
+      }
+    }
+    let r;
+    try { r = await capcutPro(); } catch (e) { r = { ok: false, code: 504, error: 'Gagal menghubungi provider.' }; }
     if (!r.ok) {
       if (reserved) {
         try { await store.mutateUser(me.sub, (r0) => { if (!r0) return null; credits.refund(r0, reserved, Date.now(), fromBonus); return r0; }); }

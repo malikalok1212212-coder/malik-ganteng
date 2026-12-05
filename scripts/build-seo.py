@@ -13,7 +13,7 @@ SITE = 'https://www.maliktools.biz.id'
 LASTMOD = '2026-12-04'  # lastmod sitemap
 LASTMOD_ID = '1 Desember 2026'  # tanggal teks kebijakan; ubah hanya bila isi Privasi/Syarat berubah
 MUV = str(int(hashlib.sha1((pathlib.Path(__file__).resolve().parent.parent / 'public' / 'js' / 'musik.js').read_bytes()).hexdigest()[:7], 16))  # sama dengan scripts/bump.js
-CSSV = 571  # versi ?v= page.css, naikkan setiap page.css diubah
+CSSV = 580  # versi ?v= page.css, naikkan setiap page.css diubah
 
 src = (PUB / 'js' / 'tools.js').read_text(encoding='utf8')
 start = src.index('const TOOLS_FULL=[')
@@ -74,7 +74,7 @@ PAGE = """<!DOCTYPE html>
 <title>@TITLE@</title>
 <meta name="description" content="@DESC@">
 <meta name="robots" content="index,follow">
-<meta name="theme-color" content="#0b0c0f">
+<meta name="theme-color" content="#0a0a0b">
 <link rel="canonical" href="@URL@">
 <link rel="icon" href="/favicon.ico?v=500" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=500">
@@ -106,7 +106,7 @@ PAGE = """<!DOCTYPE html>
 </main>
 <div class="wrap"><footer><nav class="fl" aria-label="Informasi"><a href="/tentang">Tentang</a><a href="/privasi">Privasi</a><a href="/syarat">Syarat</a><a href="/bantuan">Bantuan</a></nav><p>Malik Tools, kumpulan tools gratis di browser.</p></footer></div>
 <script src="/js/musik.js?v=@MUV@" defer></script>
-<script>(function(){var r=document.documentElement,m=document.querySelector('meta[name=theme-color]');function tc(){if(m)m.content=r.dataset.theme==='light'?'#f4f4f5':'#0b0c0f'}tc();document.getElementById('th').onclick=function(){var n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;tc();try{localStorage.setItem('theme',n)}catch(e){}}})()</script>
+<script>(function(){var r=document.documentElement,m=document.querySelector('meta[name=theme-color]');function tc(){if(m)m.content=r.dataset.theme==='light'?'#f7f7f8':'#0a0a0b'}tc();document.getElementById('th').onclick=function(){var n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;tc();try{localStorage.setItem('theme',n)}catch(e){}}})()</script>
 </body>
 </html>
 """

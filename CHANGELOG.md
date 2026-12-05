@@ -115,3 +115,34 @@ Hanya `public/page.css` (blok "v571"), `scripts/build-seo.py`, dan HTML hasil ge
 - Tombol musik pindah dari tombol mengambang ke header, tepat sebelum tombol tema (`#th`): di beranda (`header.top`, urutan flex 3) dan di halaman info/tool (`.bar`). Bila `#th` tidak ada, jatuh ke tombol mengambang (`.mu-fl`).
 - Header beranda di lebar di bawah 420px: tombol 42px jadi 38px, jarak 6px, padding samping 12px, supaya "Malik Tools" tidak terpotong. Blok "v573" di `src/redesign.css` (jalankan `python3 scripts/build-redesign.py`).
 - Status menyala = tombol terbalik (latar `--ink`, ikon `--bg`) di mode gelap dan terang.
+
+## Perubahan v575 (Tool baru: CapCut Pro)
+- Tool baru di kategori Tools: **CapCut Pro** (`capcut-pro`) — buat akun CapCut Pro siap pakai secara instan (email, password, status pro, status trial, kuota penyimpanan, link klaim trial, link aktivasi trial). Tanpa isian apa pun, cukup satu tombol. Memakai **1 koin** per pembuatan (sama seperti AM Generator; `CREDIT_TOOLS` di `api/_credits.js`).
+- Provider: izzxd, `GET /api/tools/capcut-pro?apikey=` (kunci dari env `IZZXD_API_KEY`, base dan path bisa diubah lewat `IZZXD_BASE_URL`/`IZZXD_PATH_CAPCUT`, lihat `.env.example`). Ditangani fungsi `capcutPro()` di `api/tool.js` lewat cabang `tool.local === 'capcutpro'` (pola yang sama dengan Reaksi Channel: potong koin dulu, dikembalikan otomatis bila provider gagal).
+- Data sesi/akun sensitif dari provider (**cookies, user_id, screen_name, workspace**) sengaja TIDAK diteruskan ke browser, sama seperti kebijakan token AM Generator.
+- Terdaftar di `api/_config.js` (`tools['capcut-pro']`), ikon/label/kategori Tools dan langkah loading di `public/js/core.js`, serta tampilan tombol + kartu hasil (`resCard`) di `public/js/tools.js`.
+
+## Perubahan v576 (Filter Akses rapi)
+- Halaman Semua Tool: baris filter **AKSES** tidak lagi digeser ke samping dan terpotong (Koin, Baru, Favorit dulu tidak kelihatan). Label AKSES kini di baris sendiri, chip Semua / Gratis / Koin / Baru / Favorit sama lebar dan turun ke baris kedua bila perlu. CSS di blok "v576" `src/redesign.css`; `pages.js` tidak lagi menggulir chip aktif ke tengah.
+
+## Perubahan v577 (Refresh tidak 404)
+- `vercel.json`: rewrite halaman SPA kini `/:id([A-Za-z0-9_-]+)` (dulu hanya huruf kecil, angka, strip), jadi refresh di alamat seperti `/Semua-Tool` atau yang memuat huruf besar/underscore tetap dilayani `index.html`, bukan 404 NOT_FOUND Vercel. Router di `index.html` sudah tidak peka huruf besar.
+
+## Perubahan v578 (Tombol naik tidak kedap-kedip)
+- `public/js/ui.js`: tombol "kembali ke atas" (cincin progres) dulu dinyalakan/dimatikan di setiap event gulir dan juga dipaksa nyala oleh `sync()` setiap DOM berubah, sehingga berkedip saat menggulir. Kini hanya berubah ketika arah gulir benar-benar berganti (selisih > 12px), status dipertahankan di antaranya, dan pembaruan cincin lewat `requestAnimationFrame`.
+
+## Perubahan v579 (Menu drawer ringkas)
+- Menu drawer (tombol hamburger) dikecilkan: tinggi baris 62-68px jadi 48px, ikon 48-50px jadi 36px, judul 16px jadi 14.5px, deskripsi 13.5px jadi 12px, padding panel dan kartu profil lebih rapat. Hanya CSS (blok "v579" di `src/redesign.css`).
+
+## Perubahan v580 (Warna halaman info disamakan)
+- `public/page.css` (halaman Tentang, Privasi, Syarat, Bantuan, dan halaman tool SEO): warna disamakan dengan aplikasi. Latar #0a0a0b / #f7f7f8, kartu #17171a / putih, garis 1px, aksen netral putih/hitam (kuning dibuang dari tag, tab, langkah, centang, tombol), radius 20/16/12. `theme-color` browser ikut sama (#0a0a0b / #f7f7f8). Versi `page.css` jadi `?v=580` (`CSSV` di `scripts/build-seo.py`).
+
+## Perubahan v581 (Audit tampilan: sisa gaya lama dirapikan)
+Hanya CSS (blok "v581" di `src/redesign.css`; jalankan `python3 scripts/build-redesign.py` setelah mengubahnya). Hasil audit lewat tangkapan layar HP (390px) mode gelap dan terang:
+- Panah kembali di header tidak lagi kuning (netral, mengikuti teks).
+- Ikon pintasan beranda (Global Chat, Beli Koin, Stats, Profil) dan ikon kategori Semua Tool dulu pastel biru/kuning/hijau/oranye (di mode terang berbayangan keras); kini netral seperti kartu lain.
+- Ikon hero halaman (Riwayat, Beli koin, dll.) di mode terang tidak lagi berbayangan keras.
+- Tombol pemandu naik di atas bottom bar (dulu tertimpa sebagian).
+- Filter segmen (mis. Riwayat: Semua, Foto, Video) satu baris dengan lebar sama (dulu "Video" turun ke baris kedua); segmen dengan 4 pilihan atau lebih jadi 2 kolom.
+- Chip filter Akses di Semua Tool: bila ada empat chip dibuat 2x2 (dulu 3 + 1 melebar).
+- Ikon "!" di pesan error tidak lagi terpotong, dan tautan di dalam pesan memakai warna pesan (dulu cyan).
