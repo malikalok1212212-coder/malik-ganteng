@@ -10,16 +10,14 @@
   a.src = ogg ? '/musik.ogg' : '/musik.m4a'; a.loop = true; a.preload = 'none'; a.volume = 0;
   var want = get(localStorage, KEY) === '1', fade = 0;
   var css = document.createElement('style');
-  css.textContent = '.mu{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:60;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line,rgba(128,128,128,.28));background:var(--s1,var(--panel,#1b1b1e));color:var(--ink,#f5f5f6);box-shadow:0 8px 22px -8px rgba(0,0,0,.55);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,background-color .18s ease}'
-    + 'body:has(.bnav) .mu{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}'
-    + '.mu:active{transform:scale(.94)}.mu:focus-visible{outline:2px solid var(--acc,#fbbf24);outline-offset:2px}'
-    + '.mu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
-    + '.mu .off{display:none}.mu[aria-pressed=false] .off{display:block}.mu[aria-pressed=false] .on{opacity:.55}'
-    + '.mu[aria-pressed=true]{background:var(--acc,#fbbf24);color:#16130d;border-color:transparent}'
-    + '@media (prefers-reduced-motion:reduce){.mu{transition:none}}';
+  css.textContent = '.mu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
+    + '.mu .off{display:none}.mu[aria-pressed=false] .off{display:block}.mu[aria-pressed=false] .on{opacity:.6}'
+    + 'html:root:root:root .mu[aria-pressed=true]{background:var(--ink,#f5f5f6)!important;color:var(--bg,#0b0b0d)!important;border-color:transparent!important}'
+    + '.mu.mu-fl{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:60;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(128,128,128,.3);background:var(--s1,var(--panel,#1b1b1e));color:var(--ink,#f5f5f6);cursor:pointer}'
+    + '.mu:focus-visible{outline:2px solid var(--acc,#fbbf24);outline-offset:2px}';
   document.head.appendChild(css);
   var b = document.createElement('button');
-  b.type = 'button'; b.className = 'mu';
+  b.type = 'button'; b.className = 'ib mu';
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm11-2a3 3 0 11-6 0 3 3 0 016 0z"/><path class="off" d="M3 3l18 18"/></svg>';
   function label() { b.setAttribute('aria-pressed', want ? 'true' : 'false'); b.setAttribute('aria-label', want ? 'Matikan musik' : 'Putar musik'); b.title = want ? 'Matikan musik' : 'Putar musik'; }
   function ramp(to, done) {
@@ -49,7 +47,8 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) { save(); if (!a.paused) a.pause(); } else if (want) play(); });
   label();
   (document.body ? Promise.resolve() : new Promise(function (r) { document.addEventListener('DOMContentLoaded', r); })).then(function () {
-    document.body.appendChild(b);
+    var th = document.getElementById('th');
+    if (th && th.parentNode) th.parentNode.insertBefore(b, th); else { b.className = 'mu mu-fl'; document.body.appendChild(b); }
     if (want) play();
   });
 })();

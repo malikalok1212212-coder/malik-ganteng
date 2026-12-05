@@ -105,3 +105,13 @@ Hanya `public/page.css` (blok "v571"), `scripts/build-seo.py`, dan HTML hasil ge
 - Berkas musik dari rekaman yang dikirim: `public/musik.ogg` (Opus, asli) dan `public/musik.m4a` (AAC 64 kbps untuk Safari yang belum bisa Ogg Opus). Durasi 26 detik, diputar berulang.
 - `public/js/musik.js` (berdiri sendiri, versinya dikelola `scripts/bump.js` sebagai SOLO): tombol bulat mengambang di kanan bawah (di atas bottom bar bila ada). Tidak bunyi otomatis di kunjungan pertama; pilihan tersimpan di `localStorage` `mt_music`, posisi putar di `sessionStorage` `mt_music_t` supaya lanjut antar halaman. Berhenti saat tab disembunyikan, fade 0,6 detik saat nyala/mati. Volume default 0,6 (`VOL`).
 - Dimuat di `index.html` dan semua halaman hasil `build-seo.py` (info dan tool). `public/sw.js` melewatkan berkas audio supaya permintaan Range tidak lewat cache.
+
+## Perubahan v573 (Perbaikan kontras)
+- Audit kontras otomatis (teks vs latar efektif, mode gelap dan terang) di halaman info, halaman tool, offline, beranda, Semua Tool, Beli Koin, Info, Profil, Chat, dan modal masuk.
+- `public/offline.html`: tombol "Ke beranda" di mode terang memakai teks kuning di atas latar putih (kontras 1,6:1); kini teks mengikuti `--ink`.
+- `public/js/musik.js`: tombol musik saat menyala memakai latar `--ink` dan ikon `--bg`, supaya ikon tidak hilang di mode terang beranda (di sana `--acc` hampir hitam).
+
+## Perubahan v574 (Tombol musik di header)
+- Tombol musik pindah dari tombol mengambang ke header, tepat sebelum tombol tema (`#th`): di beranda (`header.top`, urutan flex 3) dan di halaman info/tool (`.bar`). Bila `#th` tidak ada, jatuh ke tombol mengambang (`.mu-fl`).
+- Header beranda di lebar di bawah 420px: tombol 42px jadi 38px, jarak 6px, padding samping 12px, supaya "Malik Tools" tidak terpotong. Blok "v573" di `src/redesign.css` (jalankan `python3 scripts/build-redesign.py`).
+- Status menyala = tombol terbalik (latar `--ink`, ikon `--bg`) di mode gelap dan terang.
