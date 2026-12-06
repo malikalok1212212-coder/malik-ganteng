@@ -232,3 +232,7 @@ CSS saja. `main` punya padding bawah 112px sementara `.shell` sudah menyisakan 9
 
 ## Perubahan v597 (Semua Tool: baris kategori ringkas)
 - Kartu kategori jadi satu baris ringkas (ikon 34px, nama, jumlah "N tool", panah; deskripsi disembunyikan). Tool di dalam kategori kembali berukuran normal saat dibuka (padding 12px, nama 15px, deskripsi 12.5px). Tema tidak diubah. Blok "v597" `src/redesign.css`.
+
+## Perubahan v598
+- Bilah bawah: grid 4 kolom (sebelumnya 6 kolom sehingga 4 item menumpuk di kiri dan "Beranda" terpotong).
+- Semua Tool: tiap kategori punya warna sendiri (`TPC` di `public/js/pages.js`), ikon dan kartu berwarna, tidak lagi abu-abu.

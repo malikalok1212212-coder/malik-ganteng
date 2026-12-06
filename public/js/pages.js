@@ -155,7 +155,7 @@ Object.assign(PAGES,{info:{title:'Info',
 /* ===== v559: halaman Semua Tool (katalog bergaya API Reference: hero + ringkasan, cari, filter akses, kategori yang bisa dibuka). Tema Malik Tools tidak diubah. ===== */
 (function(){
  const koin=x=>/koin/i.test((META[x.id]&&META[x.id].note)||''),favs=()=>ls.get('mt_fav')||[];
- const open=new Set();let Q='',F='all';
+ const open=new Set();let Q='',F='all';const TPC={dl:'#4fd69a',spotify:'#3ddc84',anime:'#ff8fb8',canvas:'#8f9aff',am:'#ffc83d',tools:'#5cd0d8',util:'#ff9a4d',gc:'#b48cff'};
  const star=svg('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),chev=svg('<path d="M6 9l6 6 6-6"/>'),go=svg('<path d="M9 6l6 6-6 6"/>');
  const test=(x,f,q)=>{const m=META[x.id]||{};
   if(f==='free'&&koin(x))return false;if(f==='koin'&&!koin(x))return false;if(f==='new'&&!isNew(x.id))return false;if(f==='fav'&&!favs().includes(x.id))return false;
@@ -182,7 +182,7 @@ Object.assign(PAGES,{info:{title:'Info',
     const{L,G}=groups(),q=Q.trim();
     $c.textContent=`${L.length} dari ${tools.length} tool ditemukan`;
     $a.textContent=act()?'Lihat semua':open.size?'Tutup semua':'Buka semua';
-    $l.innerHTML=G.length?G.map(([c,l],i)=>{const o=open.has(c.k);return `<section class="nxg${o?' open':''}" role="listitem" style="--tc:${c.c};--i:${i}"><button type="button" class="nxh" data-g="${c.k}" aria-expanded="${o}" aria-controls="tp-${c.k}"><span class="nxi">${svg(c.i)}</span><span class="nxt"><b>${esc(c.n)}</b><small>${esc(c.d||'')}</small></span><span class="nxq">${l.length}</span><span class="nxc" aria-hidden="true">${chev}</span></button><div class="nxb" id="tp-${c.k}"><div class="nxin">${l.map(x=>row(x,fv,!!q)).join('')}</div></div></section>`}).join(''):`<div class="es" role="status">${svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8.5 11h5"/>')}<b>Tool tidak ditemukan</b><span>Coba kata lain, misalnya "QR", "gambar", atau "suara".</span></div>`;
+    $l.innerHTML=G.length?G.map(([c,l],i)=>{const o=open.has(c.k);return `<section class="nxg${o?' open':''}" role="listitem" style="--tc:${TPC[c.k]||c.c};--i:${i}"><button type="button" class="nxh" data-g="${c.k}" aria-expanded="${o}" aria-controls="tp-${c.k}"><span class="nxi">${svg(c.i)}</span><span class="nxt"><b>${esc(c.n)}</b><small>${esc(c.d||'')}</small></span><span class="nxq">${l.length}</span><span class="nxc" aria-hidden="true">${chev}</span></button><div class="nxb" id="tp-${c.k}"><div class="nxin">${l.map(x=>row(x,fv,!!q)).join('')}</div></div></section>`}).join(''):`<div class="es" role="status">${svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8.5 11h5"/>')}<b>Tool tidak ditemukan</b><span>Coba kata lain, misalnya "QR", "gambar", atau "suara".</span></div>`;
     $l.querySelectorAll('.nxg').forEach(g=>{const h=g.querySelector('.nxh');const o=!!h&&open.has(h.dataset.g);g.classList.toggle('open',o);if(h)h.setAttribute('aria-expanded',o)})};
    $q.oninput=()=>{Q=$q.value;sync();draw()};
    $f.onclick=ev=>{const c=ev.target.closest('[data-f]');if(!c||c.dataset.f===F)return;F=c.dataset.f;sync();draw();};

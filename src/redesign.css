@@ -1640,3 +1640,9 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .tpg .trh b{font-size:15px}
 § .tpg .trd{font-size:12.5px;line-height:1.35}
 § .tpg .tri{transform:none}
+
+/* v598: bilah bawah 4 item rata (bukan 6 kolom), ikon dan kartu kategori berwarna per kategori. */
+§ .bnav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+§ .tpg .nxl .nxg .nxh span.nxi{color:var(--tc,var(--acc))!important;-webkit-text-fill-color:currentColor!important;background:color-mix(in srgb,var(--tc,var(--acc)) 18%,var(--s1))!important;border:1px solid color-mix(in srgb,var(--tc,var(--acc)) 38%,transparent)!important}
+§ .tpg .nxl .nxg .nxh span.nxi svg{stroke:currentColor!important;color:inherit!important}
+§ .tpg .nxl .nxg{background:linear-gradient(135deg,color-mix(in srgb,var(--tc,var(--acc)) 12%,var(--s2)),var(--s2) 60%)!important;border-color:color-mix(in srgb,var(--tc,var(--acc)) 30%,var(--line))!important}
