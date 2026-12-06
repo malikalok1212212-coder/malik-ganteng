@@ -199,3 +199,7 @@ CSS (blok "v594") plus satu perbaikan teks di `public/js/dev.js`. Stats: angka p
 
 ## Perubahan v595 (Ruang kosong di bawah halaman)
 CSS saja. `main` punya padding bawah 112px sementara `.shell` sudah menyisakan 92px untuk bottom bar, jadi ada ±200px kosong di bawah footer beranda. Padding `main` dikurangi jadi 12px; satu ruang untuk bottom bar sudah cukup.
+
+## Perubahan v589 (Refresh tidak 404, penyebab sebenarnya)
+- `vercel.json`: tujuan rewrite SPA diganti dari `/index.html` ke `/`. Dengan `cleanUrls: true`, Vercel menyajikan `index.html` sebagai `/` dan berkas `/index.html` tidak lagi ada sebagai tujuan, sehingga semua rewrite ke `/index.html` (v577 dan v585) berakhir 404 NOT_FOUND saat halaman selain beranda di-refresh. Tahap v577/v585 sudah benar secara pola, hanya tujuannya yang salah.
+- Halaman **Semua Tool**: kepala halaman diganti dari kartu besar (lencana Katalog, versi, tiga kotak angka, kotak alamat + tombol Salin) menjadi versi ringkas: judul, deskripsi, dan satu bilah statistik tiga kolom (Tool, Kategori, Gratis). Pencarian dan daftar kategori naik ke layar pertama. Markup di `public/js/pages.js`, gaya `.tpx` di blok "v589" `src/redesign.css`; handler tombol Salin ikut dihapus. Diperiksa lewat render Chromium lebar 390px.

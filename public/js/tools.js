@@ -323,9 +323,9 @@ function amTool(o){return {id:o.id,name:o.name,desc:o.desc,
    if(c.unlimited){cd.innerHTML='<b>Koin tak terbatas</b><span>Akun developer</span>';return}
    cd.innerHTML=crHtml(c)};
   fetch('/api/tool?credits=1',{credentials:'same-origin'}).then(x=>x.json()).then(j=>showCr(j.ok?j.credits:null)).catch(()=>showCr(null));
-  const show=(j,ok,m)=>{m.className='msg good';m.textContent=ok;
+  const show=(j,ok,m,ttl,note)=>{m.className='msg good';m.textContent=ok;
    const cf=cleanFlat(j.data).filter(x=>String(x[1])!==String(j.link||'')),http=j.link&&/^https?:/i.test(j.link);
-   res.innerHTML=(j.link||cf.length)?`<div class="out rescard"><div class="rch"><span class="rck">✓</span><b>Berhasil</b></div>${cf.length?`<ul class="rcl">${cf.map(x=>`<li><span>${esc(x[0])}</span><b>${esc(x[1])}</b></li>`).join('')}</ul>`:''}${j.link?`<div class="row">${http?`<a class="btn primary" href="${esc(j.link)}" target="_blank" rel="noopener noreferrer">Buka link</a>`:''}<button type="button" id="cp">Salin link</button></div>`:''}</div>`:'';
+   res.innerHTML=(j.link||cf.length)?`<div class="out rescard"><div class="rch"><span class="rck">✓</span><b>${esc(ttl||'Berhasil')}</b></div>${note?`<p class="rcn">${esc(note)}</p>`:''}${cf.length?`<ul class="rcl">${cf.map(x=>`<li><span>${esc(x[0])}</span><b>${esc(x[1])}</b></li>`).join('')}</ul>`:''}${j.link?`<div class="row">${http?`<a class="btn primary" href="${esc(j.link)}" target="_blank" rel="noopener noreferrer">Buka link</a>`:''}<button type="button" id="cp">Salin link</button></div>`:''}</div>`:'';
    const c=$(r,'#cp');if(c)c.onclick=x=>copy(j.link,x.target)};
   const run=async(btn,m,tool,okText,link)=>{const v=e.value.trim();
    if(!v){m.className='msg bad';m.textContent='Isi email terlebih dahulu.';return}
@@ -334,9 +334,9 @@ function amTool(o){return {id:o.id,name:o.name,desc:o.desc,
    const j=await api(tool,v,$(r,'#k').value,link);btn.disabled=false;
    if(j.credits)showCr(j.credits);
    if(!j.ok){m.className='msg bad';m.textContent=j.error||'Gagal.';if(j.code===401&&!/Masuk dulu/.test(j.error||''))$(r,'#ac').style.display='block';return}
-   show(j,okText,m);if(tool===o.S)setTimeout(()=>lk.scrollIntoView({block:'center',behavior:'smooth'}),250)};
+   const s1=tool===o.S;show(j,okText,m,s1?'Email terkirim':'Verifikasi berhasil',s1?'Langkah berikutnya: buka email dari Alight Motion (cek folder Spam kalau belum ada), salin link-nya, lalu tempel di langkah 2.':'Selesai. Buka aplikasi Alight Motion dan masuk dengan email di atas. Kalau Pro belum terlihat, keluar lalu masuk lagi atau tutup dan buka ulang aplikasinya.');setTimeout(()=>(s1?lk:res).scrollIntoView({block:s1?'center':'nearest',behavior:'smooth'}),250)};
   $(r,'#go').onclick=ev=>run(ev.target,$(r,'#m'),o.S,'Email terkirim. Buka email, salin link-nya, lalu tempel di langkah 2.');
-  $(r,'#vf').onclick=ev=>run(ev.target,$(r,'#m2'),o.V,'Permintaan verifikasi terkirim.',lk.value.trim());
+  $(r,'#vf').onclick=ev=>run(ev.target,$(r,'#m2'),o.V,'Verifikasi berhasil. Lihat langkah selanjutnya di bawah.',lk.value.trim());
   $(r,'#ps').onclick=async()=>{const m=$(r,'#m2');try{const t=(await navigator.clipboard.readText()).trim();if(!t)throw 0;lk.value=t;lk.focus();m.className='msg';m.textContent=''}catch(x){m.className='msg bad';m.textContent='Clipboard tidak bisa dibaca. Tempel manual di kolom di atas.'}};
   e.onkeydown=ev=>{if(ev.key==='Enter')$(r,'#go').click()}}}}
 function canvasTool(o){const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')};
@@ -935,8 +935,7 @@ const mkDrop=(id,t)=>`<label class="drop" for="${id}">${svg(IC.up)}<span><b>${t}
 const mkWrap=(x,t,mw)=>{const o=[];t.split('\n').forEach(p=>{let c='';p.split(/\s+/).forEach(q=>{const n=c?c+' '+q:q;if(c&&x.measureText(n).width>mw){o.push(c);c=q}else c=n});o.push(c)});return o};
 const MKGR=[['Hijau malam','#0f766e','#4fd69a'],['Senja','#ff9a4d','#db2777'],['Samudra','#1d4ed8','#06b6d4'],['Ungu neon','#7c3aed','#ec4899'],['Fajar','#ffc83d','#ef4444'],['Gelap','#0a0a0b','#3f3f46']];
 const TOOLS_FULL=[
-amTool({id:'am-premium',name:'AM Generator',desc:'Aktifkan Alight Motion Pro lewat email verifikasi. Setiap aktivasi memakai 1 koin.',S:'am-send',V:'am-verif'}),
-amTool({id:'am-premium2',name:'AM Prem V2',desc:'Aktifkan Alight Motion Pro lewat jalur V2 (otomatis pindah jalur bila ada yang error): kirim email verifikasi, lalu verifikasi link dari email. Setiap aktivasi memakai 1 koin.',S:'am-send2',V:'am-verif2'}),
+amTool({id:'am-premium',name:'AM Premium',desc:'Aktifkan Alight Motion Pro lewat email verifikasi. Kalau satu jalur error, otomatis pindah ke jalur lain. Setiap aktivasi memakai 1 koin.',S:'am-send',V:'am-verif'}),
 canvasTool({id:'capcut-pro',name:'CapCut Pro',desc:'Buat akun CapCut Pro siap pakai secara instan: email, password, dan link klaim trial. Tidak perlu isian apa pun. Setiap pembuatan memakai 1 koin.',btn:'Buat akun CapCut Pro',wait:'Membuat akun CapCut Pro, mohon tunggu...',ok:'Akun CapCut Pro siap dipakai.',data:true,fields:[]}),
 linkTool({id:'spotify-play',name:'Spotify Play',desc:'Cari lagu Spotify berdasarkan judul atau artis, lalu putar atau unduh audionya (MP3).',label:'Judul lagu atau artis',ph:'Apa yang ingin kamu putar?',btn:'Cari lagu',text:true}),
 linkTool({id:'ig-dl',name:'Instagram Downloader',dl:true,ic:'link',chips:[['img','Foto dan Reels'],['video','Video'],['file','Carousel']],desc:'Unduh foto, video, Reels, atau Carousel Instagram secara instan.',label:'Link Instagram',ph:'https://www.instagram.com/reel/...',btn:'Ambil media'}),

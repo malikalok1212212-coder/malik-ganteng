@@ -134,7 +134,7 @@ def howto(tid, name, desc):
     steps.append(('Isi ' + ', '.join(f'“{i}”' for i in ins) + '.') if ins else 'Isi data yang diminta di halaman tool, misalnya tautan, teks, atau foto.')
     steps.append(f'Tekan tombol “{m["btn"]}”.' if m['btn'] else 'Tekan tombol proses di bawah isian.')
     steps.append('Tunggu sebentar sampai hasilnya muncul, lalu unduh atau salin hasilnya.')
-    price = CREDITS.get(tid) or CREDITS.get({'am-premium': 'am-verif', 'am-premium2': 'am-verif2'}.get(tid, ''), 0)
+    price = CREDITS.get(tid) or CREDITS.get({'am-premium': 'am-verif'}.get(tid, ''), 0)
     if price:
         cost = f'Tidak sepenuhnya gratis: satu kali pemakaian {name} memakai {price} koin. Akun baru mendapat jatah koin gratis, dan koin tambahan bisa dibeli di menu Beli Koin.'
     else:

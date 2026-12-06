@@ -147,11 +147,23 @@
     },
     {
       "source": "/:id([A-Za-z0-9_-]+)",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/tools/am-premium2",
+      "destination": "/tools/am-premium",
+      "permanent": true
+    },
+    {
+      "source": "/am-premium2",
+      "destination": "/am-premium",
+      "permanent": true
     }
   ]
 }

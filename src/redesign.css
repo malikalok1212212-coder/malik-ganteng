@@ -1498,3 +1498,38 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .bnav a svg{width:24px!important;height:24px!important;flex:none}
 § .bnav a span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 11px/1.1 var(--f-ui)!important;letter-spacing:0!important;text-align:center}
 @media (max-width:360px){§ .bnav{padding:5px!important}§ .bnav a{min-height:54px!important;border-radius:21px!important}§ .bnav a span{font-size:10.5px!important}}
+
+/* v588d: teks langkah berikutnya di kartu hasil AM */
+§ #c .rescard .rcn{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--tc,var(--acc)) 10%,transparent);font-size:13.5px;line-height:1.55;color:var(--ink)}
+
+/* v588e: header atas lebih rapi. Semua tombol satu ukuran dan satu gaya (termasuk tombol kembali yang dulu berisi abu-abu penuh), jarak seragam, judul tidak terpotong,
+   tombol musik yang menyala memakai warna aksen lembut (dulu blok putih penuh yang terlalu mencolok), dan titik status dipusatkan. */
+§ .top{min-height:60px!important;padding:10px 14px!important;gap:6px!important;border-bottom:1px solid var(--line)!important}
+§ .top .brand{gap:10px!important;min-width:0}
+§ .top .brand .bt{min-width:0;font-size:18px!important;font-weight:800!important;letter-spacing:-.025em!important;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+§ .top .logo,§ .top .logo:has(>img){flex:0 0 40px!important;width:40px!important;height:40px!important;border-radius:13px!important}
+§ .top .logo:not(:has(>img)){display:grid;place-items:center;background:var(--s2)!important;border:1px solid var(--line)!important;color:var(--ink)}
+§ .top .logo:not(:has(>img)) svg{width:20px;height:20px}
+§ .top .ib,§ .top #th,§ .top #mn,§ .top .mu,§ .top .pill,§ .top .pill.dev{flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;border-radius:13px!important;background:var(--s2)!important;border:1px solid var(--line)!important;display:inline-grid!important;place-items:center;transition:background .2s,border-color .2s,color .2s}
+§ .top .ib svg,§ .top .mu svg{width:20px;height:20px}
+§ .top .ib:active,§ .top .mu:active{transform:scale(.94)}
+§ .top .pill,§ .top .pill.dev{display:inline-flex!important;align-items:center;justify-content:center}
+§ .top .mu[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 16%,var(--s2))!important;border-color:color-mix(in srgb,var(--acc) 45%,transparent)!important;color:var(--acc)!important}
+§ .top .mu[aria-pressed=true] svg{color:var(--acc)!important;stroke:var(--acc)!important}
+@media (max-width:419px){
+§ .top{padding:9px 12px!important}
+§ .top .brand{gap:8px!important}
+§ .top .brand .bt{font-size:17px!important}
+§ .top .logo,§ .top .logo:has(>img),§ .top .ib,§ .top #th,§ .top #mn,§ .top .mu,§ .top .pill,§ .top .pill.dev{flex:0 0 38px!important;width:38px!important;min-width:38px!important;height:38px!important;border-radius:12px!important}
+}
+
+/* ===== v589: kepala halaman Semua Tool dibuat ringkas (tanpa kartu besar, lencana versi, dan kotak alamat): judul + deskripsi + satu bilah statistik tiga kolom. Daftar dan pencarian naik ke layar pertama. ===== */
+§ .tpx{position:relative;padding:4px 2px 0;min-width:0;background:none!important;border:0!important;box-shadow:none!important}
+§ .tpx h2{margin:0 0 6px!important;font-size:30px!important;line-height:1.1!important;font-weight:800!important;letter-spacing:-.03em!important;color:var(--ink)!important}
+§ .tpx p{margin:0 0 14px!important;font-size:14.5px!important;line-height:1.5!important;color:var(--muted)!important}
+§ .tpx-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--s2);border:1px solid var(--line2);border-radius:var(--hr-tile,16px);overflow:hidden}
+§ .tpx-s div{min-width:0;padding:11px 8px 10px;text-align:center}
+§ .tpx-s div+div{border-left:1px solid var(--line2)}
+§ .tpx-s b{display:block;font-size:22px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+§ .tpx-s div:nth-child(3) b{color:var(--acc)}
+§ .tpx-s span{display:block;margin-top:4px;font:700 11px/1.2 "Space Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}

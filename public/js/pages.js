@@ -163,10 +163,8 @@ Object.assign(PAGES,{info:{title:'Info',
  Object.assign(PAGES,{'semua-tool':{title:'Semua Tool',
   html:()=>{Q='';F='all';open.clear();
    const n=tools.length,cats=CATS.filter(c=>tools.some(x=>catOf(x)===c.k)).length,free=tools.filter(x=>!koin(x)).length;
-   return `<section class="tpg" aria-label="Semua tool"><div class="tph"><div class="tpb"><span class="tpl">${svg('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>')}Katalog</span><span class="tpv">v${esc(MV)} · Gratis, Koin</span></div>
-<h2>Semua Tool</h2><p>Pilih kategori, buka tool, lalu pakai langsung di sini.</p>
-<div class="tps"><div><b data-n="${n}">${nf(n)}</b><span>Tool</span></div><div><b data-n="${cats}">${nf(cats)}</b><span>Kategori</span></div><div><b data-n="${free}">${nf(free)}</b><span>Gratis</span></div></div>
-<div class="tpu"><code>${esc(location.host)}</code><button type="button" class="tpcp" data-cp="${esc(location.origin)}">Salin</button></div></div>
+   return `<section class="tpg" aria-label="Semua tool"><div class="tpx"><h2>Semua Tool</h2><p>Pilih kategori, buka tool, lalu pakai langsung di sini.</p>
+<div class="tpx-s" role="list"><div role="listitem"><b data-n="${n}">${nf(n)}</b><span>Tool</span></div><div role="listitem"><b data-n="${cats}">${nf(cats)}</b><span>Kategori</span></div><div role="listitem"><b data-n="${free}">${nf(free)}</b><span>Gratis</span></div></div></div>
 <label class="lhs tpq" for="tpq">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<input id="tpq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Cari tool, kategori, atau fungsi..." aria-label="Cari tool"></label>
 <div class="tfl tpf" id="tpf" role="tablist" aria-label="Filter akses"></div>
 <div class="tpn"><span id="tpc" role="status"></span><button type="button" id="tpa"></button></div>
@@ -192,7 +190,5 @@ Object.assign(PAGES,{info:{title:'Info',
    $l.onclick=ev=>{let f=ev.target.closest('[data-fav]');if(f&&ev.detail){const q=f.getBoundingClientRect();if(ev.clientX<q.left-2||ev.clientX>q.right+2||ev.clientY<q.top-2||ev.clientY>q.bottom+2)f=null}
     if(f){ev.preventDefault();const id=f.dataset.fav,l=ls.get('mt_fav')||[],i=l.indexOf(id);i>-1?l.splice(i,1):l.push(id);ls.set('mt_fav',l);draw();return}
     const h=ev.target.closest('.nxh');if(!h)return;const g=h.parentElement,k=h.dataset.g,o=!g.classList.contains('open');g.classList.toggle('open',o);h.setAttribute('aria-expanded',o);o?open.add(k):open.delete(k);if(!act())$a.textContent=open.size?'Tutup semua':'Buka semua'};
-   r.querySelector('[data-cp]').onclick=async ev=>{const b=ev.currentTarget,t=b.dataset.cp;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e2){}}
-    b.textContent=ok?'Tersalin':'Gagal';setTimeout(()=>{b.textContent='Salin'},1400)};
    countUp(r);draw()}}});
 })();

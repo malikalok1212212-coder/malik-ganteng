@@ -1093,7 +1093,9 @@ module.exports = async (req, res) => {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
   body = body || {};
   // Nama tool datang dari pengguna: hanya kunci milik sendiri yang sah ("constructor", "__proto__" bukan tool)
-  const tid = typeof body.tool === 'string' ? body.tool : '';
+  const ALIAS = { 'am-send2': 'am-send', 'am-verif2': 'am-verif' }; // AM Prem V2 sudah digabung ke AM Premium; id lama dari cache browser tetap jalan
+  const tid0 = typeof body.tool === 'string' ? body.tool : '';
+  const tid = Object.prototype.hasOwnProperty.call(ALIAS, tid0) ? ALIAS[tid0] : tid0;
   let tool = Object.prototype.hasOwnProperty.call(cfg.tools, tid) ? cfg.tools[tid] : null;
   const custom = null;
   const me = getUser(req);
@@ -1211,7 +1213,7 @@ module.exports = async (req, res) => {
   const xChain = Object.prototype.hasOwnProperty.call(cfg.chains || {}, tid) ? cfg.chains[tid] : null; // rantai jalur api-cloud (AM Prem V2)
   if (tool.ac) { /* key api-cloud opsional: bila CLOUDAPI_API_KEY kosong, dipanggil tanpa key seperti contoh di docs */ }
   else if (tool.noKey) { /* provider tanpa kunci (mis. NexaDev SnapTik) */ }
-  else if (!cfg.gcKey && !(altCfg && nxKey())) return fail(500, 'GENCIPTA_API_KEY belum diatur di Environment Variables Vercel.');
+  else if (!cfg.gcKey && !(altCfg && nxKey()) && !xChain) return fail(500, 'GENCIPTA_API_KEY belum diatur di Environment Variables Vercel.');
 
   let input = String(body.input !== undefined ? body.input : body.email || '').trim();
   let link2 = '', multi = null;
@@ -1533,11 +1535,12 @@ module.exports = async (req, res) => {
       if (chain.length > 1 && (await amPref()) === 'nx') chain.reverse();
     }
     let amvKey = '';
-    if (xChain) { // api-cloud: beberapa versi berurutan; jalur yang mengirim email di langkah 1 dipakai lebih dulu di langkah 2
-      chain = [tool, ...xChain];
+    const pid = (c) => c.v || (c.nx ? 'nx' : 'gc');
+    if (xChain) { // jalur cadangan api-cloud (V1 -> V5 -> V3) setelah GenCipta/NexaDev; jalur yang mengirim email di langkah 1 dipakai lebih dulu di langkah 2
+      chain = [...chain, ...xChain];
       try { amvKey = 'mt:amv2:' + require('crypto').createHash('sha256').update(String(input).toLowerCase()).digest('hex').slice(0, 24); } catch (e) { amvKey = ''; }
-      if (tid === 'am-verif2' && amvKey && store.ready()) {
-        try { const [pv] = await R.run([['GET', amvKey]]); const ix = chain.findIndex((c) => c.v === pv); if (ix > 0) chain = [chain[ix], ...chain.filter((_, n) => n !== ix)]; } catch (e) { /* Redis bermasalah: pakai urutan bawaan */ }
+      if (tid === 'am-verif' && amvKey && store.ready()) {
+        try { const [pv] = await R.run([['GET', amvKey]]); const ix = chain.findIndex((c) => pid(c) === pv); if (ix > 0) chain = [chain[ix], ...chain.filter((_, n) => n !== ix)]; } catch (e) { /* Redis bermasalah: pakai urutan bawaan */ }
       }
     }
     // Kegagalan sementara (HTTP 5xx / koneksi putus) diulang otomatis, tetapi hanya untuk tool yang aman diulang (t.retries).
@@ -1555,7 +1558,7 @@ module.exports = async (req, res) => {
     };
     let out = null, first = null, wi = 0;
     for (let i = 0; i < chain.length; i++) {
-      const o = await run(chain[i], i === 0 ? 0 : 8000, (i === 0 && altCfg && chain.length > 1) ? 32000 : (xChain && i < chain.length - 1 ? 18000 : 0)); // jalur pertama dibatasi 32 dtk supaya jalur cadangan masih kebagian waktu
+      const o = await run(chain[i], i === 0 ? 0 : 8000, xChain ? (i < chain.length - 1 ? 16000 : 0) : (i === 0 && altCfg && chain.length > 1 ? 32000 : 0)); // jalur pertama dibatasi 32 dtk supaya jalur cadangan masih kebagian waktu
       if (!o) break;
       out = o; wi = i;
       if (out.ok || !out.retry) break;
@@ -1574,8 +1577,8 @@ module.exports = async (req, res) => {
       return fail(out.code, msg);
     }
     done = true;
-    if (xChain && tid === 'am-send2' && amvKey && store.ready() && chain[wi].v) { try { await R.run([['SET', amvKey, chain[wi].v, 'EX', '1800']]); } catch (e) { /* abaikan */ } }
-    if (altCfg && chain.length > 1) await amSetPref(chain[wi].nx ? 'nx' : 'gc');
+    if (xChain && tid === 'am-send' && amvKey && store.ready()) { try { await R.run([['SET', amvKey, pid(chain[wi]), 'EX', '1800']]); } catch (e) { /* abaikan */ } }
+    if (altCfg && chain.length > 1 && !chain[wi].ac) await amSetPref(chain[wi].nx ? 'nx' : 'gc');
     if (ckey) await tcache.set(ckey, { ok: true, link: out.link, data: out.data, tracks: out.tracks }, tool.cache);
     return res.status(200).json({ ok: true, link: out.link, data: out.data, tracks: out.tracks, credits: cr });
   } catch (e) {
