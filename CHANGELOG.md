@@ -215,3 +215,10 @@ CSS saja. `main` punya padding bawah 112px sementara `.shell` sudah menyisakan 9
 
 ## Perubahan v592 (Garis header atas)
 - Header atas kembali punya garis pemisah di bawahnya (1px `var(--line2)`, gelap dan terang). Penyebab: aturan 7 tingkat di `src/style.css` (`.top{...border-bottom:0!important}`) menang atas aturan garis di redesign; nilainya diganti jadi garis 1px, dan `src/redesign.css` menambah aturan cadangan. Bilah Global Chat ikut diberi garis yang sama.
+
+## Perubahan v593 (Emoji Global Chat tidak gelap)
+- Panel emoji di Global Chat: emoji terlihat gelap/pudar karena tombolnya memakai warna teks putih 13% (`--k-line`) dan Chrome Android ikut menipiskan emoji. Kini warna teks memakai `var(--k-ink)` penuh, tombol berlatar kartu dengan garis tipis dan radius 12px, serta efek tekan. Tombol stiker teks (MANTAP, GAS!, dst.) tidak berubah. Aturan di blok "v593" `src/redesign.css`.
+
+## Perubahan v594 (Semua Tool tampil modern)
+- Halaman Semua Tool: hero bergradasi aksen dengan statistik sebaris, kolom cari 50px dengan cincin fokus, chip filter berbentuk pil (aktif = warna aksen, label "AKSES" disembunyikan), kartu kategori diberi warna sesuai `--tc` (ikon, jumlah, garis tepi), dan ruang bawah agar tidak tertutup bilah navigasi. Gaya di blok "v594" `src/redesign.css`.
+- Kategori berisi 1 tool (mis. Spotify) tidak lagi akordeon: langsung terbuka dan tanpa panah (`.nxg.one`, `public/js/pages.js`).
