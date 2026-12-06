@@ -203,3 +203,15 @@ CSS saja. `main` punya padding bawah 112px sementara `.shell` sudah menyisakan 9
 ## Perubahan v589 (Refresh tidak 404, penyebab sebenarnya)
 - `vercel.json`: tujuan rewrite SPA diganti dari `/index.html` ke `/`. Dengan `cleanUrls: true`, Vercel menyajikan `index.html` sebagai `/` dan berkas `/index.html` tidak lagi ada sebagai tujuan, sehingga semua rewrite ke `/index.html` (v577 dan v585) berakhir 404 NOT_FOUND saat halaman selain beranda di-refresh. Tahap v577/v585 sudah benar secara pola, hanya tujuannya yang salah.
 - Halaman **Semua Tool**: kepala halaman diganti dari kartu besar (lencana Katalog, versi, tiga kotak angka, kotak alamat + tombol Salin) menjadi versi ringkas: judul, deskripsi, dan satu bilah statistik tiga kolom (Tool, Kategori, Gratis). Pencarian dan daftar kategori naik ke layar pertama. Markup di `public/js/pages.js`, gaya `.tpx` di blok "v589" `src/redesign.css`; handler tombol Salin ikut dihapus. Diperiksa lewat render Chromium lebar 390px.
+
+## Perubahan v590 (Streak terbaca, header Semua Tool rata)
+- **Tombol tidak terbaca** di halaman Daily Streak (Klaim hari ini, Beli pelindung): `.sx-btn` memakai teks putih di atas `var(--acc)`, padahal di mode gelap `--acc` hampir putih. Kini teks memakai `var(--on)` (kontras otomatis di gelap dan terang). Perbaikan yang sama berlaku untuk lencana, tombol kirim, FAB, tab aktif, dan gelembung chat milik sendiri (`.sx-bd`, `.sx-send`, `.sx-fab`, `.sx-tabs`, `.sx-m.me`). Tombol nonaktif (misal "Mengklaim...") kini abu-abu dengan teks jelas, bukan pudar.
+- Halaman Streak: panah kembali ganda dihapus (header atas sudah punya), judul dibesarkan seperti halaman lain, kartu utama dan bilah statistik (Terbaik, Total klaim, Koin didapat) dirapikan sama gaya dengan Semua Tool.
+- Semua Tool: judul dan bilah statistik kini sejajar dengan kolom cari (dulu bergeser 2px), deskripsi dipendekkan jadi satu baris, jarak ke kolom cari dirapatkan.
+
+## Perubahan v591 (Global Chat layar penuh lagi)
+- Global Chat: header ganda (header aplikasi + bilah chat) dihapus. Aturan lama (v180) yang menyembunyikan `header.top` di halaman chat tertimpa `.top{display:flex!important}` dari redesign; kini dikunci dengan `!important` di `src/redesign.css`. Bilah chat sendiri (kembali, jumlah online, notifikasi, menu) tetap ada.
+- Tinggi chat dikunci `100dvh` (`main.chatp` dan `.shell`), jadi halaman tidak bisa tergeser 12px ke bawah seperti sebelumnya. Diperiksa lewat render Chromium 360px: panel 740px dari viewport 740px, tanpa scroll halaman.
+
+## Perubahan v592 (Garis header atas)
+- Header atas kembali punya garis pemisah di bawahnya (1px `var(--line2)`, gelap dan terang). Penyebab: aturan 7 tingkat di `src/style.css` (`.top{...border-bottom:0!important}`) menang atas aturan garis di redesign; nilainya diganti jadi garis 1px, dan `src/redesign.css` menambah aturan cadangan. Bilah Global Chat ikut diberi garis yang sama.

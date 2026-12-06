@@ -5237,7 +5237,7 @@ html:not(#_):not(#__):not(#___):root:root:root:root .tg2.tgc{background:var(--rc
 @media(min-width:420px){[data-tool="svg-ke-xml"] #sxl>.sxr{grid-template-columns:auto auto 1fr auto}[data-tool="svg-ke-xml"] #sxl>.sxr small{grid-column:auto;margin:0;text-align:right}}
 
 /* ===== v498: header polos saat scroll: tanpa garis bawah, tanpa bayangan, tanpa transparansi/blur (isi halaman tidak tembus jadi garis-garis) ===== */
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):root:root:root:root:root:root:root .top{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-bottom:0!important;box-shadow:none!important;outline:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):root:root:root:root:root:root:root .top{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-bottom:1px solid var(--line2)!important;box-shadow:none!important;outline:0!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):root:root:root:root:root:root:root .top::before,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):root:root:root:root:root:root:root .top::after{display:none!important;content:none!important}
 
 /* v518: scroll ringan. Tanpa efek muncul-saat-scroll dan tanpa blur di header/bottom bar. */
@@ -6971,5 +6971,44 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tpx-s b{display:block;font-size:22px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tpx-s div:nth-child(3) b{color:var(--acc)}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tpx-s span{display:block;margin-top:4px;font:700 11px/1.2 "Space Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+
+/* ===== v590: halaman Streak/Chat (kelas .sx) dan header Semua Tool dirapikan.
+   Penyebab tombol Streak tidak terbaca: .sx-btn dkk. memakai teks putih (#fff) di atas var(--acc), padahal di mode gelap --acc juga hampir putih. Teks kini memakai var(--on) (kontras otomatis di kedua tema). ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-btn,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-bd,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-send,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-fab,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-ring .plus,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-tabs button[aria-selected=true],html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-m.me .sx-bb{color:var(--on)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-m.me .sx-bb a{color:inherit!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-btn{border-radius:14px!important;font-weight:700!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-btn:disabled{opacity:1!important;background:var(--s3)!important;border-color:var(--line2)!important;color:var(--muted)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-btn.ghost{background:transparent!important;color:var(--ink)!important}
+/* judul halaman Streak: tanpa panah ganda (header atas sudah punya tombol kembali) */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sk .sx-top{padding:4px 2px 12px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sk .sx-top .sx-ic,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sk .sx-top .sp{display:none}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sk .sx-top h2{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+/* kartu utama streak */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-hero{border-radius:20px!important;padding:24px 14px 14px!important;background-image:radial-gradient(110% 70% at 50% -8%,rgba(255,154,77,.20),transparent 62%)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-flame{font-size:60px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-bignum b{font-size:56px!important;letter-spacing:-.03em}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-bignum span{font:700 12px/1.2 "Space Mono",ui-monospace,monospace!important;letter-spacing:.04em;text-transform:uppercase;margin-top:8px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-stats{gap:0!important;background:var(--s2);border:1px solid var(--line2);border-radius:16px;overflow:hidden;margin-bottom:12px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-stats div{background:none!important;border-radius:0!important;padding:12px 4px 10px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-stats div+div{border-left:1px solid var(--line2)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-stats b{font-size:20px!important;letter-spacing:-.02em}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-stats span{font:700 11px/1.2 "Space Mono",ui-monospace,monospace!important;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);display:block;margin-top:4px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sec{border-radius:20px!important;padding:16px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sech b{font-size:15px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-note{line-height:1.5;font-size:12.5px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .sx-sk .sx-sec>.sx-btn{width:100%;margin-top:12px}
+/* header Semua Tool: sejajar dengan kolom cari + jarak ke bawah lebih rapat */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tpx{padding:2px 0 0!important;margin-bottom:-4px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tpx-s div{padding:12px 6px 10px!important}
+
+/* ===== v591: Global Chat kembali layar penuh. Aturan v180 menyembunyikan header atas di halaman chat, tapi `html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .top{display:flex!important}` (redesign) menimpanya sehingga muncul header ganda. Dikunci dengan !important; chat memakai bilah sendiri (kembali, online, notifikasi, menu). ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .shell:has(main.chatp)>header.top{display:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.chatp{padding:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.chatp{height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;margin:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .shell:has(main.chatp){padding:0!important;min-height:0!important;height:100dvh;overflow:hidden}
+
+/* ===== v592: garis pemisah header atas. Aturan 7 tingkat di style.css memaksa border-bottom:0 (menang atas redesign); kini diganti garis 1px var(--line2). Bilah Global Chat ikut diberi garis yang sama. ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .top{border-bottom:1px solid var(--line2)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root main.chatp .cpanel .bar{border-bottom:1px solid var(--line2)!important}
 
 /* ===== REDESIGN-END ===== */

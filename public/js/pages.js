@@ -163,7 +163,7 @@ Object.assign(PAGES,{info:{title:'Info',
  Object.assign(PAGES,{'semua-tool':{title:'Semua Tool',
   html:()=>{Q='';F='all';open.clear();
    const n=tools.length,cats=CATS.filter(c=>tools.some(x=>catOf(x)===c.k)).length,free=tools.filter(x=>!koin(x)).length;
-   return `<section class="tpg" aria-label="Semua tool"><div class="tpx"><h2>Semua Tool</h2><p>Pilih kategori, buka tool, lalu pakai langsung di sini.</p>
+   return `<section class="tpg" aria-label="Semua tool"><div class="tpx"><h2>Semua Tool</h2><p>Pilih kategori, lalu buka tool-nya.</p>
 <div class="tpx-s" role="list"><div role="listitem"><b data-n="${n}">${nf(n)}</b><span>Tool</span></div><div role="listitem"><b data-n="${cats}">${nf(cats)}</b><span>Kategori</span></div><div role="listitem"><b data-n="${free}">${nf(free)}</b><span>Gratis</span></div></div></div>
 <label class="lhs tpq" for="tpq">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<input id="tpq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Cari tool, kategori, atau fungsi..." aria-label="Cari tool"></label>
 <div class="tfl tpf" id="tpf" role="tablist" aria-label="Filter akses"></div>
