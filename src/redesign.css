@@ -1646,3 +1646,48 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .tpg .nxl .nxg .nxh span.nxi{color:var(--tc,var(--acc))!important;-webkit-text-fill-color:currentColor!important;background:color-mix(in srgb,var(--tc,var(--acc)) 18%,var(--s1))!important;border:1px solid color-mix(in srgb,var(--tc,var(--acc)) 38%,transparent)!important}
 § .tpg .nxl .nxg .nxh span.nxi svg{stroke:currentColor!important;color:inherit!important}
 § .tpg .nxl .nxg{background:linear-gradient(135deg,color-mix(in srgb,var(--tc,var(--acc)) 12%,var(--s2)),var(--s2) 60%)!important;border-color:color-mix(in srgb,var(--tc,var(--acc)) 30%,var(--line))!important}
+
+/* v599: tanpa kilau abu (gradien dihapus), warna kategori dibuat jelas: ikon solid berwarna, tepi berwarna. */
+§ .tpg .nxl .nxg{background:color-mix(in srgb,var(--tc,var(--acc)) 8%,var(--s2))!important;background-image:none!important;box-shadow:none!important;border:1px solid color-mix(in srgb,var(--tc,var(--acc)) 50%,var(--line))!important}
+§ .tpg .nxl .nxg .nxh span.nxi{background:var(--tc,var(--acc))!important;color:#0b0b10!important;border:0!important;box-shadow:none!important}
+§ .tpg .nxl .nxg .nxh span.nxi svg{stroke:#0b0b10!important}
+§ .tpg .nxl .nxg .nxh{background:none!important}
+§ .tpg .nxl .nxg .nxq{color:var(--tc,var(--acc))!important}
+
+/* v600: hero katalog + kartu "cara pakai" bergaya dokumentasi API, disesuaikan ke tema Malik Tools. */
+§ .tpg .tpb{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 11px/1 "Space Mono",ui-monospace,monospace;letter-spacing:.06em}
+§ .tpg .tpb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+§ .tpg .tpx{background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--acc) 38%,transparent),transparent 62%),linear-gradient(160deg,var(--s2),var(--s1))!important}
+§ .tpg .tpx-s div:nth-child(1){background:color-mix(in srgb,#ffc83d 22%,var(--s1))!important;border-color:color-mix(in srgb,#ffc83d 55%,transparent)!important}
+§ .tpg .tpx-s div:nth-child(2){background:color-mix(in srgb,#ff8fb8 22%,var(--s1))!important;border-color:color-mix(in srgb,#ff8fb8 55%,transparent)!important}
+§ .tpg .tpx-s div:nth-child(3){background:color-mix(in srgb,#8f9aff 24%,var(--s1))!important;border-color:color-mix(in srgb,#8f9aff 55%,transparent)!important}
+§ .tpg .tpx-s div:nth-child(3) b{color:var(--ink)}
+§ .tpg .tpu{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:#0f0f14;border:1px solid var(--line2)}
+§ .tpg .tpu code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 12.5px/1 "Space Mono",ui-monospace,monospace;color:#4fd69a}
+§ .tpg .tpu button{flex:none;height:32px;padding:0 14px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font:800 12.5px/1 var(--f-ui,system-ui)}
+§ .tpg .tpd{border-radius:20px;overflow:hidden;background:#12121a;border:1px solid var(--line2)}
+§ .tpg .tpdt{display:flex;gap:6px;padding:10px 12px;border-bottom:1px dashed var(--line2)}
+§ .tpg .tpdt button{height:32px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--muted);font:700 13px/1 var(--f-ui,system-ui)}
+§ .tpg .tpdt button.on{background:var(--acc);color:#0b0b10}
+§ .tpg .tpdb{display:grid;gap:8px;padding:14px;font:600 13px/1.3 "Space Mono",ui-monospace,monospace;color:#d6d6e4}
+§ .tpg .tpdb p{margin:0;display:flex;align-items:center;gap:10px}
+§ .tpg .tpdb i{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);font-style:normal;font-size:12px}
+§ .tpg .tpdb .ok{margin-top:4px;padding-top:10px;border-top:1px dashed var(--line2);color:#4fd69a}
+§ .tpg .tpdb .ok svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+
+/* v601: buka/tutup kategori Semua Tool tanpa animasi tinggi (grid-template-rows memicu layout ulang tiap frame, terasa lag di HP); diganti pudar singkat yang ringan. */
+§ .tpg .nxg .nxb,§ .tpg .nxg.open .nxb{transition:none!important}
+§ .tpg .nxl.in .nxg{animation:none!important}
+§ .tpg .nxg{transition:border-color .15s ease!important;contain:layout paint}
+§ .tpg .nxg.open .nxin{animation:tpFade .16s ease-out both}
+@keyframes tpFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){§ .tpg .nxg.open .nxin{animation:none}}
+
+/* v602: header atas sedikit lebih besar (tombol 38 -> 44px, padding lebih lega, nama lebih besar). */
+§ .top{padding:11px 14px!important}
+§ .top .ib,§ .top #th,§ .top #mn,§ .top .mu,§ .top .pill,§ .top .pill.dev{flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;border-radius:14px!important}
+§ .top .ib svg,§ .top .mu svg{width:22px;height:22px}
+§ .top .brand{gap:10px!important}
+§ .top .bt{font-size:20px!important}
+§ .top .logo{width:34px!important;height:34px!important}
+:root{--toph:67px}

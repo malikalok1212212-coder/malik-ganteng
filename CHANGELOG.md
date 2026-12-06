@@ -236,3 +236,15 @@ CSS saja. `main` punya padding bawah 112px sementara `.shell` sudah menyisakan 9
 ## Perubahan v598
 - Bilah bawah: grid 4 kolom (sebelumnya 6 kolom sehingga 4 item menumpuk di kiri dan "Beranda" terpotong).
 - Semua Tool: tiap kategori punya warna sendiri (`TPC` di `public/js/pages.js`), ikon dan kartu berwarna, tidak lagi abu-abu.
+
+## Perubahan v599
+- Semua Tool: gradien abu pada kartu kategori dihapus (jadi warna rata), ikon kategori solid berwarna dengan glyph gelap, tepi kartu dan jumlah tool memakai warna kategori. Blok "v599" `src/redesign.css`.
+
+## Perubahan v600 (Semua Tool: hero dan cara pakai)
+- Hero katalog dengan lencana "KATALOG", tiga kotak statistik berwarna, dan kolom alamat situs dengan tombol Salin; di bawahnya kartu "cara pakai" bertab (Unduh, Buat, Hitung) bergaya dokumentasi API. Kode di `public/js/pages.js` (halaman `semua-tool`), gaya blok "v600" `src/redesign.css`. Tema Malik Tools tetap.
+
+## Perubahan v601
+- Semua Tool: animasi buka/tutup kategori diganti pudar singkat 0,16 dtk (transisi `grid-template-rows` dan animasi masuk berurutan dimatikan karena lag di HP). Blok "v601" `src/redesign.css`.
+
+## Perubahan v602
+- Header atas diperbesar sedikit: tombol 44px (sebelumnya 38px), ikon 22px, padding 11x14px, nama 20px, logo 34px, `--toph` 67px. Blok "v602" `src/redesign.css`.
