@@ -1412,3 +1412,70 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § [data-tool=stiker-suara] .ss-ok-n{margin:14px 0 0;font-size:13px;line-height:1.55;color:var(--muted)}
 @media (max-width:360px){§ [data-tool=stiker-suara] .ss-st{padding:14px}§ [data-tool=stiker-suara] .ss-code{font-size:26px}}
 § [data-tool=stiker-suara] .ss-ok .row>a.btn{background:var(--field);color:var(--ink);border:1px solid var(--line2)}
+
+/* ===== v591 Rapikan tampilan (beranda + kartu sholat + tombol pemandu). Hanya CSS. ===== */
+/* Kartu sholat: buang garis aksen kecil yang menempel di pojok gambar */
+§ .sltc::before{display:none!important}
+§ .sltb{border-radius:calc(var(--hr-card,20px) - 1px) calc(var(--hr-card,20px) - 1px) 0 0}
+§ .slth{gap:10px}
+§ .slth>*:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Layar lebar: ilustrasi masjid tidak dizoom/dipotong lagi, tampil utuh di tengah dengan tepi memudar ke warna langit */
+@media (min-width:700px){
+  §  .sltb{height:230px!important;display:flex!important;justify-content:center;background:linear-gradient(to bottom,var(--k1),var(--k2) 62%,var(--k3))!important}
+  §  .sltb>svg{width:auto!important;height:100%!important;aspect-ratio:340/176;flex:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+  §  .sltn b{font-size:40px}
+  §  .sltg{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+}
+/* Kartu info langsung: lebih ringkas dan tingginya seragam */
+§ .hmi>div{gap:8px!important;padding:14px!important}
+§ .hmih{align-items:center!important;min-height:38px}
+§ .hmb{margin-top:0!important}
+§ .hmcp{padding:5px 10px!important}
+@media (min-width:700px){§ .hmt{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media (min-width:1000px){§ .hmi{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+/* Tombol pemandu melayang: lebih kecil dan di atas bottom bar, tidak menutupi teks */
+§ .mg{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;left:12px!important}
+§ .mgf{width:46px!important;height:46px!important}
+§ .mgf img{width:32px!important;height:32px!important}
+/* Ruang bawah agar konten terakhir tidak tertutup bottom bar */
+§ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+
+/* ===== v592 Header tool, kartu info, placeholder ===== */
+/* Info langsung: chip tersembunyi tetap menyimpan ruang supaya 4 kartu sejajar */
+§ .hmi .hmcp[hidden]{display:inline-flex!important;visibility:hidden}
+/* Header tool: label atas rapat, ikon jelas terlihat, jarak seimbang */
+§ .panel:not(.cpanel) .bar{padding:10px 16px!important;min-height:0!important;line-height:1.2}
+§ .thero{align-items:center!important;gap:14px!important;padding-bottom:16px!important}
+§ .thero .tile{flex:none}
+§ .thero .tile svg{width:24px!important;height:24px!important;color:var(--ink)!important;stroke:var(--ink)!important;opacity:1!important}
+§ .thero h2{margin:0 0 4px!important;line-height:1.2!important}
+§ .thero .sub{margin:0!important;line-height:1.45!important;color:var(--muted)!important}
+§ .panel:not(.cpanel) .in{padding-top:16px!important}
+
+/* ===== v593 Profil, tips beranda, jalan pintas, chat ===== */
+/* Kartu statistik profil: buang garis warna di tepi atas (terpotong sudut dan warnanya tidak konsisten) */
+§ .pfp .ost>div::before,§ .pfp .pst>div::before{display:none!important}
+§ .pfp .ost{gap:10px!important}
+/* Tips beranda: garis kiri tebal + radius membentuk "kurung" aneh; ganti garis tipis rata */
+§ .lhc .lhtip{border-left:1px solid var(--line)!important}
+§[data-theme=light] .lhc .lhtip{border-left:1px solid rgba(11,11,13,.14)!important}
+/* Jalan pintas: label satu baris, ukuran seragam */
+§ .lhq{font-size:11.5px!important;letter-spacing:-.02em;white-space:nowrap;padding-left:4px!important;padding-right:4px!important}
+/* Chat penuh layar: sudut membulat di tepi layar dihilangkan */
+§ main.chatp .cpanel{border-radius:0!important;border-left-width:0!important;border-right-width:0!important}
+§ .pfp .pbs,§ .pfp .pbw{margin-top:6px}
+
+/* ===== v594 Stats dan panel developer ===== */
+/* Stats: angka peringkat tidak lagi putih di atas putih; semua bar satu warna */
+§ .rk .n{background:var(--s3)!important;color:var(--ink)!important;border:1px solid var(--line2)!important;box-shadow:none!important;font-weight:800}
+§ .rk li:nth-child(1) .n{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+§ .rk .mt i,§ .rk li:nth-child(n) .mt i{background:var(--acc)!important}
+/* Panel developer: judul dan email di bar atas tidak bertumpuk/terpotong */
+§ .owp .bar{flex-wrap:nowrap!important;gap:10px!important}
+§ .owp .bar>span:first-child{flex:none;white-space:nowrap;font-size:11px!important;letter-spacing:.06em}
+§ .owp .bar .pill{flex:0 1 auto;min-width:0;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Tab developer: lebar mengikuti isi, label tidak menempel ke tepi pil */
+§ .owp .ogr{grid-template-columns:1.35fr 1.3fr .85fr 1fr!important}
+§ .owp .ogr button{padding:10px 4px!important;font-size:12.5px!important;white-space:nowrap}
+§ .owp .bar .pill{display:block!important;line-height:1.9}
+§ .owp .osb{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}

@@ -184,3 +184,15 @@ Hanya tampilan tool Stiker Suara; logika unggah, kode, dan API tidak berubah. Ma
 - Setiap slider (zoom, mulai/durasi video, mulai/durasi audio) punya nilai di sisi kanan labelnya; zoom menampilkan `1,0x`. Waveform audio memakai warna aksen netral/amber, bukan hijau.
 - Tombol **Putar potongan audio** selebar kartu dengan ikon putar. Kartu hasil berbentuk tiket: kode `STC-XXXXXX` besar dalam kotak putus-putus, tombol Salin kode dan Buka grup WhatsApp, catatan masa berlaku. Terang dan gelap sama-sama diperiksa.
 - **Perbaikan bug:** dropdown tersembunyi `#ssb` dan `#ssm` ikut dibungkus dropdown kustom dan tampil ganda di halaman. `enhance()` di `public/js/ui.js` kini melewati `<select hidden>`.
+
+## Perubahan v591 (Rapikan tampilan)
+Hanya CSS (blok "v591" di `src/redesign.css`, lalu `python3 scripts/build-redesign.py`). Kartu sholat: garis aksen di pojok gambar dibuang, ilustrasi masjid di layar lebar tampil utuh (tidak lagi dizoom/dipotong), daftar waktu 6 kolom di desktop. Kartu info langsung lebih ringkas dan seragam. Tombol pemandu melayang diperkecil dan dinaikkan agar tidak menutupi bottom bar/teks; ruang bawah halaman ditambah.
+
+## Perubahan v592 (Rapikan tahap 2)
+CSS (blok "v592" di `src/redesign.css`) plus tiga placeholder di `public/js/core.js`. Header halaman tool dirapatkan dan ikonnya diperjelas; chip "Lagi aktif" yang tersembunyi tetap menjaga ruang agar 4 kartu info sejajar (4 kolom hanya di layar >=1000px); placeholder "–" saat data live masih dimuat diganti "…", dan baris status layanan yang belum diperiksa menampilkan "Memeriksa…". Mode terang dan lebar tablet sudah dicek.
+
+## Perubahan v593 (Rapikan tahap 3)
+Hanya CSS (blok "v593" di `src/redesign.css`). Profil: garis warna di tepi atas kartu statistik dibuang. Beranda: kotak Tips tidak lagi berbentuk "kurung", label jalan pintas satu baris. Chat: kartu penuh layar tanpa sudut membulat di tepi layar.
+
+## Perubahan v594 (Stats dan panel developer)
+CSS (blok "v594") plus satu perbaikan teks di `public/js/dev.js`. Stats: angka peringkat terlihat (sebelumnya putih di atas putih) dan semua bar satu warna. Panel developer: judul "DEVELOPER MODE" satu baris, email dipotong dengan "...", tab tidak menempel ke tepi pil, deretan sub-tab diberi pudar di tepi kanan. Daftar pengguna menampilkan "limit 2/∞" bila batas tidak ada (sebelumnya "2/null").
