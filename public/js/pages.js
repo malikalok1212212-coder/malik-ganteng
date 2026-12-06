@@ -164,7 +164,7 @@ Object.assign(PAGES,{info:{title:'Info',
   html:()=>{Q='';F='all';open.clear();
    const n=tools.length,cats=CATS.filter(c=>tools.some(x=>catOf(x)===c.k)).length,free=tools.filter(x=>!koin(x)).length;
    return `<section class="tpg" aria-label="Semua tool"><div class="tpx"><span class="tpb">${svg('<path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h8z"/>')}KATALOG</span><h2>Semua Tool</h2><p>Pilih kategori, lalu buka tool-nya.</p>
-<div class="tpx-s" role="list"><div role="listitem"><b data-n="${n}">${nf(n)}</b><span>Tool</span></div><div role="listitem"><b data-n="${cats}">${nf(cats)}</b><span>Kategori</span></div><div role="listitem"><b data-n="${free}">${nf(free)}</b><span>Gratis</span></div></div><div class="tpu"><code id="tpu">${esc(location.host||'maliktools.biz.id')}</code><button type="button" id="tpuc">Salin</button></div></div>
+<div class="tpx-s" role="list"><div role="listitem"><b data-n="${n}">${nf(n)}</b><span>Tool</span></div><div role="listitem"><b data-n="${cats}">${nf(cats)}</b><span>Kategori</span></div><div role="listitem"><b data-n="${free}">${nf(free)}</b><span>Gratis</span></div></div><div class="tpu"><code id="tpu">https://maliktools.biz.id</code><button type="button" id="tpuc">Salin</button></div></div>
 <div class="tpd" id="tpd"><div class="tpdt" role="tablist"><button type="button" class="on" data-dt="0" role="tab">Unduh</button><button type="button" data-dt="1" role="tab">Buat</button><button type="button" data-dt="2" role="tab">Hitung</button></div><div class="tpdb" id="tpdb"></div></div>
 <label class="lhs tpq" for="tpq">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<input id="tpq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Cari tool, kategori, atau fungsi..." aria-label="Cari tool"></label>
 <div class="tfl tpf" id="tpf" role="tablist" aria-label="Filter akses"></div>
@@ -194,6 +194,6 @@ Object.assign(PAGES,{info:{title:'Info',
    const DM=[['Tempel link video','Pilih format','Simpan ke HP','Tanpa ribet, tanpa pasang aplikasi'],['Pilih template','Isi teks atau foto','Unduh gambar','Hasil siap dibagikan'],['Isi angka','Tekan hitung','Lihat hasil','Langsung di browser']];
    const dm=i=>{const x=DM[i];r.querySelectorAll('[data-dt]').forEach(b=>b.classList.toggle('on',+b.dataset.dt===i));r.querySelector('#tpdb').innerHTML=x.slice(0,3).map((t,n)=>`<p><i>${n+1}</i>${esc(t)}</p>`).join('')+`<p class="ok">${svg('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>')}Selesai &middot; ${esc(x[3])}</p>`};
    r.querySelector('#tpd').onclick=ev=>{const t=ev.target.closest('[data-dt]');if(t)dm(+t.dataset.dt)};dm(0);
-   r.querySelector('#tpuc').onclick=ev=>{const b=ev.currentTarget,u='https://'+(location.host||'maliktools.biz.id');try{navigator.clipboard.writeText(u).then(()=>{b.textContent='Tersalin';setTimeout(()=>b.textContent='Salin',1400)},()=>{})}catch(e){}};
+   r.querySelector('#tpuc').onclick=ev=>{const b=ev.currentTarget,u='https://maliktools.biz.id';try{navigator.clipboard.writeText(u).then(()=>{b.textContent='Tersalin';setTimeout(()=>b.textContent='Salin',1400)},()=>{})}catch(e){}};
    countUp(r);draw()}}});
 })();

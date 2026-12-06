@@ -200,3 +200,35 @@ body{background:var(--bg) radial-gradient(80% 32% at 50% -8%,rgba(251,191,36,.06
 .faq details[open]{border-color:var(--line2)!important}
 a{text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent)}a:hover,a:active{color:var(--ink)}
 .tl a:hover,.toc a:hover,.toc a:active{background:var(--warm);color:var(--ink)}
+
+/* v605: halaman info (Tentang, Privasi, Syarat, Bantuan) satu bahasa dengan aplikasi: header ber-tombol kembali, kartu tanpa kepala abu, titik pastel Beranda, bilah bawah. */
+:root{--pa1:#93c5fd;--pa2:#fbbf24;--pa3:#86efac;--pa4:#fdba74}
+body.info{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.info .bar{padding:calc(11px + env(safe-area-inset-top)) 0 11px}
+.info .bar .wrap{gap:8px;padding:0 14px}
+.info .ib{width:40px;height:40px;border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none}
+.info .ib:hover{background:var(--panel);color:var(--ink)}
+.info .brand{font:800 1.1rem var(--fd);letter-spacing:-.02em;text-decoration:none}
+.info .go{height:40px;padding:0 16px;font-size:.85rem}
+.info main.prose{padding-top:20px}
+.info .prose h1{font-size:clamp(1.9rem,8vw,2.5rem);margin-bottom:8px}
+.info .lead{font-size:1rem;line-height:1.6;margin-bottom:18px}
+.info .inav{margin-bottom:22px}
+.info .inav a{min-height:38px;font-size:.84rem}
+.info .facts{gap:10px;margin-bottom:8px}
+.info .fact{padding:16px 8px;border-radius:18px}
+.info .fact:nth-child(1) b{color:var(--pa1)}.info .fact:nth-child(2) b{color:var(--pa2)}.info .fact:nth-child(3) b{color:var(--pa3)}
+.info .cd{margin:12px 0;padding:0 0 14px;border-radius:20px!important}
+.info .cd h2{display:flex;align-items:center;gap:10px;margin:0;padding:16px 18px 10px;background:none!important;border:0!important;box-shadow:none!important;font-size:1.08rem}
+.info .cd h2::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--pa1)}
+.info .cd:nth-of-type(4n+2) h2::before{background:var(--pa2)}
+.info .cd:nth-of-type(4n+3) h2::before{background:var(--pa3)}
+.info .cd:nth-of-type(4n) h2::before{background:var(--pa4)}
+.info .cd p,.info .cd li{line-height:1.65}
+.info .toc a,.info .faq details{border-radius:16px}
+.info .cta{margin:22px 0 10px;border-radius:16px}
+.info footer{padding-bottom:12px}
+.idock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;width:calc(100% - 28px);max-width:520px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px;border-radius:26px;background:var(--s1);border:1px solid var(--line2)}
+.idock a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 8px;border-radius:20px;color:var(--muted);font:600 12px/1 var(--fu);text-decoration:none}
+.idock a:hover,.idock a:active{background:var(--warm);color:var(--ink)}
+.idock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

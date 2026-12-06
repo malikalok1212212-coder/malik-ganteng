@@ -13,7 +13,7 @@ SITE = 'https://www.maliktools.biz.id'
 LASTMOD = '2026-12-04'  # lastmod sitemap
 LASTMOD_ID = '1 Desember 2026'  # tanggal teks kebijakan; ubah hanya bila isi Privasi/Syarat berubah
 MUV = str(int(hashlib.sha1((pathlib.Path(__file__).resolve().parent.parent / 'public' / 'js' / 'musik.js').read_bytes()).hexdigest()[:7], 16))  # sama dengan scripts/bump.js
-CSSV = 580  # versi ?v= page.css, naikkan setiap page.css diubah
+CSSV = 605  # versi ?v= page.css, naikkan setiap page.css diubah
 
 src = (PUB / 'js' / 'tools.js').read_text(encoding='utf8')
 start = src.index('const TOOLS_FULL=[')
@@ -181,6 +181,20 @@ for tid, name, desc in tools:
 # ---- Halaman informasi (kepercayaan): /tentang /privasi /syarat /bantuan ----
 INFO = re.sub(r'<main class="wrap">.*?</main>', '<main class="wrap prose">@BODY@</main>', PAGE, flags=re.S)
 assert '@BODY@' in INFO
+
+# v605: halaman info dibuat satu bahasa dengan aplikasi: header ada tombol kembali (tanpa logo), dan bilah bawah Beranda, Tools, Koin, Profil.
+_IS = lambda d: '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'
+_BACK = '<a class="ib back" href="/" aria-label="Kembali ke beranda">' + _IS('<path d="M19 12H5M11 6l-6 6 6 6"/>') + '</a>'
+INFO = INFO.replace('<body>', '<body class="info">', 1)
+INFO = re.sub(r'<a class="brand" href="/"><img[^>]*><span>Malik Tools</span></a>', _BACK + '<a class="brand" href="/"><span>Malik Tools</span></a>', INFO, count=1)
+assert 'class="ib back"' in INFO
+_DOCK = ('<nav class="idock" aria-label="Navigasi utama">'
+         '<a href="/">' + _IS('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>') + '<span>Beranda</span></a>'
+         '<a href="/semua-tool">' + _IS('<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>') + '<span>Tools</span></a>'
+         '<a href="/role">' + _IS('<path d="M4 19h16M4 8l4 4 4-7 4 7 4-4-2 11H6z"/>') + '<span>Koin</span></a>'
+         '<a href="/profil">' + _IS('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>') + '<span>Profil</span></a></nav>\n')
+INFO = INFO.replace('<script src="/js/musik.js', _DOCK + '<script src="/js/musik.js', 1)
+assert 'idock' in INFO
 
 WA = 'https://wa.me/6285726471452'
 CH = 'https://whatsapp.com/channel/0029VbEOTvX6GcGLFkDqfv22'

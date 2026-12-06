@@ -248,3 +248,15 @@ CSS saja. `main` punya padding bawah 112px sementara `.shell` sudah menyisakan 9
 
 ## Perubahan v602
 - Header atas diperbesar sedikit: tombol 44px (sebelumnya 38px), ikon 22px, padding 11x14px, nama 20px, logo 34px, `--toph` 67px. Blok "v602" `src/redesign.css`.
+
+## Perubahan v603 (mode terang)
+- Semua Tool: warna kategori (ikon solid, kartu, tepi) dan hero tidak lagi kalah oleh aturan lama; di mode terang ikon sebelumnya hitam dan kartu abu. Aksen hero dan tab kini kuning tetap (tidak memakai `--acc` yang hitam di mode terang). Header: tombol 40px dan nama 17px agar "Malik Tools" tidak terpotong. Blok "v603" `src/redesign.css` (selektor dengan spesifisitas ekstra).
+
+## Perubahan v604
+- Semua Tool: warna disamakan dengan Beranda. Kartu kategori polos (`--s2`, garis `--line`), ikon kategori pastel bergilir `--pa1..--pa4` (biru, kuning, hijau, oranye) dengan glyph gelap. Blok "v604" `src/redesign.css`.
+
+## Perubahan v605 (halaman info)
+- Tentang, Privasi, Syarat, Bantuan dibuat satu bahasa dengan aplikasi: header ber-tombol kembali (tanpa logo), kartu tanpa kepala abu dengan titik pastel yang sama dengan Beranda, angka fakta berwarna pastel, dan bilah bawah Beranda, Tools, Koin, Profil. Dibuat dari `scripts/build-seo.py` (bagian `INFO`), gaya di akhir `public/page.css` (blok v605, kelas `body.info`). Menjalankan ulang build-seo juga menyegarkan daftar "Tools lainnya" di halaman tool.
+
+## Perubahan v606
+- Semua Tool: kolom alamat dan tombol Salin kini selalu memakai `https://maliktools.biz.id` (sebelumnya mengikuti alamat yang sedang dibuka, bisa berawalan www).
