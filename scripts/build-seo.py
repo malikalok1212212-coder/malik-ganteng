@@ -30,7 +30,7 @@ _core = (PUB / 'js' / 'core.js').read_text(encoding='utf8')
 _m = re.search(r"const CAT=\{([^}]*)\}", _core)
 for k, v in re.findall(r"'([a-z0-9-]+)':'([a-z]+)'", _m.group(1) if _m else ''):
     CATS[k] = v
-CAT_NAME = {'dl': 'downloader', 'canvas': 'maker gambar', 'util': 'utilitas', 'anime': 'anime dan komik', 'spotify': 'musik', 'am': 'Alight Motion', 'gc': 'pengecekan nomor', 'tools': 'tools lain'}
+CAT_NAME = {'dl': 'downloader', 'canvas': 'maker gambar', 'util': 'utilitas', 'anime': 'anime dan komik', 'spotify': 'musik', 'am': 'premium', 'gc': 'pengecekan nomor', 'tools': 'tools lain'}
 CAT_FAQ = {
     'dl': ('Apakah video yang diunduh punya watermark?', 'Hasil mengikuti yang disediakan sumbernya. Unduhlah hanya konten milikmu sendiri atau yang pemiliknya mengizinkan, dan hormati hak cipta.'),
     'canvas': ('Apakah gambar hasilnya bisa dipakai bebas?', 'Hasil dibuat dari isianmu, jadi kamu bebas memakainya untuk keperluan pribadi. Pastikan foto, logo, atau teks yang kamu masukkan memang boleh kamu pakai.'),

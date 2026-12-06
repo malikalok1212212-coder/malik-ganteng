@@ -196,3 +196,6 @@ Hanya CSS (blok "v593" di `src/redesign.css`). Profil: garis warna di tepi atas 
 
 ## Perubahan v594 (Stats dan panel developer)
 CSS (blok "v594") plus satu perbaikan teks di `public/js/dev.js`. Stats: angka peringkat terlihat (sebelumnya putih di atas putih) dan semua bar satu warna. Panel developer: judul "DEVELOPER MODE" satu baris, email dipotong dengan "...", tab tidak menempel ke tepi pil, deretan sub-tab diberi pudar di tepi kanan. Daftar pengguna menampilkan "limit 2/∞" bila batas tidak ada (sebelumnya "2/null").
+
+## Perubahan v595 (Ruang kosong di bawah halaman)
+CSS saja. `main` punya padding bawah 112px sementara `.shell` sudah menyisakan 92px untuk bottom bar, jadi ada ±200px kosong di bawah footer beranda. Padding `main` dikurangi jadi 12px; satu ruang untuk bottom bar sudah cukup.

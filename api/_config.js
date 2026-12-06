@@ -17,6 +17,19 @@ module.exports = {
     'am-send': { nx: true, base: NX_BASE, type: 'email', path: process.env.NEXADEV_PATH_AM_SEND || '/am/send/', method: 'GET', param: 'email', keyParam: 'key', shape: 'nxamsend', timeout: 25000 },
     'am-verif': { nx: true, base: NX_BASE, type: 'email-link', path: process.env.NEXADEV_PATH_AM_VERIF || '/am/verif/', method: 'GET', param: 'email', linkParam: 'link', keyParam: 'key', shape: 'nxamverif', timeout: 32000 }
   },
+  // AM Prem V2: urutan jalur api-cloud (V1 -> V5 -> V3). Bila satu jalur gagal, otomatis pindah ke berikutnya. Jalur yang berhasil di langkah 1 dipakai lebih dulu di langkah 2
+  // (link verifikasi dikirim oleh jalur itu). Tidak ada di cfg.tools, jadi tidak bisa dipanggil langsung oleh pengguna (koin tetap dipotong lewat id am-verif2).
+  // Nama action tiap jalur bisa diubah lewat env bila docs api-cloud berubah.
+  chains: {
+    'am-send2': [
+      { ac: true, v: 'v5', base: AC_BASE, type: 'email', path: process.env.CLOUDAPI_PATH_AMPREM5 || '/premium/amprem5', method: 'GET', param: 'email', keyParam: AC_KEY_PARAM, qs: { action: process.env.CLOUDAPI_AMPREM5_ACTION_SEND || 'send' }, shape: 'acam', timeout: 40000 },
+      { ac: true, v: 'v3', base: AC_BASE, type: 'email', path: process.env.CLOUDAPI_PATH_AMPREM3 || '/premium/ampremv3', method: 'GET', param: 'email', keyParam: AC_KEY_PARAM, qs: { action: process.env.CLOUDAPI_AMPREM3_ACTION_SEND || 'send' }, shape: 'acam', timeout: 40000 }
+    ],
+    'am-verif2': [
+      { ac: true, v: 'v5', base: AC_BASE, type: 'email-link', path: process.env.CLOUDAPI_PATH_AMPREM5 || '/premium/amprem5', method: 'GET', param: 'email', linkParam: 'link', keyParam: AC_KEY_PARAM, qs: { action: process.env.CLOUDAPI_AMPREM5_ACTION_VERIF || 'verify' }, shape: 'acam', timeout: 55000 },
+      { ac: true, v: 'v3', base: AC_BASE, type: 'email-link', path: process.env.CLOUDAPI_PATH_AMPREM3 || '/premium/ampremv3', method: 'GET', param: 'email', linkParam: 'link', keyParam: AC_KEY_PARAM, qs: { action: process.env.CLOUDAPI_AMPREM3_ACTION_VERIF || 'verify' }, shape: 'acam', timeout: 55000 }
+    ]
+  },
   tools: {
     // GET /api/spotify/search?q=&limit= -> { status, query, total, data:[{ id, title, artist, album, duration, cover_url, spotify_url, stream_url }] }
     // stream_url butuh API key di header, jadi tidak diberikan ke browser. Unduh/stream menyusul dari endpoint Spotify lain.
@@ -221,8 +234,8 @@ module.exports = {
     ,
     // api-cloud (plan Pro & Enterprise) AM Prem V2 = Amprem V5: GET /premium/amprem5?action=&email=&link=. Dua langkah, sama seperti AM Generator:
     // langkah 1 (kirim link verifikasi ke email) lalu langkah 2 (verifikasi link dari email, memakai 1 koin). action 1 = Kirim link, action 2 = Verifikasi (sesuai docs api-cloud). Nilai bisa diubah lewat env bila docs berubah.
-    'am-send2': { ac: true, base: AC_BASE, type: 'email', path: process.env.CLOUDAPI_PATH_AMPREM5 || '/premium/amprem5', method: 'GET', param: 'email', keyParam: AC_KEY_PARAM, qs: { action: process.env.CLOUDAPI_AMPREM5_ACTION_SEND || '1' }, shape: 'acam', timeout: 40000 },
-    'am-verif2': { ac: true, base: AC_BASE, type: 'email-link', path: process.env.CLOUDAPI_PATH_AMPREM5 || '/premium/amprem5', method: 'GET', param: 'email', linkParam: 'link', keyParam: AC_KEY_PARAM, qs: { action: process.env.CLOUDAPI_AMPREM5_ACTION_VERIF || '2' }, shape: 'acam', timeout: 55000 }
+    'am-send2': { ac: true, v: 'v1', base: AC_BASE, type: 'email', path: process.env.CLOUDAPI_PATH_AMPREM || '/premium/amprem', method: 'GET', param: 'email', keyParam: AC_KEY_PARAM, qs: { action: process.env.CLOUDAPI_AMPREM_ACTION_SEND || 'send' }, shape: 'acam', timeout: 40000 },
+    'am-verif2': { ac: true, v: 'v1', base: AC_BASE, type: 'email-link', path: process.env.CLOUDAPI_PATH_AMPREM || '/premium/amprem', method: 'GET', param: 'email', linkParam: 'link', keyParam: AC_KEY_PARAM, qs: { action: process.env.CLOUDAPI_AMPREM_ACTION_VERIF || 'verify' }, shape: 'acam', timeout: 55000 }
     ,
     // api-cloud: GET /canvas/quotecard?text=&bold=&json=&template=&apikey= (text wajib; bold 0|1; template 1-5, kosong = default). json=0 -> gambar langsung (image/jpeg), dibaca sebagai biner di api/tool.js.
     'quote-card': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_QUOTECARD || '/canvas/quotecard', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 45000, qs: { json: '0' },
