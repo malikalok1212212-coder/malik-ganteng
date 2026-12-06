@@ -238,7 +238,7 @@
     { s: '#hq', t: 'Cari tool lewat sini. Ketik nama tool atau kebutuhanmu, misalnya "qr" atau "unduh".' },
     { s: '.top .pill', t: 'Lampu status ini menunjukkan apakah semua layanan sedang normal.' },
     { s: '#th', t: 'Ganti tema terang atau gelap di sini, sesuai nyamanmu.' },
-    { s: '#bnav', t: 'Navigasi bawah: Beranda, Riwayat, Chat, Koin, dan Profil.' },
+    { s: '#bnav', t: 'Navigasi bawah: Beranda, Tools, Koin, dan Profil.' },
     { s: null, t: 'Sudah! Pilih satu tool dan coba. Ketuk aku kapan saja kalau butuh bantuan.' }
   ];
   function vis(el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }

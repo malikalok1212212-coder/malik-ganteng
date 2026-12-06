@@ -222,3 +222,13 @@ CSS saja. `main` punya padding bawah 112px sementara `.shell` sudah menyisakan 9
 ## Perubahan v594 (Semua Tool tampil modern)
 - Halaman Semua Tool: hero bergradasi aksen dengan statistik sebaris, kolom cari 50px dengan cincin fokus, chip filter berbentuk pil (aktif = warna aksen, label "AKSES" disembunyikan), kartu kategori diberi warna sesuai `--tc` (ikon, jumlah, garis tepi), dan ruang bawah agar tidak tertutup bilah navigasi. Gaya di blok "v594" `src/redesign.css`.
 - Kategori berisi 1 tool (mis. Spotify) tidak lagi akordeon: langsung terbuka dan tanpa panah (`.nxg.one`, `public/js/pages.js`).
+
+## Perubahan v595 (Semua Tool)
+- Dibatalkan: kategori 1 tool (Spotify, GetContact) tidak lagi terbuka paksa; bisa dibuka-tutup seperti kategori lain.
+- Kartu kategori dan baris tool diperkecil (ikon 40px, huruf lebih kecil, padding lebih tipis). Blok "v595" `src/redesign.css`.
+
+## Perubahan v596 (Bilah bawah)
+- Bilah bawah kini hanya Beranda, Tools, Koin, dan Profil. Riwayat dan Chat dihapus dari bilah (`public/js/ui.js`); keduanya tetap ada di menu samping (☰). Titik merah notifikasi Chat di bilah ikut tidak dipakai.
+
+## Perubahan v597 (Semua Tool: baris kategori ringkas)
+- Kartu kategori jadi satu baris ringkas (ikon 34px, nama, jumlah "N tool", panah; deskripsi disembunyikan). Tool di dalam kategori kembali berukuran normal saat dibuka (padding 12px, nama 15px, deskripsi 12.5px). Tema tidak diubah. Blok "v597" `src/redesign.css`.
