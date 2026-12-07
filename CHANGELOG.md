@@ -1,5 +1,8 @@
 # Riwayat perubahan
 
+## Perubahan v626
+- **Unggah video besar (Story Clean) diperbaiki lagi:** jalur utama kini PUT langsung dengan XHR (progres per byte, tanpa SDK dari CDN) dan mengirim header `x-add-random-suffix: 0` sesuai token (sebelumnya jalur cadangan kena 400 karena header ini tidak ada); bila 400 dicoba lagi sekali dengan `x-allow-overwrite`. SDK Blob jadi cadangan dengan batas macet 3 menit (progres SDK baru muncul per potongan 8 MB, jadi di sinyal lemah batas 60 detik memutusnya terlalu cepat). Pesan error kini memuat kode dan potongan balasan server.
+
 ## Perubahan v625
 - **Story Clean tidak lagi diam di 0% saat unggah video:** `uploadVideoBig` (`public/js/core.js`) kini punya batas waktu di setiap langkah: permintaan token 20 detik dengan 1x ulang, pemuatan SDK Vercel Blob 12 detik, dan pengawas macet (60 detik tanpa progres di SDK, 45 detik di XHR). Bila SDK lambat atau macet, otomatis pindah ke jalur cadangan XHR (progres dihitung dari awal) dan tidak menggantung selamanya. Teks status ("Menghubungi server...", "Mengunggah...", "Mencoba jalur cadangan...") tampil di bawah judul.
 - **Batas video Story Clean 200 MB** (`SCMAX` di `core.js`, `MAX_BIG` di `api/upload.js`); **batas durasi dihapus**: browser mengirim durasi asli (`dur`), `api/_sty.js` menerima sampai 24 jam, dan bot (`bot/storyclean.js`) membaca durasi asli lewat ffprobe lalu memotong per 60 detik sampai habis. Remini Video tetap 100 MB. Bot kini menulis unduhan ke disk bertahap (bukan ke memori).

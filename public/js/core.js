@@ -94,20 +94,25 @@ async function uploadVideoBig(blob,code,onp,ost){
   const r=await xhrPut(t.uploadUrl,blob,{'Content-Type':type,'x-upsert':'false'},onp,false);
   if(!r.ok){const why=r.status===413?'Supabase menolak ukuran file ini (batas ukuran file di Supabase lebih kecil dari file kamu). Naikkan "file size limit" di pengaturan Storage Supabase.':r.stall?'Koneksi macet, tidak ada kemajuan selama 45 detik. Coba lagi dengan Wi-Fi.':'Unggahan video gagal ('+(r.status||'jaringan')+'). Coba lagi.';return{ok:false,error:why}}
   return{ok:true,url:t.publicUrl}}
- let r=null,err='';
+ // Jalur utama: PUT langsung dengan XHR (progres per byte, tanpa SDK dari CDN). Header suffix harus sama dengan token (tanpa suffix acak).
+ const put=(ver,ow)=>xhrPut('https://vercel.com/api/blob/?pathname='+encodeURIComponent(t.pathname),blob,Object.assign({'authorization':'Bearer '+t.clientToken,'x-api-version':ver,'x-content-type':type,'x-add-random-suffix':'0'},ow?{'x-allow-overwrite':'1'}:{}),onp,true);
+ let r=await put('7',false);
+ if(!r.ok&&!r.stall&&r.status===400){if(onp)onp(0);r=await put('12',true)}
+ if(r.ok)return{ok:true,url:r.j.url};
+ if(r.stall)return{ok:false,error:'Koneksi macet, tidak ada kemajuan selama 45 detik. Coba lagi dengan Wi-Fi atau sinyal yang lebih kuat.'};
+ let err='http '+(r.status||'jaringan')+(r.t?' '+String(r.t).replace(/\s+/g,' ').slice(0,90):'');
+ // Cadangan: SDK Vercel Blob (multipart). Progres baru muncul per potongan, jadi batas macetnya longgar (3 menit).
  try{
+  say('Mencoba jalur cadangan...');if(onp)onp(0);
   const sdk=await tmo(window.__mtBlob||(window.__mtBlob=import('https://cdn.jsdelivr.net/npm/@vercel/blob@1/+esm')),12000,'sdk lambat');
-  const ac=new AbortController();let seen=Date.now(),stalled=false;const wd=setInterval(()=>{if(Date.now()-seen>60000){stalled=true;ac.abort()}},3000);
+  const ac=new AbortController();let seen=Date.now();const wd=setInterval(()=>{if(Date.now()-seen>180000)ac.abort()},3000);
   try{const up=await new Promise((ok,no)=>{
-    ac.signal.addEventListener('abort',()=>no(new Error('macet 60 detik')));
-    sdk.put(t.pathname,blob,{access:'public',token:t.clientToken,contentType:type,addRandomSuffix:false,multipart:true,abortSignal:ac.signal,onUploadProgress:e=>{seen=Date.now();if(onp&&e&&typeof e.percentage==='number')onp(Math.min(99,Math.round(e.percentage)))}}).then(ok,no)});
-   if(up&&up.url)r={ok:true,j:{url:up.url}}}
+    ac.signal.addEventListener('abort',()=>no(new Error('macet 3 menit')));
+    sdk.put(t.pathname,blob,{access:'public',token:t.clientToken,contentType:type,addRandomSuffix:false,allowOverwrite:true,multipart:true,abortSignal:ac.signal,onUploadProgress:e=>{seen=Date.now();if(onp&&e&&typeof e.percentage==='number')onp(Math.min(99,Math.round(e.percentage)))}}).then(ok,no)});
+   if(up&&up.url)return{ok:true,url:up.url}}
   finally{clearInterval(wd)}
- }catch(e){err=String((e&&e.message)||e||'');window.__mtBlob=null}
- if(!r){say('Mencoba jalur cadangan...');if(onp)onp(0);
-  r=await xhrPut('https://vercel.com/api/blob/?pathname='+encodeURIComponent(t.pathname),blob,{'authorization':'Bearer '+t.clientToken,'x-api-version':'7','x-content-type':type},onp,true)}
- if(!r.ok)return{ok:false,error:(r.stall?'Koneksi macet, tidak ada kemajuan selama 45 detik. Coba lagi dengan Wi-Fi.':'Unggahan video gagal ('+(r.status||'jaringan')+')'+(err?' ['+err.slice(0,80)+']':'')+'. Coba lagi.')};
- return{ok:true,url:r.j.url}}
+ }catch(e){err+=' | '+String((e&&e.message)||e||'').slice(0,60);window.__mtBlob=null}
+ return{ok:false,error:'Unggahan video gagal ('+err+'). Coba lagi.'}}
 // Tombol Unduh untuk semua foto hasil tool (kategori mana pun). Satu penangan klik global lewat atribut data-unduh.
 const IMGK=/(photo|foto|image|images|img|gambar|thumb|cover|avatar|pic|screenshot|slide)/i,IMGX=/\.(jpe?g|png|webp|gif|heic|avif)(\?|#|$)/i;
 function isImg(k,v){v=String(v);return /^https?:\/\//i.test(v)&&(IMGX.test(v)||IMGK.test(String(k)))&&!/\.(mp4|mp3|m4a|webm|mov)(\?|#|$)/i.test(v)}
