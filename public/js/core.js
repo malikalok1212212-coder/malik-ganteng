@@ -674,7 +674,30 @@ async function render(){const rt=++RT;
  dock.querySelectorAll('a').forEach(a=>a.dataset.id===t.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  main.dataset.tool=t.id;main.style.setProperty('--tc',ACC||m.c);bump(t.id);
  main.innerHTML=`<section class="panel"><div class="bar"><span>${esc(m.tab.toUpperCase())}</span>${/koin/i.test(m.note||'')?koinBadge(m.note):m.note==='NONAKTIF'?`<span class="pill">${esc(m.note)}</span>`:''}</div><div class="in"><div class="thero"><span class="tile">${svg(IC[t.id])}</span><div><h2>${esc(t.name)}</h2><p class="sub">${esc(t.desc)}</p></div></div><div id="c">${isOff(t.id)?offH:t.html()}</div></div></section>`;
- if(!isOff(t.id)){t.init($(main,'#c'));stepify($(main,'#c'));try{xtras(t)}catch(e){}}document.title=t.name+' – Malik Tools';scrollTo(0,0)}
+ if(!isOff(t.id)){t.init($(main,'#c'));stepify($(main,'#c'));try{xtras(t)}catch(e){}try{howto(t,m)}catch(e){}}document.title=t.name+' – Malik Tools';scrollTo(0,0)}
+
+
+// ---- Panel "Cara pakai" di tiap tool: langkah dibuat dari kolom dan tombol yang benar-benar ada di tool itu ----
+function howto(t,m){const c=$(main,'#c');if(!c||c.querySelector('.amhelp')||main.dataset.tool!==t.id)return;
+ const clip=(x,n)=>{x=String(x||'').replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,n-1)+'…':x};
+ const lab=el=>{let l='';if(el.id){const f=c.querySelector('label[for="'+el.id+'"]');if(f)l=f.textContent}
+  if(!l){const w=el.closest('label');if(w)l=w.textContent}
+  if(!l){const pv=el.previousElementSibling;if(pv&&/^(LABEL|SMALL|SPAN|B)$/.test(pv.tagName))l=pv.textContent}
+  return clip(l||el.getAttribute('aria-label')||el.getAttribute('placeholder')||'',30).replace(/[:*]+$/,'')};
+ const st=[],seen=new Set();
+ c.querySelectorAll('input,textarea,select').forEach(el=>{if(st.length>=3||el.type==='hidden'||el.type==='password'||el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.closest('[hidden]'))return;
+  if(el.type==='file'){if(!seen.has('f')){seen.add('f');st.push('Pilih file dari galeri atau penyimpanan HP.')}return}
+  const l=lab(el);if(!l||seen.has(l))return;seen.add(l);
+  st.push(el.tagName==='SELECT'?'Pilih <b>'+esc(l)+'</b> sesuai kebutuhan.':'Isi kolom <b>'+esc(l)+'</b>.')});
+ let b=c.querySelector('#go,.btn.primary,button.primary,.pri');if(!b){b=[...c.querySelectorAll('button')].find(x=>x.type!=='reset'&&!x.classList.contains('ib')&&clip(x.textContent,40).length>1)}
+ const bl=b?clip(b.textContent,24):'';
+ if(!st.length)st.push('Baca keterangan singkat di bagian atas, lalu siapkan data yang dibutuhkan.');
+ st.push(bl?'Tekan tombol <b>'+esc(bl)+'</b> dan tunggu sampai selesai.':'Tekan tombol utama dan tunggu sampai selesai.');
+ st.push('Hasil tampil di bawah. Ketuk <b>Salin</b> atau <b>Unduh</b> bila tersedia.');
+ const koin=/koin/i.test((m&&m.note)||'');
+ const d=document.createElement('details');d.className='amhelp';
+ d.innerHTML='<summary>Bingung cara pakainya? Lihat langkahnya</summary><ol>'+st.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(koin?'<p>Biaya: '+esc(m.note)+'.</p>':'');
+ const h=$(main,'.thero');if(h)h.after(d);else c.before(d)}
 
 // ---- Tautan antar tool + riwayat input (disimpan di perangkat, bukan di server) ----
 const FLD={'qr-code':'#t-text','ssweb':'#t-url','open-graph':'#e','cek-situs':'#e','tts-google':'#t-text'};

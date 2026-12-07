@@ -266,3 +266,9 @@ CSS saja. `main` punya padding bawah 112px sementara `.shell` sudah menyisakan 9
 
 ## Perubahan v608
 - Header: nama yang terpotong (mis. "Malik Tools" tertimpa tombol) kini bergeser pelan bolak-balik hingga terbaca utuh; bila muat, diam. Dipasang di `public/js/ui.js` (kelas `.mq`) dan blok "v608" `src/redesign.css`. Mati otomatis jika HP memakai "kurangi gerakan".
+
+## Perubahan v609
+- Semua tool kini punya panel "Bingung cara pakainya? Lihat langkahnya" seperti AM Premium. Langkahnya dibuat otomatis dari kolom, pilihan, dan tombol yang benar-benar ada di tiap tool (fungsi `howto` di `public/js/core.js`); tool yang sudah punya panel sendiri (AM Premium) tidak diubah. Tool berbiaya koin menampilkan biayanya.
+
+## Perubahan v610
+- Header: logo 34px, nama 16px, jarak dirapatkan agar "Malik Tools" muat utuh; pengukuran gerak nama (v608) dibuat lebih peka (bergeser begitu ada sedikit saja yang terpotong) dan diulang setelah font dan teks selesai dimuat.

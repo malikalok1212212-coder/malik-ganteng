@@ -1729,3 +1729,12 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .top .brand .bt.mq .bti{animation:btmq 6s ease-in-out infinite alternate;will-change:transform}
 @keyframes btmq{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(calc(-1 * var(--mq,0px)))}}
 @media (prefers-reduced-motion:reduce){§ .top .brand .bt.mq .bti{animation:none}§ .top .brand .bt.mq{text-overflow:ellipsis}}
+
+/* v609: panel "Cara pakai" otomatis di semua tool (kelas .amhelp dipakai bersama AM Premium). */
+§ .thero+.amhelp{margin:0 0 14px}
+§ .amhelp{border-radius:14px}
+
+/* v610: logo header lebih kecil dan nama sedikit mengecil agar "Malik Tools" muat utuh; bila masih kurang, tetap bergeser (v608). */
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .top .brand .logo{width:34px!important;height:34px!important;flex:0 0 34px!important}
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .top .brand{gap:8px!important}
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .top .brand .bt{font-size:16px!important;letter-spacing:-.03em!important}
