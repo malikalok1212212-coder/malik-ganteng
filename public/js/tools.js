@@ -1177,14 +1177,14 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
    const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=u;v.onloadedmetadata=()=>{dur=isFinite(v.duration)?v.duration:0};
    if(v.requestVideoFrameCallback){let a=null;const tick=(_,d)=>{if(!a)a=d;else if(d.mediaTime-a.mediaTime>=.5){q('#scr').textContent=Math.round((d.presentedFrames-a.presentedFrames)/(d.mediaTime-a.mediaTime))+' fps';v.pause();URL.revokeObjectURL(u);return}v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);v.play().catch(()=>{})}};
   const prog=p=>{q('#scpc').textContent=p+'%';q('#scb i').style.width=p+'%';q('#scmb').textContent=(file.size*p/104857600).toFixed(2)+' / '+mb(file.size)};
-  const fail=(t,c)=>{step(1);say(t||'Gagal memproses. Coba lagi.',1);if(c===401&&!/Masuk dulu/.test(t||''))q('#ac').style.display='block'};
+  const fail=(t,c)=>{step(1);say(t||'Gagal memproses. Coba lagi.',1);try{m.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}if(c===401&&!/Masuk dulu/.test(t||''))q('#ac').style.display='block'};
   go.onclick=async()=>{if(!file)return;const code=q('#k').value;say('');step(2);q('#sct').textContent='Mengunggah';q('#scd').textContent='Tetap di halaman ini sampai selesai.';q('#scb').classList.remove('run');q('#scnum').hidden=!vid;prog(0);
    try{let u;
-    if(vid){const type=file.type||(/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4');u=await uploadVideoBig(new Blob([file],{type}),code,prog,s=>{q('#scd').textContent=s})}
+    if(vid){const type=file.type||(/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4');u=await uploadParts(new Blob([file],{type}),code,prog,s=>{q('#scd').textContent=s})}
     else{q('#scb').classList.add('run');u=await upload(await prepare(file),code)}
     if(!u.ok)return fail(u.error,u.code);
     q('#sct').textContent='Mengoptimalkan';q('#scd').textContent='Sedang menyiapkan file kamu. Mohon tunggu.';q('#scnum').hidden=true;q('#scb i').style.width='';q('#scb').classList.add('run');
-    const rr=await fetch('/api/upload?sty=new',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify({url:u.url,kind:vid?'video':'image',format:'asli',level:'ringan',start:0,dur:dur>0?Math.ceil(dur):86400,part:60})});
+    const rr=await fetch('/api/upload?sty=new',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify({...(u.urls?{parts:u.urls}:{url:u.url}),kind:vid?'video':'image',format:'asli',level:'ringan',start:0,dur:dur>0?Math.ceil(dur):86400,part:60})});
     const j=await rr.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));if(!j.ok)return fail(j.error,rr.status);
     q('#sck span').textContent=j.code;q('#sce').textContent='Kode berlaku '+Math.round(j.ttl/60)+' menit, sekali pakai.';step(3);q('#sck').onclick=()=>copy(j.code,q('#sck small'))}
    catch(e){fail(e&&e.message&&!/^(Failed|Load failed|NetworkError)/.test(e.message)?e.message:'')}};

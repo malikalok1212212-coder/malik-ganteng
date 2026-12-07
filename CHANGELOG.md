@@ -1,5 +1,11 @@
 # Riwayat perubahan
 
+## Perubahan v627
+- **Story Clean: unggah video diganti ke sistem per bagian lewat domain sendiri.** Video dipotong 4 MB per bagian dan dikirim ke `/api/upload?part=1` (2 bagian sekaligus). Tiap bagian diulang otomatis sampai 6x dengan jeda bertahap bila koneksi putus atau macet 40 detik, jadi sinyal 4G yang naik-turun tidak menggagalkan seluruh unggahan. Tidak lagi memakai Vercel Blob langsung dan SDK dari CDN (di HP uji keduanya gagal). Progres dihitung dari byte yang benar-benar terkirim; kotak error otomatis digulir ke tengah layar.
+- `api/upload.js`: mode `?part=1` (batas laju sendiri, 150/menit per akun; bagian pertama dicek harus MP4/MOV/WebM). `api/_sty.js`: `parts` (maks 60 URL, hanya host Blob/Supabase kita) disimpan di kode dan semua bagian ikut dihapus 10 menit kemudian.
+- `bot/storyclean.js`: menyambung semua bagian ke satu file di disk sebelum diproses. **Bot di server harus diperbarui dengan berkas ini.**
+- Tes baru `tests/sty-parts.test.js`.
+
 ## Perubahan v626
 - **Unggah video besar (Story Clean) diperbaiki lagi:** jalur utama kini PUT langsung dengan XHR (progres per byte, tanpa SDK dari CDN) dan mengirim header `x-add-random-suffix: 0` sesuai token (sebelumnya jalur cadangan kena 400 karena header ini tidak ada); bila 400 dicoba lagi sekali dengan `x-allow-overwrite`. SDK Blob jadi cadangan dengan batas macet 3 menit (progres SDK baru muncul per potongan 8 MB, jadi di sinyal lemah batas 60 detik memutusnya terlalu cepat). Pesan error kini memuat kode dan potongan balasan server.
 

@@ -44,8 +44,14 @@ module.exports = async (req, res) => {
   const ip = clientIp(req);
   // Batas per akun (IP bersama seperti kantor/warnet tidak saling menghalangi); batas IP longgar tetap ada sebagai pengaman.
   const rk = who ? 'u' + who.sub : ip;
-  if (await rate.limited('upload-ip', ip, 60, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
-  if (await rate.limited('upload', rk, 20, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
+  const isPart = String((req.query && req.query.part) || '') === '1'; // video besar dipotong 4 MB per bagian (Story Clean)
+  if (isPart) {
+    if (await rate.limited('uploadpart-ip', ip, 300, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
+    if (await rate.limited('uploadpart', rk, 150, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
+  } else {
+    if (await rate.limited('upload-ip', ip, 60, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
+    if (await rate.limited('upload', rk, 20, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
+  }
   const wantToken = String((req.query && req.query.a) || '') === 'token';
   if (!process.env.BLOB_READ_WRITE_TOKEN && !(wantToken && SB_OK))
     return fail(500, 'Penyimpanan belum terhubung. Isi env Supabase (SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY) atau buat Blob store di tab Storage lalu connect ke project ini.');
@@ -96,6 +102,14 @@ module.exports = async (req, res) => {
       chunks.push(c);
     }
     const buf = Buffer.concat(chunks);
+    if (isPart) { // bagian video: isinya potongan tengah file, jadi hanya bagian pertama yang dicek formatnya
+      const i = Number(req.query.i), n = Number(req.query.n);
+      if (!Number.isInteger(i) || !Number.isInteger(n) || n < 1 || n > 60 || i < 0 || i >= n) return fail(400, 'Bagian video tidak valid.');
+      if (!buf.length) return fail(400, 'Bagian video kosong.');
+      if (i === 0) { const t0 = sniff(buf); if (!t0 || !t0.video) return fail(415, 'Format video tidak didukung. Gunakan MP4, MOV, atau WebM.'); }
+      const part = await put('uploads/part.bin', buf, { access: 'public', addRandomSuffix: true, contentType: 'application/octet-stream' });
+      return res.status(200).json({ ok: true, url: part.url });
+    }
     const type = sniff(buf);
     if (!type) return fail(415, 'Format file tidak didukung. Gunakan JPG, PNG, WebP, atau video MP4, MOV, WebM.');
     const blob = await put('uploads/' + (type.video ? 'video.' : 'foto.') + type.ext, buf, { access: 'public', addRandomSuffix: true, contentType: type.mime });

@@ -16,9 +16,12 @@ const num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ?
 const pick = (v, list) => (list.includes(v) ? v : list[0]);
 
 function clean(b) {
-  if (!b || !okUrl(b.url)) return { error: 'Berkas tidak valid. Unggah ulang.' };
+  const parts = b && Array.isArray(b.parts) ? b.parts.map(String) : null; // video yang diunggah per bagian 4 MB, disambung oleh bot
+  if (parts && (!parts.length || parts.length > 60 || !parts.every(okUrl))) return { error: 'Berkas tidak valid. Unggah ulang.' };
+  if (!parts && (!b || !okUrl(b.url))) return { error: 'Berkas tidak valid. Unggah ulang.' };
   return { data: {
-    url: String(b.url), kind: b.kind === 'image' ? 'image' : 'video',
+    ...(parts ? { parts } : {}),
+    url: parts ? parts[0] : String(b.url), kind: b.kind === 'image' ? 'image' : 'video',
     format: pick(b.format, ['blur', 'crop', 'asli']), level: pick(b.level, ['sedang', 'ringan', 'kuat']),
     start: num(b.start, 0, 86400, 0), dur: num(b.dur, 1, 86400, 30), part: pick(Number(b.part), [60, 30])
   } };
@@ -87,8 +90,10 @@ module.exports = async (req, res) => {
   if (R.configured()) await R.run([['SET', 'mt:sty:' + code, JSON.stringify(c.data), 'EX', TTL]]);
   else mem.set(code, { json: JSON.stringify(c.data), exp: Date.now() + TTL * 1000 });
   const at = Date.now() + TTL * 1000;
-  if (R.configured()) await R.run([['ZADD', 'mt:sty:del', at, c.data.url]]);
-  else memDel.set(c.data.url, at);
+  for (const u of c.data.parts || [c.data.url]) {
+    if (R.configured()) await R.run([['ZADD', 'mt:sty:del', at, u]]);
+    else memDel.set(u, at);
+  }
   return res.status(200).json({ ok: true, code, ttl: TTL });
 };
 module.exports.clean = clean;

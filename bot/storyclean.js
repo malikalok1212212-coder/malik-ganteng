@@ -33,9 +33,14 @@ export async function handleStoryClean(sock, m, text) {
     await reply('Memproses Story, tunggu sebentar...')
     dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sty-'))
     const src = path.join(dir, 'in')
-    const file = await fetch(j.url)
-    if (!file.ok) throw new Error('unduh gagal')
-    await pipeline(Readable.fromWeb(file.body), createWriteStream(src)) // ditulis bertahap ke disk, aman untuk video sampai 200 MB
+    // Video besar diunggah per bagian 4 MB (j.parts); disambung berurutan ke satu file di disk, aman untuk video sampai 200 MB.
+    const ws = createWriteStream(src)
+    for (const u of (Array.isArray(j.parts) && j.parts.length ? j.parts : [j.url])) {
+      const file = await fetch(u)
+      if (!file.ok) throw new Error('unduh gagal')
+      await pipeline(Readable.fromWeb(file.body), ws, { end: false })
+    }
+    await new Promise((ok, no) => { ws.on('error', no); ws.end(ok) })
     const [c, s, sh] = LV[j.level] || LV.sedang
     const fx = `hqdn3d=1.5:1.5:4:4,eq=contrast=${c}:saturation=${s},unsharp=5:5:${sh},fps=30,format=yuv420p`
     const vf = j.format === 'crop'

@@ -113,6 +113,37 @@ async function uploadVideoBig(blob,code,onp,ost){
   finally{clearInterval(wd)}
  }catch(e){err+=' | '+String((e&&e.message)||e||'').slice(0,60);window.__mtBlob=null}
  return{ok:false,error:'Unggahan video gagal ('+err+'). Coba lagi.'}}
+// Video besar per bagian 4 MB lewat server kita sendiri (satu domain, tanpa SDK atau CDN luar). Tiap bagian diulang otomatis bila koneksi putus,
+// jadi sinyal yang naik-turun tidak membuat seluruh unggahan gagal. Dipakai Story Clean; bot menyambung bagian-bagiannya.
+function xhrPart(url,body,heads,onb){
+ return new Promise(ok=>{const x=new XMLHttpRequest();x.open('POST',url);for(const k in heads)x.setRequestHeader(k,heads[k]);
+  let last=Date.now(),dead=false;const wd=setInterval(()=>{if(Date.now()-last>40000){dead=true;x.abort()}},3000);
+  const end=v=>{clearInterval(wd);ok(v)};
+  x.upload.onprogress=e=>{last=Date.now();if(onb)onb(e.loaded)};
+  x.onload=()=>{let j=null;try{j=JSON.parse(x.responseText)}catch(e){}
+   if(x.status>=200&&x.status<300&&j&&j.ok&&j.url)return end({ok:true,url:j.url});
+   end({ok:false,status:x.status,error:(j&&j.error)||'Respons server tidak valid ('+x.status+').',fatal:[400,401,403,413,415].includes(x.status)})};
+  x.onerror=()=>end({ok:false,status:0,error:'Koneksi terputus.'});
+  x.onabort=()=>end({ok:false,status:0,error:dead?'Koneksi macet 40 detik.':'Dibatalkan.'});x.ontimeout=x.onerror;x.timeout=5*60e3;x.send(body)})}
+async function uploadParts(blob,code,onp,ost){
+ const CH=4*1024*1024,total=blob.size,n=Math.ceil(total/CH),urls=new Array(n),got=new Array(n).fill(0),say=t=>{try{ost&&ost(t)}catch(e){}};
+ if(n<1||n>60)return{ok:false,error:'Ukuran video tidak valid.'};
+ const rep=()=>{if(onp)onp(Math.min(99,Math.round(got.reduce((a,b)=>a+b,0)/total*100)))};
+ let next=0,fail=null;
+ const one=async i=>{
+  const part=blob.slice(i*CH,Math.min(total,(i+1)*CH));let why='';
+  for(let a=0;a<6&&!fail;a++){
+   if(a){say('Sinyal tidak stabil, mengulang bagian '+(i+1)+' dari '+n+'...');await new Promise(r=>setTimeout(r,Math.min(10000,1000*2**(a-1))))}
+   got[i]=0;
+   const r=await xhrPart('/api/upload?part=1&i='+i+'&n='+n,part,{'Content-Type':'application/octet-stream','x-access-code':code||''},b=>{got[i]=Math.min(part.size,b);rep()});
+   if(r.ok){urls[i]=r.url;got[i]=part.size;rep();say('Mengunggah. Tetap di halaman ini sampai selesai.');return}
+   why=r.error;if(r.fatal||r.status===429&&a>=2)break}
+  if(!fail)fail={status:0,error:why||'Unggahan gagal.'}};
+ const worker=async()=>{while(!fail&&next<n){const i=next++;await one(i)}};
+ say('Mengunggah. Tetap di halaman ini sampai selesai.');
+ await Promise.all([worker(),worker()]);
+ if(fail)return{ok:false,error:fail.error+' Coba lagi.',code:fail.status};
+ return{ok:true,urls}}
 // Tombol Unduh untuk semua foto hasil tool (kategori mana pun). Satu penangan klik global lewat atribut data-unduh.
 const IMGK=/(photo|foto|image|images|img|gambar|thumb|cover|avatar|pic|screenshot|slide)/i,IMGX=/\.(jpe?g|png|webp|gif|heic|avif)(\?|#|$)/i;
 function isImg(k,v){v=String(v);return /^https?:\/\//i.test(v)&&(IMGX.test(v)||IMGK.test(String(k)))&&!/\.(mp4|mp3|m4a|webm|mov)(\?|#|$)/i.test(v)}
