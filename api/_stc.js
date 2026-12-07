@@ -97,3 +97,4 @@ module.exports = async (req, res) => {
 };
 module.exports.CODE_RE = CODE_RE;
 module.exports.clean = clean;
+module.exports.okUrl = okUrl;

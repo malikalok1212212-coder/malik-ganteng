@@ -1789,3 +1789,12 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .kmk .kh b,§ .amc .kh b{font-size:17px!important}
 § .amc .vc .th{width:76px!important;height:auto!important;aspect-ratio:3/4!important;align-self:flex-start!important;flex:none}
 § .amc .vc .th img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+
+/* v621: tombol sekunder di tool non-bawaan (.tk2g) pada mode terang: latar ikut token terang, bukan --s3 gelap milik .tk2 (sebelumnya teks gelap di atas latar gelap, kontras ~1,2:1). Panel gelap (.card) tidak diubah. */
+§[data-theme=light] .tk2g .row button:not(.primary):not(.card *),§[data-theme=light] .tk2g .row .btn:not(.primary):not(.card *),§[data-theme=light] .tk2g button.sec:not(.card *){background:#efeff1!important;color:#0a0a0b!important;border:1px solid rgba(11,11,13,.16)!important}
+
+/* v621: tombol utama amber di kartu .tk2 (Ambil media, Cari anime, dst.): teks gelap (putih di amber hanya 1,7:1). Ikon tautan di kolom isian mode terang: abu tua, bukan putih di atas abu muda. */
+§ .tk2 .gob,§ .tk2 .gob svg{color:#0a0a0b!important}
+§[data-theme=light] .tk2 .fld>svg{color:#6b6b73!important;opacity:1!important}
+/* v621: tab aktif di kartu .tk2 (Cari Preset AM: "Semua") pada mode terang: teks gelap, bukan putih di atas amber pucat (kontras 1,1:1). */
+§[data-theme=light] .tk2 .tab.on{color:#0a0a0b!important}

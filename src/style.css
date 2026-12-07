@@ -7228,4 +7228,13 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .amc .vc .th{width:76px!important;height:auto!important;aspect-ratio:3/4!important;align-self:flex-start!important;flex:none}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .amc .vc .th img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
 
+/* v621: tombol sekunder di tool non-bawaan (.tk2g) pada mode terang: latar ikut token terang, bukan --s3 gelap milik .tk2 (sebelumnya teks gelap di atas latar gelap, kontras ~1,2:1). Panel gelap (.card) tidak diubah. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme=light] .tk2g .row button:not(.primary):not(.card *),html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme=light] .tk2g .row .btn:not(.primary):not(.card *),html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme=light] .tk2g button.sec:not(.card *){background:#efeff1!important;color:#0a0a0b!important;border:1px solid rgba(11,11,13,.16)!important}
+
+/* v621: tombol utama amber di kartu .tk2 (Ambil media, Cari anime, dst.): teks gelap (putih di amber hanya 1,7:1). Ikon tautan di kolom isian mode terang: abu tua, bukan putih di atas abu muda. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tk2 .gob,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .tk2 .gob svg{color:#0a0a0b!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme=light] .tk2 .fld>svg{color:#6b6b73!important;opacity:1!important}
+/* v621: tab aktif di kartu .tk2 (Cari Preset AM: "Semua") pada mode terang: teks gelap, bukan putih di atas amber pucat (kontras 1,1:1). */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme=light] .tk2 .tab.on{color:#0a0a0b!important}
+
 /* ===== REDESIGN-END ===== */

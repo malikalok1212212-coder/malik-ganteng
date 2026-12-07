@@ -1152,40 +1152,48 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
    res.innerHTML=`<div class="out"><code style="display:block;word-break:break-all;max-height:9em;overflow:auto">${esc(d.token||'')}</code><div class="row"><button class="primary" id="cp">Salin token</button></div>${d.mode||d.durasi?`<dl>${d.mode?`<dt>Mode</dt><dd>${esc(d.mode)}</dd>`:''}${d.durasi?`<dt>Durasi</dt><dd>${esc(d.durasi)}</dd>`:''}</dl>`:''}</div>`;
    $(r,'#cp').onclick=x=>copy(d.token||'',x.target)};
   go.onclick=run;$(r,'#u').onkeydown=ev=>{if(ev.key==='Enter')run()}}},
-{id:'story-clean',name:'Story Clean',desc:'Perjelas Story WhatsApp jadi HD dan upscale foto AI. Kirim video atau foto, lalu kirim kode yang muncul ke grup WhatsApp untuk melanjutkan prosesnya.',
- html:()=>`<label for="md">Mode</label><select id="md"><option value="story">Story HD</option><option value="upscale">Upscale foto AI</option><option value="job">Cek job Story HD</option><option value="status">Status bot</option></select>
-<div id="scf"><label for="scp">Video atau foto</label><label class="drop" id="scd" for="scp">${svg(IC.up)}<span><b>Pilih video atau foto dari perangkat</b><span id="sci">Video: MP4, MOV, WebM sampai 100 MB. Foto: JPG, PNG, WebP (dikecilkan otomatis).</span></span></label><input id="scp" type="file" accept="image/*,video/mp4,video/quicktime,video/webm"><label for="scu">Atau link video / foto</label><input id="scu" type="url" inputmode="url" autocomplete="off" placeholder="https://contoh.com/video.mp4"></div>
-<div id="scj" style="display:none"><label for="scn">ID job</label><input id="scn" type="text" maxlength="80" autocomplete="off" placeholder="Tempel ID job dari hasil Story HD"></div>
+{id:'story-clean',name:'Story Clean',desc:'Rapikan foto atau video untuk Story WhatsApp. Foto selesai langsung di browser. Video diatur di sini, lalu bot memprosesnya lewat KODE yang kamu kirim ke grup.',
+ html:()=>`<label class="drop" id="scd" for="scf">${svg(IC.up)}<span><b>Pilih foto atau video</b><span id="sci">Foto sampai 50 MB, video sampai 100 MB.</span></span></label><input id="scf" type="file" accept="image/*,video/mp4,video/quicktime,video/webm">
+<div id="scw" hidden><div id="scp" style="width:min(100%,260px);aspect-ratio:9/16;margin:12px auto;position:relative;overflow:hidden;border-radius:14px;background:#000"></div>
+<label for="scm">Tampilan</label><select id="scm"><option value="blur">9:16 dengan latar blur</option><option value="crop">9:16 penuh (tepi terpotong)</option><option value="asli">Rasio asli</option></select>
+<label for="scl">Penjernihan</label><select id="scl"><option value="ringan">Ringan</option><option value="sedang" selected>Sedang</option><option value="kuat">Kuat</option></select>
+<div id="scv" hidden><label for="scs">Mulai dari detik</label><input id="scs" type="number" inputmode="numeric" min="0" value="0"><label for="scn">Durasi diambil (detik, maks 180)</label><input id="scn" type="number" inputmode="numeric" min="1" max="180" value="60"><label for="sct">Potong per bagian</label><select id="sct"><option value="60">60 detik</option><option value="30">30 detik</option></select></div></div>
 <div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div>
-<div class="row"><button class="primary" id="go">Kirim &amp; buat kode</button></div><p class="msg" id="m" role="status"></p><div id="res"></div>`,
- init:r=>{const go=$(r,'#go'),m=$(r,'#m'),res=$(r,'#res'),md=$(r,'#md'),fi=$(r,'#sci'),fl=$(r,'#scp'),dz=$(r,'#scd'),h=fi.textContent;
-  const BT={story:'Kirim & buat kode',upscale:'Upscale foto',job:'Cek job',status:'Cek status'};
-  const sync=()=>{const v=md.value;$(r,'#scf').style.display=(v==='story'||v==='upscale')?'':'none';$(r,'#scj').style.display=v==='job'?'':'none';go.textContent=BT[v]||'Proses'};
-  md.onchange=sync;sync();
-  fl.onchange=()=>{const x=fl.files[0];dz.classList.toggle('on',!!x);fi.textContent=x?x.name+' · '+mb(x.size):h};
-  const bad=t=>{m.className='msg bad';m.textContent=t};
-  const fail=(t,c)=>{res.innerHTML='';go.disabled=false;m.className='msg bad';m.textContent=t||'Gagal.';if(c===401&&!/Masuk dulu/.test(t||''))$(r,'#ac').style.display='block'};
-  const run=async()=>{const code=$(r,'#k').value,mode=md.value,f={mode};
-   if(mode==='story'||mode==='upscale'){
-    const file=fl.files[0],v=$(r,'#scu').value.trim();
-    if(!file&&!/^https?:\/\//i.test(v))return bad('Pilih video atau foto, atau isi link yang diawali https://');
-    const isVid=!!file&&(/^video\//i.test(file.type)||/\.(mp4|mov|webm)$/i.test(file.name));
-    if(isVid&&file.size>VIDBIG)return bad('Video maksimal 100 MB.');
-    if(file&&!isVid&&file.size>MAXIN)return bad('Ukuran foto maksimal 50 MB.');
-    go.disabled=true;res.innerHTML='';m.className='msg';
-    if(file){const isV=isVid;m.textContent=isV?'Menyiapkan video...':'Menyiapkan foto...';let blob;try{blob=isV?(file.type?file:new Blob([file],{type:/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4'})):await prepare(file)}catch(e){return fail(e.message)}
-     m.textContent='Mengunggah '+mb(blob.size)+'...';let lastP=Date.now(),pc=0;const wd=setInterval(()=>{if(Date.now()-lastP>30000)m.textContent='Mengunggah '+mb(blob.size)+' ('+pc+'%)... koneksi lambat, mohon tunggu atau coba pakai Wi-Fi.'},5000);const up=isV&&blob.size>VIDMAX?await uploadVideoBig(blob,code,p=>{if(p!==pc)lastP=Date.now();pc=p;m.textContent='Mengunggah '+mb(blob.size)+' ('+p+'%)...'}).finally(()=>clearInterval(wd)):await upload(blob,code).finally(()=>clearInterval(wd));if(!up.ok)return fail(up.error,up.code);f.url=up.url}
-    else f.url=v}
-   else if(mode==='job'){const jb=$(r,'#scn').value.trim();if(!jb)return bad('ID job wajib diisi.');f.job=jb;go.disabled=true;res.innerHTML=''}
-   else{go.disabled=true;res.innerHTML=''}
-   m.className='msg';m.textContent=mode==='status'?'Mengecek status bot...':'Memproses, mohon tunggu...';
-   const j=await api('story-clean','',code,'',f);go.disabled=false;
-   if(!j.ok)return fail(j.error,j.code);
-   const d=j.data||{};m.className='msg good';m.textContent=d.kode?'Kode siap dipakai.':'Selesai.';
-   const rows=[['Mode',d.mode],['Job',d.job],['Status',d.status],['File',d.file],['Tipe',d.tipe],['Ukuran',d.ukuran?d.ukuran+' byte':''],['Hasil',d.hasil],['Info',d.info]].filter(x=>x[1]);
-   res.innerHTML=`<div class="out">${d.kode?`<code style="display:block;word-break:break-all;font-size:1.25em;text-align:center">${esc(d.kode)}</code><div class="row"><button class="primary" id="cp">Salin kode</button></div><p>Kirim kode ini ke grup WhatsApp untuk melanjutkan prosesnya.</p>`:''}${d.catatan?`<p>${esc(d.catatan)}</p>`:''}${d.grup&&d.kode?`<div class="row"><a class="btn wag" target="_blank" rel="noopener noreferrer" href="${esc(d.grup)}">Gabung grup</a></div>`:''}${rows.length?`<dl>${rows.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`:''}</div>`;
-   const cp=$(r,'#cp');if(cp)cp.onclick=x=>copy(d.kode||'',x.target)};
-  go.onclick=run}},
+<div class="row"><button class="primary" id="go">Proses</button></div><p class="msg" id="m" role="status"></p><div id="res"></div>`,
+ init:r=>{const f=$(r,'#scf'),pv=$(r,'#scp'),md=$(r,'#scm'),lv=$(r,'#scl'),m=$(r,'#m'),res=$(r,'#res'),go=$(r,'#go');let file=null,url='',vid=false,out='';
+  const LV={ringan:[1.03,1.05,.25],sedang:[1.07,1.12,.5],kuat:[1.12,1.2,.8]};
+  const say=(t,bad)=>{m.className=bad?'msg bad':'msg';m.textContent=t};
+  const draw=()=>{if(!file)return;pv.innerHTML='';const [c,s]=LV[lv.value],mode=md.value;
+   const mk=css=>{const e=document.createElement(vid?'video':'img');if(vid){e.muted=e.loop=e.autoplay=e.playsInline=true;e.setAttribute('playsinline','')}e.src=url;e.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-width:none;'+css;pv.appendChild(e)};
+   if(mode==='blur')mk('object-fit:cover;filter:blur(18px) brightness(.7);transform:scale(1.15)');
+   mk(`object-fit:${mode==='crop'?'cover':'contain'};filter:contrast(${c}) saturate(${s})`)};
+  md.onchange=lv.onchange=draw;
+  f.onchange=()=>{const x=f.files[0];if(!x)return;vid=/^video\//.test(x.type)||/\.(mp4|mov|webm)$/i.test(x.name);
+   if(x.size>(vid?VIDBIG:MAXIN))return say(vid?'Video maksimal 100 MB.':'Foto maksimal 50 MB.',1);
+   if(url)URL.revokeObjectURL(url);file=x;url=URL.createObjectURL(x);$(r,'#sci').textContent=x.name+' · '+mb(x.size);$(r,'#scd').classList.add('on');$(r,'#scw').hidden=false;$(r,'#scv').hidden=!vid;go.textContent=vid?'Buat kode':'Jernihkan foto';res.innerHTML='';say('');draw()};
+  // Foto: diolah penuh di canvas (kontras, saturasi, penajaman), tanpa diunggah
+  async function photo(){const bm=await createImageBitmap(file),mode=md.value,k=Math.min(2,1920/Math.max(bm.width,bm.height));
+   const W=mode==='asli'?Math.round(bm.width*k):1080,H=mode==='asli'?Math.round(bm.height*k):1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.imageSmoothingQuality='high';
+   const put=(t,fit)=>{const s=fit(W/bm.width,H/bm.height),w=bm.width*s,h=bm.height*s;t.drawImage(bm,(W-w)/2,(H-h)/2,w,h)};
+   if(mode==='blur'){const sm=document.createElement('canvas');sm.width=36;sm.height=64;const t=sm.getContext('2d'),s=Math.max(36/bm.width,64/bm.height);t.drawImage(bm,(36-bm.width*s)/2,(64-bm.height*s)/2,bm.width*s,bm.height*s);g.drawImage(sm,0,0,W,H);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(0,0,W,H)}
+   put(g,mode==='crop'?Math.max:Math.min);
+   const [c,sat,sh]=LV[lv.value],im=g.getImageData(0,0,W,H),d=im.data,o=new Uint8ClampedArray(d),row=W*4;
+   for(let i=0;i<d.length;i+=4){const x=(i/4)%W,edge=x===0||x===W-1||i<row||i>=d.length-row,l=.299*o[i]+.587*o[i+1]+.114*o[i+2];
+    for(let j=0;j<3;j++){const p=i+j;let v=o[p];if(!edge)v+=sh*(o[p]-(o[p-4]+o[p+4]+o[p-row]+o[p+row])/4);v=l+(v-l)*sat;d[p]=(v-128)*c+128}}
+   g.putImageData(im,0,0);if(bm.close)bm.close();
+   const b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.94));if(!b)throw 0;if(out)URL.revokeObjectURL(out);out=URL.createObjectURL(b);
+   res.innerHTML=`<div class="out"><img src="${out}" alt="Hasil Story Clean" style="max-width:100%;max-height:60vh;display:block;margin:auto"><div class="row"><a class="btn primary dlb" href="${out}" download="story-clean.jpg">${DLI}Unduh JPG</a></div></div>`;say('Foto selesai.')}
+  async function video(){const code=$(r,'#k').value,type=file.type||(/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4'),b=new Blob([file],{type});
+   const D=(pv.querySelector('video')||{}).duration,start=Math.max(0,+$(r,'#scs').value||0);let dur=Math.min(180,+$(r,'#scn').value||60);if(D>0&&isFinite(D)){if(start>=D)return say('Detik mulai melebihi panjang video.',1);dur=Math.max(1,Math.min(dur,D-start))}
+   say('Mengunggah '+mb(b.size)+'...');const u=b.size<=VIDMAX?await upload(b,code):await uploadVideoBig(b,code,p=>say('Mengunggah video ('+p+'%)...'));
+   const fail=(t,c)=>{say(t||'Gagal.',1);if(c===401&&!/Masuk dulu/.test(t||''))$(r,'#ac').style.display='block'};
+   if(!u.ok)return fail(u.error,u.code);say('Membuat kode...');
+   const rr=await fetch('/api/upload?sty=new',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify({url:u.url,kind:'video',format:md.value,level:lv.value,start,dur,part:+$(r,'#sct').value})});
+   const j=await rr.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));if(!j.ok)return fail(j.error,rr.status);
+   say('');res.innerHTML=`<div class="out ss-ok"><div class="ss-ok-t">Kode siap dikirim</div><div class="ss-code">${esc(j.code)}</div><div class="ss-ok-s">Berlaku ${Math.round(j.ttl/60)} menit</div><div class="row"><button type="button" class="primary" id="cp">Salin kode</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://chat.whatsapp.com/BjlFBWqmJEy3c0DWY8Swv1?s=cl&p=a&iam=2">Buka grup WhatsApp</a></div><p class="ss-ok-n">Kirim kode itu di grup. Bot akan membalas dengan videonya.</p></div>`;
+   $(r,'#cp').onclick=e=>copy(j.code,e.target)}
+  go.onclick=async()=>{if(!file)return say('Pilih foto atau video dulu.',1);go.disabled=true;res.innerHTML='';
+   try{if(vid)await video();else{say('Memproses foto...');await new Promise(k=>setTimeout(k,30));await photo()}}catch(e){say('Gagal memproses. Coba file lain.',1)}go.disabled=false}}},
 {id:'link-wa',name:'Link WhatsApp',desc:'Buat link chat WhatsApp dengan pesan yang sudah terisi. Diproses di browser.',
  html:()=>`<label for="n">Nomor WhatsApp</label>
 <div class="phone"><span class="cc">+62</span><input id="n" inputmode="tel" autocomplete="off" placeholder="812 3456 7890"></div>
@@ -2332,6 +2340,76 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
    Promise.all(fs.map(f=>new Promise(ok=>mkImg(f,ok)))).then(a=>{if(a.some(x=>!x))return mkBad(m,'Ada foto yang tidak bisa dibaca.');ims=a;m.className='msg';m.textContent='';cv.style.display='block';draw()})};
   r.addEventListener('input',draw);
   $(r,'#dl').onclick=()=>{if(!ims.length)return mkBad(m,'Pilih foto dulu.');draw();mkDl(cv,'kolase.png','image/png',m,'Kolase diunduh.')}}},
+{id:'kalkulator-ipk',name:'Kalkulator IPK',desc:'Hitung IP semester dan IPK dari nilai huruf dan SKS tiap mata kuliah (skala 4,00). Tambah baris sebanyak yang kamu mau dan lihat hasilnya langsung. Diproses di browser.',
+ html:()=>`<div id="ipr"></div>
+<div class="row"><button type="button" id="ipa">Tambah mata kuliah</button><button type="button" id="ipx">Kosongkan</button></div>
+<div class="out"><code id="ipo">-</code><div class="row"><button class="primary" id="ipc" type="button">Salin hasil</button></div></div><p class="hint">Skala bobot: A 4,00 · A- 3,75 · B+ 3,25 · B 3,00 · B- 2,75 · C+ 2,25 · C 2,00 · D 1,00 · E 0. Kampusmu bisa memakai skala lain.</p><p class="msg" id="m" role="status"></p>`,
+ init:r=>{const rows=$(r,'#ipr'),o=$(r,'#ipo'),m=$(r,'#m');let res='';
+  const G=[['A',4],['A-',3.75],['B+',3.25],['B',3],['B-',2.75],['C+',2.25],['C',2],['D',1],['E',0]];
+  const add=()=>{const d=document.createElement('div');d.className='row';d.style.cssText='gap:8px;align-items:stretch;flex-wrap:wrap;margin:10px 0;padding-bottom:10px;border-bottom:1px dashed rgba(150,150,158,.25)';const c='margin:0;height:48px;box-sizing:border-box;min-width:0';
+   d.innerHTML='<input class="ipn" aria-label="Nama mata kuliah" placeholder="Nama mata kuliah (opsional)" style="'+c+';flex:1 1 100%"><input class="ips" aria-label="SKS" inputmode="numeric" placeholder="SKS" style="'+c+';flex:1 1 70px"><select class="ipg" aria-label="Nilai huruf" style="'+c+';flex:2 1 110px"><option value="">Nilai</option>'+G.map(g=>'<option value="'+g[1]+'">'+g[0]+'</option>').join('')+'</select><button type="button" class="ipd" aria-label="Hapus baris" style="'+c+';flex:0 0 48px;padding:0">×</button>';rows.appendChild(d)};
+  const calc=()=>{let sks=0,pt=0,n=0;rows.querySelectorAll('.row').forEach(d=>{const s=parseInt(d.querySelector('.ips').value,10),g=d.querySelector('.ipg').value;if(!(s>0)||g==='')return;sks+=s;pt+=s*parseFloat(g);n++});
+   m.textContent='';res='';if(!sks){o.textContent='-';return}
+   const ip=pt/sks;res='IPK '+ip.toFixed(2).replace('.',',')+' dari '+sks+' SKS ('+n+' mata kuliah)';o.textContent=res};
+  rows.oninput=calc;rows.onchange=calc;
+  rows.onclick=e=>{const b=e.target.closest('.ipd');if(!b)return;b.closest('.row').remove();if(!rows.children.length)add();calc()};
+  $(r,'#ipa').onclick=()=>{add();rows.lastChild.querySelector('input').focus()};
+  $(r,'#ipx').onclick=()=>{rows.innerHTML='';for(let i=0;i<4;i++)add();calc()};
+  $(r,'#ipc').onclick=e=>{if(!res)return mkBad(m,'Isi minimal satu mata kuliah lengkap dengan SKS dan nilai.');copy(res,e.target)};
+  for(let i=0;i<4;i++)add();calc()}},
+{id:'zona-waktu',name:'Konversi Zona Waktu',desc:'Ubah jam antara WIB, WITA, WIT, GMT, Arab Saudi, Singapura, dan Jepang. Cocok untuk jadwal rapat online, webinar, dan live streaming lintas daerah. Diproses di browser.',
+ html:()=>`<label for="zjm">Jam</label><input id="zjm" type="time" value="09:00" style="width:100%">
+<label for="zdr">Zona waktu asal</label><select id="zdr"></select>
+<div class="out"><div id="zhs"></div><div class="row"><button class="primary" id="zcp" type="button">Salin semua</button></div></div><p class="hint">Memakai selisih tetap dari UTC (tanpa jam musim panas), jadi aman untuk zona-zona di atas sepanjang tahun.</p>`,
+ init:r=>{const Z=[['WIB (Jakarta)',7],['WITA (Makassar)',8],['WIT (Jayapura)',9],['GMT / UTC',0],['Arab Saudi (Makkah)',3],['Singapura / Malaysia',8],['Jepang / Korea',9]];
+  const jm=$(r,'#zjm'),dr=$(r,'#zdr'),hs=$(r,'#zhs');let txt='';
+  dr.innerHTML=Z.map((z,i)=>'<option value="'+i+'">'+z[0]+'</option>').join('');
+  const draw=()=>{const v=jm.value;if(!/^\d\d:\d\d$/.test(v)){hs.innerHTML='<p class="hint">Isi jam dulu.</p>';txt='';return}
+   const mn=parseInt(v.slice(0,2),10)*60+parseInt(v.slice(3),10),off=Z[dr.value][1],utc=mn-off*60,L=[];
+   Z.forEach((z,i)=>{if(i===+dr.value)return;let t=utc+z[1]*60,dd=0;while(t<0){t+=1440;dd--}while(t>=1440){t-=1440;dd++}
+    const s=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),n=dd>0?' (hari berikutnya)':dd<0?' (hari sebelumnya)':'';L.push([z[0],s,n])});
+   hs.innerHTML=L.map(x=>'<div class="row" style="justify-content:space-between;margin:6px 0"><span>'+esc(x[0])+'</span><b>'+x[1]+'<span class="hint">'+x[2]+'</span></b></div>').join('');
+   txt=Z[dr.value][0]+' '+v+'\n'+L.map(x=>x[0]+' '+x[1]+x[2]).join('\n')};
+  jm.oninput=dr.onchange=draw;$(r,'#zcp').onclick=e=>{if(txt)copy(txt,e.target)};draw()}},
+{id:'kalkulator-ppn',name:'Kalkulator PPN',desc:'Hitung PPN dari harga sebelum pajak, atau pisahkan PPN dari harga yang sudah termasuk pajak. Tarif bisa kamu ubah sendiri, bawaannya 11 persen. Diproses di browser.',
+ html:()=>`<label for="pmd">Jenis hitungan</label><select id="pmd"><option value="a">Tambahkan PPN ke harga</option><option value="b">Pisahkan PPN dari harga total</option></select>
+<label for="pnm" id="pln">Harga sebelum PPN (Rp)</label><input id="pnm" inputmode="decimal" autocomplete="off" placeholder="0">
+<label for="ptf">Tarif PPN (%)</label><input id="ptf" inputmode="decimal" autocomplete="off" value="11">
+<div class="out"><code id="po">-</code><div class="row"><button class="primary" id="pcp" type="button">Salin hasil</button></div></div><p class="hint">Tarif dan aturan PPN bisa berubah. Cek ketentuan terbaru dari DJP atau konsultan pajakmu sebelum dipakai untuk faktur resmi.</p><p class="msg" id="m" role="status"></p>`,
+ init:r=>{const o=$(r,'#po'),m=$(r,'#m');let res='';
+  const num=v=>parseFloat(String(v).trim().replace(/\./g,'').replace(',','.')),rp=n=>'Rp '+n.toLocaleString('id-ID',{maximumFractionDigits:2});
+  const calc=()=>{const k=$(r,'#pmd').value;$(r,'#pln').textContent=k==='a'?'Harga sebelum PPN (Rp)':'Harga total termasuk PPN (Rp)';
+   const a=num($(r,'#pnm').value),t=num($(r,'#ptf').value);res='';m.textContent='';
+   if(isNaN(a)||isNaN(t)||a<0||t<0){o.textContent='-';return}
+   let dpp,ppn,tot;if(k==='a'){dpp=a;ppn=a*t/100;tot=dpp+ppn}else{tot=a;dpp=a/(1+t/100);ppn=tot-dpp}
+   res='Harga sebelum PPN: '+rp(dpp)+'\nPPN '+t.toLocaleString('id-ID')+'%: '+rp(ppn)+'\nTotal: '+rp(tot);o.innerHTML=esc(res).replace(/\n/g,'<br>')};
+  r.oninput=calc;r.onchange=calc;$(r,'#pcp').onclick=e=>{if(!res)return mkBad(m,'Isi harga dulu.');copy(res,e.target)};calc()}},
+{id:'weton-jawa',name:'Cek Weton Jawa',desc:'Cari hari dan pasaran (Legi, Pahing, Pon, Wage, Kliwon) dari tanggal lahir atau tanggal apa pun, lengkap dengan neptu hari, neptu pasaran, dan jumlahnya. Dihitung di browser.',
+ html:()=>`<label for="wtg">Tanggal Masehi</label><input id="wtg" type="date" style="width:100%">
+<div class="out"><code id="wo">-</code><div class="row"><button class="primary" id="wcp" type="button">Salin hasil</button></div></div><p class="hint">Hitungan weton mengikuti siklus tetap 5 pasaran dan 7 hari. Arti dan ramalan weton adalah tradisi budaya, bukan ilmu pasti.</p>`,
+ init:r=>{const o=$(r,'#wo'),g=$(r,'#wtg');let res='';
+  const H=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],NH=[5,4,3,7,8,6,9],P=['Legi','Pahing','Pon','Wage','Kliwon'],NP=[5,9,7,4,8];
+  const calc=()=>{res='';const mt=/^(\d{4})-(\d\d)-(\d\d)$/.exec(g.value);if(!mt){o.textContent='-';return}
+   const y=+mt[1],mo=+mt[2],d=+mt[3],t=Date.UTC(y,mo-1,d),dt=new Date(t);dt.setUTCFullYear(y);const ut=dt.getTime();
+   const days=Math.round((ut-Date.UTC(1945,7,17))/864e5),pi=(((days%5)+5)%5),hi=dt.getUTCDay();
+   res=H[hi]+' '+P[pi]+'\nNeptu hari: '+NH[hi]+'\nNeptu pasaran: '+NP[pi]+'\nJumlah neptu: '+(NH[hi]+NP[pi]);o.innerHTML=esc(res).replace(/\n/g,'<br>')};
+  g.oninput=g.onchange=calc;$(r,'#wcp').onclick=e=>{if(res)copy(res,e.target)};calc()}},
+{id:'lorem-ipsum',name:'Generator Lorem Ipsum',desc:'Buat teks dummy lorem ipsum untuk desain dan mockup. Pilih jumlah paragraf, kalimat, atau kata, lalu salin hasilnya. Diproses di browser.',
+ html:()=>`<label for="lmk">Satuan</label><select id="lmk"><option value="p">Paragraf</option><option value="s">Kalimat</option><option value="w">Kata</option></select>
+<label for="lmn">Jumlah (1 sampai 50)</label><input id="lmn" type="number" inputmode="numeric" min="1" max="50" value="3">
+<div class="out"><code id="lmo" style="white-space:pre-wrap;display:block">-</code><div class="row"><button class="primary" id="lmc" type="button">Salin teks</button></div></div>`,
+ init:r=>{const o=$(r,'#lmo');let res='';
+  const W='lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum'.split(' ');
+  let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+  const words=n=>{const a=[];for(let i=0;i<n;i++)a.push(W[Math.floor(rnd()*W.length)]);return a};
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  const sent=()=>cap(words(8+Math.floor(rnd()*8)).join(' '))+'.';
+  const calc=()=>{seed=7;const k=$(r,'#lmk').value,n=Math.max(1,Math.min(50,parseInt($(r,'#lmn').value,10)||1));let t;
+   if(k==='w'){const a=words(n);if(n>=2){a[0]='lorem';a[1]='ipsum'}t=cap(a.join(' '))+'.'}
+   else if(k==='s'){const a=[];for(let i=0;i<n;i++)a.push(sent());a[0]='Lorem ipsum dolor sit amet, consectetur adipiscing elit.';t=a.join(' ')}
+   else{const ps=[];for(let i=0;i<n;i++){const a=[];for(let j=0;j<4+Math.floor(rnd()*3);j++)a.push(sent());ps.push(a.join(' '))}ps[0]='Lorem ipsum dolor sit amet, consectetur adipiscing elit. '+ps[0];t=ps.join('\n\n')}
+   res=t;o.textContent=t};
+  r.oninput=calc;r.onchange=calc;$(r,'#lmc').onclick=e=>{if(res)copy(res,e.target)};calc()}},
 ];
 
 

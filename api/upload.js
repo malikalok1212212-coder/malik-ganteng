@@ -28,6 +28,7 @@ function sniff(b) {
 }
 
 module.exports = async (req, res) => {
+  if (req.query && req.query.sty) return require('./_sty')(req, res); // Story Clean: ?sty=new (browser) / ?sty=get (bot)
   if (req.query && req.query.stc) return require('./_stc')(req, res); // Stiker Suara: ?stc=new (browser) / ?stc=get (bot), lihat api/_stc.js
   if (!guard(req, res)) return;
   res.setHeader('Cache-Control', 'no-store');
