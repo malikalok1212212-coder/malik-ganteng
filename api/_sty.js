@@ -64,10 +64,10 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, deleted: await sweep().catch(() => 0) });
   }
   await sweep().catch((e) => console.error('[sty] sweep', e && e.message));
-  if (mode === 'get') { // dipanggil bot
+  if (mode === 'get' || mode === 'peek') { // dipanggil bot. peek = cek tanpa memakai kode (untuk antrean); get = ambil dan hapus (sekali pakai)
     if (req.method !== 'GET') return fail(405, 'Metode tidak diizinkan.');
     const need = process.env.STC_BOT_KEY;
-    if (need && String(req.headers['x-bot-key'] || req.query.key || '') !== need) return fail(401, 'Kunci bot salah.');
+    if (need && String(req.headers['x-bot-key'] || '') !== need) return fail(401, 'Kunci bot salah.'); // kunci hanya lewat header, tidak lewat URL (URL tercatat di log)
     if (await rate.limited('sty-get', ip, 60, 60)) return fail(429, 'Terlalu banyak permintaan.');
     const code = String(req.query.code || '').trim().toUpperCase();
     if (!CODE_RE.test(code)) return fail(400, 'Format kode salah. Contoh: STY-8K4M2P');
@@ -75,6 +75,12 @@ module.exports = async (req, res) => {
     if (R.configured()) [json] = await R.run([['GET', 'mt:sty:' + code]]);
     else { const e = mem.get(code); json = e && e.exp > Date.now() ? e.json : null; }
     if (!json) return fail(404, 'Kode tidak ditemukan atau sudah kedaluwarsa.');
+    if (mode === 'peek') return res.status(200).json({ ok: true, code });
+    // Sekali pakai: hanya satu pemanggil yang menang (DEL mengembalikan 1 untuk yang pertama saja)
+    let won;
+    if (R.configured()) [won] = await R.run([['DEL', 'mt:sty:' + code]]);
+    else won = mem.delete(code) ? 1 : 0;
+    if (!won) return fail(404, 'Kode sudah dipakai.');
     return res.status(200).json({ ok: true, code, ...JSON.parse(json) });
   }
   if (mode !== 'new') return fail(400, 'Perintah tidak dikenal.');

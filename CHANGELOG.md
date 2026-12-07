@@ -1,5 +1,11 @@
 # Riwayat perubahan
 
+## Story Clean: antrean dan kode sekali pakai
+- **Bot (`bot/storyclean.js`, sama dengan `plugins/tools/storyclean.js` di Kucing Hytam):** tidak lagi menjawab "masih diproses". Kode masuk antrean (maks 10 menunggu, 2 per orang; atur `STORY_QUEUE_MAX` dan `STORY_QUEUE_PER_USER`), diproses satu per satu. `.sty antrean` menampilkan status. Kode dicek lebih dulu saat masuk antrean supaya kode salah atau kedaluwarsa langsung ditolak. Pesan debug ke pengguna kini mati secara default (`STORY_DEBUG=1` untuk menyalakan). Detail error ffmpeg tidak lagi dikirim ke pengguna. Interval sweep tidak dobel saat plugin di-reload. Foto ikut level penajaman. Impor yang tidak terpakai dibuang. **Bot di server harus diperbarui dengan berkas ini.**
+- **`api/_sty.js`:** kode kini benar-benar **sekali pakai** (sebelumnya UI menjanjikan tetapi server tidak menghapus kode, jadi kode bisa dipakai ulang selama 10 menit). Mode baru `?sty=peek` untuk mengecek kode tanpa memakainya. Kunci bot hanya dibaca dari header `x-bot-key`, tidak lagi dari `?key=` di URL. Bot lama tetap jalan.
+- Tes baru `tests/sty-code.test.js`.
+- **Bot: hasil tidak lagi dikompres jadi ±16 MB.** Sebelumnya mode default "video" memakai anggaran 64 MB, sehingga video 62 MB dikompres ulang WhatsApp. Kini default kirim sebagai dokumen mp4 kualitas penuh (`STORY_SEND=video` untuk kirim sebagai video, otomatis dibatasi 14,8 MB).
+
 ## Perubahan v627
 - **Story Clean: unggah video diganti ke sistem per bagian lewat domain sendiri.** Video dipotong 4 MB per bagian dan dikirim ke `/api/upload?part=1` (2 bagian sekaligus). Tiap bagian diulang otomatis sampai 6x dengan jeda bertahap bila koneksi putus atau macet 40 detik, jadi sinyal 4G yang naik-turun tidak menggagalkan seluruh unggahan. Tidak lagi memakai Vercel Blob langsung dan SDK dari CDN (di HP uji keduanya gagal). Progres dihitung dari byte yang benar-benar terkirim; kotak error otomatis digulir ke tengah layar.
 - `api/upload.js`: mode `?part=1` (batas laju sendiri, 150/menit per akun; bagian pertama dicek harus MP4/MOV/WebM). `api/_sty.js`: `parts` (maks 60 URL, hanya host Blob/Supabase kita) disimpan di kode dan semua bagian ikut dihapus 10 menit kemudian.
