@@ -1161,7 +1161,7 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
 .sc-num{display:flex;justify-content:space-between;margin-top:8px}.sc-ok{width:72px;height:72px;line-height:72px;margin:6px auto;border-radius:50%;background:#22c55e;font-size:2rem}
 .sc-code{width:100%;background:#0c0c0c;color:#fff;border:1px dashed #777;border-radius:16px;padding:18px;font:700 1.45rem monospace;letter-spacing:2px;cursor:pointer}.sc-code small{display:block;font:400 .75rem sans-serif;letter-spacing:0;color:#888;margin-top:6px}.sc ol{text-align:left;background:#0c0c0c;border-radius:16px;padding:14px 14px 14px 34px;line-height:1.9}
 @media(prefers-reduced-motion:reduce){.sc-sk,.sc-bar.run i{animation:none}}</style>
-<div class="sc"><div id="s1"><h3>Pilih file</h3><p>Video atau foto yang ingin kamu jadikan status.</p><label class="sc-box" for="scf"><b id="scn">Ketuk untuk memilih</b><p style="margin:6px 0 0" id="sch">Video maks 100 MB (180 detik), foto maks 50 MB</p></label><input id="scf" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden>
+<div class="sc"><div id="s1"><h3>Pilih file</h3><p>Video atau foto yang ingin kamu jadikan status.</p><label class="sc-box" for="scf"><b id="scn">Ketuk untuk memilih</b><p style="margin:6px 0 0" id="sch">Video maks 200 MB, tanpa batas durasi. Foto maks 50 MB</p></label><input id="scf" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden>
 <div class="sc-info"><div><b id="scz">-</b><span>Ukuran file</span></div><div><b id="scr">-</b><span id="scrl">Frame rate</span></div></div><button type="button" class="sc-btn" id="go" disabled>Lanjutkan</button></div>
 <div id="s2" hidden><div class="sc-sk"></div><h3 id="sct">Mengunggah</h3><p id="scd">Tetap di halaman ini sampai selesai.</p><div class="sc-bar" id="scb"><i></i></div><div class="sc-num" id="scnum"><b id="scpc">0%</b><span id="scmb"></span></div></div>
 <div id="s3" hidden><div class="sc-ok">✓</div><h3>Selesai</h3><button type="button" class="sc-code" id="sck"><span></span><small>Ketuk untuk menyalin</small></button><ol><li>Salin kode di atas.</li><li>Buka grup WhatsApp lewat tombol di bawah.</li><li>Tempel dan kirim kode di grup.</li></ol><p id="sce"></p><a class="sc-btn" target="_blank" rel="noopener noreferrer" href="https://chat.whatsapp.com/BjlFBWqmJEy3c0DWY8Swv1?s=cl&p=a&iam=2">Buka grup WhatsApp</a><button type="button" class="sc-btn sc-ghost" id="scagain">Unggah file lain</button></div></div>
@@ -1170,7 +1170,7 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
   const step=n=>[1,2,3].forEach(i=>q('#s'+i).hidden=i!==n);
   const say=(t,bad)=>{m.className=bad?'msg bad':'msg';m.textContent=t};
   f.onchange=()=>{const x=f.files[0];if(!x)return;vid=/^video\//.test(x.type)||/\.(mp4|mov|webm)$/i.test(x.name);file=null;go.disabled=true;dur=0;
-   if(x.size>(vid?VIDBIG:MAXIN))return say(vid?'Video maksimal 100 MB.':'Foto maksimal 50 MB.',1);
+   if(x.size>(vid?SCMAX:MAXIN))return say(vid?'Video maksimal 200 MB.':'Foto maksimal 50 MB.',1);
    file=x;go.disabled=false;say('');q('#scn').textContent=x.name;q('#scz').textContent=mb(x.size);q('#scr').textContent='-';q('#scrl').textContent=vid?'Frame rate':'Resolusi';
    const u=URL.createObjectURL(x);
    if(!vid){const i=new Image();i.onload=()=>{q('#scr').textContent=i.naturalWidth+' x '+i.naturalHeight;URL.revokeObjectURL(u)};i.src=u;return}
@@ -1180,14 +1180,14 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
   const fail=(t,c)=>{step(1);say(t||'Gagal memproses. Coba lagi.',1);if(c===401&&!/Masuk dulu/.test(t||''))q('#ac').style.display='block'};
   go.onclick=async()=>{if(!file)return;const code=q('#k').value;say('');step(2);q('#sct').textContent='Mengunggah';q('#scd').textContent='Tetap di halaman ini sampai selesai.';q('#scb').classList.remove('run');q('#scnum').hidden=!vid;prog(0);
    try{let u;
-    if(vid){const type=file.type||(/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4');u=await uploadVideoBig(new Blob([file],{type}),code,prog)}
+    if(vid){const type=file.type||(/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4');u=await uploadVideoBig(new Blob([file],{type}),code,prog,s=>{q('#scd').textContent=s})}
     else{q('#scb').classList.add('run');u=await upload(await prepare(file),code)}
     if(!u.ok)return fail(u.error,u.code);
     q('#sct').textContent='Mengoptimalkan';q('#scd').textContent='Sedang menyiapkan file kamu. Mohon tunggu.';q('#scnum').hidden=true;q('#scb i').style.width='';q('#scb').classList.add('run');
-    const rr=await fetch('/api/upload?sty=new',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify({url:u.url,kind:vid?'video':'image',format:'asli',level:'ringan',start:0,dur:Math.min(180,dur||180),part:60})});
+    const rr=await fetch('/api/upload?sty=new',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify({url:u.url,kind:vid?'video':'image',format:'asli',level:'ringan',start:0,dur:dur>0?Math.ceil(dur):86400,part:60})});
     const j=await rr.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));if(!j.ok)return fail(j.error,rr.status);
     q('#sck span').textContent=j.code;q('#sce').textContent='Kode berlaku '+Math.round(j.ttl/60)+' menit, sekali pakai.';step(3);q('#sck').onclick=()=>copy(j.code,q('#sck small'))}
-   catch(e){fail()}};
+   catch(e){fail(e&&e.message&&!/^(Failed|Load failed|NetworkError)/.test(e.message)?e.message:'')}};
   q('#scagain').onclick=()=>{file=null;f.value='';go.disabled=true;q('#scn').textContent='Ketuk untuk memilih';q('#scz').textContent=q('#scr').textContent='-';step(1)}}},
 {id:'link-wa',name:'Link WhatsApp',desc:'Buat link chat WhatsApp dengan pesan yang sudah terisi. Diproses di browser.',
  html:()=>`<label for="n">Nomor WhatsApp</label>

@@ -6,6 +6,9 @@ import { promisify } from 'util'
 import fs from 'fs/promises'
 import os from 'os'
 import path from 'path'
+import { createWriteStream } from 'fs'
+import { Readable } from 'stream'
+import { pipeline } from 'stream/promises'
 
 const run = promisify(execFile)
 const BASE = 'https://www.maliktools.biz.id'
@@ -32,7 +35,7 @@ export async function handleStoryClean(sock, m, text) {
     const src = path.join(dir, 'in')
     const file = await fetch(j.url)
     if (!file.ok) throw new Error('unduh gagal')
-    await fs.writeFile(src, Buffer.from(await file.arrayBuffer()))
+    await pipeline(Readable.fromWeb(file.body), createWriteStream(src)) // ditulis bertahap ke disk, aman untuk video sampai 200 MB
     const [c, s, sh] = LV[j.level] || LV.sedang
     const fx = `hqdn3d=1.5:1.5:4:4,eq=contrast=${c}:saturation=${s},unsharp=5:5:${sh},fps=30,format=yuv420p`
     const vf = j.format === 'crop'
@@ -40,10 +43,17 @@ export async function handleStoryClean(sock, m, text) {
       : j.format === 'blur'
         ? `[0:v]split[a][b];[a]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,boxblur=20:2,eq=brightness=-0.1[bg];[b]scale=720:1280:force_original_aspect_ratio=decrease:flags=lanczos[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,${fx}[v]`
         : `[0:v]scale='if(gt(iw,ih),1280,-2)':'if(gt(iw,ih),-2,1280)':flags=lanczos,${fx}[v]`
-    const total = Math.ceil(j.dur / j.part)
+    // Durasi tidak dibatasi: pakai durasi asli video bila bisa dibaca (ffprobe), kalau tidak, berhenti saat bagian kosong.
+    let dur = j.dur
+    try {
+      const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', src])
+      const d = parseFloat(stdout)
+      if (d > 0) dur = Math.min(dur, Math.max(1, d - j.start))
+    } catch {}
+    const total = Math.ceil(dur / j.part)
     let sent = 0
     for (let i = 0; i < total; i++) {
-      const len = Math.min(j.part, j.dur - i * j.part)
+      const len = Math.min(j.part, dur - i * j.part)
       const out = path.join(dir, `p${i}.mp4`)
       await run('ffmpeg', ['-y', '-ss', String(j.start + i * j.part), '-t', String(len), '-i', src,
         '-filter_complex', vf, '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'veryfast',

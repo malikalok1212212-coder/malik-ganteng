@@ -20,7 +20,7 @@ function clean(b) {
   return { data: {
     url: String(b.url), kind: b.kind === 'image' ? 'image' : 'video',
     format: pick(b.format, ['blur', 'crop', 'asli']), level: pick(b.level, ['sedang', 'ringan', 'kuat']),
-    start: num(b.start, 0, 3600, 0), dur: num(b.dur, 1, 180, 30), part: pick(Number(b.part), [60, 30])
+    start: num(b.start, 0, 86400, 0), dur: num(b.dur, 1, 86400, 30), part: pick(Number(b.part), [60, 30])
   } };
 }
 

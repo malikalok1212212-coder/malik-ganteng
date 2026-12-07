@@ -9,7 +9,7 @@ const rate = require('./_rate');
 // Batas body fungsi Vercel adalah 4,5 MB. Browser mengecilkan foto besar sebelum dikirim ke sini.
 const MAX = 4.4 * 1024 * 1024;
 // Video besar dikirim langsung dari browser ke Vercel Blob (tidak lewat fungsi), batas ukuran dikunci di token.
-const MAX_BIG = 100 * 1024 * 1024;
+const MAX_BIG = 200 * 1024 * 1024;
 // Supabase Storage (opsional, lebih cepat bila project dibuat di region Singapore). Bila env terisi, dipakai lebih dulu; bila tidak, Vercel Blob.
 const SB_URL = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';

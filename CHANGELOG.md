@@ -1,5 +1,11 @@
 # Riwayat perubahan
 
+## Perubahan v625
+- **Story Clean tidak lagi diam di 0% saat unggah video:** `uploadVideoBig` (`public/js/core.js`) kini punya batas waktu di setiap langkah: permintaan token 20 detik dengan 1x ulang, pemuatan SDK Vercel Blob 12 detik, dan pengawas macet (60 detik tanpa progres di SDK, 45 detik di XHR). Bila SDK lambat atau macet, otomatis pindah ke jalur cadangan XHR (progres dihitung dari awal) dan tidak menggantung selamanya. Teks status ("Menghubungi server...", "Mengunggah...", "Mencoba jalur cadangan...") tampil di bawah judul.
+- **Batas video Story Clean 200 MB** (`SCMAX` di `core.js`, `MAX_BIG` di `api/upload.js`); **batas durasi dihapus**: browser mengirim durasi asli (`dur`), `api/_sty.js` menerima sampai 24 jam, dan bot (`bot/storyclean.js`) membaca durasi asli lewat ffprobe lalu memotong per 60 detik sampai habis. Remini Video tetap 100 MB. Bot kini menulis unduhan ke disk bertahap (bukan ke memori).
+- Pesan khusus bila Supabase menolak file (413): batas "file size limit" di Storage Supabase (paket gratis 50 MB) perlu dinaikkan, atau pakai Vercel Blob.
+- Panel "Bingung cara pakainya?" Story Clean kini berisi 5 langkah yang pas (pilih file, Lanjutkan, salin kode, buka grup WhatsApp, tunggu balasan bot) dan tidak lagi memakai langkah otomatis yang kurang cocok.
+
 ## Perubahan v621
 - **5 tool baru, semuanya jalan di browser tanpa server:** **Kalkulator IPK** (`kalkulator-ipk`, IP semester dan IPK dari SKS dan nilai huruf, skala 4,00), **Konversi Zona Waktu** (`zona-waktu`, WIB/WITA/WIT/GMT/Arab Saudi/Singapura/Jepang dengan selisih tetap, tanpa jam musim panas, plus penanda hari berikutnya/sebelumnya), **Kalkulator PPN** (`kalkulator-ppn`, tambah PPN atau pisahkan dari harga total, tarif bisa diubah, bawaan 11%), **Cek Weton Jawa** (`weton-jawa`, hari, pasaran, neptu; dihitung dari patokan 17 Agustus 1945 = Jumat Legi dan dicocokkan dengan tanggal acuan lain), **Generator Lorem Ipsum** (`lorem-ipsum`, paragraf/kalimat/kata, hasil tetap sama untuk jumlah yang sama).
 - Terdaftar di `TOOLS_FULL` (`public/js/tools.js`), `META`/`IC`/`CAT`/`NEWT` (`public/js/core.js`, kategori Utilitas), `TOOL_IDX` disinkronkan (`npm run sync`), halaman SEO dan sitemap dibangun ulang (`python3 scripts/build-seo.py`, kini 100 halaman tool; "Tentang" ikut terbarui), versi cache dinaikkan (`npm run bump`).
