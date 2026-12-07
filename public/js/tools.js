@@ -1152,48 +1152,43 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
    res.innerHTML=`<div class="out"><code style="display:block;word-break:break-all;max-height:9em;overflow:auto">${esc(d.token||'')}</code><div class="row"><button class="primary" id="cp">Salin token</button></div>${d.mode||d.durasi?`<dl>${d.mode?`<dt>Mode</dt><dd>${esc(d.mode)}</dd>`:''}${d.durasi?`<dt>Durasi</dt><dd>${esc(d.durasi)}</dd>`:''}</dl>`:''}</div>`;
    $(r,'#cp').onclick=x=>copy(d.token||'',x.target)};
   go.onclick=run;$(r,'#u').onkeydown=ev=>{if(ev.key==='Enter')run()}}},
-{id:'story-clean',name:'Story Clean',desc:'Rapikan foto atau video untuk Story WhatsApp. Foto selesai langsung di browser. Video diatur di sini, lalu bot memprosesnya lewat KODE yang kamu kirim ke grup.',
- html:()=>`<label class="drop" id="scd" for="scf">${svg(IC.up)}<span><b>Pilih foto atau video</b><span id="sci">Foto sampai 50 MB, video sampai 100 MB.</span></span></label><input id="scf" type="file" accept="image/*,video/mp4,video/quicktime,video/webm">
-<div id="scw" hidden><div id="scp" style="width:min(100%,260px);aspect-ratio:9/16;margin:12px auto;position:relative;overflow:hidden;border-radius:14px;background:#000"></div>
-<label for="scm">Tampilan</label><select id="scm"><option value="blur">9:16 dengan latar blur</option><option value="crop">9:16 penuh (tepi terpotong)</option><option value="asli">Rasio asli</option></select>
-<label for="scl">Penjernihan</label><select id="scl"><option value="ringan">Ringan</option><option value="sedang" selected>Sedang</option><option value="kuat">Kuat</option></select>
-<div id="scv" hidden><label for="scs">Mulai dari detik</label><input id="scs" type="number" inputmode="numeric" min="0" value="0"><label for="scn">Durasi diambil (detik, maks 180)</label><input id="scn" type="number" inputmode="numeric" min="1" max="180" value="60"><label for="sct">Potong per bagian</label><select id="sct"><option value="60">60 detik</option><option value="30">30 detik</option></select></div></div>
-<div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div>
-<div class="row"><button class="primary" id="go">Proses</button></div><p class="msg" id="m" role="status"></p><div id="res"></div>`,
- init:r=>{const f=$(r,'#scf'),pv=$(r,'#scp'),md=$(r,'#scm'),lv=$(r,'#scl'),m=$(r,'#m'),res=$(r,'#res'),go=$(r,'#go');let file=null,url='',vid=false,out='';
-  const LV={ringan:[1.03,1.05,.25],sedang:[1.07,1.12,.5],kuat:[1.12,1.2,.8]};
+{id:'story-clean',name:'Story Clean',desc:'Kirim video atau foto, dapat kode, lalu kirim kode itu di grup WhatsApp. Bot membalas dengan hasilnya.',
+ html:()=>`<style>.sc{background:#000;color:#fff;border-radius:18px;padding:18px;text-align:center}.sc [hidden]{display:none!important}.sc h3{margin:14px 0 6px;font-size:1.35rem;color:#fff}.sc p{color:#9a9a9a;margin:0 0 14px}
+.sc-box{display:block;background:#0c0c0c;border:1px dashed #3a3a3a;border-radius:16px;padding:28px 14px;cursor:pointer;color:#fff}.sc-info{display:flex;gap:10px;margin:12px 0}.sc-info div{flex:1;background:#111;border-radius:12px;padding:10px}.sc-info b{display:block}.sc-info span{color:#8a8a8a;font-size:.8rem}
+.sc-btn{display:block;box-sizing:border-box;width:100%;border:0;border-radius:14px;padding:14px;background:#fff;color:#000;font-weight:700;text-decoration:none;cursor:pointer;margin-top:10px}.sc-btn:disabled{opacity:.35}.sc-ghost{background:#111;color:#fff}
+.sc-sk{aspect-ratio:16/10;border-radius:16px;background:linear-gradient(100deg,#151515 35%,#262626 50%,#151515 65%) 0/300% 100%;animation:scs 1.4s linear infinite}@keyframes scs{from{background-position:100% 0}to{background-position:0 0}}
+.sc-bar{height:7px;border-radius:9px;background:#1c1c1c;overflow:hidden}.sc-bar i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .3s}.sc-bar.run i{width:30%;animation:scr 1.2s ease-in-out infinite}@keyframes scr{from{margin-left:-30%}to{margin-left:100%}}
+.sc-num{display:flex;justify-content:space-between;margin-top:8px}.sc-ok{width:72px;height:72px;line-height:72px;margin:6px auto;border-radius:50%;background:#22c55e;font-size:2rem}
+.sc-code{width:100%;background:#0c0c0c;color:#fff;border:1px dashed #777;border-radius:16px;padding:18px;font:700 1.45rem monospace;letter-spacing:2px;cursor:pointer}.sc-code small{display:block;font:400 .75rem sans-serif;letter-spacing:0;color:#888;margin-top:6px}.sc ol{text-align:left;background:#0c0c0c;border-radius:16px;padding:14px 14px 14px 34px;line-height:1.9}
+@media(prefers-reduced-motion:reduce){.sc-sk,.sc-bar.run i{animation:none}}</style>
+<div class="sc"><div id="s1"><h3>Pilih file</h3><p>Video atau foto yang ingin kamu jadikan status.</p><label class="sc-box" for="scf"><b id="scn">Ketuk untuk memilih</b><p style="margin:6px 0 0" id="sch">Video maks 100 MB (180 detik), foto maks 50 MB</p></label><input id="scf" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden>
+<div class="sc-info"><div><b id="scz">-</b><span>Ukuran file</span></div><div><b id="scr">-</b><span id="scrl">Frame rate</span></div></div><button type="button" class="sc-btn" id="go" disabled>Lanjutkan</button></div>
+<div id="s2" hidden><div class="sc-sk"></div><h3 id="sct">Mengunggah</h3><p id="scd">Tetap di halaman ini sampai selesai.</p><div class="sc-bar" id="scb"><i></i></div><div class="sc-num" id="scnum"><b id="scpc">0%</b><span id="scmb"></span></div></div>
+<div id="s3" hidden><div class="sc-ok">✓</div><h3>Selesai</h3><button type="button" class="sc-code" id="sck"><span></span><small>Ketuk untuk menyalin</small></button><ol><li>Salin kode di atas.</li><li>Buka grup WhatsApp lewat tombol di bawah.</li><li>Tempel dan kirim kode di grup.</li></ol><p id="sce"></p><a class="sc-btn" target="_blank" rel="noopener noreferrer" href="https://chat.whatsapp.com/BjlFBWqmJEy3c0DWY8Swv1?s=cl&p=a&iam=2">Buka grup WhatsApp</a><button type="button" class="sc-btn sc-ghost" id="scagain">Unggah file lain</button></div></div>
+<div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div><p class="msg" id="m" role="status"></p>`,
+ init:r=>{const f=$(r,'#scf'),go=$(r,'#go'),m=$(r,'#m'),q=s=>$(r,s);let file=null,vid=false,dur=0;
+  const step=n=>[1,2,3].forEach(i=>q('#s'+i).hidden=i!==n);
   const say=(t,bad)=>{m.className=bad?'msg bad':'msg';m.textContent=t};
-  const draw=()=>{if(!file)return;pv.innerHTML='';const [c,s]=LV[lv.value],mode=md.value;
-   const mk=css=>{const e=document.createElement(vid?'video':'img');if(vid){e.muted=e.loop=e.autoplay=e.playsInline=true;e.setAttribute('playsinline','')}e.src=url;e.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-width:none;'+css;pv.appendChild(e)};
-   if(mode==='blur')mk('object-fit:cover;filter:blur(18px) brightness(.7);transform:scale(1.15)');
-   mk(`object-fit:${mode==='crop'?'cover':'contain'};filter:contrast(${c}) saturate(${s})`)};
-  md.onchange=lv.onchange=draw;
-  f.onchange=()=>{const x=f.files[0];if(!x)return;vid=/^video\//.test(x.type)||/\.(mp4|mov|webm)$/i.test(x.name);
+  f.onchange=()=>{const x=f.files[0];if(!x)return;vid=/^video\//.test(x.type)||/\.(mp4|mov|webm)$/i.test(x.name);file=null;go.disabled=true;dur=0;
    if(x.size>(vid?VIDBIG:MAXIN))return say(vid?'Video maksimal 100 MB.':'Foto maksimal 50 MB.',1);
-   if(url)URL.revokeObjectURL(url);file=x;url=URL.createObjectURL(x);$(r,'#sci').textContent=x.name+' · '+mb(x.size);$(r,'#scd').classList.add('on');$(r,'#scw').hidden=false;$(r,'#scv').hidden=!vid;go.textContent=vid?'Buat kode':'Jernihkan foto';res.innerHTML='';say('');draw()};
-  // Foto: diolah penuh di canvas (kontras, saturasi, penajaman), tanpa diunggah
-  async function photo(){const bm=await createImageBitmap(file),mode=md.value,k=Math.min(2,1920/Math.max(bm.width,bm.height));
-   const W=mode==='asli'?Math.round(bm.width*k):1080,H=mode==='asli'?Math.round(bm.height*k):1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.imageSmoothingQuality='high';
-   const put=(t,fit)=>{const s=fit(W/bm.width,H/bm.height),w=bm.width*s,h=bm.height*s;t.drawImage(bm,(W-w)/2,(H-h)/2,w,h)};
-   if(mode==='blur'){const sm=document.createElement('canvas');sm.width=36;sm.height=64;const t=sm.getContext('2d'),s=Math.max(36/bm.width,64/bm.height);t.drawImage(bm,(36-bm.width*s)/2,(64-bm.height*s)/2,bm.width*s,bm.height*s);g.drawImage(sm,0,0,W,H);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(0,0,W,H)}
-   put(g,mode==='crop'?Math.max:Math.min);
-   const [c,sat,sh]=LV[lv.value],im=g.getImageData(0,0,W,H),d=im.data,o=new Uint8ClampedArray(d),row=W*4;
-   for(let i=0;i<d.length;i+=4){const x=(i/4)%W,edge=x===0||x===W-1||i<row||i>=d.length-row,l=.299*o[i]+.587*o[i+1]+.114*o[i+2];
-    for(let j=0;j<3;j++){const p=i+j;let v=o[p];if(!edge)v+=sh*(o[p]-(o[p-4]+o[p+4]+o[p-row]+o[p+row])/4);v=l+(v-l)*sat;d[p]=(v-128)*c+128}}
-   g.putImageData(im,0,0);if(bm.close)bm.close();
-   const b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.94));if(!b)throw 0;if(out)URL.revokeObjectURL(out);out=URL.createObjectURL(b);
-   res.innerHTML=`<div class="out"><img src="${out}" alt="Hasil Story Clean" style="max-width:100%;max-height:60vh;display:block;margin:auto"><div class="row"><a class="btn primary dlb" href="${out}" download="story-clean.jpg">${DLI}Unduh JPG</a></div></div>`;say('Foto selesai.')}
-  async function video(){const code=$(r,'#k').value,type=file.type||(/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4'),b=new Blob([file],{type});
-   const D=(pv.querySelector('video')||{}).duration,start=Math.max(0,+$(r,'#scs').value||0);let dur=Math.min(180,+$(r,'#scn').value||60);if(D>0&&isFinite(D)){if(start>=D)return say('Detik mulai melebihi panjang video.',1);dur=Math.max(1,Math.min(dur,D-start))}
-   say('Mengunggah '+mb(b.size)+'...');const u=b.size<=VIDMAX?await upload(b,code):await uploadVideoBig(b,code,p=>say('Mengunggah video ('+p+'%)...'));
-   const fail=(t,c)=>{say(t||'Gagal.',1);if(c===401&&!/Masuk dulu/.test(t||''))$(r,'#ac').style.display='block'};
-   if(!u.ok)return fail(u.error,u.code);say('Membuat kode...');
-   const rr=await fetch('/api/upload?sty=new',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify({url:u.url,kind:'video',format:md.value,level:lv.value,start,dur,part:+$(r,'#sct').value})});
-   const j=await rr.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));if(!j.ok)return fail(j.error,rr.status);
-   say('');res.innerHTML=`<div class="out ss-ok"><div class="ss-ok-t">Kode siap dikirim</div><div class="ss-code">${esc(j.code)}</div><div class="ss-ok-s">Berlaku ${Math.round(j.ttl/60)} menit</div><div class="row"><button type="button" class="primary" id="cp">Salin kode</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://chat.whatsapp.com/BjlFBWqmJEy3c0DWY8Swv1?s=cl&p=a&iam=2">Buka grup WhatsApp</a></div><p class="ss-ok-n">Kirim kode itu di grup. Bot akan membalas dengan videonya.</p></div>`;
-   $(r,'#cp').onclick=e=>copy(j.code,e.target)}
-  go.onclick=async()=>{if(!file)return say('Pilih foto atau video dulu.',1);go.disabled=true;res.innerHTML='';
-   try{if(vid)await video();else{say('Memproses foto...');await new Promise(k=>setTimeout(k,30));await photo()}}catch(e){say('Gagal memproses. Coba file lain.',1)}go.disabled=false}}},
+   file=x;go.disabled=false;say('');q('#scn').textContent=x.name;q('#scz').textContent=mb(x.size);q('#scr').textContent='-';q('#scrl').textContent=vid?'Frame rate':'Resolusi';
+   const u=URL.createObjectURL(x);
+   if(!vid){const i=new Image();i.onload=()=>{q('#scr').textContent=i.naturalWidth+' x '+i.naturalHeight;URL.revokeObjectURL(u)};i.src=u;return}
+   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=u;v.onloadedmetadata=()=>{dur=isFinite(v.duration)?v.duration:0};
+   if(v.requestVideoFrameCallback){let a=null;const tick=(_,d)=>{if(!a)a=d;else if(d.mediaTime-a.mediaTime>=.5){q('#scr').textContent=Math.round((d.presentedFrames-a.presentedFrames)/(d.mediaTime-a.mediaTime))+' fps';v.pause();URL.revokeObjectURL(u);return}v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);v.play().catch(()=>{})}};
+  const prog=p=>{q('#scpc').textContent=p+'%';q('#scb i').style.width=p+'%';q('#scmb').textContent=(file.size*p/104857600).toFixed(2)+' / '+mb(file.size)};
+  const fail=(t,c)=>{step(1);say(t||'Gagal memproses. Coba lagi.',1);if(c===401&&!/Masuk dulu/.test(t||''))q('#ac').style.display='block'};
+  go.onclick=async()=>{if(!file)return;const code=q('#k').value;say('');step(2);q('#sct').textContent='Mengunggah';q('#scd').textContent='Tetap di halaman ini sampai selesai.';q('#scb').classList.remove('run');q('#scnum').hidden=!vid;prog(0);
+   try{let u;
+    if(vid){const type=file.type||(/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4');u=await uploadVideoBig(new Blob([file],{type}),code,prog)}
+    else{q('#scb').classList.add('run');u=await upload(await prepare(file),code)}
+    if(!u.ok)return fail(u.error,u.code);
+    q('#sct').textContent='Mengoptimalkan';q('#scd').textContent='Sedang menyiapkan file kamu. Mohon tunggu.';q('#scnum').hidden=true;q('#scb i').style.width='';q('#scb').classList.add('run');
+    const rr=await fetch('/api/upload?sty=new',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify({url:u.url,kind:vid?'video':'image',format:'asli',level:'ringan',start:0,dur:Math.min(180,dur||180),part:60})});
+    const j=await rr.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));if(!j.ok)return fail(j.error,rr.status);
+    q('#sck span').textContent=j.code;q('#sce').textContent='Kode berlaku '+Math.round(j.ttl/60)+' menit, sekali pakai.';step(3);q('#sck').onclick=()=>copy(j.code,q('#sck small'))}
+   catch(e){fail()}};
+  q('#scagain').onclick=()=>{file=null;f.value='';go.disabled=true;q('#scn').textContent='Ketuk untuk memilih';q('#scz').textContent=q('#scr').textContent='-';step(1)}}},
 {id:'link-wa',name:'Link WhatsApp',desc:'Buat link chat WhatsApp dengan pesan yang sudah terisi. Diproses di browser.',
  html:()=>`<label for="n">Nomor WhatsApp</label>
 <div class="phone"><span class="cc">+62</span><input id="n" inputmode="tel" autocomplete="off" placeholder="812 3456 7890"></div>
