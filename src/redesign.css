@@ -1738,3 +1738,54 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 §:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .top .brand .logo{width:34px!important;height:34px!important;flex:0 0 34px!important}
 §:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .top .brand{gap:8px!important}
 §:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .top .brand .bt{font-size:16px!important;letter-spacing:-.03em!important}
+
+/* v618: rapikan halaman tool yang cacat (tabel Imsakiyah, input warna, label dropdown panjang, jarak hint) */
+§ #imo{width:max-content!important;min-width:100%!important}
+§ #imo th,§ #imo td{white-space:nowrap!important;padding:7px 10px!important}
+§ #imo th{position:sticky;top:0}
+§ #imo+*,§ #imo{-webkit-overflow-scrolling:touch}
+§ input[type=color]{-webkit-appearance:none!important;appearance:none!important;padding:4px!important;min-height:44px;cursor:pointer}
+§ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+§ input[type=color]::-webkit-color-swatch{border:0;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+§ input[type=color]::-moz-color-swatch{border:0;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+§ input+.hint,§ select+.hint,§ .dd+.hint{margin-top:8px}
+§ .ddb>span:first-child{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+
+/* v620: rapikan kartu loading (placeholder hitam, subjudul bertumpuk) dan kartu hasil anime (poster melar, ruang kosong, header kotak siku). */
+§ .out[class*="ld-"] .cmp{display:block!important;margin:0!important;grid-template-columns:none!important}
+§ .out[class*="ld-"] .cmp .sk{display:grid!important;place-items:center;width:100%!important;max-width:100%;height:auto!important;aspect-ratio:16/9!important;max-height:190px;border-radius:14px!important;margin:0!important}
+§ .out[class*="ld-"] .cmp .sk.sk-aud{aspect-ratio:auto!important;height:72px!important;max-height:none;display:flex!important}
+§ .out[class*="ld-"] .cmp .sk.sk-txt{aspect-ratio:auto!important;max-height:none;display:grid!important;place-items:stretch}
+§ .cmp .sk-img svg,§ .cmp .sk-vid svg{width:34px!important;height:34px!important;opacity:.55;color:var(--muted)}
+§ .cmp .sk-img svg{fill:none!important;stroke:currentColor!important;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+§ .cmp .sk-vid svg{fill:currentColor!important;stroke:none!important}
+§ .ldh{margin:0 0 12px!important;align-items:center}
+§ .ldt small{white-space:normal;line-height:1.35}
+§ .ldbar{margin:0 0 14px!important}
+§ .mtprc{margin:0 0 14px!important;gap:10px!important}
+
+§ .ani .sec>.bar{display:grid!important;gap:12px;padding:14px!important;margin:0 0 12px!important;background:var(--s1)!important;border:1px solid var(--ln)!important;border-radius:18px!important}
+§ .ani .sec>.bar>div:first-child b{font-size:17px!important}
+§ .ani .sec>.bar .tabs{gap:8px}
+§ .ani .tab{white-space:nowrap}
+§ .ani .gt{margin:0 0 12px!important;gap:8px}
+§ .ani .ac{display:grid!important;grid-template-columns:minmax(0,1fr) 96px;gap:12px!important;align-items:stretch;padding:12px!important;border-radius:18px!important}
+§ .ani .pv{width:96px!important;height:auto!important;min-height:136px;aspect-ratio:auto!important;align-self:stretch;border-radius:14px!important}
+§ .ani .pv img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+§ .ani .ab{display:flex;flex-direction:column;gap:10px!important;min-width:0}
+§ .ani .ab h3{font-size:15px!important}
+§ .ani .go2{margin-top:auto!important;width:100%;box-sizing:border-box;height:40px!important}
+@media(max-width:380px){§ .ani .ac{grid-template-columns:minmax(0,1fr) 84px}§ .ani .pv{width:84px!important}}
+
+/* v620b: Komik Search dan Cari Preset AM: cover seragam, thumbnail tidak melar, header jadi kartu. */
+§ .kmk .kg{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;align-items:stretch}
+§ .kmk .kc{display:flex!important;flex-direction:column;height:100%;box-sizing:border-box;border-radius:18px!important;overflow:hidden}
+§ .kmk .kc .cv{width:100%!important;height:auto!important;aspect-ratio:3/4!important;flex:none}
+§ .kmk .kc .cv img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+§ .kmk .kb{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;padding:10px 12px 12px!important}
+§ .kmk .kb b{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+§ .kmk .kb .rd,§ .kmk .kb .go2{margin-top:auto!important;width:100%;box-sizing:border-box}
+§ .kmk .kh,§ .amc .kh{display:grid!important;gap:12px;padding:14px!important;margin:0 0 12px!important;background:var(--s1)!important;border:1px solid var(--ln)!important;border-radius:18px!important}
+§ .kmk .kh b,§ .amc .kh b{font-size:17px!important}
+§ .amc .vc .th{width:76px!important;height:auto!important;aspect-ratio:3/4!important;align-self:flex-start!important;flex:none}
+§ .amc .vc .th img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}

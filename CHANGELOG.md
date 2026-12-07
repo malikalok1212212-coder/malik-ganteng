@@ -1,5 +1,17 @@
 # Riwayat perubahan
 
+## Perubahan v620
+- **Rapikan kartu loading semua tool:** kotak hitam polos di placeholder diganti kotak abu dengan ikon gambar/video (audio dan teks tetap), subjudul langkah boleh melipat, jarak header, bar, dan daftar langkah disamakan.
+- **Anime Search/Ongoing/Completed (dan MangaPlus, kartu yang sama):** kolom poster memenuhi tinggi kartu (tidak ada ruang kosong di bawah poster), header hasil jadi kartu bersudut bulat, tombol Tonton/Baca lebar penuh.
+- **Komik Search dan Cari Preset AM:** cover seragam 3:4, kartu sama tinggi, thumbnail preset tidak melar, header hasil jadi kartu.
+- Hanya CSS (`src/redesign.css`, blok v620 dan v620b; `python3 scripts/build-redesign.py`). Tidak ada perubahan JS, API, atau routing. Sapuan 95 halaman tool di layar 390 px (gelap) tidak menemukan overflow samping.
+
+## Perubahan v619
+- **Cari Preset Alight Motion:** kartu hasil dirapikan. Tombol salin tidak lagi kepotong di kanan (daftar preset kini lebar penuh di bawah thumbnail, tombol Unduh melebar), thumbnail tidak melar dan tidak ada area kosong di bawahnya, dan titik hijau nyasar dihapus (kelas `.pl` bentrok dengan penanda online global; diganti `.apl`). Perubahan di `amcCss()` dan `amcResult()` di `public/js/tools.js`.
+
+## Perubahan v618
+- Rapikan halaman tool yang cacat (dicek lewat render semua 95 halaman tool di layar 390 dan 360 px, tema gelap dan terang): **Jadwal Imsakiyah** (tabel tidak lagi hancur; jam dan nomor tidak terpecah per karakter, tabel bisa digeser ke samping), **Generator UUID** (satu UUID per baris, tidak terpotong sembarang), **input warna** di Cek Kontras, Kode Warna, Gradient Maker, Kolase Foto, SS ke XML (swatch bulat dengan garis tepi), **dropdown kustom** dengan pilihan panjang kini turun baris, bukan terpotong "...", dan jarak teks petunjuk di bawah isian. Perubahan ada di `src/redesign.css` (akhir berkas) dan satu inline style di `public/js/tools.js`.
+
 Catatan perubahan per versi, dipindah dari README.
 
 ## Perubahan v538

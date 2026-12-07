@@ -629,18 +629,18 @@ function amcCss(){tk2Css();if(document.getElementById('amccss'))return;const s=d
  +'.amc .tab{height:34px;padding:0 13px;margin:0;border-radius:99px;border:1px solid var(--ln);background:var(--bg);color:var(--mu);font-weight:600;font-size:12.5px;font-family:inherit;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:.15s}.amc .tab:hover{color:var(--tx)}.amc .tab.on{background:rgba(251,191,36,.18);border-color:var(--ac);color:var(--tx)}'
  +'.amc button.chip{cursor:pointer;font-family:inherit;margin:0}.amc button.chip:hover{color:var(--tx)}'
  +'.amc .vl{display:grid;gap:12px}'
- +'.amc .vc{display:flex;gap:12px;padding:12px;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:18px;box-shadow:0 16px 34px -18px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.35);animation:tk2up .35s ease both}'
- +'.amc .th{position:relative;width:92px;aspect-ratio:9/14;border-radius:14px;overflow:hidden;background:var(--s3);border:1px solid var(--ln);flex:none;display:grid;place-items:center;color:var(--dm);text-decoration:none}.amc .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}'
+ +'.amc .vc{display:grid;grid-template-columns:92px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;row-gap:8px;align-items:start;padding:12px;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:18px;box-shadow:0 16px 34px -18px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.35);animation:tk2up .35s ease both}'
+ +'.amc .th{grid-row:1/3;position:relative;width:92px;align-self:start;aspect-ratio:9/14;border-radius:14px;overflow:hidden;background:var(--s3);border:1px solid var(--ln);flex:none;display:grid;place-items:center;color:var(--dm);text-decoration:none}.amc .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}'
  +'.amc .du{position:absolute;right:5px;bottom:5px;z-index:1;background:rgba(0,0,0,.7);color:#fff;font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px}'
- +'.amc .vb{min-width:0;flex:1;display:flex;flex-direction:column;gap:8px}'
+ +'.amc .vb{display:contents}.amc .vb h3{grid-column:2;grid-row:1}.amc .vb .km{grid-column:2;grid-row:2}.amc .vb .km{align-self:start}'
  +'.amc .vb h3{margin:0;font-size:13.5px;line-height:1.4;font-weight:600;color:var(--tx);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}'
  +'.amc .km{display:flex;flex-wrap:wrap;gap:5px}.amc .km span{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--mu);background:var(--bg);border:1px solid var(--ln);padding:3px 8px;border-radius:99px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.amc .km .tk2i{width:12px;height:12px;color:var(--ac2)}'
- +'.amc .pl{display:grid;gap:7px;margin-top:auto}'
+ +'.amc .apl{grid-column:1/-1;display:grid;gap:7px;min-width:0}'
  +'.amc .apr{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:6px 6px 6px 10px;min-width:0}'
  +'.amc .apr .pt{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(251,191,36,.16);color:#fde68a}'
- +'.amc .apr .lk{flex:1;min-width:0;font-size:11.5px;color:var(--dm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+ +'.amc .apr .lk{display:none;flex:1;min-width:0;font-size:11.5px;color:var(--dm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
  +'.amc .apr a,.amc .apr button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;min-width:32px;padding:0 10px;margin:0;border-radius:9px;border:0;font:inherit;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}'
- +'.amc .apr a{background:var(--ac);color:#0a0a0b}.amc .apr button{background:var(--s3);color:var(--mu)}.amc .apr button:hover{color:var(--tx)}'
+ +'.amc .apr a{flex:1 1 auto;background:var(--ac);color:#0a0a0b}.amc .apr button{background:var(--s3);color:var(--mu)}.amc .apr button:hover{color:var(--tx)}'
  +'.amc .np{font-size:12px;color:var(--dm)}'
  +'.amc .nt{display:flex;gap:8px;align-items:flex-start;margin:12px 2px 0;font-size:12px;color:var(--dm);line-height:1.5}.amc .nt .tk2i{width:15px;height:15px;margin-top:2px}';
  document.head.appendChild(s)}
@@ -664,7 +664,7 @@ function amcResult(d,ft){
  const cards=keep.map((x,i)=>{const v=x.v,ok=/^https:/.test(v.link||'');
   const th=`${tk2I('video')}${v.thumb&&/^https:/.test(v.thumb)?`<img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${v.durasi?`<span class="du">${esc(v.durasi)}</span>`:''}`;
   const rows=x.ps.length?x.ps.map(p=>`<div class="apr"><span class="pt">${p.jenis==='xml'?'XML':'5MB'}</span><span class="lk">${esc(amcShort(p.url))}</span><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${tk2I('down','sm')}<span>Unduh</span></a><button type="button" data-cp="${esc(p.url)}" aria-label="Salin link">${tk2I('copy','sm')}</button></div>`).join(''):'<p class="np">Tidak ada link preset yang valid di video ini.</p>';
-  return`<article class="vc" style="animation-delay:${Math.min(i,12)*30}ms">${ok?`<a class="th" href="${esc(v.link)}" target="_blank" rel="noopener noreferrer" aria-label="Buka video">${th}</a>`:`<div class="th">${th}</div>`}<div class="vb"><h3>${esc(v.judul)}</h3><div class="km">${v.penulis?`<span>${tk2I('user')}@${esc(v.penulis)}</span>`:''}${v.tayang?`<span>${tk2I('eye')}${amcNum(v.tayang)}</span>`:''}</div><div class="pl">${rows}</div></div></article>`}).join('');
+  return`<article class="vc" style="animation-delay:${Math.min(i,12)*30}ms">${ok?`<a class="th" href="${esc(v.link)}" target="_blank" rel="noopener noreferrer" aria-label="Buka video">${th}</a>`:`<div class="th">${th}</div>`}<div class="vb"><h3>${esc(v.judul)}</h3><div class="km">${v.penulis?`<span>${tk2I('user')}@${esc(v.penulis)}</span>`:''}${v.tayang?`<span>${tk2I('eye')}${amcNum(v.tayang)}</span>`:''}</div><div class="apl">${rows}</div></div></article>`}).join('');
  return`<section class="sec"><div class="kh"><div><b>${keep.length} video · ${np} preset</b><small>untuk “${esc(d.kata||'')}”${d.total>all.length?' · '+d.total+' ditemukan':''}</small></div><div class="tabs" role="tablist">${tab('all','Semua')}${tab('5mb','5MB')}${tab('xml','XML')}</div></div><div class="vl">${cards||`<div class="sec err" role="alert">${tk2I('alert')}<div>Tidak ada preset dengan jenis ini.</div></div>`}</div></section>`}
 function amcCard(res,d){
  const draw=ft=>{res.innerHTML=amcResult(d,ft);res.querySelectorAll('img').forEach(i=>{i.onerror=()=>i.remove()});
@@ -2249,7 +2249,7 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
 {id:'generator-uuid',name:'Generator UUID',desc:'Buat UUID versi 4 acak, satu atau banyak sekaligus, dengan pilihan huruf besar dan tanpa tanda hubung. Dibuat di perangkatmu.',
  html:()=>`<label for="un">Jumlah: <span id="unv">5</span></label><input id="un" type="range" min="1" max="50" value="5">
 <label><input type="checkbox" id="uu"> Huruf besar</label><label><input type="checkbox" id="uh"> Tanpa tanda hubung</label>
-<div class="out"><code id="o" style="white-space:pre-wrap;word-break:break-all"></code><div class="row"><button class="primary" id="cp" type="button">Salin semua</button><button id="rg" type="button">Buat ulang</button></div></div><p class="msg" id="m" role="status"></p>`,
+<div class="out"><code id="o" style="display:block;white-space:pre;overflow-x:auto;overflow-wrap:normal;word-break:normal;font-size:12px;line-height:1.8;letter-spacing:0"></code><div class="row"><button class="primary" id="cp" type="button">Salin semua</button><button id="rg" type="button">Buat ulang</button></div></div><p class="msg" id="m" role="status"></p>`,
  init:r=>{const o=$(r,'#o');let txt='';
   const one=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};
   const gen=()=>{$(r,'#unv').textContent=$(r,'#un').value;let a=Array.from({length:+$(r,'#un').value},one);if($(r,'#uh').checked)a=a.map(x=>x.replace(/-/g,''));if($(r,'#uu').checked)a=a.map(x=>x.toUpperCase());txt=a.join('\n');o.textContent=txt};

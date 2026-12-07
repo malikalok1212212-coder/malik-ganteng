@@ -7177,4 +7177,55 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .top .brand{gap:8px!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .top .brand .bt{font-size:16px!important;letter-spacing:-.03em!important}
 
+/* v618: rapikan halaman tool yang cacat (tabel Imsakiyah, input warna, label dropdown panjang, jarak hint) */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #imo{width:max-content!important;min-width:100%!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #imo th,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #imo td{white-space:nowrap!important;padding:7px 10px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #imo th{position:sticky;top:0}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #imo+*,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root #imo{-webkit-overflow-scrolling:touch}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root input[type=color]{-webkit-appearance:none!important;appearance:none!important;padding:4px!important;min-height:44px;cursor:pointer}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root input[type=color]::-webkit-color-swatch{border:0;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root input[type=color]::-moz-color-swatch{border:0;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root input+.hint,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root select+.hint,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .dd+.hint{margin-top:8px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ddb>span:first-child{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+
+/* v620: rapikan kartu loading (placeholder hitam, subjudul bertumpuk) dan kartu hasil anime (poster melar, ruang kosong, header kotak siku). */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .out[class*="ld-"] .cmp{display:block!important;margin:0!important;grid-template-columns:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .out[class*="ld-"] .cmp .sk{display:grid!important;place-items:center;width:100%!important;max-width:100%;height:auto!important;aspect-ratio:16/9!important;max-height:190px;border-radius:14px!important;margin:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .out[class*="ld-"] .cmp .sk.sk-aud{aspect-ratio:auto!important;height:72px!important;max-height:none;display:flex!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .out[class*="ld-"] .cmp .sk.sk-txt{aspect-ratio:auto!important;max-height:none;display:grid!important;place-items:stretch}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .cmp .sk-img svg,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .cmp .sk-vid svg{width:34px!important;height:34px!important;opacity:.55;color:var(--muted)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .cmp .sk-img svg{fill:none!important;stroke:currentColor!important;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .cmp .sk-vid svg{fill:currentColor!important;stroke:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ldh{margin:0 0 12px!important;align-items:center}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ldt small{white-space:normal;line-height:1.35}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ldbar{margin:0 0 14px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .mtprc{margin:0 0 14px!important;gap:10px!important}
+
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .sec>.bar{display:grid!important;gap:12px;padding:14px!important;margin:0 0 12px!important;background:var(--s1)!important;border:1px solid var(--ln)!important;border-radius:18px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .sec>.bar>div:first-child b{font-size:17px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .sec>.bar .tabs{gap:8px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .tab{white-space:nowrap}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .gt{margin:0 0 12px!important;gap:8px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .ac{display:grid!important;grid-template-columns:minmax(0,1fr) 96px;gap:12px!important;align-items:stretch;padding:12px!important;border-radius:18px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .pv{width:96px!important;height:auto!important;min-height:136px;aspect-ratio:auto!important;align-self:stretch;border-radius:14px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .pv img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .ab{display:flex;flex-direction:column;gap:10px!important;min-width:0}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .ab h3{font-size:15px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .go2{margin-top:auto!important;width:100%;box-sizing:border-box;height:40px!important}
+@media(max-width:380px){html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .ac{grid-template-columns:minmax(0,1fr) 84px}html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .ani .pv{width:84px!important}}
+
+/* v620b: Komik Search dan Cari Preset AM: cover seragam, thumbnail tidak melar, header jadi kartu. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .kmk .kg{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;align-items:stretch}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .kmk .kc{display:flex!important;flex-direction:column;height:100%;box-sizing:border-box;border-radius:18px!important;overflow:hidden}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .kmk .kc .cv{width:100%!important;height:auto!important;aspect-ratio:3/4!important;flex:none}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .kmk .kc .cv img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .kmk .kb{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;padding:10px 12px 12px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .kmk .kb b{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .kmk .kb .rd,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .kmk .kb .go2{margin-top:auto!important;width:100%;box-sizing:border-box}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .kmk .kh,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .amc .kh{display:grid!important;gap:12px;padding:14px!important;margin:0 0 12px!important;background:var(--s1)!important;border:1px solid var(--ln)!important;border-radius:18px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .kmk .kh b,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .amc .kh b{font-size:17px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .amc .vc .th{width:76px!important;height:auto!important;aspect-ratio:3/4!important;align-self:flex-start!important;flex:none}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .amc .vc .th img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+
 /* ===== REDESIGN-END ===== */
