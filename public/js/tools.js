@@ -622,6 +622,73 @@ function kmkInit(r){
  e.oninput=sync;e.onkeydown=ev=>{if(ev.key==='Enter')run()};
  clr.onclick=()=>{e.value='';sync();e.focus()};
  go.onclick=run;sync()}
+// Cari Preset Alight Motion (api-cloud /tools/am-preset?q=): cari video TikTok/YouTube yang memuat preset Alight Motion; tiap kartu video punya tombol Unduh dan Salin untuk preset 5MB dan XML. Basis .tk2.
+function amcCss(){tk2Css();if(document.getElementById('amccss'))return;const s=document.createElement('style');s.id='amccss';
+ s.textContent='.amc .kh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.amc .kh b{display:block;font-size:15px;color:var(--tx)}.amc .kh small{color:var(--mu);font-size:12.5px}'
+ +'.amc .tabs,.amc .sg{display:flex;gap:6px;flex-wrap:wrap}.amc .sg{margin-top:12px}'
+ +'.amc .tab{height:34px;padding:0 13px;margin:0;border-radius:99px;border:1px solid var(--ln);background:var(--bg);color:var(--mu);font-weight:600;font-size:12.5px;font-family:inherit;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:.15s}.amc .tab:hover{color:var(--tx)}.amc .tab.on{background:rgba(251,191,36,.18);border-color:var(--ac);color:var(--tx)}'
+ +'.amc button.chip{cursor:pointer;font-family:inherit;margin:0}.amc button.chip:hover{color:var(--tx)}'
+ +'.amc .vl{display:grid;gap:12px}'
+ +'.amc .vc{display:flex;gap:12px;padding:12px;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:18px;box-shadow:0 16px 34px -18px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.35);animation:tk2up .35s ease both}'
+ +'.amc .th{position:relative;width:92px;aspect-ratio:9/14;border-radius:14px;overflow:hidden;background:var(--s3);border:1px solid var(--ln);flex:none;display:grid;place-items:center;color:var(--dm);text-decoration:none}.amc .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}'
+ +'.amc .du{position:absolute;right:5px;bottom:5px;z-index:1;background:rgba(0,0,0,.7);color:#fff;font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px}'
+ +'.amc .vb{min-width:0;flex:1;display:flex;flex-direction:column;gap:8px}'
+ +'.amc .vb h3{margin:0;font-size:13.5px;line-height:1.4;font-weight:600;color:var(--tx);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}'
+ +'.amc .km{display:flex;flex-wrap:wrap;gap:5px}.amc .km span{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--mu);background:var(--bg);border:1px solid var(--ln);padding:3px 8px;border-radius:99px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.amc .km .tk2i{width:12px;height:12px;color:var(--ac2)}'
+ +'.amc .pl{display:grid;gap:7px;margin-top:auto}'
+ +'.amc .apr{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:6px 6px 6px 10px;min-width:0}'
+ +'.amc .apr .pt{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(251,191,36,.16);color:#fde68a}'
+ +'.amc .apr .lk{flex:1;min-width:0;font-size:11.5px;color:var(--dm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+ +'.amc .apr a,.amc .apr button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;min-width:32px;padding:0 10px;margin:0;border-radius:9px;border:0;font:inherit;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}'
+ +'.amc .apr a{background:var(--ac);color:#0a0a0b}.amc .apr button{background:var(--s3);color:var(--mu)}.amc .apr button:hover{color:var(--tx)}'
+ +'.amc .np{font-size:12px;color:var(--dm)}'
+ +'.amc .nt{display:flex;gap:8px;align-items:flex-start;margin:12px 2px 0;font-size:12px;color:var(--dm);line-height:1.5}.amc .nt .tk2i{width:15px;height:15px;margin-top:2px}';
+ document.head.appendChild(s)}
+function amcHtml(){return `<div class="tk2 amc"><div class="card form"><div class="fld">${tk2I('scan')}<input id="e" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cari preset, contoh: kane" aria-label="Kata kunci preset"><button type="button" class="ib" id="tkx" aria-label="Hapus" hidden>${tk2I('x','sm')}</button></div>
+<div class="sg" id="src" role="tablist" aria-label="Sumber video"><button type="button" class="tab on" data-p="">Semua</button><button type="button" class="tab" data-p="tiktok">TikTok</button><button type="button" class="tab" data-p="youtube">YouTube</button></div>
+<div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div>
+<button type="button" class="gob" id="go">${tk2I('scan')}<span>Cari preset</span></button>
+<div class="chips" id="qs"><button type="button" class="chip" data-q="kane">${tk2I('spark')}kane</button><button type="button" class="chip" data-q="jj">${tk2I('spark')}jj</button><button type="button" class="chip" data-q="preset xml">${tk2I('spark')}preset xml</button></div>
+<p class="nt">${tk2I('info')}<span>Link diambil dari komentar dan bio video orang lain. Hanya link Alight Motion (5MB) dan Google Drive (XML) yang ditampilkan.</span></p></div>
+<p class="msg" id="m" role="status"></p><div id="res"></div></div>`}
+function amcNum(n){n=Number(n)||0;return n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' jt':n>=1e3?(n/1e3).toFixed(1).replace('.',',')+' rb':String(n)}
+function amcShort(u){return String(u).replace(/^https?:\/\//,'').slice(0,40)}
+function amcCopy(txt,b){const h=b.innerHTML,ok=()=>{b.innerHTML=tk2I('check','sm');setTimeout(()=>{b.innerHTML=h},1300)};
+ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(ok,()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()})}
+function amcResult(d,ft){
+ const all=(Array.isArray(d.hasil)?d.hasil:[]).filter(v=>v&&v.judul);
+ if(!all.length)return`<div class="sec err" role="alert">${tk2I('alert')}<div>Preset tidak ditemukan. Coba kata kunci lain.</div></div>`;
+ const keep=all.map(v=>({v,ps:(v.preset||[]).filter(p=>/^https:/.test(p.url||'')&&(ft==='all'||p.jenis===ft))})).filter(x=>ft==='all'||x.ps.length);
+ const np=keep.reduce((a,x)=>a+x.ps.length,0);
+ const tab=(k,l)=>`<button type="button" class="tab${ft===k?' on':''}" data-ft="${k}">${l}</button>`;
+ const cards=keep.map((x,i)=>{const v=x.v,ok=/^https:/.test(v.link||'');
+  const th=`${tk2I('video')}${v.thumb&&/^https:/.test(v.thumb)?`<img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${v.durasi?`<span class="du">${esc(v.durasi)}</span>`:''}`;
+  const rows=x.ps.length?x.ps.map(p=>`<div class="apr"><span class="pt">${p.jenis==='xml'?'XML':'5MB'}</span><span class="lk">${esc(amcShort(p.url))}</span><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${tk2I('down','sm')}<span>Unduh</span></a><button type="button" data-cp="${esc(p.url)}" aria-label="Salin link">${tk2I('copy','sm')}</button></div>`).join(''):'<p class="np">Tidak ada link preset yang valid di video ini.</p>';
+  return`<article class="vc" style="animation-delay:${Math.min(i,12)*30}ms">${ok?`<a class="th" href="${esc(v.link)}" target="_blank" rel="noopener noreferrer" aria-label="Buka video">${th}</a>`:`<div class="th">${th}</div>`}<div class="vb"><h3>${esc(v.judul)}</h3><div class="km">${v.penulis?`<span>${tk2I('user')}@${esc(v.penulis)}</span>`:''}${v.tayang?`<span>${tk2I('eye')}${amcNum(v.tayang)}</span>`:''}</div><div class="pl">${rows}</div></div></article>`}).join('');
+ return`<section class="sec"><div class="kh"><div><b>${keep.length} video · ${np} preset</b><small>untuk “${esc(d.kata||'')}”${d.total>all.length?' · '+d.total+' ditemukan':''}</small></div><div class="tabs" role="tablist">${tab('all','Semua')}${tab('5mb','5MB')}${tab('xml','XML')}</div></div><div class="vl">${cards||`<div class="sec err" role="alert">${tk2I('alert')}<div>Tidak ada preset dengan jenis ini.</div></div>`}</div></section>`}
+function amcCard(res,d){
+ const draw=ft=>{res.innerHTML=amcResult(d,ft);res.querySelectorAll('img').forEach(i=>{i.onerror=()=>i.remove()});
+  res.querySelectorAll('[data-ft]').forEach(b=>{b.onclick=()=>{if(!b.classList.contains('on'))draw(b.dataset.ft)}});
+  res.querySelectorAll('[data-cp]').forEach(b=>{b.onclick=()=>amcCopy(b.dataset.cp,b)})};
+ draw('all')}
+function amcInit(r){
+ amcCss();
+ const e=$(r,'#e'),go=$(r,'#go'),m=$(r,'#m'),res=$(r,'#res'),clr=$(r,'#tkx');let src='',tok=0;
+ const sync=()=>{clr.hidden=!e.value},setGo=b=>{go.disabled=b;go.innerHTML=b?tk2I('loader','spin')+'<span>Mencari...</span>':tk2I('scan')+'<span>Cari preset</span>'};
+ const bad=t=>{res.innerHTML=`<div class="sec err" role="alert">${tk2I('alert')}<div>${esc(t)}</div></div>`};
+ const run=async()=>{
+  const v=e.value.trim();m.textContent='';
+  if(v.length<2)return bad('Isi kata kunci minimal 2 huruf.');
+  const my=++tok;setGo(true);res.innerHTML='<div class="sec vl">'+'<div class="card" style="height:150px"><div class="sk" style="width:100%;height:100%"></div></div>'.repeat(3)+'</div>';
+  const f={q:v};if(src)f.p=src;
+  const j=await api('am-cari','',$(r,'#k').value,'',f);if(my!==tok)return;setGo(false);
+  if(!j.ok){bad(j.error||'Gagal.');if(j.code===401)$(r,'#ac').style.display='block';return}
+  amcCard(res,j.data||{})};
+ e.oninput=sync;e.onkeydown=ev=>{if(ev.key==='Enter')run()};
+ clr.onclick=()=>{e.value='';sync();e.focus()};
+ $(r,'#src').onclick=ev=>{const b=ev.target.closest('[data-p]');if(!b)return;src=b.dataset.p;r.querySelectorAll('#src [data-p]').forEach(x=>x.classList.toggle('on',x===b))};
+ $(r,'#qs').onclick=ev=>{const b=ev.target.closest('[data-q]');if(!b)return;e.value=b.dataset.q;sync();run()};
+ go.onclick=run;sync()}
 // Search Anime (GenCipta, kategori Anime): cari judul anime, tampil kartu poster dengan rating, status, dan genre. UI dark elevated (basis .tk2).
 Object.assign(TK2P,{tv:'<rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 2l4 5 4-5"/>',tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L2 12V2h10l8.6 8.6a2 2 0 010 2.8z"/><circle cx="7" cy="7" r="1.5"/>',spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',filter:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>'});
 function aniCss(){tk2Css();if(document.getElementById('anicss'))return;const s=document.createElement('style');s.id='anicss';
@@ -939,17 +1006,15 @@ amTool({id:'am-premium',name:'AM Premium',desc:'Aktifkan Alight Motion Pro lewat
 canvasTool({id:'capcut-pro',name:'CapCut Pro',desc:'Buat akun CapCut Pro siap pakai secara instan: email, password, dan link klaim trial. Tidak perlu isian apa pun. Setiap pembuatan memakai 1 koin.',btn:'Buat akun CapCut Pro',wait:'Membuat akun CapCut Pro, mohon tunggu...',ok:'Akun CapCut Pro siap dipakai.',data:true,fields:[]}),
 linkTool({id:'spotify-play',name:'Spotify Play',desc:'Cari lagu Spotify berdasarkan judul atau artis, lalu putar atau unduh audionya (MP3).',label:'Judul lagu atau artis',ph:'Apa yang ingin kamu putar?',btn:'Cari lagu',text:true}),
 linkTool({id:'ig-dl',name:'Instagram Downloader',dl:true,ic:'link',chips:[['img','Foto dan Reels'],['video','Video'],['file','Carousel']],desc:'Unduh foto, video, Reels, atau Carousel Instagram secara instan.',label:'Link Instagram',ph:'https://www.instagram.com/reel/...',btn:'Ambil media'}),
+linkTool({id:'pinterest-dl',name:'Pinterest Downloader',dl:true,ic:'link',chips:[['img','Foto resolusi asli'],['video','Video'],['file','Pin.it dan pinterest.com']],desc:'Unduh foto atau video Pinterest dari link pin, termasuk link pendek pin.it, lengkap dengan kreator dan jumlah suka.',label:'Link Pinterest',ph:'https://pin.it/... atau https://pinterest.com/pin/...',btn:'Ambil media'}),
 linkTool({id:'mediafire-dl',name:'Mediafire Downloader',dl:true,ic:'link',chips:[['file','Nama dan ukuran file'],['down','Link unduh langsung']],desc:'Ambil link unduh langsung dari URL Mediafire, lengkap dengan nama file, ukuran, dan tipe file.',label:'Link Mediafire',ph:'https://www.mediafire.com/file/...',btn:'Ambil link unduh'}),
 linkTool({id:'youtube-dl',name:'YouTube Downloader',dl:true,ic:'link',chips:[['video','Video 360p'],['hd','Resolusi tinggi'],['music','Audio M4A']],desc:'Unduh video YouTube (360p dengan suara, atau resolusi tinggi tanpa suara) dan audio M4A.',label:'Link YouTube',ph:'https://www.youtube.com/watch?v=...',btn:'Ambil video'}),
-canvasTool({id:'hapus-background',name:'Hapus Background',desc:'Hapus latar belakang foto otomatis dan hasilkan PNG transparan.',btn:'Hapus background',wait:'Menghapus background, mohon tunggu...',ok:'Gambar transparan siap diunduh.',dl:'hapus-background.png',ba:true,chk:true,lbl:'TRANSPARAN',fields:[{key:'url',label:'Gambar',photo:true,req:true}]}),
 canvasTool({id:'tts-google',name:'Google TTS (Gemini)',desc:'Ubah teks menjadi suara natural dengan mesin Gemini milik Google. Hasil berupa audio MP3.',btn:'Buat suara',wait:'Membuat suara...',ok:'Suara siap diputar dan diunduh.',dl:'tts.mp3',audio:true,fields:[{key:'text',label:'Teks',req:true,area:true,max:1000,val:'Konbanwa, genki desu ka?',ph:'Tulis teks yang ingin dibacakan'},{key:'language',label:'Bahasa',select:[['ja-JP','Japanese (ja-JP)'],['id-ID','Indonesian (id-ID)'],['en-US','English US (en-US)'],['en-GB','English UK (en-GB)'],['ko-KR','Korean (ko-KR)'],['zh-CN','Chinese (zh-CN)'],['ar-XA','Arabic (ar-XA)'],['hi-IN','Hindi (hi-IN)'],['es-ES','Spanish (es-ES)'],['fr-FR','French (fr-FR)'],['de-DE','German (de-DE)'],['pt-BR','Portuguese (pt-BR)'],['ru-RU','Russian (ru-RU)'],['th-TH','Thai (th-TH)'],['vi-VN','Vietnamese (vi-VN)'],['tr-TR','Turkish (tr-TR)']]}]}),
 canvasTool({id:'ssweb',name:'Website Screenshot',desc:'Tangkap screenshot situs web, bisa satu halaman penuh, dengan tampilan PC, Tablet, atau Android. Prosesnya bisa sampai 30 detik.',btn:'Ambil screenshot',wait:'Mengambil screenshot, mohon tunggu...',ok:'Screenshot siap diunduh.',dl:'screenshot.png',fields:[{key:'url',label:'Link situs',req:true,max:2000,val:'https://',ph:'https://contoh.com'},{key:'viewport',label:'Viewport',select:[['pc','PC'],['tablet','Tablet'],['android','Android']]},{key:'fullpage',label:'Full page',select:[['true','Ya, satu halaman penuh'],['false','Tidak, hanya layar pertama']]}]}),
 canvasTool({id:'rch',name:'Reaksi Channel WhatsApp',desc:'Kirim reaksi emoji ke postingan channel WhatsApp. Tempel link postingan (yang ada angka di belakangnya) dan pilih emoji. Tiap kirim memakai 3 koin. Prosesnya bisa sampai 30 detik.',btn:'Kirim reaksi',wait:'Mengirim reaksi, mohon tunggu...',ok:'Reaksi terkirim.',data:true,fields:[{key:'url',label:'Link postingan channel',req:true,max:300,val:'https://whatsapp.com/channel/',ph:'https://whatsapp.com/channel/XXXX/123'},{key:'reaction',label:'Emoji (pisahkan dengan koma, maks. 6)',req:true,max:60,val:'😂,🤣',ph:'😂,🤣,❤️'}]}),
 canvasTool({id:'rch2',name:'Reaksi Channel WhatsApp V2',desc:'Kirim reaksi emoji ke postingan channel WhatsApp. Tempel link postingan (yang ada angka di belakangnya) dan pilih emoji. Memakai jalur server lain (maks. 6 emoji). Tiap kirim memakai 3 koin. Prosesnya bisa sampai 30 detik.',btn:'Kirim reaksi',wait:'Mengirim reaksi, mohon tunggu...',ok:'Reaksi terkirim.',data:true,fields:[{key:'url',label:'Link postingan channel',req:true,max:300,val:'https://whatsapp.com/channel/',ph:'https://whatsapp.com/channel/XXXX/123'},{key:'reaction',label:'Emoji (pisahkan dengan koma, maks. 6)',req:true,max:60,val:'😂,🤣',ph:'😂,🤣,❤️'}]}),
 canvasTool({id:'rch3',name:'Reaksi Channel WhatsApp V3',desc:'Kirim reaksi emoji ke postingan channel WhatsApp. Tempel link postingan (yang ada angka di belakangnya) dan pilih emoji. Memakai jalur server lain (1 emoji). Tiap kirim memakai 3 koin. Prosesnya bisa sampai 30 detik.',btn:'Kirim reaksi',wait:'Mengirim reaksi, mohon tunggu...',ok:'Reaksi terkirim.',data:true,fields:[{key:'url',label:'Link postingan channel',req:true,max:300,val:'https://whatsapp.com/channel/',ph:'https://whatsapp.com/channel/XXXX/123'},{key:'reaction',label:'Emoji (1 saja)',req:true,max:60,val:'😂',ph:'😂'}]}),
 canvasTool({id:'qr-code',name:'QR Code Generator',desc:'Ubah link atau teks apa saja menjadi gambar QR Code PNG berkualitas tinggi.',btn:'Buat QR Code',wait:'Membuat QR Code...',ok:'QR Code siap diunduh.',dl:'qrcode.png',fields:[{key:'text',label:'Target URL/Teks',req:true,max:1000,val:'https://gencipta.com',ph:'https://contoh.com atau teks bebas'}]}),
-canvasTool({id:'upscale',name:'HD Gambar',desc:'Perbesar dan perjelas gambar beresolusi rendah 2x dengan AI. Prosesnya bisa sampai 30 detik.',btn:'Perbesar gambar',wait:'Memperbesar gambar, mohon tunggu...',ok:'Gambar siap diunduh.',dl:'upscale.png',ba:true,lbl:'HD 2×',fields:[{key:'url',label:'Gambar',photo:true,req:true}]}),
-canvasTool({id:'swhd',name:'SW HD',desc:'Jernihkan dan perbesar foto atau video jadi HD dengan AI. Cocok untuk foto atau video buram dan beresolusi rendah. Prosesnya bisa sampai 1 menit.',btn:'Jadikan HD',wait:'Menjernihkan foto atau video, mohon tunggu...',ok:'Hasil HD siap diunduh.',dl:'sw-hd.png',ba:true,lbl:'SW HD',vid:true,fields:[{key:'url',label:'Foto atau video',req:true,photo:true,vid:true}]}),
 canvasTool({id:'brat-v1',name:'Brat Generator V1',desc:'Buat gambar teks gaya Brat (Charli XCX) dengan warna latar dan warna teks sesuka hati.',btn:'Buat gambar',wait:'Membuat gambar...',ok:'Gambar siap diunduh.',dl:'brat.png',fields:[{key:'text',label:'Teks',req:true,max:300,val:'Hello World',ph:'Hello World'},{key:'background',label:'Warna latar (hex)',max:7,val:'#ffffff',ph:'#ffffff'},{key:'color',label:'Warna teks (hex)',max:7,val:'#000000',ph:'#000000'}]}),
 canvasTool({id:'bratvid',name:'Brat Video Generator',desc:'Buat video teks gaya Brat (Charli XCX) dengan warna latar dan warna teks sesuka hati.',btn:'Buat video',wait:'Membuat video...',ok:'Video siap diunduh.',dl:'brat.mp4',video:true,fields:[{key:'text',label:'Teks',req:true,max:300,val:'Malik Ganteng',ph:'Malik Ganteng'},{key:'background',label:'Warna latar (hex)',max:7,val:'#ffffff',ph:'#ffffff'},{key:'color',label:'Warna teks (hex)',max:7,val:'#000000',ph:'#000000'}]}),
 canvasTool({id:'fake-channel',name:'Fake Channel WhatsApp',desc:'Buat mockup halaman Info Saluran WhatsApp iOS dengan foto profil, nama saluran, jumlah pengikut, dan jam status bar.',btn:'Buat mockup',wait:'Membuat mockup...',ok:'Mockup siap diunduh.',dl:'saluran.png',fields:[{key:'avatar',label:'Foto profil',photo:true,req:true},{key:'name',label:'Nama saluran',req:true,max:60,ph:'RINA IMUP'},{key:'followers',label:'Pengikut',req:true,max:20,val:'3.621',ph:'3.621'},{key:'time',label:'Jam status bar',req:true,max:8,time:true,ph:'13.10'}]}),
@@ -958,6 +1023,54 @@ canvasTool({id:'jarvis-meme',name:'Jarvis Meme',desc:'Buat meme Jarvis dengan te
 canvasTool({id:'igqc',name:'Instagram Quick Chat',desc:'Buat mockup menu pesan Instagram (Quick Chat) dengan pesan, gambar, jam menu, dan bar reaksi emoji. Semua isian opsional, isi minimal satu.',btn:'Buat mockup',wait:'Membuat mockup...',ok:'Mockup siap diunduh.',dl:'igqc.png',fields:[{key:'text',label:'Pesan',max:300,ph:'Ini tuh namanya pap dari my mbg yh 🌹🌹'},{key:'image',label:'Gambar (opsional)',photo:true},{key:'time',label:'Jam menu',max:20,ph:'SAB 15.28'}]}),
 canvasTool({id:'iqc-dark',name:'IQC Dark',desc:'Buat kartu kutipan chat bertema gelap dengan pesan, gambar opsional, dan jam.',btn:'Buat gambar',wait:'Membuat gambar...',ok:'Gambar siap diunduh.',dl:'iqc-dark.png',fields:[{key:'text',label:'Pesan',req:true,max:300,ph:'Halo, ini contoh pesan'},{key:'image',label:'Gambar (opsional)',photo:true},{key:'time',label:'Jam',max:20,time:true,ph:'20.20'}]}),
 canvasTool({id:'duar-viral',name:'Duar Viral',desc:'Tempel fotomu ke latar ledakan api ala meme viral. Latar foto dihapus otomatis, hasil siap diunduh.',btn:'Buat gambar',wait:'Membuat gambar, mohon tunggu...',ok:'Gambar siap diunduh.',dl:'duar-viral.jpg',fields:[{key:'url',label:'Gambar',photo:true,req:true}]}),
+{id:'remini-video',name:'Remini Video',desc:'Perjelas video buram jadi lebih bagus dengan AI. Video maksimal 120 detik dan 100 MB; hasil dicek otomatis sampai selesai.',
+ html:()=>`<label for="rvp">Video</label><label class="drop" id="rvd" for="rvp">${svg(IC.up)}<span><b>Pilih video dari perangkat</b><span id="rvi">MP4, MOV, atau WebM, maksimal 100 MB dan 120 detik.</span></span></label><input id="rvp" type="file" accept="video/mp4,video/quicktime,video/webm">
+<label for="rvu">Atau link video</label><input id="rvu" type="url" inputmode="url" autocomplete="off" placeholder="https://contoh.com/video.mp4">
+<div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div>
+<div class="row"><button class="primary" id="go">Perjelas video</button></div><p class="msg" id="m" role="status"></p><div id="res"></div>`,
+ init:r=>{const go=$(r,'#go'),m=$(r,'#m'),res=$(r,'#res'),fi=$(r,'#rvi'),fl=$(r,'#rvp'),dz=$(r,'#rvd'),h=fi.textContent;
+  let run=0;
+  fl.onchange=()=>{const x=fl.files[0];dz.classList.toggle('on',!!x);fi.textContent=x?x.name+' · '+mb(x.size):h};
+  const bad=t=>{m.className='msg bad';m.textContent=t};
+  const fail=(t,c)=>{res.innerHTML='';go.disabled=false;m.className='msg bad';m.textContent=t||'Gagal.';if(c===401&&!/Masuk dulu/.test(t||''))$(r,'#ac').style.display='block'};
+  const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
+  const show=link=>{const http=/^https?:/.test(link),dlh=http?'/api/dl?u='+encodeURIComponent(link)+'&n='+encodeURIComponent('remini-video.mp4'):link;
+   res.innerHTML=`<div class="out"><div class="cmp"><figure><video src="${esc(link)}" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000"></video><figcaption>Hasil</figcaption></figure></div><div class="row"><a class="btn primary dlb" id="dl" href="${esc(dlh)}" download="remini-video.mp4">${DLI}Unduh Video</a><button id="cp">Salin link</button></div></div>`;
+   const cp=$(r,'#cp');if(cp)cp.onclick=x=>copy(link,x.target);const dl=$(r,'#dl');
+   if(dl&&http)dl.onclick=async ev=>{ev.preventDefault();const t=dl.innerHTML;dl.textContent='Mengunduh...';try{const q=await fetch(dlh,{credentials:'same-origin'});if(!q.ok)throw 0;const bl=await q.blob(),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='remini-video.mp4';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){window.open(link,'_blank','noopener')}dl.innerHTML=t}};
+  const retryUi=(job,code)=>{go.disabled=false;m.className='msg';m.textContent='Video masih diproses di server. Job: '+job+'. Coba cek lagi sebentar lagi.';
+   res.innerHTML=`<div class="out"><div class="row"><button class="primary" id="rvc">Cek hasil lagi</button></div></div>`;$(r,'#rvc').onclick=()=>poll(job,code)};
+  const poll=async(job,code)=>{const my=++run;go.disabled=true;res.innerHTML=skx('remini-video');const t0=Date.now();
+   while(Date.now()-t0<12*60e3){
+    if(my!==run||!r.isConnected)return;
+    m.className='msg';m.textContent='Memproses video... '+Math.round((Date.now()-t0)/1000)+' dtk. Jangan tutup halaman ini.';
+    await sleep(6000);if(my!==run||!r.isConnected)return;
+    const j=await api('remini-video','',code,'',{job});
+    if(my!==run)return;
+    if(!j.ok)return fail(j.error,j.code);
+    const d=j.data||{};
+    if(d.hasil){go.disabled=false;m.className='msg good';m.textContent='Video siap diunduh.';return show(d.hasil)}}
+   retryUi(job,code)};
+  go.onclick=async()=>{const code=$(r,'#k').value,file=fl.files[0],v=$(r,'#rvu').value.trim();
+   if(!file&&!/^https?:\/\//i.test(v))return bad('Pilih video atau isi link yang diawali https://');
+   if(file&&!(/^video\//i.test(file.type)||/\.(mp4|mov|webm)$/i.test(file.name)))return bad('File harus berupa video (MP4, MOV, atau WebM).');
+   if(file&&file.size>VIDBIG)return bad('Video maksimal 100 MB.');
+   go.disabled=true;res.innerHTML='';m.className='msg';run++;
+   let url=v;
+   if(file){const blob=file.type?file:new Blob([file],{type:/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4'});
+    m.textContent='Mengunggah '+mb(blob.size)+'...';let lastP=Date.now(),pc=0;const wd=setInterval(()=>{if(Date.now()-lastP>30000)m.textContent='Mengunggah '+mb(blob.size)+' ('+pc+'%)... koneksi lambat, mohon tunggu atau coba pakai Wi-Fi.'},5000);
+    const up=blob.size>VIDMAX?await uploadVideoBig(blob,code,p=>{if(p!==pc)lastP=Date.now();pc=p;m.textContent='Mengunggah '+mb(blob.size)+' ('+p+'%)...'}).finally(()=>clearInterval(wd)):await upload(blob,code).finally(()=>clearInterval(wd));
+    if(!up.ok)return fail(up.error,up.code);url=up.url}
+   m.textContent='Mengirim video ke server...';
+   const j=await api('remini-video','',code,'',{url});
+   if(!j.ok)return fail(j.error,j.code);
+   const d=j.data||{};
+   if(d.hasil){go.disabled=false;m.className='msg good';m.textContent='Video siap diunduh.';return show(d.hasil)}
+   if(!d.job)return fail('Provider tidak mengirim ID job. Coba lagi sebentar lagi.');
+   poll(d.job,code)}}},
+canvasTool({id:'remini',name:'Remini',desc:'Perjelas dan pertajam foto buram jadi lebih bagus, resolusi naik 2x. Bisa dibandingkan dengan foto asli.',btn:'Perjelas foto',wait:'Memperjelas foto, mohon tunggu...',ok:'Foto yang diperjelas siap diunduh.',dl:'remini.jpg',ba:true,lbl:'REMINI',fields:[{key:'url',label:'Gambar',photo:true,req:true}]}),
+canvasTool({id:'hd-gambar',name:'HD Gambar',desc:'Perbesar dan pertajam foto jadi 2x lebih jernih dengan AI. Hasil PNG, bisa dibandingkan dengan foto asli.',btn:'Jadikan HD',wait:'Memperjelas foto, mohon tunggu...',ok:'Foto HD siap diunduh.',dl:'hd-gambar.png',ba:true,lbl:'HD',fields:[{key:'url',label:'Gambar',photo:true,req:true}]}),
+canvasTool({id:'hapus-background',name:'Hapus Background',desc:'Hapus latar belakang foto otomatis dan hasilkan PNG transparan.',btn:'Hapus background',wait:'Menghapus background, mohon tunggu...',ok:'Gambar transparan siap diunduh.',dl:'hapus-background.png',ba:true,chk:true,lbl:'TRANSPARAN',fields:[{key:'url',label:'Gambar',photo:true,req:true}]}),
 canvasTool({id:'auvalys-poster',name:'Auvalys Poster',desc:'Buat poster Auvalys dari foto dan daftar lagu (maksimal 5). Foto bisa dipilih dari perangkat atau lewat link, hasil siap diunduh.',btn:'Buat poster',wait:'Membuat poster, mohon tunggu...',ok:'Poster siap diunduh.',dl:'auvalys-poster.jpg',fields:[{key:'songs',label:'Daftar lagu (pisahkan dengan |, maksimal 5)',req:true,max:400,ph:'Lagu 1|Lagu 2'},{key:'imageUrl',label:'Foto (opsional)',photo:true}]}),
 canvasTool({id:'auralys-v2',name:'Auralys V2',desc:'Buat poster Auralys dari foto dan 1 sampai 4 lagu Spotify (link atau judul). Foto bisa dipilih dari perangkat atau lewat link, versi dan rasio bisa diatur.',btn:'Buat poster',wait:'Membuat poster, mohon tunggu...',ok:'Poster siap diunduh.',dl:'auralys-v2.png',fields:[{key:'imageUrl',label:'Foto',photo:true,req:true},{key:'spotify1',label:'Lagu 1 (link atau judul)',req:true,max:300,ph:'Link atau judul lagu'},{key:'spotify2',label:'Lagu 2 (opsional)',max:300,ph:'Link atau judul lagu'},{key:'spotify3',label:'Lagu 3 (opsional)',max:300,ph:'Link atau judul lagu'},{key:'spotify4',label:'Lagu 4 (opsional)',max:300,ph:'Link atau judul lagu'},{key:'version',label:'Versi (opsional, bawaan orbit)',max:30,val:'orbit',ph:'orbit'},{key:'ratio',label:'Rasio (opsional, bawaan 9:16)',max:10,val:'9:16',ph:'9:16'}]}),
 canvasTool({id:'ketagihan',name:'Meme Ketagihan',desc:'Buat meme thumbnail "ketagihan" dengan judul dan deskripsi sendiri. Hasil siap diunduh.',btn:'Buat meme',wait:'Membuat meme, mohon tunggu...',ok:'Meme siap diunduh.',dl:'ketagihan.png',fields:[{key:'title',label:'Judul',req:true,max:120,val:'viber coder?',ph:'viber coder?'},{key:'description',label:'Deskripsi (opsional)',max:200,val:'vibe coder',ph:'vibe coder'},{key:'Format',label:'Format (opsional, bawaan png)',max:5,val:'png',ph:'png'}]}),
@@ -973,6 +1086,7 @@ linkTool({id:'tiktok-dl',name:'TikTok Downloader',dl:true,ic:'link',chips:[['dro
 {id:'anime-completed',name:'Anime Completed',desc:'Daftar anime yang sudah tamat dari Otakudesu, lengkap dengan poster, jumlah episode, dan rating.',html:()=>ongHtml('anime-completed'),init:r=>ongInit(r,'anime-completed')},
 {id:'anime-episode',name:'Anime Episode',desc:'Ambil server streaming, mirror, dan link unduhan satu episode anime dari Otakudesu lewat slug atau link episode.',html:()=>epHtml('anime-episode'),init:r=>epInit(r,'anime-episode')},
 {id:'anime-batch',name:'Anime Batch',desc:'Ambil link unduhan batch (seluruh episode dalam satu paket) dari Otakudesu lewat slug atau link batch.',html:()=>epHtml('anime-batch'),init:r=>epInit(r,'anime-batch')},
+{id:'am-cari',name:'Cari Preset Alight Motion',desc:'Cari preset Alight Motion (5MB dan XML) lewat kata kunci, dari video TikTok atau YouTube. Hasil lengkap dengan thumbnail, kreator, dan tombol unduh.',html:amcHtml,init:amcInit},
 {id:'komik-search',name:'Cari Komik',desc:'Cari komik berdasarkan judul dari Komikindo, lengkap dengan cover, rating, dan tombol baca.',html:kmkHtml,init:kmkInit},
 {id:'mangaplus',name:'MangaPlus',desc:'Daftar beranda MangaPlus: update 24 jam, chapter terbaru, dan ranking judul, lengkap dengan cover dan tombol baca.',html:mpHtml,init:mpInit},
 linkTool({id:'open-graph',name:'Open Graph Scraper',desc:'Ambil metadata Open Graph sebuah situs: judul, deskripsi, gambar pratinjau, dan favicon.',label:'Link situs',ph:'https://contoh.com',btn:'Ambil metadata',nolink:true}),
@@ -2271,7 +2385,7 @@ function tk2gCss(){if(document.getElementById('tk2gcss'))return;tk2Css();const s
  [g('.unb|.dlb'),'display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;border-radius:14px;border:0!important;color:#fff!important;font-weight:600;font-size:15px;background:var(--ac)!important;box-shadow:none!important']
  ];
  s.textContent=R.map(x=>x[0]+'{'+x[1]+'}').join('\n');document.head.appendChild(s)}
-{const NAT=new Set(['tiktok-dl2','am-preset','am-find','anime-search','anime-ongoing','anime-completed','anime-episode','anime-batch','komik-search','mangaplus']);
+{const NAT=new Set(['tiktok-dl2','am-preset','am-find','am-cari','anime-search','anime-ongoing','anime-completed','anime-episode','anime-batch','komik-search','mangaplus']);
  TOOLS_FULL.forEach(t=>{if(NAT.has(t.id)||typeof t.init!=='function')return;const i0=t.init;t.init=function(r){r.classList.add('tk2','tk2g');tk2gCss();return i0.apply(this,arguments)}})}
 
 

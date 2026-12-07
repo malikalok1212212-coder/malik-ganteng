@@ -21,7 +21,7 @@ function sniff(b) {
   if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { ext: 'jpg', mime: 'image/jpeg' };
   if (b.length > 12 && b.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return { ext: 'png', mime: 'image/png' };
   if (b.length > 12 && b.slice(0, 4).toString() === 'RIFF' && b.slice(8, 12).toString() === 'WEBP') return { ext: 'webp', mime: 'image/webp' };
-  // Video (dipakai SW HD): MP4/MOV punya 'ftyp' di byte 4-8, WebM/MKV diawali tanda EBML.
+  // Video: MP4/MOV punya 'ftyp' di byte 4-8, WebM/MKV diawali tanda EBML.
   if (b.length > 12 && b.toString('ascii', 4, 8) === 'ftyp') return b.toString('ascii', 8, 10) === 'qt' ? { ext: 'mov', mime: 'video/quicktime', video: true } : { ext: 'mp4', mime: 'video/mp4', video: true };
   if (b.length > 12 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return { ext: 'webm', mime: 'video/webm', video: true };
   return null;

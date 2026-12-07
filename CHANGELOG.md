@@ -272,3 +272,26 @@ CSS saja. `main` punya padding bawah 112px sementara `.shell` sudah menyisakan 9
 
 ## Perubahan v610
 - Header: logo 34px, nama 16px, jarak dirapatkan agar "Malik Tools" muat utuh; pengukuran gerak nama (v608) dibuat lebih peka (bergeser begitu ada sedikit saja yang terpotong) dan diulang setelah font dan teks selesai dimuat.
+
+## Perubahan v611
+- Tool **Hapus Background** (`hapus-background`), **HD Gambar** (`upscale`, termasuk sisa `hd-gambar`) dan **SW HD** (`swhd`) dihapus: tool di `tools.js`, konfigurasi `api/_config.js`, ikon/meta/langkah di `core.js`, daftar `admin.html`, halaman SEO `public/tools/*`, sitemap, tautan "Tools lainnya", dan env `GENCIPTA_PATH_UPSCALE`/`GENCIPTA_PATH_REMOVEBG`/`CLOUDAPI_PATH_SWHD`. Mode "Upscale foto AI" di Story Clean tidak diubah.
+
+## Perubahan v612
+- Tool **Hapus Background** (`hapus-background`) dipasang lagi, kini lewat api-cloud `GET /tools/removebg?url=` (bentuk `cloudimg`, hasil PNG transparan, slider Before/After). Kunci hanya dari env `CLOUDAPI_API_KEY`; jalur bisa diganti lewat `CLOUDAPI_PATH_REMOVEBG`. HD Gambar dan SW HD tetap dihapus.
+
+## Perubahan v613
+- Tool **HD Gambar** (`hd-gambar`, kategori Tools, gratis) dipasang lewat api-cloud `GET /tools/imglarger?url=` (hasil PNG 2x lebih jernih, ada slider Before/After). Balasan `{ result:{ code, scale, output, outputs[] }, quota }` dibaca bentuk `cloudimg` di `api/tool.js` (kini juga menerima `result.output` dan `result.outputs[0]`); `quota` (termasuk apikey) tidak diteruskan ke browser. Kunci hanya dari env `CLOUDAPI_API_KEY`; jalur bisa diganti lewat `CLOUDAPI_PATH_IMGLARGER`. Tes: `tests/hd-gambar.test.js`. SW HD tetap dihapus.
+
+## Perubahan v614
+- Tool **Remini** (`remini`, kategori Tools, gratis) dipasang lewat api-cloud `GET /tools/remini?url=` (hasil JPG 2x resolusi, slider Before/After). Balasan `{ result:{ enhanced_image, output_resolution, ... }, quota }` dibaca bentuk `cloudimg` di `api/tool.js` (kini juga menerima `result.enhanced_image`); `quota` tidak diteruskan ke browser. Kunci dari env `CLOUDAPI_API_KEY`; jalur bisa diganti lewat `CLOUDAPI_PATH_REMINI`. Tes di `tests/hd-gambar.test.js`.
+
+## Perubahan v615
+- Tool **Remini Video** (`remini-video`, kategori Tools, gratis) dipasang lewat api-cloud `GET /tools/reminivideo?url=` (video maks 120 detik / 100 MB). Provider bekerja dengan job: balasan awal `{ job_id, state:'processing' }`, hasil dicek dengan `GET /tools/reminivideo?job=<job_id>`. Browser mengunggah video (sampai 100 MB lewat jalur video besar yang sama dengan Story Clean), memulai job, lalu mengecek tiap 6 detik (maks 12 menit; bila belum selesai tampil tombol \"Cek hasil lagi\") dan menampilkan pemutar plus tombol unduh. Server membaca balasan lewat `reminiVideo()` di `api/tool.js`; `quota` tidak diteruskan ke browser, ID job divalidasi, state gagal jadi galat.
+- Catatan: bentuk balasan job selesai belum ada di docs, jadi link video dibaca toleran dari `result` atau level atas (kunci `video`, `video_url`, `url`, `output`, `download`, dsb.). Bila hasilnya tidak muncul setelah job selesai, cek balasan `?job=` asli dan sesuaikan `KEYS` di `reminiVideo()`. Jalur bisa diganti lewat env `CLOUDAPI_PATH_REMINIVIDEO`. Tes di `tests/hd-gambar.test.js`.
+
+## Perubahan v616
+- Tool **Cari Preset Alight Motion** (`am-cari`, kategori Tools, gratis) dipasang lewat api-cloud `GET /tools/am-preset?q=&p=` (q = kata kunci, p opsional `tiktok` atau `youtube`). Hasilnya daftar video (thumbnail, durasi, kreator, jumlah tayang) dengan baris preset 5MB dan XML yang punya tombol Unduh dan Salin, filter Semua/5MB/XML, dan pilihan sumber. Nama `am-preset` sudah dipakai tool NexaDev (input link video), jadi id tool baru ini `am-cari`.
+- Keamanan: link preset berasal dari komentar dan bio orang lain, jadi `amCari()` di `api/tool.js` hanya meloloskan link `https` ke `alightcreative.com` (untuk 5MB) dan `drive.google.com`/`docs.google.com` (untuk XML); domain tiruan (mis. `😳😳alightcreative.com`, `alightcreative.com.evil...`), `javascript:`, dan duplikat dibuang. Link unduh video snaptik dari provider tidak diteruskan. `quota` tidak dikirim ke browser. Jalur bisa diganti lewat env `CLOUDAPI_PATH_AMCARI`. Tes di `tests/hd-gambar.test.js` memakai contoh balasan asli.
+
+## Perubahan v617
+- Tool **Pinterest Downloader** (`pinterest-dl`, kategori Downloader, gratis) dipasang lewat api-cloud `GET /downloader/pinterest?url=` (link `pinterest.*` dan link pendek `pin.it`; host lain ditolak sebelum memanggil provider). Hasilnya mengikuti bentuk downloader lain (`judul`, `penulis`, `jenis` Foto/Foto carousel/Video, `resolusi`, `suka`, `komentar`, `dibuat`, `tag`, `foto_N` atau `video`) sehingga tampil di kartu hasil yang sama dengan tombol unduh. Dibaca `acPinterest()` di `api/tool.js`: hanya link `https`, nilai kosong (judul spasi, komentar 0) tidak ditampilkan, `quota` tidak diteruskan ke browser. Link Pinterest yang dibagikan dari aplikasi lain (Share Target) otomatis membuka tool ini. Seperti downloader lain, tidak dibuatkan halaman SEO/sitemap. Jalur bisa diganti lewat env `CLOUDAPI_PATH_PINTEREST`. Tes di `tests/hd-gambar.test.js`.

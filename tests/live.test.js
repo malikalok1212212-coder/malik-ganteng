@@ -25,7 +25,7 @@ test('live: daftar pengguna login online, tamu dihitung terpisah, satu akun bany
   await ping('tamu00000001', { tool: 'qr-code' });
   await ping('rinatab000001', { tool: 'tiktok-dl2', cookie: cookieFor('u1', 'rina@contoh.id', 'Rina') });
   await ping('rinatab000002', { cookie: cookieFor('u1', 'rina@contoh.id', 'Rina') });
-  await ping('budi000000001', { tool: 'upscale', cookie: cookieFor('u2', 'budi@contoh.id', 'Budi') });
+  await ping('budi000000001', { tool: 'ssweb', cookie: cookieFor('u2', 'budi@contoh.id', 'Budi') });
   const r = await live({ lite: '1' });
   assert.equal(r.status, 200); assert.equal(r.body.ok, true);
   assert.equal(r.body.online, 4);
@@ -33,7 +33,7 @@ test('live: daftar pengguna login online, tamu dihitung terpisah, satu akun bany
   assert.equal(r.body.guests, 2);
   const rina = r.body.members.find((m) => m.sub === 'u1'), budi = r.body.members.find((m) => m.sub === 'u2');
   assert.equal(rina.name, 'Rina'); assert.equal(rina.role, 'vip'); assert.equal(rina.tabs, 2);
-  assert.equal(budi.name, 'Budi Santoso'); assert.equal(budi.pic, 'https://img.contoh.id/budi.jpg'); assert.equal(budi.tool, 'upscale');
+  assert.equal(budi.name, 'Budi Santoso'); assert.equal(budi.pic, 'https://img.contoh.id/budi.jpg'); assert.equal(budi.tool, 'ssweb');
   assert.ok(r.body.tools.length >= 1 && r.body.feed.length >= 1);
   assert.equal(r.body.feed[0].length, 3, 'feed memuat penanda waktu mentah');
   assert.equal(r.body.days, undefined, 'mode lite melewatkan statistik 7 hari');

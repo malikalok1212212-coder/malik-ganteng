@@ -21,7 +21,7 @@
   var kind = function (id) {
     if (/spotify|anime|komik/.test(id)) return 'search';
     if (/(^|-)dl2?$|tiktok|^ig-|youtube|mediafire|dailymotion|soundcloud/.test(id)) return 'link';
-    if (/foto|gambar|upscale|background|watermark|kolase|avatar|kompres|swhd|sticker|filter/.test(id)) return 'image';
+    if (/foto|gambar|background|watermark|kolase|avatar|kompres|sticker|filter/.test(id)) return 'image';
     if (/kalkulator|hitung|persen|konversi|pengubah|terbilang|romawi|split|umur/.test(id)) return 'calc';
     return 'any';
   };

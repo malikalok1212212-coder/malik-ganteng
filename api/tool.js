@@ -662,6 +662,85 @@ function amFind(raw) {
   };
   return { link: null, data };
 }
+function acPinterest(raw) {
+  // api-cloud /downloader/pinterest?url=: { status, result:{ media:[{ url, type:'image'|'video', width, height, description }], title, description, creator_username, reaction_counts:{ likes, comments }, created_at, tags[] }, quota }.
+  const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
+  if (!r || !Array.isArray(r.media)) return null;
+  const https = (u) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, 700) : ''; } catch { return ''; } };
+  const items = r.media.filter((m) => m && typeof m === 'object').map((m) => ({ u: https(m.url), t: String(m.type || '').toLowerCase(), w: Number(m.width), h: Number(m.height) })).filter((m) => m.u);
+  const vids = items.filter((m) => m.t === 'video' || /\.(mp4|m3u8|webm|mov)(\?|#|$)/i.test(m.u)), imgs = items.filter((m) => !vids.includes(m));
+  if (!vids.length && !imgs.length) return null;
+  const data = {};
+  const judul = [r.title, r.description].map((x) => String(x || '').replace(/\s+/g, ' ').trim()).find((x) => x);
+  if (judul) data.judul = judul.slice(0, 300);
+  const pen = String(r.creator_username || '').replace(/[^\w.\-]/g, '').slice(0, 60); if (pen) data.penulis = pen;
+  data.jenis = vids.length ? 'Video' : (imgs.length > 1 ? 'Foto carousel' : 'Foto');
+  const first = vids[0] || imgs[0];
+  if (first.w > 0 && first.h > 0 && first.w < 20000 && first.h < 20000) data.resolusi = Math.round(first.w) + 'x' + Math.round(first.h);
+  const rc = r.reaction_counts && typeof r.reaction_counts === 'object' ? r.reaction_counts : {};
+  if (Number(rc.likes) > 0) data.suka = String(Math.round(Number(rc.likes)));
+  if (Number(rc.comments) > 0) data.komentar = String(Math.round(Number(rc.comments)));
+  const dt = r.created_at ? new Date(r.created_at) : null; if (dt && !isNaN(dt)) data.dibuat = dt.toISOString().slice(0, 10);
+  if (Array.isArray(r.tags) && r.tags.length) { const tg = r.tags.map((x) => String(x && x.name || x || '').trim()).filter(Boolean).slice(0, 10).join(', '); if (tg) data.tag = tg.slice(0, 200); }
+  if (vids.length) vids.slice(0, 5).forEach((v, i) => { data[i ? 'video_' + (i + 1) : 'video'] = v.u; });
+  else imgs.slice(0, 20).forEach((v, i) => { data['foto_' + (i + 1)] = v.u; });
+  return { link: first.u, data };
+}
+function amCari(raw) {
+  // api-cloud /tools/am-preset?q=&p=: { status, result:{ query, total, videos:[{ url, title, author, thumb, duration, views, download, presets:[{ type:'5mb'|'xml', url }] }] }, quota }.
+  // Link preset diambil dari komentar/bio pihak lain, jadi disaring: 5mb hanya alightcreative.com, xml hanya Google Drive/Docs (domain tiruan, mis. berisi emoji, dibuang).
+  const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
+  if (!r || !Array.isArray(r.videos)) return null;
+  const https = (u, max) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, max || 600) : ''; } catch { return ''; } };
+  const host = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } };
+  const okHost = (jenis, u) => { const h = host(u); return jenis === '5mb' ? (h === 'alightcreative.com' || h.endsWith('.alightcreative.com')) : (h === 'drive.google.com' || h === 'docs.google.com'); };
+  let dropped = 0;
+  const hasil = [];
+  for (const v of r.videos.slice(0, 40)) {
+    if (!v || typeof v !== 'object') continue;
+    const preset = [];
+    for (const p of Array.isArray(v.presets) ? v.presets.slice(0, 12) : []) {
+      const jenis = String(p && p.type || '').toLowerCase() === 'xml' ? 'xml' : (String(p && p.type || '').toLowerCase() === '5mb' ? '5mb' : '');
+      const u = p ? https(p.url, 500) : '';
+      if (!jenis || !u || !okHost(jenis, u)) { dropped++; continue; }
+      if (!preset.some((x) => x.url === u)) preset.push({ jenis, url: u });
+    }
+    const judul = String(v.title || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (!judul && !preset.length) continue;
+    const views = Number(v.views);
+    hasil.push({
+      judul: judul || 'Tanpa judul',
+      penulis: String(v.author || '').replace(/[^\w.\-]/g, '').slice(0, 60),
+      link: https(v.url, 400),
+      thumb: https(v.thumb, 600),
+      durasi: String(v.duration || '').replace(/[^0-9:]/g, '').slice(0, 10),
+      tayang: Number.isFinite(views) && views >= 0 ? Math.round(views) : 0,
+      preset
+    });
+  }
+  const total = Number(r.total);
+  return { link: null, data: { kata: String(r.query || '').slice(0, 100), total: Number.isFinite(total) ? total : hasil.length, hasil, dibuang: dropped } };
+}
+function reminiVideo(raw) {
+  // api-cloud /tools/reminivideo: mulai { status, job_id, state:'processing', check:'?job=..', note }; cek ?job=<id> -> state + (bila selesai) link video hasil.
+  // Bentuk balasan selesai belum ada di docs, jadi dibaca toleran: link video di result/atas dengan nama kunci umum.
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw.result && typeof raw.result === 'object' ? raw.result : {};
+  const KEYS = ['video', 'video_url', 'url', 'output', 'output_url', 'result_url', 'download', 'download_url', 'enhanced_video', 'enhanced_url', 'file', 'link'];
+  const pick = (o) => { for (const k of KEYS) { const v = o[k]; if (typeof v === 'string' && /^https?:\/\//i.test(v.trim())) return v.trim(); } return ''; };
+  const hasil = pick(r) || pick(raw) || (typeof raw.result === 'string' && /^https?:\/\//i.test(raw.result.trim()) ? raw.result.trim() : '');
+  const st = String(raw.state || r.state || '').toLowerCase().replace(/[^a-z_ -]/g, '').slice(0, 30);
+  const job = String(raw.job_id || r.job_id || raw.job || r.job || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
+  if (!hasil && !job && !st) return null;
+  const msg = [raw.message, r.message, raw.error, r.error].find((v) => typeof v === 'string' && v.trim());
+  const failed = !hasil && /^(fail|error|gagal|cancel|expire)/.test(st);
+  const data = { state: hasil ? 'done' : (st || 'processing') };
+  if (job) data.job = job;
+  if (hasil) { try { const u = new URL(hasil); if (u.protocol === 'https:' || u.protocol === 'http:') data.hasil = u.href.slice(0, 600); } catch {} }
+  if (msg) data.info = msg.trim().slice(0, 300);
+  if (typeof raw.note === 'string' && raw.note.trim()) data.catatan = raw.note.trim().slice(0, 300);
+  return { link: null, data, failed: failed || (hasil && !data.hasil) };
+}
 function storyClean(raw) {
   // api-cloud /tools/storyclean: { status, result:{ mode, job, filename, type, bytes, status, code, note } }
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
@@ -1355,7 +1434,9 @@ module.exports = async (req, res) => {
         return { ok: false, code: 502, error: errText(data, 'Provider menolak permintaan.'), retry: true };
       if (!r.ok) return { ok: false, code: 502, error: errText(data, 'Provider menolak permintaan (' + r.status + ').'), retry: true, transient: r.status >= 500 };
       if (t.shape === 'cloudimg') { // api-cloud: { status, mime, base64 } atau { status, result:'data:image/...;base64,...' } -> data URI. Field lain (mis. quota) tidak diteruskan ke browser.
-        const ru = data && data.result && typeof data.result === 'object' && typeof data.result.url === 'string' ? data.result.url.trim() : (data && typeof data.result === 'string' && /^https?:\/\//i.test(data.result.trim()) ? data.result.trim() : (data && typeof data.url === 'string' && /^https?:\/\//i.test(data.url.trim()) ? data.url.trim() : '')); // balasan { result:{ url } } (mis. Auralys V2): kirim link gambarnya
+        const rr = data && data.result && typeof data.result === 'object' ? data.result : null; // imglarger (HD Gambar): { result:{ output, outputs[] } } dan Remini: { result:{ enhanced_image } } -> link gambar hasil
+        const ro = rr ? (typeof rr.url === 'string' && rr.url.trim() ? rr.url.trim() : (typeof rr.output === 'string' && rr.output.trim() ? rr.output.trim() : (Array.isArray(rr.outputs) && typeof rr.outputs[0] === 'string' ? rr.outputs[0].trim() : (typeof rr.enhanced_image === 'string' ? rr.enhanced_image.trim() : '')))) : '';
+        const ru = ro ? ro : (data && typeof data.result === 'string' && /^https?:\/\//i.test(data.result.trim()) ? data.result.trim() : (data && typeof data.url === 'string' && /^https?:\/\//i.test(data.url.trim()) ? data.url.trim() : '')); // balasan { result:{ url } } (mis. Auralys V2): kirim link gambarnya
         if (ru) { try { const uu = new URL(ru); if (uu.protocol === 'https:' || uu.protocol === 'http:') return { ok: true, link: uu.href, data: {} }; } catch {} return { ok: false, code: 502, error: 'Provider tidak mengembalikan gambar. Coba lagi.', retry: true }; }
         const raw = data && typeof data.base64 === 'string' ? data.base64 : (data && typeof data.result === 'string' ? data.result : '');
         const b64 = raw.replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
@@ -1409,6 +1490,22 @@ module.exports = async (req, res) => {
       if (t.shape === 'amfind') {
         const x = amFind(data);
         if (!x) return { ok: false, code: 502, error: 'Provider tidak mengembalikan data video. Pastikan link TikTok publik, lalu coba lagi.', retry: true };
+        return { ok: true, link: null, data: x.data };
+      }
+      if (t.shape === 'acpinterest') {
+        const x = acPinterest(data);
+        if (!x) return { ok: false, code: 502, error: 'Provider tidak mengembalikan foto atau video. Pastikan link pin Pinterest publik, lalu coba lagi.', retry: true };
+        return { ok: true, link: x.link, data: x.data };
+      }
+      if (t.shape === 'amcari') {
+        const x = amCari(data);
+        if (!x) return { ok: false, code: 502, error: 'Balasan provider tidak dikenali. Coba lagi sebentar lagi.', retry: true };
+        return { ok: true, link: null, data: x.data };
+      }
+      if (t.shape === 'reminivideo') {
+        const x = reminiVideo(data);
+        if (!x) return { ok: false, code: 502, error: 'Balasan provider tidak dikenali. Coba lagi sebentar lagi.', retry: true };
+        if (x.failed) return { ok: false, code: 502, error: (x.data.info || 'Video gagal diproses oleh provider.') + ' Coba video lain atau lebih pendek (maks 120 detik, 100 MB).' };
         return { ok: true, link: null, data: x.data };
       }
       if (t.shape === 'storyclean') {

@@ -134,15 +134,8 @@ module.exports = {
         { key: 'sitekey', label: 'Site key', max: 100 }
       ] }
     ,
-    // GET /api/v2/tools/upscale?url= -> gambar PNG biner langsung (2x). Lambat (±25 detik). Hasil besar (>3,2 MB) disimpan sementara di Blob uploads/ lalu dikirim sebagai link.
     // POST /api/tools/amdata  body JSON { url } (link share Alight Motion) -> { status, provider, data:{ result, info:{ title, size, amVersionString, amPlatform, downloads, likes, shareDate:{_seconds}, requiredEffects[], projects[], largeThumbUrl }, download, freeUserMaxDownloadSize } }
     'am-data': { gc: true, base: GC_BASE, type: 'url', path: process.env.GENCIPTA_PATH_AMDATA || '/api/tools/amdata', method: 'POST', body: { url: 'url' }, shape: 'gcamdata', timeout: 45000, host: /(^|\.)(alightcreative\.com|alightmotion\.com)$/i, hostMsg: 'Link harus berupa link share Alight Motion (alightcreative.com/am/share/...).' },
-    // GET /api/tools/removebg?url= -> PNG transparan biner langsung. Hasil besar (>3,2 MB) disimpan sementara di Blob uploads/.
-    'hapus-background': { gc: true, base: GC_BASE, type: 'multi', path: process.env.GENCIPTA_PATH_REMOVEBG || '/api/tools/removebg', method: 'GET', shape: 'image', timeout: 45000, bigToBlob: true,
-      fields: [
-        { key: 'url', label: 'Gambar', req: true, kind: 'url', max: 2000 }
-      ] }
-    ,
     // POST /api/v2/maker/carbon  body JSON { code } -> gambar (Carbon, kode dengan syntax highlight) langsung. Lambat (±10 detik).
     'carbon': { gc: true, base: GC_BASE, type: 'multi', path: process.env.GENCIPTA_PATH_CARBON || '/api/v2/maker/carbon', method: 'POST', shape: 'image', timeout: 50000, bigToBlob: true,
       fields: [
@@ -152,11 +145,6 @@ module.exports = {
     // POST /api/getcontact/verification/start  body JSON { phone: '+62...' } -> { status, data:{ flowId, phoneNumber, link (wa.me), code, expiresIn (detik) } }. Tidak memakai kuota API.
     // Pengguna harus mengirim pesan WhatsApp yang sudah disiapkan (link wa.me) sebelum langkah cek. Endpoint cek belum dipasang (dokumentasinya belum ada).
     'getcontact-start': { gc: true, base: GC_BASE, type: 'text', path: process.env.GENCIPTA_PATH_GC_START || '/api/getcontact/verification/start', method: 'POST', body: { phone: 'phone' }, phone: true, pattern: /^\+\d{8,15}$/, patternMsg: 'Nomor tidak valid. Contoh: +6281234567890 atau 081234567890.', shape: 'gcgcstart', timeout: 35000 }
-    ,
-    'upscale': { gc: true, base: GC_BASE, type: 'multi', path: process.env.GENCIPTA_PATH_UPSCALE || '/api/v2/tools/upscale', method: 'GET', shape: 'image', timeout: 52000, bigToBlob: true,
-      fields: [
-        { key: 'url', label: 'Gambar', req: true, kind: 'url', max: 2000 }
-      ] }
     ,
     // GET /api/tools/toqr?... -> gambar QR Code PNG biner langsung (Content-Type image/png). Cepat. Nama parameter teks dikirim sebagai text, url, dan target sekaligus supaya cocok dengan dokumentasi gateway.
     'qr-code': { gc: true, base: GC_BASE, type: 'multi', path: process.env.GENCIPTA_PATH_TOQR || '/api/tools/toqr', method: 'GET', shape: 'image', timeout: 30000,
@@ -222,16 +210,30 @@ module.exports = {
         { key: 'Format', label: 'Format', max: 5 }
       ],
       check: (m) => (m.Format && !/^[A-Za-z]{3,4}$/.test(m.Format)) ? 'Format hanya huruf, contoh png atau jpg.' : '' },
-    'duar-viral': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_DUARVIRAL || '/maker/duarviral', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 50000,
+    // api-cloud: GET /tools/removebg?url= (url = link gambar) -> { status, creator, result:'data:image/png;base64,...', quota:{...} }. PNG transparan.
+    // result berupa data URI, dibaca bentuk 'cloudimg' di tool.js; quota (termasuk apikey) tidak diteruskan ke browser. Kunci hanya dari env CLOUDAPI_API_KEY (server).
+    'hapus-background': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_REMOVEBG || '/tools/removebg', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 50000,
       fields: [
         { key: 'url', label: 'Gambar', req: true, kind: 'url', max: 2000 }
       ] }
     ,
-    // api-cloud (plan Pro & Enterprise): GET /tools/swhd?url=&json= -> jernihkan dan upscale gambar atau video jadi HD. url = link langsung file JPG/PNG/WebP atau video MP4/MOV/WebM (hasil video biner >3,2 MB juga disimpan sementara di Blob). json dikosongkan = "File langsung" (bawaan docs, gambar biner);
-    // dipakai agar hasil besar bisa disimpan sementara di Blob (bigToBlob) dan tidak kena batas ±3,2 MB data URI. Opsi "JSON base64" (maks. 25 MB) juga terbaca bentuk cloudimg. Kunci hanya dari env CLOUDAPI_API_KEY (server).
-    'swhd': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_SWHD || '/tools/swhd', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 55000,
+    // api-cloud: GET /tools/imglarger?url=&apikey= (url = link gambar) -> { status, creator, result:{ code, scale:2, output:'https://photoai.imglarger.com/upscaler/<code>.png', outputs:[...] }, quota }.
+    // result.output (link PNG hasil 2x) dibaca bentuk 'cloudimg' di api/tool.js; quota (termasuk apikey) tidak diteruskan ke browser. Kunci hanya dari env CLOUDAPI_API_KEY (server). status:false -> { error }.
+    // api-cloud: GET /tools/remini?url=&apikey= (url = link gambar) -> { status, creator, engine, result:{ original_image, enhanced_image, original_resolution, output_resolution, original_size, output_size, processing_time }, quota }.
+    // result.enhanced_image (link JPG hasil, 2x resolusi) dibaca bentuk 'cloudimg' di api/tool.js; quota (termasuk apikey) tidak diteruskan ke browser. Kunci hanya dari env CLOUDAPI_API_KEY (server). status:false -> { error }.
+    'remini': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_REMINI || '/tools/remini', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 55000,
       fields: [
-        { key: 'url', label: 'Foto atau video', req: true, kind: 'url', max: 2000 }
+        { key: 'url', label: 'Gambar', req: true, kind: 'url', max: 2000 }
+      ] }
+    ,
+    'hd-gambar': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_IMGLARGER || '/tools/imglarger', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 55000,
+      fields: [
+        { key: 'url', label: 'Gambar', req: true, kind: 'url', max: 2000 }
+      ] }
+    ,
+    'duar-viral': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_DUARVIRAL || '/maker/duarviral', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 50000,
+      fields: [
+        { key: 'url', label: 'Gambar', req: true, kind: 'url', max: 2000 }
       ] }
     ,
     // api-cloud: GET /canvas/quotecard?text=&bold=&json=&template=&apikey= (text wajib; bold 0|1; template 1-5, kosong = default). json=0 -> gambar langsung (image/jpeg), dibaca sebagai biner di api/tool.js.
@@ -244,6 +246,28 @@ module.exports = {
     ,
     // api-cloud: GET /tools/amfind?url= (link video TikTok) -> { status, creator, result:{ videoId, video, author, scanned:{comments,replies}, presets:[] }, quota }. Memindai komentar mencari link preset Alight Motion. status:false -> { error }.
     'am-find': { ac: true, base: AC_BASE, type: 'url', path: process.env.CLOUDAPI_PATH_AMFIND || '/tools/amfind', method: 'GET', param: 'url', keyParam: AC_KEY_PARAM, shape: 'amfind', timeout: 60000, host: /(^|\.)tiktok\.com$/i, hostMsg: 'Link harus dari TikTok (tiktok.com, vt.tiktok.com, atau vm.tiktok.com).' }
+    ,
+    // api-cloud: GET /downloader/pinterest?url=&apikey= (url = link pin, termasuk pin.it) -> { status, creator, result:{ media:[{ url, type:'image'|'video', width, height }], title, description, creator_username, reaction_counts:{ likes, comments }, created_at, tags }, quota }.
+    // Dibaca acPinterest() di api/tool.js (hanya link https; quota tidak diteruskan ke browser). Kunci hanya dari env CLOUDAPI_API_KEY (server).
+    'pinterest-dl': { ac: true, base: AC_BASE, type: 'url', path: process.env.CLOUDAPI_PATH_PINTEREST || '/downloader/pinterest', method: 'GET', param: 'url', keyParam: AC_KEY_PARAM, shape: 'acpinterest', timeout: 45000, host: /(^|\.)(pinterest\.[a-z]{2,3}(\.[a-z]{2})?|pin\.it)$/i, hostMsg: 'Link harus dari Pinterest (pinterest.com atau pin.it).' }
+    ,
+    // api-cloud: GET /tools/am-preset?q=&p=&apikey= (q wajib = kata kunci; p opsional: tiktok | youtube) -> { status, creator, result:{ query, total, videos:[{ url, title, author, thumb, duration, views, download, presets:[{ type:'5mb'|'xml', url }] }] }, quota }.
+    // Dibaca amCari() di api/tool.js (link preset disaring per domain, quota tidak diteruskan ke browser). Beda dengan 'am-preset' (NexaDev, input link video TikTok) dan 'am-find' (api-cloud amfind, link video).
+    'am-cari': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_AMCARI || '/tools/am-preset', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'amcari', timeout: 55000,
+      fields: [
+        { key: 'q', label: 'Kata kunci', req: true, max: 100 },
+        { key: 'p', label: 'Sumber', kind: 'enum', opts: ['tiktok', 'youtube'] }
+      ],
+      check: (m) => (m.q && String(m.q).trim().length < 2) ? 'Isi kata kunci minimal 2 huruf.' : '' }
+    ,
+    // api-cloud: GET /tools/reminivideo?url=&apikey= (url = link video, maks 120 detik / 100 MB) -> { status, creator, job_id, state:'processing', check:'?job=<id>', note, quota }.
+    // Hasil dicek dengan GET /tools/reminivideo?job=<job_id>&apikey= (diulang dari browser tiap beberapa detik, lihat tool 'remini-video' di tools.js). Dibaca reminiVideo() di api/tool.js; quota tidak diteruskan ke browser.
+    'remini-video': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_REMINIVIDEO || '/tools/reminivideo', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'reminivideo', timeout: 45000,
+      fields: [
+        { key: 'url', label: 'Link video', kind: 'url', max: 2000 },
+        { key: 'job', label: 'ID job', max: 80 }
+      ],
+      check: (m) => (!m.url && !m.job) ? 'Isi video yang mau diproses atau ID job.' : (m.job && !/^[A-Za-z0-9_-]{4,80}$/.test(m.job)) ? 'ID job tidak valid.' : '' }
     ,
     // api-cloud: GET /tools/storyclean?mode=story&apikey= -> { status, creator, result:{ mode, job, filename, type, bytes, status:'ready', code, note } }. Membuat job dan kode; kode dikirim pengguna ke bot WhatsApp BOT-1. status:false -> { error }.
     'story-clean': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_STORYCLEAN || '/tools/storyclean', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'storyclean', timeout: 40000,

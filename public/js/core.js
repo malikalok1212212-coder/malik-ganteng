@@ -142,17 +142,15 @@ const TOOL_IDX=[
 ['capcut-pro','CapCut Pro'],
 ['spotify-play','Spotify Play'],
 ['ig-dl','Instagram Downloader'],
+['pinterest-dl','Pinterest Downloader'],
 ['mediafire-dl','Mediafire Downloader'],
 ['youtube-dl','YouTube Downloader'],
-['hapus-background','Hapus Background'],
 ['tts-google','Google TTS (Gemini)'],
 ['ssweb','Website Screenshot'],
 ['rch','Reaksi Channel WhatsApp'],
 ['rch2','Reaksi Channel WhatsApp V2'],
 ['rch3','Reaksi Channel WhatsApp V3'],
 ['qr-code','QR Code Generator'],
-['upscale','HD Gambar'],
-['swhd','SW HD'],
 ['brat-v1','Brat Generator V1'],
 ['bratvid','Brat Video Generator'],
 ['fake-channel','Fake Channel WhatsApp'],
@@ -161,6 +159,10 @@ const TOOL_IDX=[
 ['igqc','Instagram Quick Chat'],
 ['iqc-dark','IQC Dark'],
 ['duar-viral','Duar Viral'],
+['remini-video','Remini Video'],
+['remini','Remini'],
+['hd-gambar','HD Gambar'],
+['hapus-background','Hapus Background'],
 ['auvalys-poster','Auvalys Poster'],
 ['auralys-v2','Auralys V2'],
 ['ketagihan','Meme Ketagihan'],
@@ -176,6 +178,7 @@ const TOOL_IDX=[
 ['anime-completed','Anime Completed'],
 ['anime-episode','Anime Episode'],
 ['anime-batch','Anime Batch'],
+['am-cari','Cari Preset Alight Motion'],
 ['komik-search','Cari Komik'],
 ['mangaplus','MangaPlus'],
 ['open-graph','Open Graph Scraper'],
@@ -259,6 +262,7 @@ const IC={
  'spotify-play':'<path d=\"M12 3v12M7 11l5 5 5-5\"/><path d=\"M4 14v4a2 2 0 002 2h12a2 2 0 002-2v-4\"/>',
  'iqc-dark':'<rect x=\"3\" y=\"4\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 21h10M12 18v3\"/><path d=\"M7 14l3-4 3 3 2-2 3 3\"/>',
  'duar-viral':'<path d=\"M12 3c1 3 5 5 5 9a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 2.500 1.500 2.500C11 8 11 5 12 3z\"/><path d=\"M5 21h14\"/>',
+ 'hapus-background':'<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"9\" r=\"1.5\"/><path d=\"M20 15l-4-4-9 9\"/>',
  'auvalys-poster':'<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>',
  'auralys-v2':'<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>',
  'ketagihan':'<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"10\" r=\"1.500\"/><path d=\"M3 17l5-4 4 3 3-2 6 4\"/>',
@@ -267,8 +271,10 @@ const IC={
  'tiktok-stalker':'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
  'netflix-token':'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
  'wink':'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ 'am-cari':'<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-4.3-4.3M9 8.5l5 2.5-5 2.5z\"/>',
+ 'remini-video':'<rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"3\"/><path d=\"M16 10.5l6-3.5v10l-6-3.5M19.5 2v2.5M18.2 3.2h2.6\"/>',
+ 'remini':'<circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7M18.5 3v3M17 4.5h3\"/>',
  'hd-gambar':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
- 'hapus-background':'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="M20 15l-4-4-9 9"/>',
  'link-wa':'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/>',
  go:'<path d="M5 12h14M13 6l6 6-6 6"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',chev:'<path d="M9 6l6 6-6 6"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',changelog:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16V9a3 3 0 0 1 3-3h7"/>',feedback:'<path d="M4 5h16v11H9l-5 4z"/>',stats:'<path d="M5 20V10M12 20V4M19 20v-7"/>',profil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
@@ -279,6 +285,7 @@ Object.assign(IC,{
  'am-verif':'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
  'am-send':'<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',
  'ig-dl':'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.8 7.2h.01"/>',
+ 'pinterest-dl':'<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M10.4 20.2l1.8-7.2M9.2 10.6a3.2 3.2 0 116.1 1.1c-.4 1.3-1.5 2-2.6 1.8\"/>',
  'mediafire-dl':'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/>',
  'dailymotion-dl':'<path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/>',
  'soundcloud-dl':'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
@@ -317,8 +324,6 @@ Object.assign(IC,{
  'rch2':'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/>',
  'rch3':'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/>',
  'qr-code':'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v3"/>',
- 'upscale':'<path d="M4 14v6h6"/><path d="M20 10V4h-6"/><path d="M4 20l7-7"/><path d="M20 4l-7 7"/>',
- 'swhd':'<path d="M12 3l1.800 4.700L18.500 9.500l-4.700 1.800L12 16l-1.800-4.700L5.500 9.500l4.700-1.800z"/><path d="M18 15l.8 2.200L21 18l-2.200.8L18 21l-.8-2.200L15 18l2.200-.8z"/>',
  'image-to-prompt':'<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.5"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',
  'bypass-cf':'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><rect x="9.5" y="11" width="5" height="4" rx="1"/><path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11"/>'});
 IC.riwayat='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
@@ -330,7 +335,6 @@ const META={
  'am-send':{c:'#4fd69a',tab:'Kirim',lead:'Kirim verifikasi/aktivasi akun AM Premium ke email'},
  'magic-link':{c:'#ffc83d',note:'VIA API',tab:'Magic',lead:'Link login Alight Motion untuk sebuah akun'},
  'cek-status':{c:'#4fd69a',note:'VIA API',tab:'Status',lead:'Cek status premium dan masa berlakunya'},
- 'hapus-background':{c:'#4fd69a',note:'GRATIS',tab:'BG',lead:'Foto jadi transparan, unggah file atau link'},
  'bypass-link':{c:'#4fd69a',note:'GRATIS',tab:'Bypass',lead:'Lewati Linkvertise, Safelink, dan link pendek lain'},
  'react-channel':{c:'#ffc83d',note:'GRATIS',tab:'React',lead:'Kirim reaction emoji ke pesan channel WhatsApp'},
  'aio-dl':{c:'#4fd69a',note:'GRATIS',tab:'AIO',lead:'Unduh video, audio, atau reels dari banyak platform'},
@@ -338,6 +342,7 @@ const META={
  'am-verif':{c:'#4fd69a',tab:'Verif',lead:'Tempel link dari email untuk aktivasi AM Premium'},
  'am-send':{c:'#4fd69a',tab:'Kirim',lead:'Kirim email verifikasi Alight Motion'},
  'ig-dl':{c:'#4fd69a',note:'GRATIS',tab:'Instagram',lead:'Foto, video, Reels, dan Carousel Instagram'},
+ 'pinterest-dl':{c:'#f43f5e',note:'GRATIS',tab:'Pinterest',lead:'Foto dan video Pinterest dari link pin atau pin.it'},
  'mediafire-dl':{c:'#4fd69a',note:'GRATIS',tab:'Mediafire',lead:'Link unduh langsung Mediafire beserta info file'},
 
  'dailymotion-dl':{c:'#4fd69a',note:'GRATIS',tab:'Dailymotion',lead:'Video Dailymotion pilihan kualitas sampai 1080p'},
@@ -368,6 +373,11 @@ const META={
  'brat-v1':{c:'#4fd69a',note:'GRATIS',tab:'Brat',lead:'Gambar teks gaya Brat dengan warna latar dan teks pilihan'},
  'iqc-dark':{c:'#4fd69a',note:'GRATIS',tab:'IQC',lead:'Kartu kutipan chat tema gelap dengan gambar dan waktu'},
  'duar-viral':{c:'#4fd69a',note:'GRATIS',tab:'Duar',lead:'Tempel fotomu ke latar ledakan api ala meme viral'},
+ 'am-cari':{c:'#a78bfa',note:'GRATIS',tab:'AM',lead:'Cari preset Alight Motion 5MB dan XML lewat kata kunci'},
+ 'remini-video':{c:'#fb7185',note:'GRATIS',tab:'RV',lead:'Video buram jadi jernih, unggah file atau link'},
+ 'remini':{c:'#f472b6',note:'GRATIS',tab:'RM',lead:'Foto buram jadi jernih, unggah file atau link'},
+ 'hd-gambar':{c:'#60a5fa',note:'GRATIS',tab:'HD',lead:'Foto jadi 2x lebih jernih, unggah file atau link'},
+ 'hapus-background':{c:'#4fd69a',note:'GRATIS',tab:'BG',lead:'Foto jadi transparan, unggah file atau link'},
  'auvalys-poster':{c:'#8f9aff',note:'GRATIS',tab:'Poster',lead:'Buat poster Auvalys dari foto dan daftar lagu'},
  'auralys-v2':{c:'#8f9aff',note:'GRATIS',tab:'Poster',lead:'Buat poster Auralys dari foto dan lagu Spotify'},
  'ketagihan':{c:'#ff9a4d',note:'GRATIS',tab:'Meme',lead:'Buat meme thumbnail ketagihan dari judul dan deskripsi'},
@@ -376,7 +386,6 @@ const META={
  'tiktok-stalker':{c:'#4fd69a',note:'GRATIS',tab:'Stalker',lead:'Lihat detail profil akun TikTok dari username'},
  'netflix-token':{c:'#ff5d6c',note:'GRATIS',tab:'Netflix',lead:'Buat token Netflix untuk negara pilihanmu'},
  'wink':{c:'#4fd69a',note:'GRATIS',tab:'Wink',lead:'Animasikan foto wajah jadi kedipan mata dengan AI'},
- 'hd-gambar':{c:'#4fd69a',note:'GRATIS',tab:'HD',lead:'Perjelas dan perbesar resolusi foto dengan AI'},
  'open-graph':{c:'#4fd69a',note:'GRATIS',tab:'OG',lead:'Judul, deskripsi, dan gambar pratinjau dari link situs'},
  'cek-situs':{c:'#4fd69a',note:'GRATIS',tab:'Cek Situs',lead:'Status online, waktu respons, redirect, dan SSL'},
  'konversi-gambar':{c:'#4fd69a',note:'GRATIS',tab:'Konversi',lead:'Ubah format dan kecilkan ukuran gambar di perangkatmu'},
@@ -389,8 +398,6 @@ const META={
  'rch':{c:'#ffc83d',note:'3 KOIN',tab:'Reaksi',lead:'Kirim reaksi emoji ke postingan channel WhatsApp'},
  'rch2':{c:'#ffc83d',note:'3 KOIN',tab:'Reaksi V2',lead:'Kirim reaksi emoji ke postingan channel WhatsApp'},
  'rch3':{c:'#ffc83d',note:'3 KOIN',tab:'Reaksi V3',lead:'Kirim reaksi emoji ke postingan channel WhatsApp'},
- 'upscale':{c:'#4fd69a',note:'GRATIS',tab:'HD',lead:'Perbesar dan perjelas gambar 2x dengan AI'},
- 'swhd':{c:'#4fd69a',note:'GRATIS',tab:'HD',lead:'Jernihkan foto atau video jadi HD dengan AI'},
  'image-to-prompt':{c:'#4fd69a',note:'GRATIS',tab:'Prompt',lead:'Ubah gambar jadi prompt AI yang detail'},
  'bypass-cf':{c:'#ffc83d',note:'GRATIS',tab:'Turnstile',lead:'Token Cloudflare Turnstile untuk sebuah situs'},
  'link-wa':{c:'#25d366',note:'DI BROWSER',tab:'WA',lead:'Link chat WhatsApp dengan pesan yang sudah terisi'},
@@ -459,7 +466,7 @@ Object.assign(IC,{'kalkulator-persen':'<path d="M6 18L18 6"/><circle cx="7.5" cy
 META['story-teks']={c:'#4fd69a',note:'GRATIS',tab:'Story',lead:'Teks di latar gradasi untuk story dan status'};
 META['story-clean']={c:'#4fd69a',note:'GRATIS',tab:'Story Clean',lead:'Buat kode Story Clean untuk dikirim ke bot WhatsApp'};
 Object.assign(IC,{'story-clean':'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 7h4M12 17h.01"/><path d="M19 5l.6 1.4L21 7l-1.4.6L19 9l-.6-1.4L17 7l1.4-.6z"/>'});
-const CAT={'story-clean':'tools','svg-ke-xml':'tools','ss-ke-xml':'tools','rch':'tools','rch2':'tools','rch3':'tools','am-premium':'am','cek-prime':'tools','hapus-background':'tools','hd-gambar':'tools','swhd':'tools','wink':'tools','netflix-token':'tools','tiktok-stalker':'tools','am-preset':'tools','igqc':'canvas','carbon':'canvas','jarvis-meme':'canvas','fake-channel':'canvas','bratvid':'canvas','brat-v1':'canvas','iqc-dark':'canvas','duar-viral':'canvas','auvalys-poster':'canvas','auralys-v2':'canvas','ketagihan':'canvas','quote-card':'canvas','fake-call':'canvas','meme-maker':'canvas','sticker-wa':'canvas','watermark-foto':'canvas','avatar-bulat':'canvas','story-teks':'canvas','aio-dl':'dl','tiktok-dl':'dl','tiktok-dl2':'dl','komik-search':'anime','mangaplus':'anime','anime-search':'anime','anime-ongoing':'anime','anime-completed':'anime','anime-episode':'anime','anime-batch':'anime','dailymotion-dl':'dl','soundcloud-dl':'dl','youtube-dl':'dl','mediafire-dl':'dl','ig-dl':'dl','capcut-dl':'dl','fb-dl':'dl','ig-dl':'dl','mediafire-dl':'dl','spotify-play':'spotify','bypass-link':'tools','image-to-prompt':'tools','bypass-cf':'tools','upscale':'tools','qr-code':'tools','ssweb':'tools','cek-situs':'tools','konversi-gambar':'util','kompres-gambar':'util','kalkulator-cicilan':'util','generator-password':'util','pengubah-satuan':'util','hitung-kata':'util','kalkulator-zakat':'util','tanda-tangan':'util','kalkulator-umur':'util','kalkulator-diskon':'util','kalkulator-bmi':'util','split-bill':'util','nomor-acak':'util','daftar-tugas':'util','kode-warna':'util','hitung-hari':'util','pembersih-teks':'util','kalkulator-kalori':'util','json-formatter':'util','encode-decode':'util','generator-hash':'util','konversi-timestamp':'util','angka-terbilang':'util','open-graph':'tools','tts-google':'tools','getcontact-start':'gc','am-data':'tools','am-find':'tools','link-wa':'util','react-channel':'tools','kalkulator-persen':'util','konversi-huruf':'util','timer-pomodoro':'tools','gradient-maker':'canvas','putar-foto':'canvas','angka-romawi':'util','kalkulator-tabungan':'util','generator-uuid':'util','stopwatch':'tools','bandingkan-teks':'tools','cek-kontras':'tools','filter-foto':'canvas','kolase-foto':'canvas','gambar-ke-pdf':'util','arah-kiblat':'util','jadwal-imsakiyah':'util','konversi-hijriah':'util','teks-ke-pdf':'util','tasbih-digital':'util','capcut-pro':'am','stiker-suara':'canvas'};
+const CAT={'story-clean':'tools','hapus-background':'tools','hd-gambar':'tools','remini':'tools','remini-video':'tools','am-cari':'tools','pinterest-dl':'dl','svg-ke-xml':'tools','ss-ke-xml':'tools','rch':'tools','rch2':'tools','rch3':'tools','am-premium':'am','cek-prime':'tools','wink':'tools','netflix-token':'tools','tiktok-stalker':'tools','am-preset':'tools','igqc':'canvas','carbon':'canvas','jarvis-meme':'canvas','fake-channel':'canvas','bratvid':'canvas','brat-v1':'canvas','iqc-dark':'canvas','duar-viral':'canvas','auvalys-poster':'canvas','auralys-v2':'canvas','ketagihan':'canvas','quote-card':'canvas','fake-call':'canvas','meme-maker':'canvas','sticker-wa':'canvas','watermark-foto':'canvas','avatar-bulat':'canvas','story-teks':'canvas','aio-dl':'dl','tiktok-dl':'dl','tiktok-dl2':'dl','komik-search':'anime','mangaplus':'anime','anime-search':'anime','anime-ongoing':'anime','anime-completed':'anime','anime-episode':'anime','anime-batch':'anime','dailymotion-dl':'dl','soundcloud-dl':'dl','youtube-dl':'dl','mediafire-dl':'dl','ig-dl':'dl','capcut-dl':'dl','fb-dl':'dl','ig-dl':'dl','mediafire-dl':'dl','spotify-play':'spotify','bypass-link':'tools','image-to-prompt':'tools','bypass-cf':'tools','qr-code':'tools','ssweb':'tools','cek-situs':'tools','konversi-gambar':'util','kompres-gambar':'util','kalkulator-cicilan':'util','generator-password':'util','pengubah-satuan':'util','hitung-kata':'util','kalkulator-zakat':'util','tanda-tangan':'util','kalkulator-umur':'util','kalkulator-diskon':'util','kalkulator-bmi':'util','split-bill':'util','nomor-acak':'util','daftar-tugas':'util','kode-warna':'util','hitung-hari':'util','pembersih-teks':'util','kalkulator-kalori':'util','json-formatter':'util','encode-decode':'util','generator-hash':'util','konversi-timestamp':'util','angka-terbilang':'util','open-graph':'tools','tts-google':'tools','getcontact-start':'gc','am-data':'tools','am-find':'tools','link-wa':'util','react-channel':'tools','kalkulator-persen':'util','konversi-huruf':'util','timer-pomodoro':'tools','gradient-maker':'canvas','putar-foto':'canvas','angka-romawi':'util','kalkulator-tabungan':'util','generator-uuid':'util','stopwatch':'tools','bandingkan-teks':'tools','cek-kontras':'tools','filter-foto':'canvas','kolase-foto':'canvas','gambar-ke-pdf':'util','arah-kiblat':'util','jadwal-imsakiyah':'util','konversi-hijriah':'util','teks-ke-pdf':'util','tasbih-digital':'util','capcut-pro':'am','stiker-suara':'canvas'};
 Object.values(META).forEach(m=>m.c='#4fd69a');
 const FL=[['all','Semua'],['tools','Tools'],['dl','Downloader'],['canvas','Maker'],['util','Utilitas'],['fav','Favorit']],FC={all:'#4fd69a',tools:'#ff9a4d',dl:'#8f9aff',canvas:'#ff9a4d',util:'#4fd69a',fav:'#ff9a4d'},FI={all:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',fav:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'};
 const CATS=[
@@ -639,7 +646,7 @@ function countUp(r){r.querySelectorAll('[data-n]').forEach(e=>{const n=+e.datase
 function stepify(r){r.querySelectorAll('label').forEach(l=>{const m=l.textContent.match(/^\s*(\d)\s*[·.]\s*(.+)$/);if(m&&!l.children.length){l.classList.add('hs');l.innerHTML=`<span class="sn">${m[1]}</span>`;l.append(m[2])}})}
 /* Share Target PWA: link yang dibagikan dari aplikasi lain dibuka di tool yang cocok dan kolom link terisi otomatis */
 (function(){try{const q=new URLSearchParams(location.search),raw=(q.get('url')||'')+' '+(q.get('text')||''),m=raw.match(/https?:\/\/[^\s]+/);if(!m||!(q.has('url')||q.has('text')))return;
- const link=m[0],h=(()=>{try{return new URL(link).hostname.replace(/^www\.|^m\./,'')}catch(e){return ''}})(),MAP=[[/(^|\.)(tiktok\.com)$/,'tiktok-dl'],[/(^|\.)instagram\.com$/,'ig-dl'],[/(^|\.)(youtube\.com|youtu\.be)$/,'youtube-dl'],[/(^|\.)mediafire\.com$/,'mediafire-dl'],[/(^|\.)(dailymotion\.com|dai\.ly)$/,'dailymotion-dl'],[/(^|\.)soundcloud\.com$/,'soundcloud-dl']],hit=MAP.find(x=>x[0].test(h)),id=hit&&tools.some(t=>t.id===hit[1])?hit[1]:'';
+ const link=m[0],h=(()=>{try{return new URL(link).hostname.replace(/^www\.|^m\./,'')}catch(e){return ''}})(),MAP=[[/(^|\.)(tiktok\.com)$/,'tiktok-dl'],[/(^|\.)instagram\.com$/,'ig-dl'],[/(^|\.)(youtube\.com|youtu\.be)$/,'youtube-dl'],[/(^|\.)mediafire\.com$/,'mediafire-dl'],[/(^|\.)(pinterest\.[a-z]{2,3}(\.[a-z]{2})?|pin\.it)$/,'pinterest-dl'],[/(^|\.)(dailymotion\.com|dai\.ly)$/,'dailymotion-dl'],[/(^|\.)soundcloud\.com$/,'soundcloud-dl']],hit=MAP.find(x=>x[0].test(h)),id=hit&&tools.some(t=>t.id===hit[1])?hit[1]:'';
  history.replaceState(null,'','/'+(id||''));if(!id)return;
  const ob=new MutationObserver(()=>{const e=document.getElementById('e');if(e&&!e.value){e.value=link;e.dispatchEvent(new Event('input',{bubbles:true}));ob.disconnect()}});ob.observe(main,{childList:true,subtree:true});setTimeout(()=>ob.disconnect(),8000)}catch(e){}})();
 async function histLoad(r){const u=AUTH.user;if(!u||u.isOwner||!PAYON)return;try{const j=await fetch('/api/pay?action=history',{credentials:'same-origin'}).then(x=>x.json());if(!j.ok||!j.list||!j.list.length)return;
@@ -723,13 +730,13 @@ function xtras(t){const fid=FLD[t.id];if(!fid)return;const c=$(main,'#c'),res=c&
  new MutationObserver(()=>{save();draw()}).observe(res,{childList:true,subtree:true});draw()}
 
 // ---- v201: langkah proses, kartu Cek Situs, Baru/Populer, aksen, PWA, tarik-segarkan, getar ----
-const STEPS={'story-clean':['Menyiapkan permintaan','Membuat job','Menyiapkan kode'],'ssweb':['Membuka situs','Mengambil tangkapan layar','Merapikan hasil'],'qr-code':['Membaca teks','Membuat QR Code'],'tts-google':['Menyiapkan teks','Menyintesis suara','Mengemas audio'],'hapus-background':['Mengunggah foto','Memisahkan objek','Menyiapkan hasil'],'quote-card':['Membaca teks','Menata kartu kutipan','Merapikan hasil'],'duar-viral':['Mengunggah foto','Memisahkan objek','Menempel ke latar ledakan'],'auvalys-poster':['Menyiapkan foto','Menyusun daftar lagu','Membuat poster'],'auralys-v2':['Menyiapkan foto','Membaca lagu Spotify','Membuat poster'],'ketagihan':['Membaca teks','Menata thumbnail','Merapikan hasil'],'hd-gambar':['Mengunggah foto','Menajamkan detail','Menyiapkan hasil'],'upscale':['Mengunggah foto','Menajamkan detail 2x','Menyiapkan hasil'],'swhd':['Mengunggah file','Menjernihkan detail','Menyiapkan hasil HD'],
+const STEPS={'story-clean':['Menyiapkan permintaan','Membuat job','Menyiapkan kode'],'hapus-background':['Mengunggah foto','Memisahkan objek','Menyiapkan hasil'],'hd-gambar':['Mengunggah foto','Memperjelas detail','Menyiapkan hasil'],'pinterest-dl':['Membaca link Pinterest','Mengambil foto atau video','Menyiapkan unduhan'],'am-cari':['Mencari video','Memindai komentar dan bio','Menyiapkan preset'],'remini-video':['Mengunggah video','Memperjelas tiap frame','Menyiapkan hasil'],'remini':['Mengunggah foto','Memperbaiki detail wajah dan tekstur','Menyiapkan hasil'],'ssweb':['Membuka situs','Mengambil tangkapan layar','Merapikan hasil'],'qr-code':['Membaca teks','Membuat QR Code'],'tts-google':['Menyiapkan teks','Menyintesis suara','Mengemas audio'],'quote-card':['Membaca teks','Menata kartu kutipan','Merapikan hasil'],'duar-viral':['Mengunggah foto','Memisahkan objek','Menempel ke latar ledakan'],'auvalys-poster':['Menyiapkan foto','Menyusun daftar lagu','Membuat poster'],'auralys-v2':['Menyiapkan foto','Membaca lagu Spotify','Membuat poster'],'ketagihan':['Membaca teks','Menata thumbnail','Merapikan hasil'],
 'iqc-dark':['Membaca pesan','Menyusun kartu chat gelap','Merapikan hasil'],'igqc':['Membaca isian','Menyusun menu pesan','Merapikan hasil'],'fake-call':['Membaca nama dan durasi','Menyusun layar panggilan','Merapikan hasil'],'fake-channel':['Membaca info saluran','Menyusun halaman saluran','Merapikan hasil'],'brat-v1':['Membaca teks','Menyusun gaya Brat','Merapikan hasil'],'bratvid':['Membaca teks','Merender video Brat','Mengemas MP4'],'jarvis-meme':['Membaca teks','Menempel ke meme','Merapikan hasil'],'carbon':['Membaca kode','Memberi warna sintaks','Merender gambar'],
 'tiktok-dl':['Membaca link TikTok','Mengambil video tanpa watermark','Menyiapkan unduhan'],'tiktok-dl2':['Membaca link TikTok','Menghubungi Nexa','Menyiapkan unduhan'],'am-preset':['Membaca link TikTok','Memindai komentar dan bio','Mengumpulkan link preset'],'am-find':['Membaca link TikTok','Memindai komentar dan balasan','Mengumpulkan link preset'],'komik-search':['Membaca judul','Mencari di Komikindo','Menyiapkan daftar'],'ig-dl':['Membaca link Instagram','Mengambil foto atau video','Menyiapkan unduhan'],'fb-dl':['Membaca link Facebook','Mengambil video','Menyiapkan unduhan'],'capcut-dl':['Membaca link CapCut','Mengambil template','Menyiapkan unduhan'],'youtube-dl':['Membaca link YouTube','Mengambil video dan audio','Menyiapkan unduhan'],'mediafire-dl':['Membaca link Mediafire','Mengambil link file','Menyiapkan unduhan'],'dailymotion-dl':['Membaca link Dailymotion','Mengambil pilihan kualitas','Menyiapkan unduhan'],'soundcloud-dl':['Membaca link SoundCloud','Mencari audio','Menyiapkan pemutar'],'spotify-play':['Mencari lagu','Mengambil audio','Menyiapkan pemutar'],
 'rch':['Membaca link postingan','Mengirim reaksi','Menunggu konfirmasi'],'rch2':['Membaca link postingan','Mengirim reaksi lewat jalur V2','Menunggu konfirmasi'],'rch3':['Membaca link postingan','Mengirim reaksi lewat jalur V3','Menunggu konfirmasi'],'am-premium':['Menyiapkan permintaan','Menghubungi server Alight Motion','Menunggu konfirmasi'],'am-find':['Membuka video TikTok','Memindai komentar dan balasan','Mengumpulkan link preset'],'am-data':['Membaca link share','Mengambil metadata proyek','Menyiapkan hasil'],'cek-situs':['Menghubungi situs','Mengukur waktu respons','Memeriksa SSL'],'open-graph':['Membuka halaman','Membaca metadata','Menyiapkan hasil'],'image-to-prompt':['Membaca gambar','Menganalisis isi','Menulis prompt'],'bypass-cf':['Membuka situs target','Menyelesaikan tantangan','Menyiapkan token'],'getcontact-start':['Menyiapkan verifikasi','Membuat link dan kode','Menyiapkan pesan'],'capcut-pro':['Menghubungi provider','Membuat akun CapCut Pro','Menyiapkan hasil']};
 /* Tampilan loading menyesuaikan kategori: judul, langkah bawaan, ikon, dan bentuk placeholder (gambar, video, audio, data). */
 const LDCAT={canvas:{t:'Meracik gambar',s:['Membaca isianmu','Menggambar di kanvas','Merapikan hasil']},dl:{t:'Mengambil media',s:['Membaca link','Mengambil dari sumber','Menyiapkan unduhan']},anime:{t:'Mencari anime',s:['Membaca judul','Mencari di Otakudesu','Menyiapkan daftar']},spotify:{t:'Mencari lagu',s:['Mencari lagu','Mengambil audio','Menyiapkan pemutar']},am:{t:'Mengaktifkan Alight Motion',s:['Menyiapkan permintaan','Menghubungi server','Menunggu konfirmasi']},tools:{t:'Memproses permintaan',s:['Mengirim permintaan','Memproses','Menyiapkan hasil']},util:{t:'Menghitung',s:['Membaca isian','Memproses','Menyiapkan hasil']}};
-const LDVID=new Set(['bratvid','tiktok-dl','tiktok-dl2','ig-dl','fb-dl','capcut-dl','youtube-dl','dailymotion-dl']),LDAUD=new Set(['tts-google','spotify-play','soundcloud-dl']),LDTXT=new Set(['story-clean','cek-situs','open-graph','am-premium','am-find','am-preset','komik-search','am-data','rch','rch2','rch3','image-to-prompt','bypass-cf','getcontact-start','mediafire-dl','capcut-pro']);
+const LDVID=new Set(['bratvid','tiktok-dl','tiktok-dl2','ig-dl','pinterest-dl','fb-dl','capcut-dl','youtube-dl','dailymotion-dl']),LDAUD=new Set(['tts-google','spotify-play','soundcloud-dl']),LDTXT=new Set(['story-clean','cek-situs','open-graph','am-premium','am-find','am-preset','komik-search','am-data','rch','rch2','rch3','image-to-prompt','bypass-cf','getcontact-start','mediafire-dl','capcut-pro']);
 /* Subjudul loading hidup: langkah yang sedang jalan + detik berjalan, dan kabar bila prosesnya lama. Berhenti sendiri saat kotak loading hilang. */
 let LDT=0;
 function ldTick(){const els=document.querySelectorAll('.ldt small[data-s]');if(!els.length){clearInterval(LDT);LDT=0;return}
@@ -1003,7 +1010,7 @@ addEventListener('hashchange',route);route();
  function open(){
   if(g)return;
   g=document.createElement('div');g.className='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-label','Masuk');
-  g.innerHTML='<div class="gb"><div class="gbr"><img src="/icon-192.png?v=500" alt="" width="56" height="56"><span>Malik Tools<small>Tools gratis, langsung dari HP</small></span></div><div class="gc"></div><p class="gl">Dengan masuk, kamu setuju dengan <a href="/syarat" target="_blank" rel="noopener">Syarat Penggunaan</a> dan <a href="/privasi" target="_blank" rel="noopener">Kebijakan Privasi</a>.</p><div class="chips" aria-hidden="true"><span style="--c:#4fd69a">AM Premium</span><span style="--c:#4fd69a">Hapus BG</span><span style="--c:#4fd69a">HD Gambar</span><span style="--c:#ff8fb8">Bypass Link</span><span style="--c:#8f9aff">Global Chat</span></div></div>';
+  g.innerHTML='<div class="gb"><div class="gbr"><img src="/icon-192.png?v=500" alt="" width="56" height="56"><span>Malik Tools<small>Tools gratis, langsung dari HP</small></span></div><div class="gc"></div><p class="gl">Dengan masuk, kamu setuju dengan <a href="/syarat" target="_blank" rel="noopener">Syarat Penggunaan</a> dan <a href="/privasi" target="_blank" rel="noopener">Kebijakan Privasi</a>.</p><div class="chips" aria-hidden="true"><span style="--c:#4fd69a">AM Premium</span><span style="--c:#ff8fb8">Bypass Link</span><span style="--c:#8f9aff">Global Chat</span></div></div>';
   g.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-eye]');if(!t)return;
    if(t.dataset.go){go(t.dataset.go)}
    else{const i=g.querySelector('#'+t.dataset.eye);i.type=i.type==='password'?'text':'password'}});
