@@ -260,3 +260,9 @@ CSS saja. `main` punya padding bawah 112px sementara `.shell` sudah menyisakan 9
 
 ## Perubahan v606
 - Semua Tool: kolom alamat dan tombol Salin kini selalu memakai `https://maliktools.biz.id` (sebelumnya mengikuti alamat yang sedang dibuka, bisa berawalan www).
+
+## Perubahan v607
+- Semua Tool: warna kuning diganti abu (cahaya hero, kotak "Tool", tab aktif, nomor langkah). Blok "v607" `src/redesign.css`.
+
+## Perubahan v608
+- Header: nama yang terpotong (mis. "Malik Tools" tertimpa tombol) kini bergeser pelan bolak-balik hingga terbaca utuh; bila muat, diam. Dipasang di `public/js/ui.js` (kelas `.mq`) dan blok "v608" `src/redesign.css`. Mati otomatis jika HP memakai "kurangi gerakan".

@@ -1716,3 +1716,16 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 §:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .tpg .nxl .nxg:nth-child(4n) .nxh span.nxi{background:var(--pa4)!important}
 §:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .tpg .nxl .nxg .nxq{color:var(--muted)!important}
 §:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .tpg .nxl .nxg.open{border-color:var(--line2)!important}
+
+/* v607: kuning diganti abu di halaman Semua Tool (hero, kotak statistik, tab, nomor langkah). */
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .tpg .tpx{background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,#9ca3af 30%,transparent),transparent 62%),var(--s2)!important}
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .tpg .tpx-s div:nth-child(1){background:color-mix(in srgb,#9ca3af 20%,var(--s1))!important;border-color:color-mix(in srgb,#9ca3af 50%,transparent)!important}
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .tpg .tpdt button.on{background:#d4d4d8!important;color:#0b0b10!important}
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .tpg .tpdb i{background:rgba(212,212,216,.16)!important;color:#d4d4d8!important}
+
+/* v608: nama header bergerak bolak-balik bila terpotong (kelas .mq dipasang oleh ui.js). */
+§ .top .brand .bt .bti{display:inline-block;font-style:normal;white-space:nowrap}
+§ .top .brand .bt.mq{text-overflow:clip}
+§ .top .brand .bt.mq .bti{animation:btmq 6s ease-in-out infinite alternate;will-change:transform}
+@keyframes btmq{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(calc(-1 * var(--mq,0px)))}}
+@media (prefers-reduced-motion:reduce){§ .top .brand .bt.mq .bti{animation:none}§ .top .brand .bt.mq{text-overflow:ellipsis}}

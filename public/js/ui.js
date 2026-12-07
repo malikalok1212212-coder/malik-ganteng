@@ -179,3 +179,10 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
   b.querySelector('.u1').onclick=()=>location.reload();b.querySelector('.u2').onclick=()=>b.remove();document.body.appendChild(b)});
  const chk=()=>{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,30*60*1000)})();
+
+/* v608: nama di header yang tidak muat (ketimpa tombol) digeser bolak-balik supaya terbaca utuh */
+(()=>{const bt=document.querySelector('.top .brand .bt');if(!bt)return;let busy=false;
+ const fit=()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{try{let i=bt.querySelector('.bti');if(!i){const t=bt.textContent;bt.textContent='';i=document.createElement('i');i.className='bti';i.textContent=t;bt.appendChild(i)}
+  const d=Math.ceil(i.scrollWidth-bt.clientWidth);if(d>2){bt.style.setProperty('--mq',d+'px');bt.classList.add('mq')}else{bt.classList.remove('mq');bt.style.removeProperty('--mq')}}finally{setTimeout(()=>{busy=false},0)}})};
+ new MutationObserver(m=>{if(m.some(x=>x.type==='characterData'||[...x.addedNodes].some(n=>n.nodeType===3)))fit()}).observe(bt,{childList:true,characterData:true,subtree:true});
+ addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);fit()})();
