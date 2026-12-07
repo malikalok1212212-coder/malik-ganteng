@@ -28,7 +28,8 @@ const PRESET = process.env.STORY_PRESET || 'superfast'
 const THREADS = process.env.STORY_THREADS || '0'
 // Cara kirim: 'doc' (default) = dokumen mp4 kualitas penuh (sampai 64 MB), tidak dikompres WhatsApp tapi tampil sebagai file.
 // 'video' = 1 video <=14.8 MB supaya tidak dikompres ulang WhatsApp (batas video ~16 MB), ukuran lebih kecil dari file web.
-const SEND_DOC = process.env.STORY_SEND !== 'video' // default: dokumen mp4 kualitas penuh (tidak dikompres WhatsApp). STORY_SEND=video: kirim sebagai video, otomatis dibatasi 14.8 MB
+const SEND = process.env.STORY_SEND || 'video' // video (default) = kirim sebagai video, kualitas penuh tanpa batas ukuran (STORY_MAXMB=angka bila mau dibatasi); doc = dokumen mp4; small = video dibatasi 14.8 MB
+const SEND_DOC = SEND === 'doc'
 // Folder sementara ada di dalam proyek (bukan /tmp sistem yang di hosting sering kecil). Bisa diganti lewat env STORY_TMP_DIR.
 // JANGAN pakai folder 'tmp' atau 'temp': ichigo-temp-cleaner menghapusnya tiap 10 menit dan langsung kalau >10 MB (video pasti lewat), sehingga file 'in' hilang di tengah proses.
 const TMP_BASE = process.env.STORY_TMP_DIR || path.join(process.cwd(), 'data', 'story-work')
@@ -215,8 +216,9 @@ async function processJob(m, sock, code) {
         // Default: TIDAK dipecah, dikirim 1 video sesuai durasi asli (anggaran ukuran 14.8 MB, atau 64 MB kalau STORY_SEND=doc, bitrate menyesuaikan durasi).
         // Mau pecah per bagian lagi (30 dtk)? set env STORY_SPLIT=1.
         const SPLIT = process.env.STORY_SPLIT === '1'
-        const BUDGET_KBIT = (SPLIT ? 14.5 : SEND_DOC ? (Number(process.env.STORY_MAXMB) || 64) : 14.8) * 8 * 1024
-        const wantV = Math.max(4000, Math.min(30000, Math.round(srcKbps * 0.95) || 6000))
+        const MAXMB = SPLIT ? 14.5 : SEND === 'small' ? 14.8 : (Number(process.env.STORY_MAXMB) || 0) // 0 = tanpa batas ukuran (default)
+        const BUDGET_KBIT = MAXMB ? MAXMB * 8 * 1024 : Infinity
+        const wantV = Math.max(4000, Math.min(60000, Math.round(srcKbps * 0.95) || 6000))
         const PART = SPLIT ? Math.max(10, Math.min(j.part || 30, 30, Math.floor(BUDGET_KBIT / (wantV + 160)))) : Math.max(1, dur)
         const total = Math.ceil(dur / PART)
         let sent = 0

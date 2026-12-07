@@ -1,6 +1,8 @@
 # Riwayat perubahan
 
 ## Story Clean: antrean dan kode sekali pakai
+- **Batas video Story Clean kembali 100 MB** (sebelumnya 200 MB): `SCMAX` di `public/js/core.js`, `MAX_BIG` di `api/upload.js`, dan semua teks batasnya.
+- **Bot: default kirim sebagai video (bukan dokumen) tanpa batas ukuran (bitrate mengikuti video asli; `STORY_MAXMB=angka` bila mau dibatasi).** `STORY_SEND=doc` untuk dokumen mp4, `STORY_SEND=small` untuk video dibatasi 14,8 MB.
 - **Bot (`bot/storyclean.js`, sama dengan `plugins/tools/storyclean.js` di Kucing Hytam):** tidak lagi menjawab "masih diproses". Kode masuk antrean (maks 10 menunggu, 2 per orang; atur `STORY_QUEUE_MAX` dan `STORY_QUEUE_PER_USER`), diproses satu per satu. `.sty antrean` menampilkan status. Kode dicek lebih dulu saat masuk antrean supaya kode salah atau kedaluwarsa langsung ditolak. Pesan debug ke pengguna kini mati secara default (`STORY_DEBUG=1` untuk menyalakan). Detail error ffmpeg tidak lagi dikirim ke pengguna. Interval sweep tidak dobel saat plugin di-reload. Foto ikut level penajaman. Impor yang tidak terpakai dibuang. **Bot di server harus diperbarui dengan berkas ini.**
 - **`api/_sty.js`:** kode kini benar-benar **sekali pakai** (sebelumnya UI menjanjikan tetapi server tidak menghapus kode, jadi kode bisa dipakai ulang selama 10 menit). Mode baru `?sty=peek` untuk mengecek kode tanpa memakainya. Kunci bot hanya dibaca dari header `x-bot-key`, tidak lagi dari `?key=` di URL. Bot lama tetap jalan.
 - Tes baru `tests/sty-code.test.js`.

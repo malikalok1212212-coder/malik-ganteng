@@ -43,7 +43,7 @@ function crHtml(c){if(c.unlimited)return'<b>Koin tak terbatas</b><span>Akun deve
  return'<b>'+(n>0?'Saldo '+f(n)+' koin':'Koin habis')+'</b><span>'+(sub?sub+' · ':'')+'<a href="/role">Beli koin</a></span>'}
 async function crLoad(){
  try{const j=await(await fetch('/api/tool?credits=1',{credentials:'same-origin'})).json();return j.ok?j.credits:null}catch(e){return null}}
-const MAXIN=50*1024*1024,LIMIT=3.9*1024*1024,VIDMAX=4.3*1024*1024,VIDBIG=100*1024*1024,SCMAX=200*1024*1024;
+const MAXIN=50*1024*1024,LIMIT=3.9*1024*1024,VIDMAX=4.3*1024*1024,VIDBIG=100*1024*1024,SCMAX=100*1024*1024;
 const mb=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';
 async function prepare(file){
  if(file.size<=LIMIT&&/^image\/(jpeg|png|webp)$/.test(file.type))return file;
@@ -63,7 +63,7 @@ async function upload(blob,code){
   const j=await r.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));j.code=r.status;return j}
  catch(e){return{ok:false,error:'Tidak bisa terhubung ke server.'}}}
 
-// Video besar (> 4 MB, sampai 200 MB): token dari server, lalu unggah langsung ke penyimpanan tanpa lewat fungsi.
+// Video besar (> 4 MB, sampai 100 MB): token dari server, lalu unggah langsung ke penyimpanan tanpa lewat fungsi.
 // Setiap langkah punya batas waktu dan pengawas "macet", jadi tidak bisa diam di 0% tanpa akhir. ost(teks) opsional untuk status.
 const tmo=(p,ms,msg)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error(msg||'timeout')),ms)})]).finally(()=>clearTimeout(t))};
 async function tokenFetch(type,size,code){
@@ -760,7 +760,7 @@ function howto(t,m){const c=$(main,'#c');if(!c||c.querySelector('.amhelp')||main
   if(!l){const w=el.closest('label');if(w)l=w.textContent}
   if(!l){const pv=el.previousElementSibling;if(pv&&/^(LABEL|SMALL|SPAN|B)$/.test(pv.tagName))l=pv.textContent}
   return clip(l||el.getAttribute('aria-label')||el.getAttribute('placeholder')||'',30).replace(/[:*]+$/,'')};
- const HOW={'story-clean':['Ketuk <b>Ketuk untuk memilih</b>, lalu pilih video (maks 200 MB, durasi bebas) atau foto (maks 50 MB).','Tekan <b>Lanjutkan</b> dan tunggu unggahan sampai 100%. Jangan tutup atau pindah halaman.','Setelah muncul kode <b>STY-XXXXXX</b>, ketuk kodenya untuk menyalin.','Tekan <b>Buka grup WhatsApp</b>, lalu tempel dan kirim kode itu di grup.','Tunggu bot membalas dengan hasilnya. Kode berlaku 10 menit dan hanya sekali pakai.']};
+ const HOW={'story-clean':['Ketuk <b>Ketuk untuk memilih</b>, lalu pilih video (maks 100 MB, durasi bebas) atau foto (maks 50 MB).','Tekan <b>Lanjutkan</b> dan tunggu unggahan sampai 100%. Jangan tutup atau pindah halaman.','Setelah muncul kode <b>STY-XXXXXX</b>, ketuk kodenya untuk menyalin.','Tekan <b>Buka grup WhatsApp</b>, lalu tempel dan kirim kode itu di grup.','Tunggu bot membalas dengan hasilnya. Kode berlaku 10 menit dan hanya sekali pakai.']};
  const st=[],seen=new Set();
  if(HOW[t.id])HOW[t.id].forEach(x=>st.push(x));else
  c.querySelectorAll('input,textarea,select').forEach(el=>{if(st.length>=3||el.type==='hidden'||el.type==='password'||el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.closest('[hidden]'))return;
