@@ -1,5 +1,11 @@
 # Riwayat perubahan
 
+## Perubahan v640: halaman tamu lebih dulu, baru login
+- **Urutan:** tamu yang membuka link tool, chat, atau profil kini mendarat di halaman tamu (`/`) dulu, bukan langsung form login. Form Daftar/Masuk baru muncul saat tombol Mulai Sekarang atau Masuk diketuk. Alamat tujuan disimpan (`mt_next`) dan dibuka lagi otomatis setelah berhasil masuk. Halaman Tentang, Privasi, Syarat, Bantuan tetap seperti semula. Server tetap menolak (401) tanpa sesi (`public/js/core.js`).
+- **Tampilan:** Statistik jadi 2x2 yang ringkas, Empat langkah jadi kartu mendatar (nomor di kiri), kartu Kemampuan tidak lagi menyempit, jarak antarbagian dirapatkan. Blok v640 di `src/redesign.css`.
+- **Keluar akun:** setelah logout (menu samping atau halaman Profil) pengguna dibawa ke halaman tamu (`/`), bukan tetap di halaman lama atau langsung form login (`authLogout` di `public/js/core.js`).
+- 242 tes lulus.
+
 ## Perubahan v639: beranda dirapikan
 - **Ringkasan:** empat kartu angka (Tool aktif, Kategori, Tool gratis, Tool baru) jadi satu baris ringkas, bukan 2x2 yang tinggi. Di layar sangat sempit (<340px) kembali 2 kolom.
 - **Tombol cepat:** label (Global Chat dst.) diperkecil dan tidak lagi mepet tepi kartu. Emoji ganda di sapaan dihapus (sudah ada di kartu kanan).
@@ -13,6 +19,7 @@
 ## Perubahan v638: video latar di halaman tamu, foto tak terpakai dihapus
 - **Halaman tamu:** foto latar hero diganti video `public/tamu.mp4` (putar otomatis, senyap, berulang, `playsinline`) dengan poster `public/tamu.jpg` (frame pertama). Pengguna yang mengurangi animasi di perangkat hanya melihat poster. Lapisan gradasi dipindah ke `.lgh::before` supaya teks tetap terbaca di mode terang dan gelap (blok v634 di `src/redesign.css`, `guestHeroHtml` di `public/js/core.js`).
 - **Service worker:** `.mp4` dan `.webm` tidak lewat cache (agar permintaan Range jalan, terutama di iOS), poster `tamu.jpg` masuk precache.
+- **Video penuh:** `.lgv` dipaksa `height:100%` dan `max-width:none` karena aturan umum `video` membuat tingginya hanya sebagian kartu.
 - **Foto dihapus (tidak dipakai di mana pun):** `public/intro.jpg`, `public/og.png`, `public/favicon.png`; barisnya di `scripts/make-logo.py` ikut dibuang. `hero.jpg` dipertahankan karena masih dipakai kartu sambutan beranda setelah login.
 
 ## Perubahan v637: pemandu tidak menutupi landing tamu

@@ -1844,7 +1844,7 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .lg{display:grid;gap:0;margin:0 -2px}
 § .lg h1,§ .lg h2,§ .lg h3,§ .lg h4,§ .lg p{margin:0}
 § .lgh{position:relative;overflow:hidden;margin:0 0 8px;padding:34px 20px 28px;border:1px solid var(--line2);border-radius:26px;background:url(/tamu.jpg) center/cover no-repeat,var(--s1);text-align:left;isolation:isolate}
-§ .lgv{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;pointer-events:none;background:transparent}
+§ .lgv{position:absolute!important;inset:0!important;z-index:-2;width:100%!important;height:100%!important;min-height:100%!important;max-width:none!important;object-fit:cover!important;pointer-events:none;background:transparent;border-radius:0!important;transform:scale(1.06)}
 § .lgh::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,transparent),var(--bg) 96%)}
 §[data-theme=light] .lgh::before{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 78%,transparent),var(--bg) 96%)}
 @media (prefers-reduced-motion:reduce){§ .lgv{display:none}}
@@ -1931,3 +1931,25 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .hmw{padding:10px 12px!important}
 § .hmcta{padding:18px 16px!important}
 § .hmcta p{margin-bottom:14px!important}
+/* v640: halaman tamu dirapikan (statistik 2x2, langkah ringkas, kartu kemampuan tidak sempit) */
+§ .lgx{padding:32px 4px 2px}
+§ .lgd{margin:6px 0 16px!important}
+§ .lgst{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+§ .lgst>div{grid-template-columns:1fr;grid-template-rows:auto auto auto;row-gap:2px;padding:14px}
+§ .lgst i{grid-row:auto;width:40px;height:40px;margin-bottom:8px;border-radius:12px}
+§ .lgst i svg{width:20px;height:20px}
+§ .lgst b{font-size:22px}
+§ .lgst span{font-size:13px}
+§ .lgc{gap:10px}
+§ .lgc article{padding:16px}
+§ .lgc article:not(.lgf){display:grid;grid-template-columns:36px 1fr;column-gap:14px;align-items:start}
+§ .lgc article:not(.lgf) .lgn{grid-row:1/4;width:36px;height:36px;margin:0;font-size:15px}
+§ .lgc article:not(.lgf) .lgch{justify-self:start;margin-top:10px}
+§ .lgc h3{font-size:17px!important}
+§ .lgc p{font-size:14px}
+§ .lgf{grid-template-columns:44px 1fr;column-gap:14px}
+§ .lgf i{width:44px;height:44px;border-radius:12px}
+§ .lgf p{max-width:none!important}
+§ .lgf b{margin-top:8px}
+§ .lgfo{margin-top:34px}
+@media (min-width:1000px){§ .lgst{grid-template-columns:repeat(4,minmax(0,1fr))!important}}

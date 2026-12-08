@@ -655,7 +655,7 @@ function redeemInit(r,page){const i=$(r,'#rdc'),b=$(r,'#rdb'),m=$(r,'#rdm');if(!
   try{const j=await authRedeem(code);AUTH.user.role=j.role;AUTH.user.roleUntil=j.roleUntil||0;RDM_NOTE=j.message;renderPage(page);try{dList()}catch(e){}}
   catch(e){say(e.message||'Gagal memakai kode.','bad');b.disabled=false}};
  b.onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
-async function authLogout(){try{await fetch('/api/auth?action=logout',{method:'POST',credentials:'same-origin'})}catch(e){}AUTH.user=null}
+async function authLogout(){try{await fetch('/api/auth?action=logout',{method:'POST',credentials:'same-origin'})}catch(e){}AUTH.user=null;try{sessionStorage.removeItem('mt_next')}catch(e){}location.replace('/')}
 async function authGoogle(credential){const r=await fetch('/api/auth?action=google',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({credential})}),j=await r.json().catch(()=>({}));if(!j.ok)throw new Error(j.error||'Gagal masuk.');AUTH.user=j.user}
 function loadGis(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.id)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 const authT0=performance.now();const authP=authLoad().then(()=>Math.round(performance.now()-authT0));authP.then(()=>{const h=RH();if(h==='profil'||h==='role')renderPage(h)});
@@ -706,7 +706,7 @@ mn.onclick=()=>setDrawer(!drw.classList.contains('on'));
 scrim.onclick=()=>setDrawer(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&drw.classList.contains('on')){setDrawer(false);mn.focus()}});
 drw.addEventListener('click',e=>{
- if(e.target.id==='dout'){authLogout().then(()=>location.reload());return}
+ if(e.target.id==='dout'){authLogout();return}
  if(e.target.closest('a')){setDrawer(false);return}
  const c=e.target.closest('.cat');if(c){const k=c.dataset.k,o=!dopen.has(k);o?dopen.add(k):dopen.delete(k);c.parentNode.classList.toggle('on',o);c.setAttribute('aria-expanded',o);dLbl();return}
  if(e.target.id==='dall'){dopen=dopen.size===DCATS.length?new Set():new Set(DCATS.map(x=>x[0]));dList()}});
@@ -1094,7 +1094,7 @@ addEventListener('hashchange',route);Promise.race([Promise.resolve(authP).catch(
  const EYE=svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
  let g=null,view='login',ctx={};
  const post=async(a,b)=>{const r=await fetch('/api/auth?action='+a,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!j.ok)throw new Error(j.error||'Gagal. Coba lagi.');return j};
- const done=()=>{try{sessionStorage.setItem('mt_ld','1')}catch(e){}location.reload()};
+ const done=()=>{let n='';try{sessionStorage.setItem('mt_ld','1');n=sessionStorage.getItem('mt_next')||'';sessionStorage.removeItem('mt_next')}catch(e){}if(n&&/^\/[A-Za-z0-9_\-\/]*(\?[^#]*)?(#.*)?$/.test(n)&&n.slice(0,2)!=='//')location.replace(n);else location.reload()};
  const pw=(id,ac,ph)=>`<label for="${id}">${ph}</label><div class="pwf fw">${IC.l}<input id="${id}" type="password" autocomplete="${ac}" maxlength="72" required><button type="button" class="eye" data-eye="${id}" aria-label="Tampilkan kata sandi">${EYE}</button></div>`;
  const IC={u:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),m:svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/>'),l:svg('<rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')};
  const fld=(id,lb,ac,ex,ic)=>`<label for="${id}">${lb}</label><div class="fw${ic?'':' nof'}">${ic||''}<input id="${id}" autocomplete="${ac}" required ${ex||''}></div>`;
@@ -1139,7 +1139,7 @@ addEventListener('hashchange',route);Promise.race([Promise.resolve(authP).catch(
   draw();
  }
  window.mtGate=v=>{open();if(v&&v!==view)go(v)};
- authP.then(()=>{if(AUTH.requireLogin&&!AUTH.user&&RH()!=='')open()});
+ authP.then(()=>{if(AUTH.requireLogin&&!AUTH.user&&RH()!==''){if(!/^(tentang|privasi|syarat|bantuan)$/.test(RH())){try{sessionStorage.setItem('mt_next',location.pathname+location.search+location.hash)}catch(e){}history.replaceState(null,'','/');document.documentElement.classList.remove('hsh');route()}else open()}});
 })();
 const CHANNEL_URL='https://whatsapp.com/channel/0029VbEOTvX6GcGLFkDqfv22';
 function mtChannel(){
