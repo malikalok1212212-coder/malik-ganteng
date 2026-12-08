@@ -7407,5 +7407,18 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 /* v642b: garis tepi kartu hero digambar di atas video (cincin warna latar), supaya bintik putih video di tepi tertutup */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lgh{border:0!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lgh::after{content:"";position:absolute;inset:0;border-radius:26px;border:2px solid var(--bg);box-shadow:inset 0 0 0 1px var(--line2);pointer-events:none;z-index:0}
+/* v643: halaman tamu lebih lebar (padding ganda dibuang) + tanpa garis bawah di logo dan menu samping */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lg{padding:0!important;margin:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root.gl main{padding-left:10px!important;padding-right:10px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lgx{padding-left:2px;padding-right:2px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .top .brand,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .top .brand:hover,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .top .brand:focus-visible,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .drw a,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .drw a:hover,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .drw a *,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .drw .dl,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .drw .dl *{text-decoration:none!important}
+/* v645: FAQ "Apa itu Malik Tools?" di halaman tamu */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lgq{display:grid;gap:10px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lgq details{border:1px solid var(--line2);border-radius:16px;background:var(--s1);overflow:hidden}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lgq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 16px;color:var(--ink);font:700 15px/1.35 var(--f-ui);cursor:pointer;list-style:none}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lgq summary::-webkit-details-marker{display:none}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lgq summary::after{content:"+";flex:0 0 auto;color:var(--muted);font:600 22px/1 var(--f-ui)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lgq details[open] summary::after{content:"\2212"}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lgq p{padding:0 16px 16px;color:var(--muted);font-size:14.5px;line-height:1.6}
 
 /* ===== REDESIGN-END ===== */

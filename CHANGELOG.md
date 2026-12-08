@@ -1,5 +1,19 @@
 # Riwayat perubahan
 
+## Perubahan v645: lebih mudah dikenali Google (nama "maliktools")
+- **Data terstruktur** di `public/index.html` (JSON-LD `@graph`): Organization (nama alternatif "maliktools", logo, tautan saluran WhatsApp), WebSite, WebApplication (gratis, IDR 0), dan FAQPage.
+- **FAQ terlihat** di halaman tamu ("Pertanyaan umum", 4 pertanyaan: apa itu Malik Tools, gratis atau tidak, perlu pasang aplikasi, dan penegasan bahwa bukan penjual perkakas). Isinya sama persis dengan FAQPage di JSON-LD. CSS blok v645 di `src/redesign.css`; teks di `LGFAQ` (`public/js/core.js`).
+- **Halaman Tentang** (`scripts/build-seo.py`): ditambah kalimat bahwa maliktools.biz.id adalah situs tool digital, bukan produsen perkakas tangan. `build-seo.py` dijalankan ulang (halaman `story-clean` ikut diperbarui).
+
+## Perubahan v644: teks deskripsi website dirapikan
+- **Halaman tamu:** paragraf hero, deskripsi tiap bagian (Statistik, Empat langkah, Kemampuan, ajakan daftar), isi keempat langkah, dan teks footer ditulis ulang supaya lebih jelas dan lebih menjual. Fakta tidak berubah (5 koin awal, 3 koin per 24 jam). Deskripsi kategori Downloader dan Maker ikut dipoles (`public/js/core.js`).
+- **Meta dan SEO:** `description`, `og:description`, `twitter:description`, JSON-LD, dan deskripsi manifest PWA disegarkan, sekarang menyebut Spotify dan lebih spesifik soal downloader TikTok, YouTube, Instagram.
+
+## Perubahan v643: halaman tamu lebih lebar, garis bawah dibuang
+- **Lebih lebar:** `.lg` punya padding 14px ganda di atas padding `main`, jadi kartu hero hanya selebar 300px di layar 360px. Padding ganda dibuang dan sisi `main` di halaman tamu jadi 10px (kartu 300px → 332px). Bagian Statistik, Langkah, dan Kemampuan ikut melebar.
+- **Garis bawah:** nama "Malik Tools" di header dan semua judul serta subjudul menu samping tidak lagi digarisbawahi (`text-decoration:none` untuk `.brand` dan `.drw a`).
+- Hanya CSS (blok v643 di `src/redesign.css`).
+
 ## Perubahan v642: header sempit, tepi hero, bayangan bawah
 - **Header di layar ≤420px:** tombol 38px, jarak 6px, logo 32px, nama 15px (14px di ≤359px) supaya "Malik Tools" tidak terpotong tombol status.
 - **Kartu hero tamu:** garis tepi digambar di atas video (cincin warna latar), jadi bintik putih di tepi kiri dan kanan tertutup; video dan kartu di-clip bulat.

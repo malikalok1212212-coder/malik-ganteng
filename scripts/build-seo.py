@@ -254,6 +254,7 @@ info_pages = [
 ('tentang', 'Tentang Malik Tools', 'Malik Tools adalah kumpulan tools gratis yang dipakai langsung dari browser di HP, tanpa pasang aplikasi.', f'''
 <h1>Tentang Malik Tools</h1>
 <p class="lead">Malik Tools adalah kumpulan tools gratis yang dipakai langsung dari browser di HP, tanpa memasang aplikasi.</p>
+<p>Malik Tools (maliktools.biz.id) adalah situs tool digital, bukan produsen atau penjual perkakas tangan.</p>
 <div class="facts"><div class="fact"><b>{N}</b><span>tool tersedia</span></div><div class="fact"><b>Gratis</b><span>untuk dipakai</span></div><div class="fact"><b>Browser</b><span>tanpa pasang aplikasi</span></div></div>
 <h2>Isinya</h2>
 <p>Saat ini ada {N} tool. Sebagian besar untuk:</p>
