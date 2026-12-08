@@ -15,6 +15,7 @@ mtStatus();setInterval(()=>{if(!document.hidden)mtStatus()},120000);
 
 const skelHtml=k=>{const i=(h,w,r)=>`<i style="height:${h}px${w?';width:'+w:''}${r?';border-radius:'+r:''}"></i>`;
  return k==='tool'?`<div class="skl" role="status" aria-label="Memuat"><div class="skc">${i(14,'35%')}<div class="skr"><i style="height:56px;width:56px;flex:none;border-radius:16px"></i><div>${i(18,'60%')}${i(12)}</div></div>${i(12,'30%')}${i(52,'','14px')}${i(12,'40%')}${i(52,'','14px')}${i(52,'','14px')}</div></div>`
+ :k==='rows'?`<div class="skl" role="status" aria-label="Memuat">${[0,1,2,3,4,5].map(()=>`<div class="skr"><i style="height:44px;width:44px;flex:none;border-radius:50%"></i><div>${i(14,'55%')}${i(12,'85%')}</div></div>`).join('')}</div>`
  :`<div class="skl" role="status" aria-label="Memuat"><div class="skc">${i(20,'45%')}${i(14,'70%')}</div>${i(64,'','18px')}${i(64,'','18px')}${i(64,'','18px')}${i(64,'','18px')}</div>`};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function copy(t,b){const ok=()=>{const x=b.textContent;b.textContent='Tersalin';setTimeout(()=>b.textContent=x,1200)};
@@ -991,9 +992,7 @@ try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(
  addEventListener('touchmove',e=>{if(!on)return;dy=e.touches[0].clientY-y0;if(dy<=0){el.style.opacity=0;return}el.classList.remove('on');const p=Math.min(dy,110);el.style.opacity=Math.min(1,p/70);el.style.transform=`translateY(${Math.min(p*.5,54)}px) rotate(${p*3}deg)`},{passive:true});
  addEventListener('touchend',async()=>{if(!on)return;on=false;el.classList.add('on');if(dy>85&&home()){vib(15);el.classList.add('spin');el.style.opacity=1;el.style.transform='translateY(54px)';try{sessionStorage.setItem('mt_ld','1')}catch(e){}setTimeout(()=>location.reload(),350)}else{el.style.opacity=0;el.style.transform='translateY(0)'}dy=0},{passive:true})})();
 try{drawerExtras()}catch(e){}
-function route(){const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(document.startViewTransition&&!calm&&main.innerHTML){const vt=document.startViewTransition(render);vt.ready.catch(()=>{});vt.finished.catch(()=>{})}
- else{render();if(!calm){main.classList.remove('fade');void main.offsetWidth;main.classList.add('fade')}}}
+function route(){render()} // tanpa transisi/fade: halaman langsung diganti, skeleton jadi penanda memuat
 
 /* ===== Sistem developer ===== */
 const ROLEMAP={developer:['DEVELOPER','dv rl-dev'],owner:['OWNER','o rl-own'],premium:['PREMIUM','g rl-pre'],vip:['VIP','r rl-vip'],member:['MEMBER','b rl-mem']};
@@ -1087,7 +1086,7 @@ function chatDot(on){document.querySelectorAll('#mn,#fchat,.dl[data-pg="chat"]')
  try{const b=document.title.replace(/^\(\*\) /,'');document.title=on?'(*) '+b:b;if(navigator.setAppBadge){on?navigator.setAppBadge():navigator.clearAppBadge()}}catch(e){}}
 authP.then(()=>{if(!AUTH.user)return;const scan=async()=>{try{const r2=await fetch('/api/chat',{credentials:'same-origin'});const j2=await r2.json();if(j2.ok){notifyScan(j2.messages);return j2.v}}catch(e){}return''};
  const tick=async()=>{if(RH()==='chat'&&!document.hidden)return;if(document.hidden&&!(notifOn()&&'Notification' in window&&Notification.permission==='granted'))return;try{const r=await fetch('/api/chat?peek=1&v='+encodeURIComponent(window.CHATV||''),{credentials:'same-origin'});const j=await r.json();if(!j.ok)return;if(!window.CHATV){window.CHATV=j.v;if(!ls.get('mt_nseen'))await scan();return}if(!j.same){chatDot(true);if(notifOn()){const v=await scan();window.CHATV=v||j.v}}}catch(e){}};tick();setInterval(tick,45000)});
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);Promise.race([Promise.resolve(authP).catch(()=>1),new Promise(r=>setTimeout(r,1800))]).then(()=>route());
 
 // ===== Gerbang login: tanpa akun, halaman tidak bisa dipakai =====
 (function(){
@@ -1160,56 +1159,8 @@ function mtChannel(){
  m.addEventListener('click',e=>{if(e.target===m)close()});
  requestAnimationFrame(()=>{m.classList.add('on');m.querySelector('#fcf').focus()});
 }
-const LOADER_ON=true,LOADER_MS=8000,LOADER_BAR0=2800,LOADER_BAR1=LOADER_MS-700; // durasi intro (ms). Bar mulai terisi di LOADER_BAR0 (setelah logo, judul, tagline muncul) dan penuh di LOADER_BAR1, sisanya jeda sebelum menutup
-const LOADER_STEPS=[[0,'Menyiapkan akun'],[.28,'Memuat logo dan font'],[.58,'Merapikan tampilan'],[.86,'Hampir selesai']];
-function mtLoader(){
- const ld=document.getElementById('ld');if(!ld)return;
- const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,sleep=ms=>new Promise(r=>setTimeout(r,ms));
- const bar=ld.querySelector('.lx-bar i'),txt=ld.querySelector('.lx-t'),pct=ld.querySelector('.lx-p'),skip=ld.querySelector('.lx-skip'),track=ld.querySelector('.lx-bar');
- let closed=false,raf=0,lastTxt='',lastPct=-1,fallback=0,T0=Date.now();
- const done=()=>{clearTimeout(fallback);cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',onVis);ld.remove();root.classList.remove('ldon','ldwait','ldgate');setTimeout(()=>root.classList.remove('ldin'),1500);setTimeout(mtChannel,400)};
- if(!LOADER_ON||root.classList.contains('noload')){done();return}
- ld.classList.remove('out');root.classList.add('ldon');
- const paint=()=>{
-  if(closed)return;
-  const b=Math.max(0,Math.min(1,(Date.now()-T0-LOADER_BAR0)/(LOADER_BAR1-LOADER_BAR0))),p=b*b*(3-2*b); // smoothstep: bar pelan di awal dan akhir
-  bar.style.setProperty('--p',p.toFixed(3));
-  const n=Math.round(p*100);if(n!==lastPct){lastPct=n;if(pct)pct.textContent=n+'%';if(track)track.setAttribute('aria-valuenow',n)}
-  let s=LOADER_STEPS[0][1];for(const[t,l]of LOADER_STEPS)if(b>=t)s=l;
-  if(txt&&s!==lastTxt){lastTxt=s;txt.textContent=s;txt.classList.remove('lxs');void txt.offsetWidth;txt.classList.add('lxs')}
-  if(b<1)raf=requestAnimationFrame(paint)};
- // satu jalur penutup: dipanggil timer, tombol Lewati, atau tab yang kembali terlihat
- const out=async()=>{
-  if(closed)return;closed=true;cancelAnimationFrame(raf);
-  bar.style.setProperty('--p',1);if(pct)pct.textContent='100%';if(txt)txt.textContent='Selesai';
-  root.classList.add('ldin');ld.classList.add('out');
-  await sleep(reduce?160:460);done()};
- function onVis(){if(!document.hidden&&!closed&&Date.now()-T0>=LOADER_MS)out()}
- document.addEventListener('visibilitychange',onVis);
- if(skip)skip.onclick=()=>out();
- raf=requestAnimationFrame(paint);
- (async()=>{
-  try{
-   const timed=f=>new Promise(r=>f(()=>r(1)));
-   const logo=timed(d=>{const i=new Image();i.onload=i.onerror=d;i.src=LOGO});
-   const fonts=(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>1);
-   const steps=[authP,logo,fonts].map(st=>Promise.resolve(st).catch(()=>1));
-   await Promise.race([Promise.all(steps),sleep(2500)]);
-  }catch(e){}
-  const rest=LOADER_MS-(Date.now()-T0);if(rest>0)await sleep(rest);
-  out();
- })();
- fallback=setTimeout(()=>{closed=true;done()},LOADER_MS+3000); // jaring pengaman bila sesuatu macet
-}
-// Loader jalan setelah pengguna login (layar login tampil dulu). Tamu belum login: loader memudar halus, lalu jalan sesudah login.
-(function(){const root=document.documentElement,l=document.getElementById('ld');let started=false;
- setTimeout(()=>{const x=document.getElementById('ld');if(x&&!root.classList.contains('ldgate')&&!started){root.classList.remove('ldwait','ldon');x.remove()}},LOADER_MS+5000);
- if(root.classList.contains('noload')){if(l)l.remove();root.classList.remove('ldwait');setTimeout(mtChannel,800);return}
- const start=()=>{if(started)return;started=true;root.classList.remove('ldwait','ldgate');mtLoader()};
- const gate=()=>{if(l){l.classList.add('out');setTimeout(()=>{if(!started)root.classList.add('ldgate')},340)}else root.classList.add('ldgate');
-  const iv=setInterval(()=>{if(AUTH.user){clearInterval(iv);start()}},400)};
- const chk=()=>{if(AUTH.user||!AUTH.ready){start();return}gate()};
- Promise.race([Promise.resolve(authP).catch(()=>1),new Promise(r=>setTimeout(r,1800))]).then(chk,chk)})();
+// Intro animasi dihapus: skeleton di index.html tampil sampai halaman pertama siap, lalu langsung diganti isi asli.
+authP.then(()=>{if(AUTH.user||!AUTH.requireLogin)setTimeout(mtChannel,800)});
 
 /* Lencana sosial: pesan pribadi belum dibaca, status baru, streak siap klaim (satu permintaan ringan tiap 30 dtk saat tab terlihat). */
 const SOCB=(()=>{let st={dm:0,st:0,sk:{can:false,n:0}},prev=null,busy=false,chip=null;

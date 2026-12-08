@@ -46,7 +46,7 @@ function toast(msg, kind) {
 }
 const gate = (t) => `<section class="sx"><div class="sx-empty"><div class="sx-eic">🔒</div><h3>${esc(t)}</h3><p>Masuk dulu lewat Profil untuk memakai fitur ini.</p><a class="sx-btn" href="/profil">Buka Profil</a></div></section>`;
 const errBox = (m, retry) => `<div class="sx-empty"><div class="sx-eic">⚠️</div><h3>Gagal memuat</h3><p>${esc(m || 'Coba lagi.')}</p><button type="button" class="sx-btn" data-retry="${retry || 1}">Coba lagi</button></div>`;
-const loadBox = (t) => `<div class="sx-load"><i></i><span>${esc(t || 'Memuat...')}</span></div>`;
+const loadBox = (t) => skelHtml('rows');
 
 // Lembar bawah generik. items = [{k, label, danger, icon}] -> memanggil on(k)
 function sheet(title, items, on, top) {

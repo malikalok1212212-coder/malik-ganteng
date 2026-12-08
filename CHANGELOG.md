@@ -1,5 +1,15 @@
 # Riwayat perubahan
 
+## Perubahan v636: transisi halaman dihapus, skeleton dikembangkan
+- **Transisi pindah halaman dihapus:** `route()` di `public/js/core.js` kini langsung `render()`, tanpa View Transition dan tanpa kelas `fade`. Halaman langsung berganti. Efek muncul-saat-scroll sudah mati sejak v518.
+- **Skeleton dikembangkan:** jenis baru `skelHtml('rows')` (daftar baris dengan avatar bulat) dipakai di Global Chat (`public/js/chat.js`) dan semua kotak muat di halaman sosial: Chat pribadi, Status, Streak (`loadBox` di `public/js/social.js`), menggantikan teks "Memuat..." dan spinner. Tool dan halaman yang modulnya belum terunduh tetap memakai skeleton lama.
+- 242 tes lulus.
+
+## Perubahan v635: intro animasi dihapus, diganti skeleton
+- **Intro/loader dihapus total:** layar intro (logo berputar, bar progres, teks langkah, tombol Lewati, tirai buka-tutup) yang berjalan sekitar 8 detik dan animasi masuk bertahap sesudahnya (`.ldin`) tidak dipakai lagi. `#ld` dan `#ldcss` dibuang dari `public/index.html`; `mtLoader`, `LOADER_*`, dan logika `ldgate`/`ldwait` dibuang dari `public/js/core.js`.
+- **Skeleton jadi penantinya:** skeleton di `<main>` tampil sampai status login terbaca (maksimal 1,8 detik), lalu `route()` pertama langsung menggantinya dengan isi asli. Tidak ada lagi kedip tamu ke masuk.
+- Dialog Follow Channel tetap muncul 0,8 detik setelah halaman siap (hanya untuk yang sudah login atau situs tanpa login wajib). Transisi ganti halaman tetap. 242 tes lulus.
+
 ## Perubahan v634: halaman tamu (landing) baru
 - **Beranda untuk tamu** kini landing penuh: pil status online, judul besar, tombol Mulai Sekarang dan Masuk, bagian Statistik (status, total tool, pengunjung online, kategori), Empat langkah, Kemampuan per kategori (jumlah tool dihitung otomatis), ajakan daftar, dan footer berkolom. Informasi server internal (CPU, memori, versi Node) sengaja tidak ditampilkan ke tamu.
 - **Pintu login tidak lagi menutupi beranda.** Tombol di landing membuka form Daftar atau Masuk (ada tombol tutup di beranda). Halaman lain (tool, chat, profil) tetap langsung meminta login, dan server tetap menolak (401) tanpa sesi, jadi keamanan tidak berubah.
