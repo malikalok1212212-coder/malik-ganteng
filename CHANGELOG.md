@@ -1,5 +1,16 @@
 # Riwayat perubahan
 
+## Perubahan v647: beranda dipoles (lebih tenang dan rapi)
+- **Header:** tombol tanpa kotak bergaris (Koin, Musik, Tema, Menu); musik yang menyala diberi tint kuning, bukan blok putih.
+- **Sapaan dan cari:** sapaan lebih kecil dan bertingkat jelas (tanggal, "Selamat malam,", nama). Cincin avatar kuning diganti cincin tipis netral. Ikon pencarian abu-abu, baru kuning saat diketuk.
+- **Koin dan pintasan:** saldo koin jadi satu baris penuh (bukan kotak kuning solid), empat pintasan jadi ubin terpisah dengan ikon ber-tint, tanpa garis pembagi.
+- **Favorit:** kartu 150px dengan tinggi sama, nama maksimal 2 baris, dan baris geser sampai tepi layar (kartu terakhir tidak lagi terpotong 10px sebelum tepi).
+- **Baru ditambahkan dan Info langsung:** garis pemisah di dalam daftar dibuat tipis dan inset, jarak antarbagian seragam (26px).
+- **Kondisi layanan:** label tidak lagi HURUF BESAR dengan jarak lebar dan garis putus-putus, jadi baris biasa dengan garis tipis. Bilah progres 6px.
+- **Ajakan dan footer:** kartu "Cari tool lain?" lebih ringan, tautan Changelog/Feedback/dst jadi teks tanpa kotak.
+- **Navigasi bawah:** satu warna aktif (kuning), tanpa cincin dan isi ikon, tab tidak lagi beda-beda warna.
+- Hanya CSS (blok v647 di `src/redesign.css`, `scripts/build-redesign.py` sudah dijalankan, `npm run bump` sudah dijalankan). 242 tes lulus.
+
 ## Perubahan v646: beranda (setelah login) didesain ulang
 - **Pencarian jadi aksi utama:** sapaan dipadatkan (tanggal, nama besar, avatar profil), kolom cari lebih besar dengan jumlah tool di placeholder, lalu satu baris saldo koin (kuning) dan empat pintasan halaman (Chat, Beli Koin, Stats, Riwayat) dalam satu panel berpembatas, bukan empat kartu terpisah.
 - **Pintasan tool:** Favorit dan Terakhir dipakai digabung jadi satu baris geser (maks. 8, favorit lebih dulu, bertanda bintang). `hotHtml` di `public/js/core.js`.
