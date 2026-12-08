@@ -1,5 +1,19 @@
 # Riwayat perubahan
 
+## Perubahan v650: Dashboard dihapus, Beranda jadi satu-satunya halaman utama
+- **Dashboard dihapus:** `/dashboard` kini dialihkan ke `/` (Beranda). Menu samping, navigasi bawah, tombol kembali, dan pemandu mengarah ke Beranda.
+- **Beranda akun:** hero video lalu langsung disusul sambutan, pencarian, favorit, dan semua isi Dashboard lama. Bagian pemasaran (statistik, langkah, FAQ) hanya untuk tamu.
+- **Hero video penuh layar:** video anime memenuhi seluruh lebar dan tinggi layar, tanpa bingkai kartu bersudut bulat.
+- Blok v650 di `src/redesign.css` (`python3 scripts/build-redesign.py`, `npm run bump`).
+
+## Perubahan v649: halaman masuk dirapikan
+- **Tab Masuk/Daftar:** tab yang aktif kini terisi jelas (sebelumnya tidak ada penanda sama sekali karena gaya hanya menunggu atribut yang tidak dipakai).
+- **Tombol tutup (X):** dipindah ke pojok layar, tidak lagi melayang di samping logo.
+- **Tombol mata dan "Lupa kata sandi?":** kotak sisa di belakangnya dihapus; tautan jadi abu-abu bergaris bawah.
+- **Label dan judul:** rata kiri, sama dengan landing. Chip dekoratif di bawah dihapus. Tombol Google ikut radius 12px supaya tidak keluar dari bingkai.
+- Blok v649 di `src/redesign.css` (`python3 scripts/build-redesign.py`, `npm run bump`).
+
+
 ## Perubahan v648: Beranda sama untuk tamu dan akun, isi lama pindah ke Dashboard
 - `/` menampilkan landing untuk semua orang. Akun yang sudah masuk mendapat tombol Buka Dashboard.
 - `/dashboard` berisi beranda lama. Menu samping, navigasi bawah, tombol kembali, dan pemandu mengarah ke sana.

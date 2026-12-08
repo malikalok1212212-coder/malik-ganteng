@@ -7573,5 +7573,48 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme=light] .bnav a[aria-current=page]{background:color-mix(in srgb,var(--acct) 14%,transparent)!important;color:var(--acct)!important}
 /* v648: tombol beranda untuk akun yang sudah masuk berupa link */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root a.lgb1,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root a.lgb2{text-decoration:none;text-align:center}
+/* v649: halaman masuk dirapikan (tab aktif terlihat, tombol tutup di pojok layar, label rata kiri, tanpa kotak sisa di tombol mata dan tautan) */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate{align-items:center}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .gb{max-width:400px;margin:auto 0;padding-top:8px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .gbr{margin:0 0 20px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .gbr img{width:64px!important;height:64px!important;border-radius:18px!important;box-shadow:0 0 0 1px var(--line2)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .gbr span{font:800 24px/1.15 var(--f-d,"Space Grotesk",system-ui,sans-serif)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .gx{position:fixed!important;top:max(14px,env(safe-area-inset-top));right:14px;z-index:5;width:40px;height:40px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .gc{padding:20px 18px 22px!important;text-align:left}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .seg{margin:0 0 20px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .seg button{height:40px;border-radius:10px!important;font:600 14px var(--f-ui,"Space Grotesk",system-ui,sans-serif)!important;color:var(--muted)!important;background:transparent!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .seg button.on,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .seg button[aria-selected=true]{background:var(--ink)!important;color:var(--bg)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate h2{font-size:24px!important;text-align:left}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .gs{text-align:left;margin:0 0 18px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate label{display:block;text-align:left;margin:0 0 6px!important;font:600 13px var(--f-ui,"Space Grotesk",system-ui,sans-serif)!important;color:var(--ink)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate form label:not(:first-child){margin-top:14px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .fw{position:relative;margin:0}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .eye{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:10px!important;color:var(--muted)!important;right:4px;top:4px;width:42px;height:42px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .eye:active{color:var(--ink)!important;background:var(--s2)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .fr{margin:10px 0 16px!important;justify-content:flex-end}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate button.lk{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;min-height:0!important;height:auto!important;color:var(--muted)!important;font:600 13.5px var(--f-ui,"Space Grotesk",system-ui,sans-serif)!important;text-decoration:underline;text-underline-offset:3px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate button.lk:active{color:var(--ink)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .ft{margin:16px 0 0!important;text-align:center}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate button.primary{margin-top:18px!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate form label:first-child{margin-top:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .fr+button.primary{margin-top:0!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .msg{margin:12px 0 0;text-align:center;min-height:0}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .msg:empty{display:none}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .gl{margin:18px 4px 0;text-align:center;font-size:12.5px;line-height:1.55;color:var(--muted)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .gl a{color:var(--ink);text-underline-offset:2px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .chips{display:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .gg{border-radius:12px!important;height:48px}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .ggr{border-radius:12px;overflow:hidden;max-width:100%}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .gate .or{margin:16px 0!important;font:500 13px var(--f-ui,"Space Grotesk",system-ui,sans-serif)!important}
+
+/* v650: Beranda satu-satunya halaman utama (Dashboard dihapus). Hero video penuh layar, tanpa bingkai kartu. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root.hm .lgh{box-sizing:border-box;width:100vw;max-width:100vw;margin:0 0 0 calc(50% - 50vw)!important;min-height:calc(100svh - 61px);padding:28px 20px 32px;border:0!important;border-radius:0!important;clip-path:none!important;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root.hm:not(.gl) .lgh{min-height:calc(100svh - 61px);padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root.hm .lgh::after{display:none!important}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root.hm .lgh::before{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 25%,transparent) 0%,color-mix(in srgb,var(--bg) 55%,transparent) 55%,var(--bg) 100%)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root.hm[data-theme=light] .lgh::before,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme=light].hm .lgh::before{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 40%,transparent) 0%,color-mix(in srgb,var(--bg) 72%,transparent) 55%,var(--bg) 100%)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root.hm .lgv{inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;transform:none}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root.hm .lga{width:100%}
+@media (min-width:720px){html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root.hm .lgh{padding:56px 40px 56px}html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root.hm:not(.gl) .lgh{padding-bottom:120px}}
 
 /* ===== REDESIGN-END ===== */

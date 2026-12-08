@@ -1,6 +1,6 @@
 /* UI tambahan: tombol melayang, dropdown kustom, Coba lagi / banner gangguan / Bagikan. Dimuat setelah core.js. */
 (function(){const f=document.getElementById('fabs'),up=document.getElementById('fup'),ch=document.getElementById('fchat');if(!f)return;
- const sync=()=>{const g=document.querySelector('.gate'),gateOn=!!g&&g.getClientRects().length>0;f.hidden=RH()==='chat'||RH()==='dm'||gateOn;{const h=RH();ch.style.display=(h==='dashboard'||h==='changelog'||h==='stats')?'':'none'}if(scrollY<=400)up.classList.remove('on')};
+ const sync=()=>{const g=document.querySelector('.gate'),gateOn=!!g&&g.getClientRects().length>0;f.hidden=RH()==='chat'||RH()==='dm'||gateOn;{const h=RH();ch.style.display=(h===''||h==='changelog'||h==='stats')?'':'none'}if(scrollY<=400)up.classList.remove('on')};
  ch.onclick=()=>{RGO('chat')};
  up.onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
  /* v578: tombol naik tidak lagi kedap-kedip. Hanya berubah saat arah gulir benar-benar berganti (selisih > 12px); gerakan kecil/jitter dan momentum diabaikan, status dipertahankan. */
@@ -131,12 +131,12 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
 (function(){let b=null;const show=()=>{if(b)return;b=document.createElement('div');b.className='offb';b.setAttribute('role','status');b.textContent='Kamu sedang offline. Halaman yang pernah dibuka tetap bisa dipakai.';document.body.appendChild(b)},hide=()=>{if(b){b.remove();b=null}};
  addEventListener('offline',show);addEventListener('online',hide);if(!navigator.onLine)show()})();
 
-/* Bottom bar: navigasi utama (Dashboard, Tools, Koin, Profil). Disembunyikan di Global Chat, panel Developer, layar login, dan saat keyboard terbuka. */
+/* Bottom bar: navigasi utama (Beranda, Tools, Koin, Profil). Disembunyikan di Global Chat, panel Developer, layar login, dan saat keyboard terbuka. */
 (function(){
  const bar=document.getElementById('bnav');if(!bar)return;
  const S=p=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
  const IT=[
-  ['dashboard','Dashboard','#ffc83d','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],
+  ['','Beranda','#ffc83d','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],
   ['semua-tool','Tools','#8f9aff','<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>'],
   ['role','Koin','#ff9a4d','<path d="M4 19h16M4 8l4 4 4-7 4 7 4-4-2 11H6z"/>'],
   ['profil','Profil','#4fd69a','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']

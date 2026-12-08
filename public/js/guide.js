@@ -219,16 +219,16 @@
     if (m.note && /koin/i.test(m.note)) txtv += ' Memakai ' + m.note.toLowerCase() + ' tiap pemakaian, saldo ada di tab Koin.';
     var k = kind(id), sim = T().filter(function (x) { return x.id !== id && kind(x.id) === k && k !== 'any'; }).slice(0, 2)
       .map(function (x) { return { t: x.name, p: false, fn: function () { close(); go(x.id); } }; });
-    say(txtv, { list: STEPS[k], acts: [{ t: 'Ke dashboard', p: false, fn: function () { close(); go('dashboard'); } }].concat(sim) });
+    say(txtv, { list: STEPS[k], acts: [{ t: 'Ke beranda', p: false, fn: function () { close(); go(''); } }].concat(sim) });
   }
   function pageHelp() {
-    say('Butuh bantuan? Aku bisa antar ke dashboard, buka halaman Bantuan, atau tunjukkan tur singkat.', {
-      acts: [{ t: 'Ke dashboard', fn: function () { close(); go('dashboard'); } }, { t: 'Bantuan', p: false, fn: function () { location.href = '/bantuan'; } }, { t: 'Tur singkat', p: false, fn: tour }]
+    say('Butuh bantuan? Aku bisa antar ke beranda, buka halaman Bantuan, atau tunjukkan tur singkat.', {
+      acts: [{ t: 'Ke beranda', fn: function () { close(); go(''); } }, { t: 'Bantuan', p: false, fn: function () { location.href = '/bantuan'; } }, { t: 'Tur singkat', p: false, fn: tour }]
     });
   }
-  function menu() { var id = hid(), t = tool(id); if (t) toolHelp(t); else if (!id || id === 'dashboard') homeHelp(); else pageHelp(); }
+  function menu() { var id = hid(), t = tool(id); if (t) toolHelp(t); else if (!id) homeHelp(); else pageHelp(); }
   function focusSearch() {
-    close(); if (hid() !== 'dashboard') go('dashboard');
+    close(); if (hid() !== '') go('');
     setTimeout(function () { var s = q('#hq'); if (s) { s.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); s.focus(); } }, 450);
   }
 
@@ -238,7 +238,7 @@
     { s: '#hq', t: 'Cari tool lewat sini. Ketik nama tool atau kebutuhanmu, misalnya "qr" atau "unduh".' },
     { s: '.top .pill', t: 'Lampu status ini menunjukkan apakah semua layanan sedang normal.' },
     { s: '#th', t: 'Ganti tema terang atau gelap di sini, sesuai nyamanmu.' },
-    { s: '#bnav', t: 'Navigasi bawah: Dashboard, Tools, Koin, dan Profil.' },
+    { s: '#bnav', t: 'Navigasi bawah: Beranda, Tools, Koin, dan Profil.' },
     { s: null, t: 'Sudah! Pilih satu tool dan coba. Ketuk aku kapan saja kalau butuh bantuan.' }
   ];
   function vis(el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
@@ -246,7 +246,7 @@
     close();
     var start = function () {
       var steps = TOUR.filter(function (x) { return !x.s || vis(q(x.s)); });
-      if (steps.length < 2) { say('Tur belum bisa dimulai di halaman ini. Coba dari dashboard ya.', { acts: [{ t: 'Ke dashboard', fn: function () { close(); go('dashboard'); } }] }); return; }
+      if (steps.length < 2) { say('Tur belum bisa dimulai di halaman ini. Coba dari beranda ya.', { acts: [{ t: 'Ke beranda', fn: function () { close(); go(''); } }] }); return; }
       var bk = D.createElement('div'); bk.className = 'mgk';
       var sp = D.createElement('div'); sp.className = 'mgs';
       var cd = D.createElement('div'); cd.className = 'mgtc bot'; cd.setAttribute('role', 'dialog'); cd.setAttribute('aria-label', 'Tur singkat');
@@ -258,7 +258,7 @@
       tourEls.re = re; addEventListener('resize', re); addEventListener('scroll', re, true);
       show(0);
     };
-    if (hid() !== 'dashboard') { go('dashboard'); setTimeout(start, 650); } else start();
+    if (hid() !== '') { go(''); setTimeout(start, 650); } else start();
   }
   function place() {
     if (!tourEls) return;
