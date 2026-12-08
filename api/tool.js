@@ -1566,7 +1566,13 @@ module.exports = async (req, res) => {
       }
       if (t.shape === 'gcanimeepisode') {
         const x = gcAnimeEpisode(data, input);
-        if (!x) return { ok: false, code: 404, error: 'Episode belum bisa diambil: provider mengembalikan data kosong (tanpa judul, server, atau unduhan). Pastikan slug sama persis dengan bagian akhir link episode di Otakudesu, lalu coba lagi.' };
+        if (!x) {
+          // Tampilkan alasan asli dari provider bila ada (mis. data.success:false + error), bukan hanya "data kosong".
+          const dd = data && data.data && typeof data.data === 'object' && !Array.isArray(data.data) ? data.data : {};
+          const pm = [dd.error, dd.message, dd.msg].find((v) => typeof v === 'string' && v.trim());
+          const why = pm ? 'provider membalas \u201c' + pm.replace(/\s+/g, ' ').trim().slice(0, 160) + '\u201d.' : 'provider mengembalikan data kosong (tanpa judul, server, atau unduhan).';
+          return { ok: false, code: 404, error: 'Episode belum bisa diambil: ' + why + ' Coba lagi sebentar, atau buka episodenya langsung di Otakudesu.' };
+        }
         return { ok: true, link: x.link, data: x.data };
       }
       if (t.shape === 'gcanimebatch') {

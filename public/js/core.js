@@ -717,7 +717,17 @@ drw.addEventListener('click',e=>{
  const end=()=>{if(!go)return;go=false;drw.style.transition='';drw.style.transform='';if(dx>70)setDrawer(false)};
  drw.addEventListener('touchend',end);drw.addEventListener('touchcancel',end)}
 const TIPS=['Ketuk ☆ di tool untuk menyimpannya ke favorit.','Foto besar dikecilkan otomatis sebelum diunggah.','Ngobrol bareng di Global Chat lewat menu samping.','Hasil tool bisa disalin sekali ketuk.','Ganti tema terang/gelap lewat tombol matahari di atas.'];
-function guestHeroHtml(){return `<section class="lp" aria-label="Selamat datang di Malik Tools"><button type="button" class="lpb lpgo" aria-label="Lihat semua tool"><i aria-hidden="true"></i><span><b>${tools.length}</b> tool aktif sekarang</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><h2 class="lpt">Satu tempat untuk semua <em>tools</em> yang kamu butuhkan.</h2><p class="lps">Downloader, maker, Spotify, dan puluhan utilitas lain, langsung dari browser HP tanpa instal aplikasi.</p><div class="lpa"><a class="lpb1" href="/profil">Masuk gratis</a><button type="button" class="lpb2 lpgo">Jelajahi semua tool</button></div></section>`}
+function guestHeroHtml(){
+ const cs=CATS.map(c=>[c,tools.filter(x=>catOf(x)===c.k).length]).filter(a=>a[1]),
+  stp=[['Daftar','Buat akun dengan email atau Google, gratis dan cuma satu menit.','Daftar','register'],['Terima koin','Dapat 5 koin gratis di awal, lalu 3 koin tiap 24 jam setelah habis.','Koin',''],['Pilih tool','Buka kategori yang kamu butuhkan, tempel link atau unggah file.','Tool',''],['Unduh hasil','Hasil siap diunduh atau dibagikan langsung dari HP.','Selesai','']],
+  ft=[['Produk',[['Semua fitur','#lpfit'],['Cara pakai','#lpstp']]],['Informasi',[['Tentang','/tentang'],['Bantuan','/bantuan']]],['Legal',[['Syarat penggunaan','/syarat'],['Kebijakan privasi','/privasi']]]];
+ return `<div class="lg"><section class="lgh" aria-label="Selamat datang di Malik Tools"><span class="lgp"><i aria-hidden="true"></i>Malik Tools <b>online</b></span><h1 class="lgt">Semua Tool Dalam Satu Tempat, Tanpa Ribet.</h1><p class="lgs">Downloader, maker, Spotify, premium, dan puluhan utilitas lain. Buka langsung dari browser HP, tanpa pasang aplikasi.</p><div class="lga"><button type="button" class="lgb1" data-gate="register">Mulai Sekarang</button><button type="button" class="lgb2" data-gate="login">Sudah punya akun? Masuk</button></div></section>
+<section class="lgx" aria-label="Statistik"><h2>Statistik Malik Tools</h2><p class="lgd">Gambaran singkat layanan secara langsung.</p><div class="lgst"><div><i>${svg('<path d="M3 12h4l3-8 4 16 3-8h4"/>')}</i><b>Online</b><span>Status layanan</span></div><div><i>${svg('<path d="M4 6l6 6-6 6"/><path d="M12 18h8"/>')}</i><b>${nf(tools.length)}</b><span>Total tool</span></div><div><i>${svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.6 3.5 6"/>')}</i><b id="lgon">…</b><span>Pengunjung online</span></div><div><i>${svg('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')}</i><b>${CATS.length}</b><span>Kategori</span></div></div></section>
+<section class="lgx" id="lpstp" aria-label="Cara pakai"><h2>Empat langkah, langsung jalan</h2><p class="lgd">Panduan singkat dari daftar sampai hasil di tanganmu.</p><div class="lgc">${stp.map((a,n)=>`<article><span class="lgn">${n+1}</span><h3>${a[0]}</h3><p>${a[1]}</p>${a[3]?`<button type="button" class="lgch" data-gate="${a[3]}">${a[2]}</button>`:`<span class="lgch">${a[2]}</span>`}</article>`).join('')}</div></section>
+<section class="lgx" id="lpfit" aria-label="Fitur"><h2>Kemampuan Malik Tools</h2><p class="lgd">${nf(tools.length)} tool, dikelompokkan per kategori.</p><div class="lgc">${cs.map(a=>`<article class="lgf" style="--tc:${a[0].c}"><i>${svg(a[0].i)}</i><h3>${esc(a[0].n)}</h3><p>${esc(a[0].d)}</p><b>${nf(a[1])} tool</b></article>`).join('')}</div></section>
+<section class="lgx lgcta" aria-label="Mulai"><h2>Siap mencoba?</h2><p class="lgd">Daftar gratis dan dapat 5 koin untuk mulai memakai tool.</p><div class="lga"><button type="button" class="lgb1" data-gate="register">Daftar Gratis</button></div></section>
+<footer class="lgfo"><div class="lgfb"><img src="/icon-192.png?v=500" alt="" width="36" height="36"><b>Malik Tools</b></div><p>Kumpulan tool gratis untuk downloader, maker, dan utilitas. Dibuka dari HP, tablet, maupun laptop.</p><div class="lgfc">${ft.map(c=>`<div><h4>${c[0]}</h4>${c[1].map(l=>`<a href="${l[1]}">${l[0]}</a>`).join('')}</div>`).join('')}</div><small>&copy; 2026 Malik Tools &middot; Dibuat oleh Malik</small></footer></div>`}
+function lgLive(){const e=document.getElementById('lgon');if(e)e.textContent=LIVE&&LIVE.ok?nf(LIVE.online):(LIVE===null?'…':'–')}
 function welcomeHtml(){const u=AUTH.user,h=new Date().getHours(),g=h<4?'Selamat malam':h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam',n=pName()||'Tamu',st=ls.get('mt_stats')||{},vs=Object.values(st),ok=vs.reduce((a,x)=>a+x.ok,0),all=ok+vs.reduce((a,x)=>a+x.err,0),fv=(ls.get('mt_fav')||[]).length,d=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'}),tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
  const nm=esc(n.split(' ')[0]);
  const ini=esc((n.trim()[0]||'T').toUpperCase()),emo=h<4?'🌙':h<11?'☀️':h<15?'🌤️':h<18?'🌇':'🌙';
@@ -763,11 +773,12 @@ async function histLoad(r){const u=AUTH.user;if(!u||u.isOwner||!PAYON)return;try
  box.innerHTML='<h3 class="sech">Riwayat pembelian</h3>'+j.list.map(o=>`<p class="note" style="margin:6px 0"><b>${o.coins?esc(Number(o.coins).toLocaleString('id-ID'))+' koin':esc(String(o.role||'').toUpperCase())}</b>${!o.coins&&o.days?' '+esc(dlbl(o.days)):''} &middot; ${rp(o.total||0)} &middot; ${esc(st[o.status]||o.status)} &middot; ${new Date(o.ts).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</p>`).join('')+'<p class="hint">Ada masalah dengan pembayaran? Hubungi developer dan sebutkan tanggalnya.</p>';
  const c=r.querySelector('.rcards');(c||r).after(box)}catch(e){}}
 async function render(){const rt=++RT;
+ if(RH()!=='')root.classList.remove('gl');if(AUTH.ready&&AUTH.requireLogin&&!AUTH.user&&RH()!==''&&window.mtGate)window.mtGate();
  main.classList.remove('chatp','srch');const hid=RH();if(PAGE_MOD[hid]){renderPage(hid);return}
  let t=tools.find(x=>x.id===RH());
  if(t&&!t.html){dock.hidden=true;main.innerHTML=skelHtml('tool');try{await loadMod('tools')}catch(e){if(rt===RT)main.innerHTML=modFail();return}if(rt!==RT)return;t=tools.find(x=>x.id===RH())}
  if(!t){delete main.dataset.tool;dock.hidden=true;$(document,'#logo').innerHTML=LOGO_HTML;document.title='Malik Tools';
-  hq='';flt='all';main.innerHTML=`${AUTH.user?'':guestHeroHtml()}${welcomeHtml()}${annHtml()}<div id="hot"></div>${homeHtml()}<div class="nxl" id="bn" role="list" aria-label="Kategori tool"></div>${hmCta()}<p class="foot">Dibuat oleh Malik</p><nav class="foot2" aria-label="Informasi"><a href="/changelog">Changelog</a><a href="/feedback">Feedback</a><a href="/tentang">Tentang</a><a href="/privasi">Privasi</a><a href="/syarat">Syarat</a><a href="/bantuan">Bantuan</a></nav>`;liveDraw();hmClock();
+  hq='';flt='all';const gl=!AUTH.user&&AUTH.requireLogin;root.classList.toggle('gl',gl);main.innerHTML=`${AUTH.user?'':guestHeroHtml()}<div class="lgrest"${gl?' hidden':''}>${welcomeHtml()}${annHtml()}<div id="hot"></div>${homeHtml()}<div class="nxl" id="bn" role="list" aria-label="Kategori tool"></div>${hmCta()}<p class="foot">Dibuat oleh Malik</p><nav class="foot2" aria-label="Informasi"><a href="/changelog">Changelog</a><a href="/feedback">Feedback</a><a href="/tentang">Tentang</a><a href="/privasi">Privasi</a><a href="/syarat">Syarat</a><a href="/bantuan">Bantuan</a></nav></div>`;main.querySelectorAll('[data-gate]').forEach(b=>b.onclick=()=>window.mtGate&&window.mtGate(b.dataset.gate));liveDraw();hmClock();
   const draw=()=>{const fv=ls.get('mt_fav')||[],chev=svg('<path d="M6 9l6 6 6-6"/>'),go=svg('<path d="M9 6l6 6-6 6"/>');
    if(flt==='fav'&&!fv.length)flt='all';const star=svg('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>');
    const row=(x,wc)=>{const m=META[x.id],f=fv.includes(x.id),nt=(m.note||'GRATIS'),kr=/koin/i.test(nt);return `<a class="tr" role="listitem" href="/${x.id}" style="--tc:${m.c}"><span class="tri" aria-hidden="true">${svg(IC[x.id]||IC.go)}</span><span class="trb"><span class="trh"><b>${esc(x.name)}${isNew(x.id)?'<span class="nwb">BARU</span>':''}</b>${kr?koinBadge(nt):nt==='NONAKTIF'?'<span class="trn">nonaktif</span>':''}</span><span class="trd">${esc(m.lead)}</span>${wc?`<span class="trc">${esc(NXN[catOf(x)]||"")}</span>`:""}</span><span class="trf${f?' on':''}" data-fav="${x.id}" role="button" aria-label="Favorit ${esc(x.name)}" aria-pressed="${f}">${star}</span><span class="trg" aria-hidden="true">${go}</span></a>`};
@@ -913,7 +924,7 @@ function hmChart(H,T,now){const W=320,HT=150,L=26,R=8,TP=10,B=24,pw=W-L-R,ph=HT-
  if(pts.length>=2){const ln=pts.map(p=>f1(p[0])+' '+f1(p[1])).join(' L');body=`<path class="a" d="M${f1(pts[0][0])} ${base} L${ln} L${f1(lp[0])} ${base}Z"/><path class="l" d="M${ln}"/>`+pts.slice(0,-1).map(p=>`<circle class="d" cx="${f1(p[0])}" cy="${f1(p[1])}" r="2.6"/>`).join('')}
  body+=`<circle class="q" cx="${f1(lp[0])}" cy="${f1(lp[1])}" r="4"/>`;
  return `<svg class="hmsvg" viewBox="0 0 ${W} ${HT}" role="img" aria-label="Grafik pengunjung online beberapa menit terakhir">${grid}${xl}${body}</svg>`}
-function liveDraw(){hmLive();const el=document.getElementById('live');if(!el)return;
+function liveDraw(){hmLive();lgLive();const el=document.getElementById('live');if(!el)return;
  if(!LIVE||!LIVE.ok){el.hidden=true;return}
  const nm=id=>{const t=tools.find(x=>x.id===id);return t?t.name:''},now=Date.now(),n=LIVE.online;liveInit=true;
  const ok=LIVEH.length>0&&LIVET.length===LIVEH.length,H=ok?LIVEH.slice(-24):[n],T=ok?LIVET.slice(-24):[now],dlt=H.length>1?n-H[H.length-2]:0;
@@ -1124,9 +1135,12 @@ addEventListener('hashchange',route);route();
   g.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-eye]');if(!t)return;
    if(t.dataset.go){go(t.dataset.go)}
    else{const i=g.querySelector('#'+t.dataset.eye);i.type=i.type==='password'?'text':'password'}});
-  document.body.appendChild(g);draw();
+  document.body.appendChild(g);
+  if(RH()===''){const x=document.createElement('button');x.type='button';x.className='gx';x.setAttribute('aria-label','Tutup');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.onclick=()=>{g.remove();g=null};g.querySelector('.gb').appendChild(x)}
+  draw();
  }
- authP.then(()=>{if(AUTH.requireLogin&&!AUTH.user)open()});
+ window.mtGate=v=>{open();if(v&&v!==view)go(v)};
+ authP.then(()=>{if(AUTH.requireLogin&&!AUTH.user&&RH()!=='')open()});
 })();
 const CHANNEL_URL='https://whatsapp.com/channel/0029VbEOTvX6GcGLFkDqfv22';
 function mtChannel(){

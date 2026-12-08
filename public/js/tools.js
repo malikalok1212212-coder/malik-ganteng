@@ -962,7 +962,9 @@ function aniWatchOpen(a,code){
  const play=async slug=>{
   const my=++tk;cur=slug;mark();pane.innerHTML='<div class="card skel" style="margin-top:6px"><div style="flex:1;display:grid;gap:10px"><div class="sk" style="aspect-ratio:16/9;border-radius:14px"></div><div class="sk" style="height:34px"></div></div></div>';pane.scrollIntoView({behavior:'smooth',block:'start'});
   const j=await api('anime-episode',slug,code);if(my!==tk)return;
-  if(!j.ok){pane.innerHTML=`<div class="sec err" role="alert">${tk2I('alert')}<div>${esc(j.error||'Episode belum bisa diambil.')}</div></div>`;return}
+  if(!j.ok){let ou='';try{const o=new URL(det&&det.sumber||a.link);if(/^https:$/.test(o.protocol)&&/^(?:www\.)?otakudesu\.[a-z]{2,10}$/i.test(o.hostname))ou=o.origin+'/episode/'+encodeURIComponent(slug)+'/'}catch(e){}
+   pane.innerHTML=`<div class="sec err" role="alert">${tk2I('alert')}<div>${esc(j.error||'Episode belum bisa diambil.')}</div></div><div class="aot" style="margin-top:12px">${ou?`<a class="go2" style="text-decoration:none" href="${esc(ou)}" target="_blank" rel="noopener noreferrer">${tk2I('ext','sm')}Buka episode di Otakudesu</a>`:''}<button type="button" class="go3" data-rt style="padding:0 14px;cursor:pointer;font-family:inherit">Coba lagi</button></div>`;
+   const rb=pane.querySelector('[data-rt]');if(rb)rb.onclick=()=>play(slug);return}
   const d=j.data||{};pane.innerHTML=epResult(d);aniPlayerWire(pane,d);mark();
   pane.querySelectorAll('[data-ep]').forEach(b=>{b.onclick=()=>play(b.dataset.ep)})};
  const load=async()=>{

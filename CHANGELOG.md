@@ -1,5 +1,22 @@
 # Riwayat perubahan
 
+## Perubahan v634: halaman tamu (landing) baru
+- **Beranda untuk tamu** kini landing penuh: pil status online, judul besar, tombol Mulai Sekarang dan Masuk, bagian Statistik (status, total tool, pengunjung online, kategori), Empat langkah, Kemampuan per kategori (jumlah tool dihitung otomatis), ajakan daftar, dan footer berkolom. Informasi server internal (CPU, memori, versi Node) sengaja tidak ditampilkan ke tamu.
+- **Pintu login tidak lagi menutupi beranda.** Tombol di landing membuka form Daftar atau Masuk (ada tombol tutup di beranda). Halaman lain (tool, chat, profil) tetap langsung meminta login, dan server tetap menolak (401) tanpa sesi, jadi keamanan tidak berubah.
+- Bottom bar disembunyikan selama landing tamu tampil. Isi beranda lama tetap dirender tersembunyi supaya kode lama tidak error.
+- Perubahan: `guestHeroHtml`, `lgLive`, `render`, dan pintu login di `public/js/core.js`; blok v634 di `src/redesign.css` (`python3 scripts/build-redesign.py`, `npm run bump`). 242 tes lulus.
+
+## Perubahan v633: bottom bar lebih rapi
+Hanya CSS (blok "v633" akhir `src/redesign.css`, lalu `python3 scripts/build-redesign.py` dan `npm run bump`). Tidak ada perubahan JS, API, atau routing.
+- **Item aktif berwarna:** pil, ikon, dan label memakai warna item itu: Beranda kuning, Tools indigo, Koin oranye, Profil hijau. Ikon aktif terisi lembut dan sedikit lebih tebal, label tebal. Warna diatur lewat `data-k` (bukan `--c` di atribut style, karena aturan tema lama memetakan ulang `#8f9aff` menjadi warna latar sehingga item Tools sempat tak terlihat).
+- **Lebih ramping:** tinggi item 56px (sebelumnya 64px), ikon 24px, radius bar 28px, jarak ke bawah layar 12px.
+- **Permukaan:** kaca buram (blur 20px) dengan garis cahaya tipis di tepi atas dan bayangan lebih lembut; mode terang punya bayangan sendiri.
+- **Gerak:** ikon aktif memantul sekali saat berpindah, ditekan mengecil 88%; mode "kurangi gerakan" tetap dihormati.
+
+## Perubahan v632: error episode anime lebih jelas, ada cadangan ke Otakudesu
+- **Pesan error asli provider:** bila GenCipta membalas `data.success:false` dengan `error`/`message`, pesan itu kini ditampilkan (sebelumnya selalu "data kosong"). Ada di cabang `gcanimeepisode` di `api/tool.js`.
+- **Cadangan di layar Tonton:** saat episode gagal diambil muncul tombol **Buka episode di Otakudesu** (link dibuat dari `/episode/<slug>/` pada host Otakudesu yang sama dengan halaman anime, hanya https dan host otakudesu) dan tombol **Coba lagi**. Ada di `play()` pada `public/js/tools.js`.
+
 ## Perubahan v631: Cari Preset Alight Motion bisa dilihat dulu videonya
 - **Pratinjau video:** ketuk thumbnail (ada tombol putar) dan video terbuka di panel bawah memakai pemutar resmi TikTok atau YouTube (`tiktok.com/embed/v2/ID`, `youtube-nocookie.com/embed/ID`). Panel juga menampilkan kreator, tayangan, durasi, tombol **Buka video asli**, dan tombol **Unduh/Salin** preset, jadi preset bisa langsung diambil setelah dilihat.
 - **Sebelumnya/Berikutnya** (juga tombol panah keyboard) untuk membandingkan beberapa hasil tanpa menutup panel; Esc atau ketuk latar untuk menutup. Pemutar dibuang saat ditutup, jadi video berhenti.
