@@ -1,5 +1,31 @@
 # Riwayat perubahan
 
+## Perubahan v631: Cari Preset Alight Motion bisa dilihat dulu videonya
+- **Pratinjau video:** ketuk thumbnail (ada tombol putar) dan video terbuka di panel bawah memakai pemutar resmi TikTok atau YouTube (`tiktok.com/embed/v2/ID`, `youtube-nocookie.com/embed/ID`). Panel juga menampilkan kreator, tayangan, durasi, tombol **Buka video asli**, dan tombol **Unduh/Salin** preset, jadi preset bisa langsung diambil setelah dilihat.
+- **Sebelumnya/Berikutnya** (juga tombol panah keyboard) untuk membandingkan beberapa hasil tanpa menutup panel; Esc atau ketuk latar untuk menutup. Pemutar dibuang saat ditutup, jadi video berhenti.
+- **Server (`amCari` di `api/tool.js`):** menambah `embed` dan `tegak` (9:16 atau 16:9) yang dibuat dari link video dengan pola ketat; host selain TikTok dan YouTube tidak dibuatkan embed. Field `download` provider tetap tidak diteruskan ke browser. `_amCari` diekspor untuk tes.
+- Video tanpa embed (atau yang penyematannya ditutup pemiliknya) menampilkan keterangan dan tombol Buka video asli. CSP tidak diubah (`frame-src https:` sudah ada).
+- Tes baru di `tests/hd-gambar.test.js` (embed TikTok, YouTube watch dan shorts, host asing, `download` tidak bocor).
+
+## Perubahan v630: tampilan status (penampil layar penuh)
+- **Akar masalah:** penampil status dibuat di luar wadah `.sx`, jadi tombol reaksi dan tombol kirim memakai gaya tombol bawaan (pil lebar gelap dan kotak putih besar), dan foto yang bukan 9:16 meninggalkan pita hitam keras di atas dan bawah.
+- **Latar blur:** foto status kini punya latar dari foto yang sama dikaburkan (`--bgimg` di `public/js/social.js`, `.sx-vm::before`), jadi tidak ada pita hitam lagi.
+- **Header dan footer melayang** di atas media dengan gradasi (bukan blok hitam); teks keterangan diberi bayangan dan jarak dari baris reaksi.
+- **Reaksi cepat** kini bulat, sama besar, dan tersebar rata (efek kaca). **Balasan:** kolom isian, tombol kirim, dan tombol chat seragam 46 px bulat; tombol kirim redup sampai ada teks lalu berwarna aksen. Placeholder dipendekkan jadi "Balas @nama...".
+- Hanya CSS (`src/redesign.css` blok v630; `python3 scripts/build-redesign.py`) dan 3 baris di `social.js`. Tidak menyentuh API.
+
+## Perubahan v629: Stiker Suara dan Story Clean lebih stabil dan cepat
+- **Unggahan bisa dilanjutkan (Story Clean):** bagian video yang sudah terunggah disimpan 40 menit. Bila gagal di tengah (sinyal putus, dibatalkan, atau langkah akhir error), ketuk **Lanjutkan** dan hanya bagian yang belum masuk yang dikirim. `uploadParts` menerima `opt.have` dan mengembalikan `urls` sebagian saat gagal.
+- **Lebih cepat:** bagian video Story Clean kini 3 unggahan sekaligus (sebelumnya 2). Stiker Suara mengunggah video dan audio bersamaan, bukan bergantian.
+- **Audio kecil (<= 4,3 MB) tidak lagi lewat jalur token:** `api/upload.js` mengenali MP3, M4A, WAV, OGG (`sniff`), jadi satu permintaan saja dan tidak memakai jatah 10 unggahan besar per jam.
+- **Ulang otomatis:** `upload()` mengulang sampai 3x untuk koneksi putus atau 5xx; `postJson()` baru dipakai untuk langkah pembuatan kode (`?sty=new`, `?stc=new`). Stiker Suara memakai ulang file yang sudah terunggah bila langkah akhir gagal.
+- **UX Story Clean:** tombol **Batal**, kecepatan (MB/dtk) dan perkiraan sisa waktu, peringatan sebelum menutup halaman saat mengunggah, layar dijaga menyala (Wake Lock bila didukung), cek offline, dan kode kini punya hitung mundur masa berlaku. Hitung mundur yang sama ada di Stiker Suara.
+- Perbaikan kecil: kode HTTP 401 dari unggahan bagian kini memunculkan kolom Kode akses (sebelumnya selalu dianggap 0).
+- Tes baru `tests/upload-sniff.test.js` dan `tests/upload-parts.test.js` (melanjutkan, gagal sebagian, batal). 241 tes lulus.
+
+## Perubahan v628
+- **Link grup WhatsApp Story Clean dan Stiker Suara kini sama:** `https://chat.whatsapp.com/KsJdKUqOT7xLcDpKzmABlb?s=cl&p=a&iam=2`. Diganti di `api/tool.js` (`gu`, dikirim sebagai `data.grup`) dan `public/js/tools.js` (panel langkah Story Clean). Stiker Suara sudah memakai link ini. `npm run bump` dijalankan, 235 tes lulus.
+
 ## Story Clean: antrean dan kode sekali pakai
 - **Batas video Story Clean kembali 100 MB** (sebelumnya 200 MB): `SCMAX` di `public/js/core.js`, `MAX_BIG` di `api/upload.js`, dan semua teks batasnya.
 - **Bot: default kirim sebagai video (bukan dokumen) tanpa batas ukuran (bitrate mengikuti video asli; `STORY_MAXMB=angka` bila mau dibatasi).** `STORY_SEND=doc` untuk dokumen mp4, `STORY_SEND=small` untuk video dibatasi 14,8 MB.

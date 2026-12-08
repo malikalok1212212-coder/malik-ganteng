@@ -642,7 +642,22 @@ function amcCss(){tk2Css();if(document.getElementById('amccss'))return;const s=d
  +'.amc .apr a,.amc .apr button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;min-width:32px;padding:0 10px;margin:0;border-radius:9px;border:0;font:inherit;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}'
  +'.amc .apr a{flex:1 1 auto;background:var(--ac);color:#0a0a0b}.amc .apr button{background:var(--s3);color:var(--mu)}.amc .apr button:hover{color:var(--tx)}'
  +'.amc .np{font-size:12px;color:var(--dm)}'
- +'.amc .nt{display:flex;gap:8px;align-items:flex-start;margin:12px 2px 0;font-size:12px;color:var(--dm);line-height:1.5}.amc .nt .tk2i{width:15px;height:15px;margin-top:2px}';
+ +'.amc .nt{display:flex;gap:8px;align-items:flex-start;margin:12px 2px 0;font-size:12px;color:var(--dm);line-height:1.5}.amc .nt .tk2i{width:15px;height:15px;margin-top:2px}'
+ +'.amc button.th{padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}.amc button.th:focus-visible{outline:2px solid var(--ac);outline-offset:2px}'
+ +'.amc .th .pvb{position:absolute;left:50%;top:50%;z-index:2;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.85);color:#fff;transition:transform .15s,background-color .15s;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}.amc .th .pvb svg{width:16px;height:16px;fill:currentColor;margin-left:2px}.amc button.th:hover .pvb{transform:scale(1.08);background:rgba(0,0,0,.7)}'
+ +'.amp{position:fixed;inset:0;z-index:10060;display:flex;align-items:flex-end;justify-content:center;animation:tk2up .2s ease both}.amp.out{opacity:0;transition:opacity .18s}'
+ +'.amp-b{position:absolute;inset:0;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}'
+ +'.amp-s{position:relative;width:min(100%,480px);max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--s1);border:1px solid var(--ln);border-radius:22px 22px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 60px -20px rgba(0,0,0,.9)}'
+ +'.amp-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}.amp-t{flex:1;min-width:0;font-size:14px;line-height:1.35;font-weight:600;color:var(--tx);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}'
+ +'.ampb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:40px;height:40px;padding:0 12px;border-radius:12px;background:var(--s3);color:var(--tx);font-family:inherit;font-size:13px;font-weight:600;line-height:1;-webkit-tap-highlight-color:transparent}.ampb:hover{background:#2e2e31}.ampb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.ampb:disabled{opacity:.35;cursor:default}'
+ +'.amp-p{position:relative;margin:0 auto;width:min(100%,340px);height:min(54vh,500px);border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--ln)}.amp-p.wide{width:100%;height:auto;aspect-ratio:16/9}.amp-p iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}'
+ +'.amp-no{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mu);font-size:13px;line-height:1.5}.amp-no img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(14px) brightness(.45);transform:scale(1.15)}.amp-no p{position:relative;margin:0}'
+ +'.amp-ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);pointer-events:none}.amp-ld .tk2i{width:28px;height:28px}'
+ +'.amp-i{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 8px}.amp-i span,.amp-i a{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mu);background:var(--bg);border:1px solid var(--ln);padding:4px 10px;border-radius:99px;text-decoration:none}.amp-i a{color:var(--tx)}.amp-i .tk2i{width:12px;height:12px;color:var(--ac2)}'
+ +'.amp .apl{display:grid;gap:7px;min-width:0}.amp .apr{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:6px 6px 6px 10px;min-width:0}.amp .apr .pt{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(251,191,36,.16);color:#fde68a}.amp .apr .lk{display:none}'
+ +'.amp .apr a,.amp .apr button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;min-width:34px;padding:0 10px;margin:0;border-radius:9px;border:0;font:inherit;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;box-sizing:border-box}.amp .apr a{flex:1 1 auto;background:var(--ac);color:#0a0a0b}.amp .apr button{flex:none;background:var(--s3);color:var(--mu)}'
+ +'.amp .np{font-size:12px;color:var(--dm);margin:0}'
+ +'.amp-n{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.amp-c{font-size:12px;color:var(--dm)}';
  document.head.appendChild(s)}
 function amcHtml(){return `<div class="tk2 amc"><div class="card form"><div class="fld">${tk2I('scan')}<input id="e" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cari preset, contoh: kane" aria-label="Kata kunci preset"><button type="button" class="ib" id="tkx" aria-label="Hapus" hidden>${tk2I('x','sm')}</button></div>
 <div class="sg" id="src" role="tablist" aria-label="Sumber video"><button type="button" class="tab on" data-p="">Semua</button><button type="button" class="tab" data-p="tiktok">TikTok</button><button type="button" class="tab" data-p="youtube">YouTube</button></div>
@@ -655,21 +670,45 @@ function amcNum(n){n=Number(n)||0;return n>=1e6?(n/1e6).toFixed(1).replace('.','
 function amcShort(u){return String(u).replace(/^https?:\/\//,'').slice(0,40)}
 function amcCopy(txt,b){const h=b.innerHTML,ok=()=>{b.innerHTML=tk2I('check','sm');setTimeout(()=>{b.innerHTML=h},1300)};
  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(ok,()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()})}
+function amcRows(ps){return ps.length?ps.map(p=>`<div class="apr"><span class="pt">${p.jenis==='xml'?'XML':'5MB'}</span><span class="lk">${esc(amcShort(p.url))}</span><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${tk2I('down','sm')}<span>Unduh</span></a><button type="button" data-cp="${esc(p.url)}" aria-label="Salin link">${tk2I('copy','sm')}</button></div>`).join(''):'<p class="np">Tidak ada link preset yang valid di video ini.</p>'}
 function amcResult(d,ft){
  const all=(Array.isArray(d.hasil)?d.hasil:[]).filter(v=>v&&v.judul);
  if(!all.length)return`<div class="sec err" role="alert">${tk2I('alert')}<div>Preset tidak ditemukan. Coba kata kunci lain.</div></div>`;
  const keep=all.map(v=>({v,ps:(v.preset||[]).filter(p=>/^https:/.test(p.url||'')&&(ft==='all'||p.jenis===ft))})).filter(x=>ft==='all'||x.ps.length);
  const np=keep.reduce((a,x)=>a+x.ps.length,0);
+ amcResult.keep=keep;
  const tab=(k,l)=>`<button type="button" class="tab${ft===k?' on':''}" data-ft="${k}">${l}</button>`;
  const cards=keep.map((x,i)=>{const v=x.v,ok=/^https:/.test(v.link||'');
   const th=`${tk2I('video')}${v.thumb&&/^https:/.test(v.thumb)?`<img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${v.durasi?`<span class="du">${esc(v.durasi)}</span>`:''}`;
-  const rows=x.ps.length?x.ps.map(p=>`<div class="apr"><span class="pt">${p.jenis==='xml'?'XML':'5MB'}</span><span class="lk">${esc(amcShort(p.url))}</span><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${tk2I('down','sm')}<span>Unduh</span></a><button type="button" data-cp="${esc(p.url)}" aria-label="Salin link">${tk2I('copy','sm')}</button></div>`).join(''):'<p class="np">Tidak ada link preset yang valid di video ini.</p>';
-  return`<article class="vc" style="animation-delay:${Math.min(i,12)*30}ms">${ok?`<a class="th" href="${esc(v.link)}" target="_blank" rel="noopener noreferrer" aria-label="Buka video">${th}</a>`:`<div class="th">${th}</div>`}<div class="vb"><h3>${esc(v.judul)}</h3><div class="km">${v.penulis?`<span>${tk2I('user')}@${esc(v.penulis)}</span>`:''}${v.tayang?`<span>${tk2I('eye')}${amcNum(v.tayang)}</span>`:''}</div><div class="apl">${rows}</div></div></article>`}).join('');
+  const rows=amcRows(x.ps);
+  return`<article class="vc" style="animation-delay:${Math.min(i,12)*30}ms">${v.embed&&/^https:/.test(v.embed)?`<button type="button" class="th" data-pv="${i}" aria-label="Putar pratinjau: ${esc(v.judul)}">${th}<span class="pvb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></span></button>`:ok?`<a class="th" href="${esc(v.link)}" target="_blank" rel="noopener noreferrer" aria-label="Buka video">${th}</a>`:`<div class="th">${th}</div>`}<div class="vb"><h3>${esc(v.judul)}</h3><div class="km">${v.penulis?`<span>${tk2I('user')}@${esc(v.penulis)}</span>`:''}${v.tayang?`<span>${tk2I('eye')}${amcNum(v.tayang)}</span>`:''}</div><div class="apl">${rows}</div></div></article>`}).join('');
  return`<section class="sec"><div class="kh"><div><b>${keep.length} video · ${np} preset</b><small>untuk “${esc(d.kata||'')}”${d.total>all.length?' · '+d.total+' ditemukan':''}</small></div><div class="tabs" role="tablist">${tab('all','Semua')}${tab('5mb','5MB')}${tab('xml','XML')}</div></div><div class="vl">${cards||`<div class="sec err" role="alert">${tk2I('alert')}<div>Tidak ada preset dengan jenis ini.</div></div>`}</div></section>`}
+function amcPlay(list,i0,from){
+ let i=i0,tm=0;const o=document.createElement('div');o.className='tk2 amp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Pratinjau video');
+ o.innerHTML='<div class="amp-b" data-a="x"></div><div class="amp-s"><div class="amp-h"><b class="amp-t"></b><button type="button" class="ampb" data-a="x" aria-label="Tutup">'+tk2I('x')+'</button></div><div class="amp-p"></div><div class="amp-i"></div><div class="apl"></div><div class="amp-n"><button type="button" class="ampb" data-a="p">&lsaquo; Sebelumnya</button><span class="amp-c"></span><button type="button" class="ampb" data-a="n">Berikutnya &rsaquo;</button></div></div>';
+ const q=s=>o.querySelector(s),P=q('.amp-p');
+ const poster=v=>v.thumb&&/^https:/.test(v.thumb)?`<img src="${esc(v.thumb)}" alt="" referrerpolicy="no-referrer">`:'';
+ function show(){const x=list[i],v=x.v;clearTimeout(tm);
+  q('.amp-t').textContent=v.judul;q('.amp-c').textContent=(i+1)+' dari '+list.length;
+  q('[data-a=p]').disabled=i<=0;q('[data-a=n]').disabled=i>=list.length-1;
+  const okE=v.embed&&/^https:\/\/(www\.tiktok\.com\/embed\/v2\/\d+|www\.youtube-nocookie\.com\/embed\/[\w-]{11})/.test(v.embed);
+  P.className='amp-p'+(okE&&!v.tegak&&/youtube/.test(v.embed)?' wide':'');
+  const nope=()=>{P.className='amp-p';P.innerHTML=`<div class="amp-no">${poster(v)}<p>Pratinjau belum tersedia untuk video ini. Buka video aslinya untuk menonton.</p></div>`};
+  if(okE){P.innerHTML=`<div class="amp-ld">${tk2I('loader','spin')}</div><iframe src="${esc(v.embed)}" title="Pratinjau: ${esc(v.judul)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation allow-popups-to-escape-sandbox"></iframe>`;
+   const f=P.querySelector('iframe');f.onload=()=>{const l=P.querySelector('.amp-ld');if(l)l.remove()}}
+  else nope();
+  q('.amp-i').innerHTML=(v.penulis?`<span>${tk2I('user')}@${esc(v.penulis)}</span>`:'')+(v.tayang?`<span>${tk2I('eye')}${amcNum(v.tayang)}</span>`:'')+(v.durasi?`<span>${esc(v.durasi)}</span>`:'')+(/^https:/.test(v.link||'')?`<a href="${esc(v.link)}" target="_blank" rel="noopener noreferrer">Buka video asli</a>`:'');
+  q('.apl').innerHTML=amcRows(x.ps)}
+ function close(){clearTimeout(tm);document.removeEventListener('keydown',kd);P.innerHTML='';o.classList.add('out');document.body.style.overflow=bo;setTimeout(()=>o.remove(),180);try{from&&from.focus()}catch(e){}}
+ const kd=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight'&&i<list.length-1){i++;show()}else if(e.key==='ArrowLeft'&&i>0){i--;show()}};
+ const bo=document.body.style.overflow;document.body.style.overflow='hidden';
+ o.onclick=e=>{const c=e.target.closest('[data-cp]');if(c){amcCopy(c.dataset.cp,c);return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a==='x')close();else if(a==='p'&&i>0){i--;show()}else if(a==='n'&&i<list.length-1){i++;show()}};
+ document.addEventListener('keydown',kd);document.body.appendChild(o);show();try{q('.amp-h .ampb').focus()}catch(e){}}
 function amcCard(res,d){
  const draw=ft=>{res.innerHTML=amcResult(d,ft);res.querySelectorAll('img').forEach(i=>{i.onerror=()=>i.remove()});
   res.querySelectorAll('[data-ft]').forEach(b=>{b.onclick=()=>{if(!b.classList.contains('on'))draw(b.dataset.ft)}});
-  res.querySelectorAll('[data-cp]').forEach(b=>{b.onclick=()=>amcCopy(b.dataset.cp,b)})};
+  res.querySelectorAll('[data-cp]').forEach(b=>{b.onclick=()=>amcCopy(b.dataset.cp,b)})
+  res.querySelectorAll('[data-pv]').forEach(b=>{b.onclick=()=>{const k=amcResult.keep||[],j=+b.dataset.pv;if(k[j])amcPlay(k,j,b)}})};
  draw('all')}
 function amcInit(r){
  amcCss();
@@ -1163,8 +1202,8 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
 @media(prefers-reduced-motion:reduce){.sc-sk,.sc-bar.run i{animation:none}}</style>
 <div class="sc"><div id="s1"><h3>Pilih file</h3><p>Video atau foto yang ingin kamu jadikan status.</p><label class="sc-box" for="scf"><b id="scn">Ketuk untuk memilih</b><p style="margin:6px 0 0" id="sch">Video maks 100 MB, tanpa batas durasi. Foto maks 50 MB</p></label><input id="scf" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden>
 <div class="sc-info"><div><b id="scz">-</b><span>Ukuran file</span></div><div><b id="scr">-</b><span id="scrl">Frame rate</span></div></div><button type="button" class="sc-btn" id="go" disabled>Lanjutkan</button></div>
-<div id="s2" hidden><div class="sc-sk"></div><h3 id="sct">Mengunggah</h3><p id="scd">Tetap di halaman ini sampai selesai.</p><div class="sc-bar" id="scb"><i></i></div><div class="sc-num" id="scnum"><b id="scpc">0%</b><span id="scmb"></span></div></div>
-<div id="s3" hidden><div class="sc-ok">✓</div><h3>Selesai</h3><button type="button" class="sc-code" id="sck"><span></span><small>Ketuk untuk menyalin</small></button><ol><li>Salin kode di atas.</li><li>Buka grup WhatsApp lewat tombol di bawah.</li><li>Tempel dan kirim kode di grup.</li></ol><p id="sce"></p><a class="sc-btn" target="_blank" rel="noopener noreferrer" href="https://chat.whatsapp.com/BjlFBWqmJEy3c0DWY8Swv1?s=cl&p=a&iam=2">Buka grup WhatsApp</a><button type="button" class="sc-btn sc-ghost" id="scagain">Unggah file lain</button></div></div>
+<div id="s2" hidden><div class="sc-sk"></div><h3 id="sct">Mengunggah</h3><p id="scd">Tetap di halaman ini sampai selesai.</p><div class="sc-bar" id="scb"><i></i></div><div class="sc-num" id="scnum"><b id="scpc">0%</b><span id="scmb"></span></div><p id="scsp" aria-live="off" style="color:#888;font-size:.8rem;margin:8px 0 0;min-height:1.2em"></p><button type="button" class="sc-btn" id="sccx" style="margin-top:14px;background:transparent;color:#aaa;border:1px solid #333">Batal</button></div>
+<div id="s3" hidden><div class="sc-ok">✓</div><h3>Selesai</h3><button type="button" class="sc-code" id="sck"><span></span><small>Ketuk untuk menyalin</small></button><ol><li>Salin kode di atas.</li><li>Buka grup WhatsApp lewat tombol di bawah.</li><li>Tempel dan kirim kode di grup.</li></ol><p id="sce"></p><a class="sc-btn" target="_blank" rel="noopener noreferrer" href="https://chat.whatsapp.com/KsJdKUqOT7xLcDpKzmABlb?s=cl&p=a&iam=2">Buka grup WhatsApp</a><button type="button" class="sc-btn sc-ghost" id="scagain">Unggah file lain</button></div></div>
 <div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div><p class="msg" id="m" role="status"></p>`,
  init:r=>{const f=$(r,'#scf'),go=$(r,'#go'),m=$(r,'#m'),q=s=>$(r,s);let file=null,vid=false,dur=0;
   const step=n=>[1,2,3].forEach(i=>q('#s'+i).hidden=i!==n);
@@ -1176,18 +1215,34 @@ promptTool({id:'image-to-prompt',name:'Image to Prompt',desc:'Analisis sebuah ga
    if(!vid){const i=new Image();i.onload=()=>{q('#scr').textContent=i.naturalWidth+' x '+i.naturalHeight;URL.revokeObjectURL(u)};i.src=u;return}
    const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=u;v.onloadedmetadata=()=>{dur=isFinite(v.duration)?v.duration:0};
    if(v.requestVideoFrameCallback){let a=null;const tick=(_,d)=>{if(!a)a=d;else if(d.mediaTime-a.mediaTime>=.5){q('#scr').textContent=Math.round((d.presentedFrames-a.presentedFrames)/(d.mediaTime-a.mediaTime))+' fps';v.pause();URL.revokeObjectURL(u);return}v.requestVideoFrameCallback(tick)};v.requestVideoFrameCallback(tick);v.play().catch(()=>{})}};
-  const prog=p=>{q('#scpc').textContent=p+'%';q('#scb i').style.width=p+'%';q('#scmb').textContent=(file.size*p/104857600).toFixed(2)+' / '+mb(file.size)};
+  let held=null,ctl=null,sm=[]; // held: hasil unggahan yang tersimpan supaya "Lanjutkan" setelah gagal tidak mengulang dari nol
+  const prog=p=>{const b=file.size*p/100,now=Date.now();sm.push([now,b]);while(sm.length>2&&now-sm[0][0]>8000)sm.shift();
+   let tx='';const a0=sm[0];if(sm.length>1&&now-a0[0]>1500&&b>a0[1]){const sp=(b-a0[1])/((now-a0[0])/1000),eta=Math.max(1,Math.round((file.size-b)/sp));tx=(sp/1048576).toFixed(1).replace('.',',')+' MB/dtk · sisa '+(eta>=60?Math.floor(eta/60)+' mnt ':'')+(eta%60)+' dtk'}
+   q('#scpc').textContent=p+'%';q('#scb i').style.width=p+'%';q('#scmb').textContent=(b/1048576).toFixed(2)+' / '+mb(file.size);q('#scsp').textContent=tx};
   const fail=(t,c)=>{step(1);say(t||'Gagal memproses. Coba lagi.',1);try{m.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}if(c===401&&!/Masuk dulu/.test(t||''))q('#ac').style.display='block'};
-  go.onclick=async()=>{if(!file)return;const code=q('#k').value;say('');step(2);q('#sct').textContent='Mengunggah';q('#scd').textContent='Tetap di halaman ini sampai selesai.';q('#scb').classList.remove('run');q('#scnum').hidden=!vid;prog(0);
-   try{let u;
-    if(vid){const type=file.type||(/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4');u=await uploadParts(new Blob([file],{type}),code,prog,s=>{q('#scd').textContent=s})}
-    else{q('#scb').classList.add('run');u=await upload(await prepare(file),code)}
-    if(!u.ok)return fail(u.error,u.code);
-    q('#sct').textContent='Mengoptimalkan';q('#scd').textContent='Sedang menyiapkan file kamu. Mohon tunggu.';q('#scnum').hidden=true;q('#scb i').style.width='';q('#scb').classList.add('run');
-    const rr=await fetch('/api/upload?sty=new',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify({...(u.urls?{parts:u.urls}:{url:u.url}),kind:vid?'video':'image',format:'asli',level:'ringan',start:0,dur:dur>0?Math.ceil(dur):86400,part:60})});
-    const j=await rr.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));if(!j.ok)return fail(j.error,rr.status);
-    q('#sck span').textContent=j.code;q('#sce').textContent='Kode berlaku '+Math.round(j.ttl/60)+' menit, sekali pakai.';step(3);q('#sck').onclick=()=>copy(j.code,q('#sck small'))}
-   catch(e){fail(e&&e.message&&!/^(Failed|Load failed|NetworkError)/.test(e.message)?e.message:'')}};
+  q('#sccx').onclick=()=>{if(!ctl)return;ctl.stop=true;ctl.xhrs.forEach(x=>{try{x.abort()}catch(e){}})};
+  go.onclick=async()=>{if(!file)return;if(navigator.onLine===false)return say('Kamu sedang offline. Sambungkan internet lalu coba lagi.',1);
+   const code=q('#k').value,key=[file.name,file.size,file.lastModified].join('|');
+   if(held&&(held.key!==key||Date.now()-held.t>40*60e3))held=null;
+   const resume=!!(held&&(held.u||(held.urls&&held.urls.some(Boolean))));
+   ctl={stop:false,xhrs:new Set()};sm=[];say('');step(2);guardUp();
+   q('#sct').textContent='Mengunggah';q('#scd').textContent=resume?'Melanjutkan unggahan sebelumnya...':'Tetap di halaman ini sampai selesai.';q('#scb').classList.remove('run');q('#scnum').hidden=!vid;q('#sccx').hidden=!vid;q('#scsp').textContent='';prog(0);
+   try{let u=held&&held.u;
+    if(!u){
+     if(vid){const type=file.type||(/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':'video/mp4');
+      u=await uploadParts(new Blob([file],{type}),code,prog,s=>{q('#scd').textContent=s},{have:held&&held.urls,ctl});
+      if(!u.ok){const kept=!!(u.urls&&u.urls.some(Boolean));if(kept)held={key,t:(held&&held.t)||Date.now(),urls:u.urls};
+       if(u.cancelled){step(1);return say(kept?'Unggahan dibatalkan. Bagian yang sudah masuk tersimpan, ketuk Lanjutkan untuk menyambung.':'Unggahan dibatalkan.')}
+       return fail(kept?u.error+' Bagian yang sudah terunggah tersimpan, ketuk Lanjutkan untuk menyambung.':u.error,u.code)}}
+     else{q('#scb').classList.add('run');u=await upload(await prepare(file),code);if(!u.ok)return fail(u.error,u.code)}
+     held={key,t:(held&&held.t)||Date.now(),u}}
+    q('#sct').textContent='Mengoptimalkan';q('#scd').textContent='Sedang menyiapkan file kamu. Mohon tunggu.';q('#scnum').hidden=true;q('#sccx').hidden=true;q('#scsp').textContent='';q('#scb i').style.width='';q('#scb').classList.add('run');
+    const j=await postJson('/api/upload?sty=new',{...(u.urls?{parts:u.urls}:{url:u.url}),kind:vid?'video':'image',format:'asli',level:'ringan',start:0,dur:dur>0?Math.ceil(dur):86400,part:60},code);
+    if(!j.ok){if(j.status===400)held=null;return fail(j.error,j.status)}
+    held=null;
+    q('#sck span').textContent=j.code;ttlTick(q('#sce'),j.ttl,' · sekali pakai');step(3);q('#sck').onclick=()=>copy(j.code,q('#sck small'))}
+   catch(e){fail(e&&e.message&&!/^(Failed|Load failed|NetworkError)/.test(e.message)?e.message:'')}
+   finally{relUp()}};
   q('#scagain').onclick=()=>{file=null;f.value='';go.disabled=true;q('#scn').textContent='Ketuk untuk memilih';q('#scz').textContent=q('#scr').textContent='-';step(1)}}},
 {id:'link-wa',name:'Link WhatsApp',desc:'Buat link chat WhatsApp dengan pesan yang sudah terisi. Diproses di browser.',
  html:()=>`<label for="n">Nomor WhatsApp</label>
@@ -2131,23 +2186,37 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
   go.onclick=async()=>{const x=S.file;if(!x)return bad('Pilih video, GIF, atau foto dulu.');
    const useAud=md.value==='mp3';if(useAud&&!S.audFile)return bad('Pilih file audio dulu.');
    const code=$(r,'#k').value;go.disabled=true;res.innerHTML='';m.className='msg';
-   try{let vurl,vkind=S.kind==='image'?'image':'video';
-    if(S.kind==='image'){m.textContent='Menyiapkan foto...';const b=await shrink(x);m.textContent='Mengunggah foto...';const u=await upload(b,code);if(!u.ok)return fail(u.error,u.code);vurl=u.url}
-    else{const b=new Blob([x],{type:mime(x,'video')});m.textContent='Mengunggah '+mb(b.size)+'...';let pc=0;
-     const u=(!S.gif&&b.size<=VIDMAX&&/^video\/(mp4|quicktime|webm)$/.test(b.type))?await upload(b,code):await uploadVideoBig(b,code,p=>{pc=p;m.textContent='Mengunggah video ('+p+'%)...'});if(!u.ok)return fail(u.error,u.code);vurl=u.url}
-    let aud=null;
-    if(useAud){const b=new Blob([S.audFile],{type:mime(S.audFile,'audio')});m.textContent='Mengunggah audio...';const u=await uploadVideoBig(b,code,p=>{m.textContent='Mengunggah audio ('+p+'%)...'});if(!u.ok)return fail(u.error,u.code);aud={url:u.url,start:+asr.value,dur:+alr.value}}
+   try{let vurl,aud=null,vkind=S.kind==='image'?'image':'video';guardUp();
+    // Unggahan dipakai ulang (40 menit) bila langkah akhir gagal, jadi "Buat stiker suara" lagi tidak mengunggah dari nol.
+    const key=[x.name,x.size,x.lastModified].join('|'),akey=useAud?[S.audFile.name,S.audFile.size,S.audFile.lastModified].join('|'):'';
+    const U=S.up&&Date.now()-S.up.t<40*60e3?S.up:(S.up={t:Date.now()});
+    const wrap=p=>p.catch(e=>({ok:false,error:'Gagal memproses. Coba file lain.'}));
+    const upV=async()=>{if(U.vk===key&&U.vurl)return{ok:true,url:U.vurl};
+     if(S.kind==='image'){m.textContent='Menyiapkan foto...';const b=await shrink(x);m.textContent='Mengunggah foto...';return await upload(b,code)}
+     const b=new Blob([x],{type:mime(x,'video')});m.textContent='Mengunggah '+mb(b.size)+'...';
+     return (!S.gif&&b.size<=VIDMAX&&/^video\/(mp4|quicktime|webm)$/.test(b.type))?await upload(b,code):await uploadVideoBig(b,code,p=>{m.textContent='Mengunggah video ('+p+'%)...'})};
+    const upA=async()=>{if(!useAud)return null;if(U.ak===akey&&U.aurl)return{ok:true,url:U.aurl};
+     const b=new Blob([S.audFile],{type:mime(S.audFile,'audio')});
+     return b.size<=VIDMAX?await upload(b,code):await uploadVideoBig(b,code,p=>{m.textContent='Mengunggah audio ('+p+'%)...'})};
+    // Video dan audio diunggah bersamaan, bukan bergantian.
+    const [uv,ua]=await Promise.all([wrap(upV()),wrap(upA())]);
+    if(uv.ok){U.vk=key;U.vurl=uv.url}
+    if(ua&&ua.ok){U.ak=akey;U.aurl=ua.url}
+    if(!uv.ok)return fail(uv.error,uv.code);
+    if(ua&&!ua.ok)return fail(ua.error,ua.code);
+    vurl=uv.url;if(ua)aud={url:ua.url,start:+asr.value,dur:+alr.value};
     m.textContent='Membuat kode...';
     const body={visual:{url:vurl,kind:vkind,start:vkind==='video'&&!S.gif?+sr.value:0,dur:vkind==='video'&&!S.gif?+lr.value:(aud?aud.dur:5)},audio:aud,params:{shape:sh.value,zoom:S.zoom,px:S.px,py:S.py,volume:+$(r,'#ssv').value},pack:$(r,'#ssn').value.trim()};
-    const rr=await fetch('/api/upload?stc=new',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':code||''},body:JSON.stringify(body)});
-    const j=await rr.json().catch(()=>({ok:false,error:'Respons server tidak valid.'}));if(!j.ok)return fail(j.error,rr.status);
+    const j=await postJson('/api/upload?stc=new',body,code);if(!j.ok){if(j.status===400)S.up=null;return fail(j.error,j.status)}
+    S.up=null;
     go.disabled=false;m.className='msg';m.textContent='';
     const wa='https://chat.whatsapp.com/KsJdKUqOT7xLcDpKzmABlb?s=cl&p=a&iam=2'; // grup WhatsApp tempat bot membalas kode
-    res.innerHTML=`<div class="out ss-ok"><div class="ss-ok-t">Kode siap dikirim</div><div class="ss-code" id="ssk">${esc(j.code)}</div><div class="ss-ok-s">Berlaku ${Math.round((j.ttl||5400)/60)} menit</div>
+    res.innerHTML=`<div class="out ss-ok"><div class="ss-ok-t">Kode siap dikirim</div><div class="ss-code" id="ssk">${esc(j.code)}</div><div class="ss-ok-s" id="ssttl"></div>
 <div class="row"><button type="button" class="primary" id="ssy">Salin kode</button><a class="btn" href="${wa}" target="_blank" rel="noopener noreferrer">Buka grup WhatsApp</a></div>
 <p class="ss-ok-n">Salin kodenya, buka grup, lalu kirim kode itu di sana. Bot akan membalas dengan stiker bersuara.</p></div>`;
+    ttlTick($(r,'#ssttl'),j.ttl||5400);
     $(r,'#ssy').onclick=async()=>{try{await navigator.clipboard.writeText(j.code);$(r,'#ssy').textContent='Tersalin'}catch(e){$(r,'#ssy').textContent=j.code}}}
-   catch(e){fail('Gagal memproses. Coba file lain.')}}}},
+   catch(e){fail('Gagal memproses. Coba file lain.')}finally{relUp()}}}},
 {id:'arah-kiblat',name:'Arah Kiblat',desc:'Cari arah kiblat dari kota atau lokasimu dalam derajat dari utara, lengkap dengan kompas di layar HP. Dihitung di browser, lokasi tidak dikirim ke server.',
  html:()=>`<label for="kbk">Kota</label><select id="kbk"></select>
 <div class="row"><button type="button" id="kbg">Pakai lokasi saya</button></div>

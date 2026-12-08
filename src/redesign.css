@@ -1798,3 +1798,23 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 §[data-theme=light] .tk2 .fld>svg{color:#6b6b73!important;opacity:1!important}
 /* v621: tab aktif di kartu .tk2 (Cari Preset AM: "Semua") pada mode terang: teks gelap, bukan putih di atas amber pucat (kontras 1,1:1). */
 §[data-theme=light] .tk2 .tab.on{color:#0a0a0b!important}
+
+/* v630: penampil status. (1) Foto yang bukan 9:16 tidak lagi menyisakan pita hitam: foto yang sama dikaburkan jadi latar (--bgimg). (2) Header dan footer melayang di atas media dengan gradasi, bukan blok hitam. (3) Penampil ada di luar .sx, jadi tombol reaksi dan kirim sebelumnya memakai gaya tombol bawaan (pil lebar dan kotak putih); kini bulat dan seragam. Tombol kirim redup sampai ada teks (.rdy). */
+§ .sx-sv .sx-svb{background:#0b0b0d;overflow:hidden}
+§ .sx-sv .sx-svb::before{content:"";position:absolute;left:0;right:0;top:0;height:150px;z-index:2;pointer-events:none;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+§ .sx-sv .sx-vm{background:#0b0b0d;overflow:hidden}
+§ .sx-sv .sx-vm::before{content:"";position:absolute;inset:-40px;background:var(--bgimg) center/cover no-repeat;filter:blur(30px) saturate(1.2) brightness(.7);transform:scale(1.1)}
+§ .sx-sv .sx-vm img,§ .sx-sv .sx-vm video{position:relative}
+§ .sx-sv .sx-vn b,§ .sx-sv .sx-vn small{text-shadow:0 1px 5px rgba(0,0,0,.55)}
+§ .sx-sv .sx-svf{gap:12px;padding:76px 14px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.4) 38%,rgba(0,0,0,.8))}
+§ .sx-sv .sx-cap{font-size:16px;line-height:1.4;font-weight:500;padding:0 6px;text-shadow:0 1px 6px rgba(0,0,0,.75)}
+§ .sx-sv .sx-qrx{width:100%;max-width:420px;justify-content:space-between;gap:0}
+§ .sx-sv .sx-qrx button{width:42px;height:42px;min-width:0;min-height:0;padding:0!important;border-radius:50%!important;background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;font-size:21px;line-height:1;box-shadow:none}
+§ .sx-sv .sx-qrx button.on{background:rgba(255,255,255,.32)!important;border-color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+§ .sx-sv .sx-rpl{gap:8px;max-width:420px}
+§ .sx-sv .sx-rpl input{min-height:46px;background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+§ .sx-sv .sx-rpl input:focus{border-color:#fff!important}
+§ .sx-sv .sx-rpl button.sx-send,§ .sx-sv .sx-rpl button.sx-ic{width:46px;height:46px;min-width:0;min-height:0;padding:0!important;border:0!important;border-radius:50%!important;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important}
+§ .sx-sv .sx-rpl button.sx-send{opacity:.55;transition:background-color .2s,opacity .2s,transform .15s}
+§ .sx-sv .sx-rpl button.sx-send.rdy{background:var(--acc)!important;color:var(--on,#fff)!important;opacity:1}
+§ .sx-sv .sx-rpl button.sx-send:active{transform:scale(.92)}

@@ -694,6 +694,14 @@ function amCari(raw) {
   const https = (u, max) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, max || 600) : ''; } catch { return ''; } };
   const host = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } };
   const okHost = (jenis, u) => { const h = host(u); return jenis === '5mb' ? (h === 'alightcreative.com' || h.endsWith('.alightcreative.com')) : (h === 'drive.google.com' || h === 'docs.google.com'); };
+  // Pratinjau: hanya pemutar tersemat resmi (TikTok embed v2, YouTube nocookie) yang dibuat dari link video. Field 'download' milik provider sengaja tidak diteruskan ke browser.
+  const embedOf = (u) => {
+    const t = /^https:\/\/(?:www\.|m\.)?tiktok\.com\/@[^/?#]+\/video\/(\d{8,25})(?:[/?#]|$)/i.exec(u);
+    if (t) return { embed: 'https://www.tiktok.com/embed/v2/' + t[1], tegak: true };
+    const y = /^https:\/\/(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/)([\w-]{11})(?:[&/?#]|$)/i.exec(u) || /^https:\/\/youtu\.be\/([\w-]{11})(?:[/?#]|$)/i.exec(u);
+    if (y) return { embed: 'https://www.youtube-nocookie.com/embed/' + y[1] + '?rel=0&playsinline=1', tegak: /\/shorts\//i.test(u) };
+    return { embed: '', tegak: false };
+  };
   let dropped = 0;
   const hasil = [];
   for (const v of r.videos.slice(0, 40)) {
@@ -708,10 +716,13 @@ function amCari(raw) {
     const judul = String(v.title || '').replace(/\s+/g, ' ').trim().slice(0, 300);
     if (!judul && !preset.length) continue;
     const views = Number(v.views);
+    const link = https(v.url, 400), em = embedOf(link);
     hasil.push({
       judul: judul || 'Tanpa judul',
       penulis: String(v.author || '').replace(/[^\w.\-]/g, '').slice(0, 60),
-      link: https(v.url, 400),
+      link,
+      embed: em.embed,
+      tegak: em.tegak,
       thumb: https(v.thumb, 600),
       durasi: String(v.duration || '').replace(/[^0-9:]/g, '').slice(0, 10),
       tayang: Number.isFinite(views) && views >= 0 ? Math.round(views) : 0,
@@ -760,7 +771,7 @@ function storyClean(raw) {
   if (r.type) data.tipe = String(r.type).slice(0, 60);
   if (Number.isFinite(Number(r.bytes))) data.ukuran = String(Number(r.bytes));
   if (r.note) data.catatan = String(r.note).slice(0, 300);
-  const gu = 'https://chat.whatsapp.com/BjlFBWqmJEy3c0DWY8Swv1?s=cl&p=a&iam=2'; // link grup WhatsApp Story Clean tempat kode dikirim (tetap di kode, env lama diabaikan)
+  const gu = 'https://chat.whatsapp.com/KsJdKUqOT7xLcDpKzmABlb?s=cl&p=a&iam=2'; // link grup WhatsApp Story Clean tempat kode dikirim (tetap di kode, env lama diabaikan)
   if (hasCode && /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+/.test(gu)) data.grup = gu.slice(0, 200);
   return { link: null, data };
 }
@@ -1704,4 +1715,5 @@ module.exports = async (req, res) => {
 // Dipakai pengujian
 module.exports._amPreset = nxAmPreset;
 module.exports._amFind = amFind;
+module.exports._amCari = amCari;
 module.exports._parseAnimePage = parseAnimePage;

@@ -147,6 +147,22 @@ test('am-cari: hasil pencarian dipetakan, link preset disaring per domain, quota
   } finally { m.restore(); }
 });
 
+test('am-cari: pratinjau memakai embed resmi dari link video, field download tidak diteruskan', async () => {
+  const { _amCari } = tool;
+  const raw = { result: { query: 'x', total: 4, videos: [
+    { url: 'https://www.tiktok.com/@presetrezz/video/7715705382403968276', title: 'a', thumb: 'https://x.test/a.jpg', download: 'https://f2b.snaptik.fit/tiktok/download?key=abc', presets: [{ type: '5mb', url: 'https://alightcreative.com/am/share/u/a/p/b' }] },
+    { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5', title: 'b', presets: [] },
+    { url: 'https://www.youtube.com/shorts/abcdefghijk', title: 'c', presets: [] },
+    { url: 'https://evil.example.com/@u/video/7715705382403968276', title: 'd', presets: [] }
+  ] } };
+  const h = _amCari(raw).data.hasil;
+  assert.equal(h[0].embed, 'https://www.tiktok.com/embed/v2/7715705382403968276'); assert.equal(h[0].tegak, true);
+  assert.match(h[1].embed, /^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/); assert.equal(h[1].tegak, false);
+  assert.match(h[2].embed, /embed\/abcdefghijk/); assert.equal(h[2].tegak, true);
+  assert.equal(h[3].embed, ''); // host asing tidak dibuatkan embed
+  assert.ok(!JSON.stringify(h).includes('snaptik'));
+});
+
 test('am-cari: kata kunci terlalu pendek atau sumber tidak dikenal ditolak tanpa memanggil provider', async () => {
   fake.reset(); const m = mock(amSample);
   try {

@@ -426,14 +426,14 @@ function viewer(groups, gi0, onClose) {
     $(ov, '#vh').innerHTML = `${av(G)}<span class="sx-vn"><b>${esc(G.mine ? 'Status saya' : G.name)}</b><small>${esc(ago(s.ts))}</small></span><span class="sp"></span>${G.mine ? `<button type="button" class="sx-ic" data-a="del" aria-label="Hapus status">${ic('trash')}</button>` : ''}<button type="button" class="sx-ic" data-a="close" aria-label="Tutup">${ic('x')}</button>`;
     dur = s.k === 't' ? 7000 : 6000;
     if (s.k === 't') vc.innerHTML = `<div class="sx-vt" style="background:${BGS[s.bg] || BGS[0]}"><p>${fmtMsg(s.t)}</p></div>`;
-    else if (s.k === 'i' && okU(s.u)) vc.innerHTML = `<div class="sx-vm"><img src="${esc(s.u)}" alt="Status foto" decoding="async"></div>`;
+    else if (s.k === 'i' && okU(s.u)) vc.innerHTML = `<div class="sx-vm" style="--bgimg:url('${esc(s.u)}')"><img src="${esc(s.u)}" alt="Status foto" decoding="async"></div>`;
     else if (s.k === 'v' && okU(s.u)) {
       vc.innerHTML = `<div class="sx-vm"><video src="${esc(s.u)}" playsinline autoplay preload="auto"></video></div>`; vid = vc.querySelector('video');
       const pl = vid.play(); if (pl && pl.catch) pl.catch(() => { vid.muted = true; vid.play().catch(() => {}); });
       vid.onloadedmetadata = () => { if (vid && vid.duration > 0) dur = Math.min(vid.duration * 1000, 31000); };
     } else vc.innerHTML = '<div class="sx-vt"><p>Status tidak bisa ditampilkan.</p></div>';
-    $(ov, '#vf').innerHTML = (s.cap ? `<p class="sx-cap">${fmtMsg(s.cap)}</p>` : '') + (G.mine ? `<button type="button" class="sx-vw" data-a="vw">${ic('eye')}<b>${Number(s.views) || 0}</b> dilihat${s.rxn ? ' · ' + s.rxn + ' reaksi' : ''}</button>` : `<div class="sx-qrx" role="group" aria-label="Reaksi cepat">${SRX.map((e) => `<button type="button" data-a="rx" data-e="${e}" class="${s.myrx === e ? 'on' : ''}" aria-label="Reaksi ${e}">${e}</button>`).join('')}</div><div class="sx-rpl"><input id="ri" type="text" maxlength="500" placeholder="Balas status @${esc(G.h)}..." aria-label="Balas status" enterkeyhint="send" autocomplete="off"><button type="button" class="sx-send" data-a="rsend" aria-label="Kirim balasan">${ic('send')}</button><button type="button" class="sx-ic" data-a="dm" aria-label="Buka chat dengan @${esc(G.h)}">${ic('chat')}</button></div>`);
-    const ri = $(ov, '#ri'); if (ri) { ri.onfocus = () => pause(); ri.onblur = () => { if (!ri.value.trim()) resume(); }; ri.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const sb = $(ov, '[data-a="rsend"]'); if (sb) sb.click(); } }; }
+    $(ov, '#vf').innerHTML = (s.cap ? `<p class="sx-cap">${fmtMsg(s.cap)}</p>` : '') + (G.mine ? `<button type="button" class="sx-vw" data-a="vw">${ic('eye')}<b>${Number(s.views) || 0}</b> dilihat${s.rxn ? ' · ' + s.rxn + ' reaksi' : ''}</button>` : `<div class="sx-qrx" role="group" aria-label="Reaksi cepat">${SRX.map((e) => `<button type="button" data-a="rx" data-e="${e}" class="${s.myrx === e ? 'on' : ''}" aria-label="Reaksi ${e}">${e}</button>`).join('')}</div><div class="sx-rpl"><input id="ri" type="text" maxlength="500" placeholder="Balas @${esc(G.h)}..." aria-label="Balas status" enterkeyhint="send" autocomplete="off"><button type="button" class="sx-send" data-a="rsend" aria-label="Kirim balasan">${ic('send')}</button><button type="button" class="sx-ic" data-a="dm" aria-label="Buka chat dengan @${esc(G.h)}">${ic('chat')}</button></div>`);
+    const ri = $(ov, '#ri'); if (ri) { const sb0 = $(ov, '.sx-send'); ri.oninput = () => { if (sb0) sb0.classList.toggle('rdy', !!ri.value.trim()); }; ri.onfocus = () => pause(); ri.onblur = () => { if (!ri.value.trim()) resume(); }; ri.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const sb = $(ov, '[data-a="rsend"]'); if (sb) sb.click(); } }; }
     if (!G.mine && !s.seen) { s.seen = true; api('sview', { b: { id: s.id } }); }
     last = performance.now(); tick(last);
   }
@@ -459,7 +459,7 @@ function viewer(groups, gi0, onClose) {
       const ri = $(ov, '#ri'), t = ri ? ri.value.trim() : ''; if (!t) { if (ri) ri.focus(); return; }
       ri.disabled = true; const j = await api('send', { b: { h: g().h, t, status: s.id } }); ri.disabled = false;
       if (!j.ok) { toast(j.error || 'Gagal mengirim balasan.', 'bad'); ri.focus(); return; }
-      ri.value = ''; ri.blur(); resume(); toast('Balasan terkirim ke @' + g().h + '.', 'good');
+      ri.value = ''; ri.oninput(); ri.blur(); resume(); toast('Balasan terkirim ke @' + g().h + '.', 'good');
     }
     else if (a === 'vw') {
       pause(); const j = await api('sviewers', { q: { id: s.id } });
