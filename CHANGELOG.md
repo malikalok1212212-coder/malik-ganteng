@@ -1,5 +1,11 @@
 # Riwayat perubahan
 
+## Perubahan v646: beranda (setelah login) didesain ulang
+- **Pencarian jadi aksi utama:** sapaan dipadatkan (tanggal, nama besar, avatar profil), kolom cari lebih besar dengan jumlah tool di placeholder, lalu satu baris saldo koin (kuning) dan empat pintasan halaman (Chat, Beli Koin, Stats, Riwayat) dalam satu panel berpembatas, bukan empat kartu terpisah.
+- **Pintasan tool:** Favorit dan Terakhir dipakai digabung jadi satu baris geser (maks. 8, favorit lebih dulu, bertanda bintang). `hotHtml` di `public/js/core.js`.
+- **Baru ditambahkan** jadi satu daftar berbaris dengan ikon berwarna per tool. **Info langsung** (jam, online, dibuka, pengunjung) jadi satu panel 2x2 (4 kolom di layar lebar). Empat kartu ringkasan angka dibuang (jumlah tool sudah ada di placeholder pencarian). Sholat, Kondisi layanan, dan langkah pemula tidak diubah.
+- Memakai kelas baru berawalan `bx` (blok v646 di `src/redesign.css`), id yang dipakai skrip (`hq`, `hcb`, `hcv`, `hmclk`, `hmon`, `hmop`, `hmuv`, `hmoc`) tetap sama. Saat mencari, semua bagian `bx` selain kolom cari disembunyikan. Halaman tamu tidak berubah. 242 tes lulus.
+
 ## Perubahan v645: lebih mudah dikenali Google (nama "maliktools")
 - **Data terstruktur** di `public/index.html` (JSON-LD `@graph`): Organization (nama alternatif "maliktools", logo, tautan saluran WhatsApp), WebSite, WebApplication (gratis, IDR 0), dan FAQPage.
 - **FAQ terlihat** di halaman tamu ("Pertanyaan umum", 4 pertanyaan: apa itu Malik Tools, gratis atau tidak, perlu pasang aplikasi, dan penegasan bahwa bukan penjual perkakas). Isinya sama persis dengan FAQPage di JSON-LD. CSS blok v645 di `src/redesign.css`; teks di `LGFAQ` (`public/js/core.js`).
