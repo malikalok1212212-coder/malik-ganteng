@@ -2133,3 +2133,5 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .bnav a[aria-current=page] svg{fill:none!important;stroke-width:2.1!important}
 § .bnav a[aria-current=page] span{color:var(--ink)!important;font-weight:700!important}
 §[data-theme=light] .bnav a[aria-current=page]{background:color-mix(in srgb,var(--acct) 14%,transparent)!important;color:var(--acct)!important}
+/* v648: tombol beranda untuk akun yang sudah masuk berupa link */
+§ a.lgb1,§ a.lgb2{text-decoration:none;text-align:center}

@@ -47,7 +47,7 @@ if(location.pathname==='/'&&/^#[a-z0-9-]+$/i.test(location.hash))try{history.rep
 window.RH=function(){var m=RS.exec(location.pathname);return m?m[1].toLowerCase():''};
 window.RGO=function(id,rep){var u=id?'/'+id:'/';if(location.pathname===u&&!location.hash)return;try{history[rep?'replaceState':'pushState'](null,'',u)}catch(e){location.href=u;return}last=location.pathname;window.dispatchEvent(new HashChangeEvent('hashchange'))};
 addEventListener('popstate',function(){if(location.pathname!==last){last=location.pathname;window.dispatchEvent(new HashChangeEvent('hashchange'))}});
-document.addEventListener('click',function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var a=e.target&&e.target.closest?e.target.closest('a[href^="#"],a[href^="/"]'):null;if(!a||a.target==='_blank'||a.hasAttribute('download')||a.hasAttribute('aria-disabled')||a.classList.contains('dlb'))return;var h=a.getAttribute('href'),sl=h.charAt(0)==='/',id=h.slice(1);if(id&&!/^[a-z0-9-]+$/i.test(id))return;var kr=id&&((typeof tools!=='undefined'&&tools.some(function(t){return t.id===id}))||(typeof PAGE_MOD!=='undefined'&&PAGE_MOD[id]));if(sl?(id&&!kr):(id&&document.getElementById(id)&&!kr))return;e.preventDefault();RGO(id.toLowerCase())});})();
+document.addEventListener('click',function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var a=e.target&&e.target.closest?e.target.closest('a[href^="#"],a[href^="/"]'):null;if(!a||a.target==='_blank'||a.hasAttribute('download')||a.hasAttribute('aria-disabled')||a.classList.contains('dlb'))return;var h=a.getAttribute('href'),sl=h.charAt(0)==='/',id=h.slice(1);if(id&&!/^[a-z0-9-]+$/i.test(id))return;var kr=id&&(id==='dashboard'||(typeof tools!=='undefined'&&tools.some(function(t){return t.id===id}))||(typeof PAGE_MOD!=='undefined'&&PAGE_MOD[id]));if(sl?(id&&!kr):(id&&document.getElementById(id)&&!kr))return;e.preventDefault();RGO(id.toLowerCase())});})();
 if(RH())document.documentElement.classList.add('hsh');try{sessionStorage.removeItem('mt_ld')}catch(e){}</script>
 <noscript><style>
 .seo-fallback{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal}
@@ -70,7 +70,7 @@ if(RH())document.documentElement.classList.add('hsh');try{sessionStorage.removeI
 
 
 </style></noscript>
-<link rel="stylesheet" href="/style.css?v=202994898">
+<link rel="stylesheet" href="/style.css?v=47929917">
 
 
 
@@ -96,10 +96,10 @@ if(RH())document.documentElement.classList.add('hsh');try{sessionStorage.removeI
 
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.maliktools.biz.id/#org", "name": "Malik Tools", "alternateName": ["maliktools", "MalikTools"], "url": "https://www.maliktools.biz.id/", "logo": "https://www.maliktools.biz.id/icon-512.png", "sameAs": ["https://whatsapp.com/channel/0029VbEOTvX6GcGLFkDqfv22"]}, {"@type": "WebSite", "@id": "https://www.maliktools.biz.id/#web", "name": "Malik Tools", "alternateName": ["maliktools", "MalikTools"], "url": "https://www.maliktools.biz.id/", "inLanguage": "id", "description": "Kumpulan tool gratis di browser: downloader, maker, Spotify, dan utilitas harian.", "publisher": {"@id": "https://www.maliktools.biz.id/#org"}}, {"@type": "WebApplication", "@id": "https://www.maliktools.biz.id/#app", "name": "Malik Tools", "alternateName": "maliktools", "url": "https://www.maliktools.biz.id/", "description": "Kumpulan tool gratis di browser: downloader TikTok, YouTube, dan Instagram, maker gambar dan stiker, Spotify, serta utilitas harian.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Semua perangkat dengan browser", "inLanguage": "id", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "publisher": {"@id": "https://www.maliktools.biz.id/#org"}}, {"@type": "FAQPage", "inLanguage": "id", "mainEntity": [{"@type": "Question", "name": "Apa itu Malik Tools?", "acceptedAnswer": {"@type": "Answer", "text": "Malik Tools adalah kumpulan tool gratis yang dipakai langsung di browser HP: downloader video TikTok, YouTube, dan Instagram, maker gambar dan stiker, pencari lagu Spotify, aktivasi premium, dan puluhan utilitas harian."}}, {"@type": "Question", "name": "Apakah Malik Tools gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Ya. Daftar gratis dan dapat 5 koin di awal, lalu 3 koin setiap 24 jam setelah habis. Beberapa tool juga berlabel Gratis."}}, {"@type": "Question", "name": "Perlu pasang aplikasi?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak. Buka maliktools.biz.id dari browser HP, tablet, atau laptop."}}, {"@type": "Question", "name": "Apakah Malik Tools menjual perkakas?", "acceptedAnswer": {"@type": "Answer", "text": "Bukan. Malik Tools adalah situs tool digital, bukan produsen atau penjual perkakas tangan. Alamat resminya maliktools.biz.id."}}]}]}</script>
-<script src="/js/core.js?v=630" defer></script>
-<script src="/js/ui.js?v=222243442" defer></script>
+<script src="/js/core.js?v=631" defer></script>
+<script src="/js/ui.js?v=244220552" defer></script>
 <script src="/js/fx.js?v=241530441" defer></script>
-<script src="/js/guide.js?v=14522947" defer></script>
+<script src="/js/guide.js?v=90970265" defer></script>
 <script src="/js/sholat.js?v=235082938" defer></script>
 <script src="/js/musik.js?v=260786809" defer></script>
 <script src="/js/hidup.js?v=142582779" defer></script>

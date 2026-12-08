@@ -7571,5 +7571,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav a[aria-current=page] svg{fill:none!important;stroke-width:2.1!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .bnav a[aria-current=page] span{color:var(--ink)!important;font-weight:700!important}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root[data-theme=light] .bnav a[aria-current=page]{background:color-mix(in srgb,var(--acct) 14%,transparent)!important;color:var(--acct)!important}
+/* v648: tombol beranda untuk akun yang sudah masuk berupa link */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root a.lgb1,html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root a.lgb2{text-decoration:none;text-align:center}
 
 /* ===== REDESIGN-END ===== */

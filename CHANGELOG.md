@@ -1,5 +1,9 @@
 # Riwayat perubahan
 
+## Perubahan v648: Beranda sama untuk tamu dan akun, isi lama pindah ke Dashboard
+- `/` menampilkan landing untuk semua orang. Akun yang sudah masuk mendapat tombol Buka Dashboard.
+- `/dashboard` berisi beranda lama. Menu samping, navigasi bawah, tombol kembali, dan pemandu mengarah ke sana.
+
 ## Perubahan v647: beranda dipoles (lebih tenang dan rapi)
 - **Header:** tombol tanpa kotak bergaris (Koin, Musik, Tema, Menu); musik yang menyala diberi tint kuning, bukan blok putih.
 - **Sapaan dan cari:** sapaan lebih kecil dan bertingkat jelas (tanggal, "Selamat malam,", nama). Cincin avatar kuning diganti cincin tipis netral. Ikon pencarian abu-abu, baru kuning saat diketuk.
