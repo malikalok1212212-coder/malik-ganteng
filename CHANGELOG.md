@@ -1,5 +1,10 @@
 # Riwayat perubahan
 
+## Perubahan v642: header sempit, tepi hero, bayangan bawah
+- **Header di layar ≤420px:** tombol 38px, jarak 6px, logo 32px, nama 15px (14px di ≤359px) supaya "Malik Tools" tidak terpotong tombol status.
+- **Kartu hero tamu:** garis tepi digambar di atas video (cincin warna latar), jadi bintik putih di tepi kiri dan kanan tertutup; video dan kartu di-clip bulat.
+- **Bayangan gelap bawah layar** (sisa bottom bar) tidak muncul lagi di halaman tamu. Hanya CSS (blok v642 di `src/redesign.css`).
+
 ## Perubahan v640: halaman tamu lebih dulu, baru login
 - **Urutan:** tamu yang membuka link tool, chat, atau profil kini mendarat di halaman tamu (`/`) dulu, bukan langsung form login. Form Daftar/Masuk baru muncul saat tombol Mulai Sekarang atau Masuk diketuk. Alamat tujuan disimpan (`mt_next`) dan dibuka lagi otomatis setelah berhasil masuk. Halaman Tentang, Privasi, Syarat, Bantuan tetap seperti semula. Server tetap menolak (401) tanpa sesi (`public/js/core.js`).
 - **Tampilan:** Statistik jadi 2x2 yang ringkas, Empat langkah jadi kartu mendatar (nomor di kiri), kartu Kemampuan tidak lagi menyempit, jarak antarbagian dirapatkan. Blok v640 di `src/redesign.css`.
