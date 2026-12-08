@@ -1,5 +1,15 @@
 # Riwayat perubahan
 
+## Perubahan v652: layar login tidak lagi tembus saat digeser, tampilan dibagusin
+- **Perbaikan tembus:** saat layar login terbuka, halaman di belakangnya dikunci (`html.gok`, scroll dimatikan). Geseran di layar login tidak lagi merambat ke beranda (`overscroll-behavior: contain`, penjaga sentuhan dan roda mouse di `core.js`). Layar login juga naik ke z-index 10045 sehingga tidak ada lapisan lain yang muncul di atasnya, dan popup saluran WhatsApp ditutup begitu login dibuka.
+- **Tampilan:** latar polos dengan cahaya aksen lembut, kartu kaca dengan bayangan halus, tab Masuk/Daftar berbentuk pil, kolom isian 52 px dengan cincin fokus, tombol utama dengan indikator memuat, tombol tutup bulat, animasi masuk halus, tinggi memakai `100dvh` dan aman untuk notch. Teks tombol utama kini terbaca di tema terang.
+- Blok v652 di `src/redesign.css` (`python3 scripts/build-redesign.py`, `npm run bump`).
+
+## Perubahan v651: Beranda lama dihapus, Beranda baru sama dengan halaman tamu
+- **Beranda lama dihapus seluruhnya:** sambutan, kolom cari, saldo koin dan pintasan, favorit, info langsung, sholat, kondisi layanan, daftar kategori, dan ajakan lama tidak ada lagi di `/`. Kodenya (`welcomeHtml`, `homeHtml`, `hotHtml`, `hmInfo`, `hmSvc`, dst.) ikut dibuang dari `public/js/core.js`.
+- **Beranda sekarang sama untuk semua orang:** hero video, Statistik, Empat langkah, Kemampuan, Pertanyaan umum, ajakan, dan footer persis seperti halaman tamu. Bedanya hanya tombol untuk akun yang sudah masuk: Mulai Sekarang dan Buka semua tool membuka `/semua-tool`, Profil saya membuka `/profil` (tombol Daftar/Masuk tidak ditampilkan). Navigasi bawah tetap ada untuk akun.
+- Semua tool tetap bisa dicari dan dibuka dari `/semua-tool`. Blok v651 di `src/redesign.css` (`python3 scripts/build-redesign.py`, `npm run bump`). 242 tes lulus.
+
 ## Perubahan v650: Dashboard dihapus, Beranda jadi satu-satunya halaman utama
 - **Dashboard dihapus:** `/dashboard` kini dialihkan ke `/` (Beranda). Menu samping, navigasi bawah, tombol kembali, dan pemandu mengarah ke Beranda.
 - **Beranda akun:** hero video lalu langsung disusul sambutan, pencarian, favorit, dan semua isi Dashboard lama. Bagian pemasaran (statistik, langkah, FAQ) hanya untuk tamu.
