@@ -1843,7 +1843,11 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 §.gl #dock,§.gl .bnav,§.gl .dock{display:none!important}
 § .lg{display:grid;gap:0;margin:0 -2px}
 § .lg h1,§ .lg h2,§ .lg h3,§ .lg h4,§ .lg p{margin:0}
-§ .lgh{position:relative;overflow:hidden;margin:0 0 8px;padding:34px 20px 28px;border:1px solid var(--line2);border-radius:26px;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,transparent),var(--bg) 96%),url(/hero.jpg) center top/cover no-repeat,var(--s1);text-align:left}
+§ .lgh{position:relative;overflow:hidden;margin:0 0 8px;padding:34px 20px 28px;border:1px solid var(--line2);border-radius:26px;background:url(/tamu.jpg) center/cover no-repeat,var(--s1);text-align:left;isolation:isolate}
+§ .lgv{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;pointer-events:none;background:transparent}
+§ .lgh::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,transparent),var(--bg) 96%)}
+§[data-theme=light] .lgh::before{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 78%,transparent),var(--bg) 96%)}
+@media (prefers-reduced-motion:reduce){§ .lgv{display:none}}
 § .lgp{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid var(--line2);border-radius:999px;background:color-mix(in srgb,var(--bg) 78%,transparent);color:var(--ink);font:600 13px var(--f-ui)}
 § .lgp i{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.22)}
 § .lgp b{color:var(--muted);font-weight:600}
@@ -1897,3 +1901,33 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .lg,§ .lg h1,§ .lg h2,§ .lg h3,§ .lg h4,§ .lg p,§ .lg article,§ .lgst>div{text-align:left!important}
 § .lgcta,§ .lgcta h2,§ .lgcta p{text-align:center!important}
 § .lgst b,§ .lgst span{justify-self:start}
+/* v637: pemandu kucing tidak muncul di landing tamu (menutupi tombol Mulai Sekarang) */
+§.gl #mg,§.gl .mg,§.gl #fchat,§.gl .fchat{display:none!important}
+/* v639: beranda dirapikan (ringkasan jadi satu baris, label tidak terpotong, kartu lebih ringkas) */
+§ .lhe{display:none!important}
+§ .lhg{gap:10px!important}
+§ .lhq{padding:12px 4px 10px!important;min-width:0}
+§ .lhq b{max-width:100%;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+§ .hmt{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+§ .hmt>div{padding:12px 4px!important;text-align:center!important}
+§ .hmt b{font-size:22px!important}
+§ .hmt span{margin-top:4px!important;font-size:11.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:339px){§ .hmt{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+§ .hmi>div{gap:6px!important;padding:12px!important}
+§ .hmih span{white-space:nowrap}
+§ .hmic{width:32px!important;height:32px!important;border-radius:10px!important}
+§ .hmic svg.i{width:17px!important;height:17px!important}
+§ .hmih{min-height:32px!important}
+§ .hmb{font-size:22px!important}
+§ .hmc{padding:14px!important}
+§ .hmsr{padding:9px 0!important}
+§ .hmhd+.hmsr{margin-top:8px!important}
+§ .hmsh{margin:14px 0 8px!important}
+§ .hmr{gap:10px!important;margin-top:10px!important}
+§ .hmq{padding:6px 8px!important;gap:10px!important}
+§ .hmq .tri{width:34px!important;height:34px!important;border-radius:10px!important}
+§ .hmq .tri svg{width:17px!important;height:17px!important}
+§ .hmwl{gap:8px!important}
+§ .hmw{padding:10px 12px!important}
+§ .hmcta{padding:18px 16px!important}
+§ .hmcta p{margin-bottom:14px!important}

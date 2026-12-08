@@ -1,5 +1,23 @@
 # Riwayat perubahan
 
+## Perubahan v639: beranda dirapikan
+- **Ringkasan:** empat kartu angka (Tool aktif, Kategori, Tool gratis, Tool baru) jadi satu baris ringkas, bukan 2x2 yang tinggi. Di layar sangat sempit (<340px) kembali 2 kolom.
+- **Tombol cepat:** label (Global Chat dst.) diperkecil dan tidak lagi mepet tepi kartu. Emoji ganda di sapaan dihapus (sudah ada di kartu kanan).
+- **Info langsung:** label dipendekkan jadi Jam dan Online supaya tidak patah dua baris; ikon dan padding lebih kecil.
+- **Urutan:** Baru ditambahkan (4 tool terbaru) naik tepat di bawah ringkasan, sebelum jam, sholat, grafik, dan kondisi layanan.
+- **Dibuang:** tiga kartu promosi (Langsung di browser, Status layanan terbuka, Terus berkembang). Langkah "Mulai dalam 3 langkah" hanya muncul untuk pengguna yang belum pernah memakai tool.
+- **Ajakan bawah:** teks lama merujuk daftar kategori yang memang tidak tampil di beranda; kini "Cari tool lain?" dengan tombol Lihat semua tool.
+- **Kartu sholat:** ilustrasi digeser turun (area langit 20px lebih tinggi) supaya tulisan Waktu sholat berikutnya tidak menimpa bulan sabit di kubah masjid (`public/js/sholat.js`).
+- **Grafik online dan daftar aktivitas:** grafik lebih pendek, baris Baru saja dibuka, kondisi layanan, dan kartu lainnya lebih rapat. Tinggi halaman turun sekitar 20%.
+
+## Perubahan v638: video latar di halaman tamu, foto tak terpakai dihapus
+- **Halaman tamu:** foto latar hero diganti video `public/tamu.mp4` (putar otomatis, senyap, berulang, `playsinline`) dengan poster `public/tamu.jpg` (frame pertama). Pengguna yang mengurangi animasi di perangkat hanya melihat poster. Lapisan gradasi dipindah ke `.lgh::before` supaya teks tetap terbaca di mode terang dan gelap (blok v634 di `src/redesign.css`, `guestHeroHtml` di `public/js/core.js`).
+- **Service worker:** `.mp4` dan `.webm` tidak lewat cache (agar permintaan Range jalan, terutama di iOS), poster `tamu.jpg` masuk precache.
+- **Foto dihapus (tidak dipakai di mana pun):** `public/intro.jpg`, `public/og.png`, `public/favicon.png`; barisnya di `scripts/make-logo.py` ikut dibuang. `hero.jpg` dipertahankan karena masih dipakai kartu sambutan beranda setelah login.
+
+## Perubahan v637: pemandu tidak menutupi landing tamu
+- Gelembung kucing pemandu dan tombol chat mengambang disembunyikan selama landing tamu tampil (`html.gl`), karena sebelumnya menutupi tombol Mulai Sekarang. Hanya CSS (blok v637 di `src/redesign.css`).
+
 ## Perubahan v636: transisi halaman dihapus, skeleton dikembangkan
 - **Transisi pindah halaman dihapus:** `route()` di `public/js/core.js` kini langsung `render()`, tanpa View Transition dan tanpa kelas `fade`. Halaman langsung berganti. Efek muncul-saat-scroll sudah mati sejak v518.
 - **Skeleton dikembangkan:** jenis baru `skelHtml('rows')` (daftar baris dengan avatar bulat) dipakai di Global Chat (`public/js/chat.js`) dan semua kotak muat di halaman sosial: Chat pribadi, Status, Streak (`loadBox` di `public/js/social.js`), menggantikan teks "Memuat..." dan spinner. Tool dan halaman yang modulnya belum terunduh tetap memakai skeleton lama.

@@ -25,7 +25,6 @@ def tile(size, pad, shape='square', alpha=False):
         mk = Image.new('L', (s, s), 0); ImageDraw.Draw(mk).rounded_rectangle((0, 0, s - 1, s - 1), radius=s // 5, fill=255); bg.putalpha(mk)
     out = bg.resize((size, size), Image.LANCZOS)
     return out if alpha else out.convert('RGB')
-tile(64, .10, 'round', True).save(P / 'favicon.png')
 tile(16, .04, 'square', True).save(P / 'favicon-16.png')
 tile(32, .06, 'square', True).save(P / 'favicon-32.png')
 tile(48, .08).save(P / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)]) if False else None
@@ -35,7 +34,6 @@ tile(512, .16, 'square', True).save(P / 'icon-512.png')
 tile(512, .30).save(P / 'icon-maskable-512.png')
 tile(180, .16).save(P / 'apple-touch-icon.png')
 tile(256, .16).save(P / 'logo.jpg', quality=93)
-tile(480, .16).save(P / 'intro.jpg', quality=92)
 tile(256, .16, 'circle', True).save(P / 'pemandu.png')
 # vektor
 def contour_d(m, eps):
@@ -65,5 +63,5 @@ dr.text((430, 215), 'Malik Tools', font=font(88), fill=(245, 245, 246))
 dr.rectangle((434, 330, 520, 338), fill=(227, 38, 46))
 dr.text((432, 365), 'Tools gratis di browser:', font=font(34, False), fill=(161, 161, 169))
 dr.text((432, 412), 'downloader, maker, dan utilitas.', font=font(34, False), fill=(161, 161, 169))
-og.save(P / 'og.jpg', quality=92); og.save(P / 'og.png')
+og.save(P / 'og.jpg', quality=92)
 print('selesai; path svg', len(d), 'byte')
