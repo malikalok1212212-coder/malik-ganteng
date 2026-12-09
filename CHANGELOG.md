@@ -1,5 +1,41 @@
 # Riwayat perubahan
 
+## Perubahan v663: kompatibel semua DPI dan lebar layar (HP dan desktop)
+- Perbaikan tampilan acak-acakan di HP dengan DPI, ukuran tampilan, atau skala font berbeda: `text-size-adjust` dikunci 100%, halaman dicegah melebar ke samping, gambar/video/kanvas tidak melebihi layar, judul panjang dibungkus, kolom isian di layar sentuh minimal 16px (mencegah zoom otomatis).
+- **Desktop (>=900px):** hero layar penuh tidak lagi terpotong pembungkus halaman (teks judul dan tombol dulu terpotong di kiri), teks hero diratakan dengan header (kolom 1040px), pill status tidak menimpa tombol musik.
+- Layar sempit (<360px dan <300px): header, bottom bar, kisi 2 kolom, dan menu samping disesuaikan. Layar lebar (>=600px): bottom bar dan konten dibatasi lebarnya. Mode landscape pendek dirapikan. Blok v663 di `src/redesign.css`.
+
+## Perubahan v662: Mobile Legends Stalker (kategori Stalker)
+- **Tool baru:** `Mobile Legends Stalker` (id `ml-stalker`, api-cloud `GET /stalk/mlstalk?id=&server=`). Dua isian angka: User ID dan Zone ID. Kartu hasil: nickname, User ID (Zone ID), region, tombol Salin ID dan Salin nickname. Gratis. Teks `caption` bawaan provider (format bot WhatsApp) dibuang. Tanpa cache karena kunci cache hanya memuat isian pertama (User ID sama di server berbeda bisa tertukar). Tes di `tests/stalk.test.js`.
+
+## Perubahan v661: Instagram Stalker (kategori Stalker)
+- **Tool baru:** `Instagram Stalker` (id `ig-stalker`, api-cloud `GET /stalk/instagram?username=@nama`). Kartu profil: foto, nama, bio, Postingan/Pengikut/Mengikuti, tanda Terverifikasi/Privat, link bio, jumlah story aktif, tombol Buka profil, Salin username, Unduh Foto. Gratis, di-cache 2 menit; `quota` (apikey) dan id internal dibuang di server.
+- **Kartu profil dipakai bersama** TikTok Stalker dan Instagram Stalker: tautan "Buka profil" dan label statistik kini mengikuti platform (tidak lagi terkunci ke TikTok). Tes di `tests/stalk.test.js`.
+
+## Perubahan v660: Free Fire Stalker (kategori Stalker)
+- **Tool baru:** `Free Fire Stalker` (id `ff-stalker`, api-cloud `GET /stalk/freefire?uid=`). Kartu pemain: avatar, nickname, UID dan region, Level, Rank, Poin rank, Disukai, tanda Aman/Diblokir dan Prime, signature, lalu Guild, skor kredit, karakter, pet, status ban, akun dibuat, terakhir login. Gratis, di-cache 2 menit; `quota` (apikey) dan id internal dibuang di server. UID divalidasi angka 5-14 digit. Tes di `tests/stalk.test.js`.
+
+## Perubahan v659: kategori baru Stalker + TikTok Stalker
+- **Kategori baru "Stalker"** (kunci `stalk`): muncul di daftar kategori, filter Semua Tool, dan SEO. Isinya profil akun media sosial dari username.
+- **TikTok Stalker** (id `tiktok-stalker`, api-cloud `GET /stalk/tiktok?username=@nama`): kartu profil berisi foto, nama, bio, Video/Pengikut/Mengikuti/Suka, ID akun, tanggal akun dibuat, pengaturan unduh/duet/stitch, dan video terbaru (ditonton, suka, komentar). Gratis, hasil di-cache 2 menit. Hanya field profil publik yang diteruskan; `secUid` dan `quota` (termasuk apikey) dibuang di server. Username dinormalkan ke `@nama` dan divalidasi. Tes di `tests/stalk.test.js`.
+
+## Perubahan v658: tool baru Lirik Code Video (kategori Maker)
+- **Tool baru:** `Lirik Code Video` (id `lirik-code`): judul lagu (atau link mp3) jadi video lirik gaya ngetik kode + audio, MP4. Isian: Judul, Link audio, Durasi 5-60 dtk, Mulai dari, Geser lirik, Lirik LRC (semua opsional, tapi Judul atau Link audio harus ada). Lewat api-cloud `GET /maker/lirikcode`, `format=mp4` dikunci; gratis. Hasil besar lewat Blob sementara. Tes ditambah di `tests/peak.test.js`.
+
+## Perubahan v657: tool baru Kok Bisa Peak Thumbnail (kategori Maker)
+- **Tool baru:** `Kok Bisa Peak Thumbnail` (id `peak`) membuat thumbnail YouTube gaya "Kok Bisa? - Seberapa Peak ..." dari teks, hasil PNG 1080x1920. Isian: Teks (wajib), Channel, Views, Waktu (opsional). Lewat api-cloud `GET /maker/peak?text=&channel=&views=&time=`; gratis, tanpa koin.
+- **Pemasangan:** entri `peak` di `api/_config.js` (bentuk `cloudimg`, kunci hanya dari env `CLOUDAPI_API_KEY`), `canvasTool` di `public/js/tools.js`, ikon/warna/kategori Maker/langkah proses di `core.js`, halaman SEO `/tools/peak` dan sitemap lewat `build-seo.py`, `CLOUDAPI_PATH_PEAK` di `.env.example`, tes `tests/peak.test.js` (246 tes lulus).
+
+## Perubahan v656: Beranda dipercantik
+- **Hero:** judul dengan kata "Tanpa Ribet." beraksen merah, tombol utama merah (warna mata logo), chip keunggulan (jumlah tool, Gratis, Tanpa pasang aplikasi).
+- **Seksi:** judul berpenanda merah; Statistik jadi kartu beraksen; Empat langkah jadi lini masa bernomor merah; Kemampuan jadi kisi dua kolom dengan warna berbeda per kategori; FAQ beraksen saat terbuka; ajakan akhir jadi kartu gelap bercahaya merah. Terang dan gelap sama-sama dicek. Blok v656 di `src/redesign.css`, markup kecil di `guestHeroHtml` (`core.js`).
+
+## Perubahan v655: bottom bar satu warna mengikuti logo
+- Bottom bar kini satu warna hitam seperti logo (sama di tema terang dan gelap), ikon dan teks putih, menu aktif berupa pil merah seperti mata logo. Warna per menu yang lama dihapus. Blok v655 di `src/redesign.css`.
+
+## Perubahan v654: drawer pindah ke kanan, header drawer dibagusin
+- Drawer kini muncul dari sisi kanan (geser ke kanan untuk menutup). Header drawer: logo dengan cincin aksen, nama + subjudul, latar cahaya aksen lembut, garis bawah, dan tombol X berisi. Baris menu sedikit dirapatkan (46 px) supaya lebih banyak muat di layar.
+
 ## Perubahan v653: drawer (menu samping) diganti total, gaya OkkotsuMD
 - **Drawer lama dihapus seluruhnya:** kartu profil, kolom cari, daftar kategori tool, blok Komunitas, tautan informasi, blok Aplikasi (pasang, notifikasi, bagikan), dan kaki halaman beserta ratusan baris gayanya tidak dipakai lagi (`drawerExtras`, `dLbl`, pencarian drawer dibuang dari `core.js`).
 - **Drawer baru:** panel kiri setinggi layar (lebar maks 360 px / 86%), header logo + "Malik Tools" + tombol X bulat, daftar Beranda, Semua Tool, Global Chat, Pesan, Status, Streak, Beli Koin, Changelog, Feedback, Stats, Info, Riwayat, Profil (Developer hanya untuk owner). Menu aktif berupa pil abu-abu, lalu garis pemisah dan **Keluar (nama)**; tamu melihat **Masuk atau Daftar**.

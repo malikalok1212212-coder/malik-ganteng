@@ -662,6 +662,97 @@ function amFind(raw) {
   };
   return { link: null, data };
 }
+function acMlStalk(raw) {
+  // api-cloud /stalk/mlstalk: { status, result:{ userId, zoneId, nickname, region, caption } }. caption dan field lain dibuang.
+  const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
+  if (!r || !/^\d{3,20}$/.test(String(r.userId || '')) || !/^\d{1,8}$/.test(String(r.zoneId || ''))) return null;
+  const clean = (v, max) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  const name = clean(r.nickname, 60); if (!name) return null;
+  const d = { uid: String(r.userId), zone: String(r.zoneId), name };
+  const rg = clean(r.region, 40); if (rg) d.region = rg;
+  return d;
+}
+function acIgStalk(raw) {
+  // api-cloud /stalk/instagram: lihat contoh balasan di api/_config.js. Hanya profil publik yang diteruskan; quota/apikey dan id internal dibuang.
+  const R = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
+  const r = R && R.profile && typeof R.profile === 'object' ? R.profile : null;
+  if (!r || !r.username) return null;
+  const https = (u) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, 1500) : ''; } catch { return ''; } };
+  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n) : null; };
+  const clean = (v, max) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  const un = clean(r.username, 40).replace(/[^\w.]/g, '');
+  if (!un) return null;
+  const d = { username: un, name: clean(r.fullName, 80) || un, pl: 'Postingan', profileUrl: 'https://www.instagram.com/' + un + '/' };
+  const ph = https(r.avatar); if (ph) d.photo = ph;
+  const bio = clean(r.bio, 300); if (bio) d.bio = bio;
+  d.verified = r.verified === true; d.private = r.isPrivate === true;
+  for (const [k, v] of [['followers', r.followers], ['following', r.following], ['posts', r.posts]]) { const n = num(v); if (n !== null) d[k] = n; }
+  const info = [];
+  const eu = https(r.externalUrl); if (eu) info.push(['Link bio', eu]);
+  const sc = num(R.storyCount); if (sc !== null) info.push(['Story aktif', sc ? sc + ' story' : 'Tidak ada']);
+  if (info.length) d.info = info;
+  return d;
+}
+function acFfStalk(raw) {
+  // api-cloud /stalk/freefire: lihat contoh balasan di api/_config.js. Hanya field profil publik yang diteruskan; quota/apikey dan id internal dibuang.
+  const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
+  if (!r || !/^\d{3,20}$/.test(String(r.uid || ''))) return null;
+  const https = (u) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, 900) : ''; } catch { return ''; } };
+  const num = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.round(n) : null; };
+  const clean = (v, max) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  const obj = (v) => v && typeof v === 'object' ? v : {};
+  const d = { uid: String(r.uid), name: clean(r.nickname, 60) || String(r.uid) };
+  const rg = clean(r.region, 8).replace(/[^A-Za-z]/g, '').toUpperCase(); if (rg) d.region = rg;
+  const ph = https(r.avatarUrl) || https(obj(r.character).icon); if (ph) d.photo = ph;
+  const sig = clean(obj(r.social).signature, 200); if (sig) d.bio = sig;
+  for (const [k, v] of [['level', r.level], ['rank', r.rank], ['rankingPoints', r.rankingPoints], ['csRank', r.csRank], ['liked', r.liked], ['primeLevel', r.primeLevel]]) { const n = num(v); if (n !== null) d[k] = n; }
+  const ban = obj(r.ban); if (typeof ban.isBanned === 'boolean') d.banned = ban.isBanned;
+  const info = [];
+  const add = (l, v) => { const t = clean(v, 120); if (t) info.push([l, t]); };
+  const g = obj(r.guild);
+  if (g.guildName) add('Guild', clean(g.guildName, 40) + (num(g.guildLevel) !== null ? ' (Lv ' + num(g.guildLevel) + ')' : '') + (num(g.memberNum) !== null && num(g.capacity) !== null ? ', ' + num(g.memberNum) + '/' + num(g.capacity) + ' anggota' : ''));
+  const cs = num(obj(r.credit).creditScore); if (cs !== null) add('Skor kredit', cs);
+  const ch = clean(obj(r.character).name, 40); if (ch) add('Karakter', ch);
+  const pet = obj(r.pet); if (pet.name || pet.speciesName) add('Pet', [clean(pet.name, 30), pet.speciesName ? '(' + clean(pet.speciesName, 30) + ')' : '', num(pet.level) !== null ? 'Lv ' + num(pet.level) : ''].filter(Boolean).join(' '));
+  if (ban.status) add('Status ban', clean(ban.status, 40) === 'NOT BANNED' ? 'Tidak diblokir' : clean(ban.status, 40));
+  for (const [l, v] of [['Akun dibuat', r.createdAt], ['Terakhir login', r.lastLoginAt]]) { const dt = v ? new Date(v) : null; if (dt && !isNaN(dt) && dt.getTime() > 0) add(l, dt.toISOString().slice(0, 10)); }
+  if (info.length) d.info = info;
+  return d;
+}
+function acTiktokStalk(raw) {
+  // api-cloud /stalk/tiktok: lihat contoh balasan di api/_config.js. Hanya field profil publik yang diteruskan; quota/apikey, secUid, dan field lain dibuang.
+  const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
+  if (!r || !r.username) return null;
+  const https = (u, host) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password && (!host || host.test(x.hostname)) ? x.href.slice(0, 900) : ''; } catch { return ''; } };
+  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n) : null; };
+  const clean = (v, max) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  const st = r.stats && typeof r.stats === 'object' ? r.stats : {};
+  const d = { username: clean(r.username, 40).replace(/[^\w.]/g, ''), name: clean(r.nickname, 80) || clean(r.username, 40) };
+  const ph = https(r.avatarLarger) || https(r.avatar); if (ph) d.photo = ph;
+  const bio = clean(r.bio, 300); if (bio) d.bio = bio;
+  d.verified = r.verified === true; d.private = r.isPrivate === true; d.live = r.isLive === true;
+  const f = { followers: st.followers, following: st.following, likes: st.likes, posts: st.videos, friends: st.friends };
+  for (const k of Object.keys(f)) { const n = num(f[k]); if (n !== null) d[k] = n; }
+  const info = [];
+  const id = clean(r.id, 30); if (/^\d{5,25}$/.test(id)) info.push(['ID akun', id]);
+  const dt = r.createdAt ? new Date(r.createdAt) : null; if (dt && !isNaN(dt)) info.push(['Akun dibuat', dt.toISOString().slice(0, 10)]);
+  if (r.isSeller === true) info.push(['Penjual', 'Ya']);
+  if (r.isOrganization === true) info.push(['Organisasi', 'Ya']);
+  const bl = https(r.bioLink && typeof r.bioLink === 'object' ? r.bioLink.link : r.bioLink); if (bl) info.push(['Link bio', bl]);
+  const se = r.settings && typeof r.settings === 'object' ? r.settings : null;
+  if (se) { const yn = (v) => v === true ? 'Boleh' : v === false ? 'Tidak' : ''; [['Unduh video', se.download], ['Duet', se.duet], ['Stitch', se.stitch]].forEach(([l, v]) => { if (yn(v)) info.push([l, yn(v)]); }); }
+  if (info.length) d.info = info;
+  const lv = r.latestVideo && typeof r.latestVideo === 'object' ? r.latestVideo : null;
+  if (lv) {
+    const url = https(lv.url, /(^|\.)tiktok\.com$/i);
+    const v = {}; const t = clean(lv.title, 200); if (t) v.title = t;
+    ['plays', 'likes', 'comments', 'shares', 'duration'].forEach((k) => { const n = num(lv[k]); if (n !== null) v[k] = n; });
+    const ct = Number(lv.createTime); if (Number.isFinite(ct) && ct > 0) { const cd = new Date(ct * 1000); if (!isNaN(cd)) v.date = cd.toISOString().slice(0, 10); }
+    if (url) v.url = url;
+    if (Object.keys(v).length) d.latest = v;
+  }
+  return d;
+}
 function acPinterest(raw) {
   // api-cloud /downloader/pinterest?url=: { status, result:{ media:[{ url, type:'image'|'video', width, height, description }], title, description, creator_username, reaction_counts:{ likes, comments }, created_at, tags[] }, quota }.
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
@@ -1317,6 +1408,7 @@ module.exports = async (req, res) => {
   } else if (tool.type === 'text') {
     if (!input || input.length > 500) return fail(400, 'Isi teks (maksimal 500 karakter).');
     if (tool.stripAt) input = input.replace(/^@+/, '');
+    if (tool.atUser) input = '@' + input.replace(/^@+/, '');
     if (tool.phone) { // nomor telepon: buang spasi/tanda, 08xx -> +628xx, 628xx -> +628xx
       let d = input.replace(/[\s().-]/g, '');
       if (/^00\d/.test(d)) d = '+' + d.slice(2); else if (/^0\d/.test(d)) d = '+62' + d.slice(1); else if (/^8\d{8,12}$/.test(d)) d = '+62' + d; else if (/^\d/.test(d)) d = '+' + d;
@@ -1502,6 +1594,26 @@ module.exports = async (req, res) => {
         const x = amFind(data);
         if (!x) return { ok: false, code: 502, error: 'Provider tidak mengembalikan data video. Pastikan link TikTok publik, lalu coba lagi.', retry: true };
         return { ok: true, link: null, data: x.data };
+      }
+      if (t.shape === 'acmlstalk') {
+        const x = acMlStalk(data);
+        if (!x) return { ok: false, code: 404, error: 'Akun Mobile Legends tidak ditemukan. Periksa User ID dan Zone ID lalu coba lagi.' };
+        return { ok: true, link: null, data: x };
+      }
+      if (t.shape === 'acigstalk') {
+        const x = acIgStalk(data);
+        if (!x) return { ok: false, code: 404, error: 'Akun Instagram tidak ditemukan. Periksa username-nya lalu coba lagi.' };
+        return { ok: true, link: null, data: x };
+      }
+      if (t.shape === 'acffstalk') {
+        const x = acFfStalk(data);
+        if (!x) return { ok: false, code: 404, error: 'Akun Free Fire tidak ditemukan. Periksa UID-nya lalu coba lagi.' };
+        return { ok: true, link: null, data: x };
+      }
+      if (t.shape === 'actiktokstalk') {
+        const x = acTiktokStalk(data);
+        if (!x) return { ok: false, code: 404, error: 'Akun TikTok tidak ditemukan. Periksa username-nya lalu coba lagi.' };
+        return { ok: true, link: null, data: x };
       }
       if (t.shape === 'acpinterest') {
         const x = acPinterest(data);

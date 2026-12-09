@@ -2215,17 +2215,19 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 /* ===== v653: drawer (menu samping) diganti total. Gaya OkkotsuMD: panel kiri setinggi layar, header logo + nama + tombol X bulat, daftar menu ikon + teks (aktif = pil abu-abu), garis pemisah, lalu Keluar. Kelas baru mdr/mscr (drawer lama dan semua gayanya tidak dipakai lagi). Pakai § + !important karena aturan global a/button/[aria-current] lama sangat kuat. ===== */
 § .mscr{position:fixed!important;inset:0!important;z-index:10020!important;background:rgba(0,0,0,.5)!important;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s}
 § .mscr.on{opacity:1;visibility:visible}
-§ .mdr{position:fixed!important;top:0!important;left:0!important;bottom:0!important;right:auto!important;z-index:10030!important;width:min(86vw,360px)!important;height:auto!important;max-height:none!important;display:flex!important;flex-direction:column;box-sizing:border-box;margin:0!important;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px))!important;background:var(--s1,var(--panel))!important;color:var(--ink);border:0!important;border-right:1px solid var(--line2,var(--bd))!important;border-radius:0!important;box-shadow:0 0 40px rgba(0,0,0,.28)!important;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;opacity:1!important;transform:translateX(-102%)!important;visibility:hidden;transition:transform .24s cubic-bezier(.3,.8,.3,1),visibility .24s}
+§ .mdr{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;z-index:10030!important;width:min(86vw,360px)!important;height:auto!important;max-height:none!important;display:flex!important;flex-direction:column;box-sizing:border-box;margin:0!important;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px))!important;background:var(--s1,var(--panel))!important;color:var(--ink);border:0!important;border-left:1px solid var(--line2,var(--bd))!important;border-radius:0!important;box-shadow:-10px 0 40px rgba(0,0,0,.28)!important;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;opacity:1!important;transform:translateX(102%)!important;visibility:hidden;transition:transform .24s cubic-bezier(.3,.8,.3,1),visibility .24s}
 § .mdr.on{transform:none!important;visibility:visible}
-§ .mdh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;flex:none}
+§ .mdh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;margin:calc(-14px - env(safe-area-inset-top,0px)) -16px 10px;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 16px;border-bottom:1px solid var(--line2,var(--bd));background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,transparent),transparent)}
 § .mdb{display:flex;align-items:center;gap:12px;min-width:0;color:var(--ink)!important;text-decoration:none!important;background:none!important;box-shadow:none!important;border:0!important}
-§ .mdb img{width:44px;height:44px;border-radius:13px;object-fit:cover;flex:none}
-§ .mdb b{font:800 25px/1.1 ui-serif,Georgia,"Times New Roman",serif!important;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none!important;color:var(--ink)}
-§ .mdx{flex:none;width:42px!important;height:42px!important;min-height:0!important;padding:0!important;margin:0!important;display:grid;place-items:center;border-radius:50%!important;border:1px solid var(--line2,var(--bd))!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;outline:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:none!important}
+§ .mdb img{width:48px;height:48px;border-radius:14px;object-fit:cover;flex:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 55%,transparent),0 8px 20px -8px color-mix(in srgb,var(--acc) 70%,transparent)}
+§ .mdt{text-align:left;align-items:flex-start;display:flex;flex-direction:column;gap:3px;min-width:0}
+§ .mdt small{font:500 11.5px/1.2 "Plus Jakarta Sans",Inter,system-ui,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+§ .mdb b{font:800 23px/1.1 ui-serif,Georgia,"Times New Roman",serif!important;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none!important;color:var(--ink)}
+§ .mdx{flex:none;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;margin:0!important;display:grid;place-items:center;border-radius:50%!important;border:1px solid var(--line2,var(--bd))!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important;color:var(--ink)!important;box-shadow:none!important;outline:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:none!important}
 § .mdx svg.i{width:22px;height:22px;stroke-width:1.6}
 § .mdx:active{background:color-mix(in srgb,var(--ink) 10%,transparent)!important}
 § .mdn{display:flex;flex-direction:column;gap:1px;flex:none}
-§ .mdi{display:flex!important;align-items:center;gap:14px;width:100%;min-height:48px!important;height:auto!important;padding:0 12px!important;margin:0!important;box-sizing:border-box;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;font:500 17px/1.2 "Plus Jakarta Sans",Inter,system-ui,sans-serif!important;text-align:left;text-decoration:none!important;text-transform:none!important;letter-spacing:0!important;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:none!important}
+§ .mdi{display:flex!important;align-items:center;gap:14px;width:100%;min-height:46px!important;height:auto!important;padding:0 12px!important;margin:0!important;box-sizing:border-box;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;font:500 17px/1.2 "Plus Jakarta Sans",Inter,system-ui,sans-serif!important;text-align:left;text-decoration:none!important;text-transform:none!important;letter-spacing:0!important;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:none!important}
 § .mdi>span{text-decoration:none!important;color:inherit}
 § .mdi .mic{flex:none;width:24px;height:24px;display:grid;place-items:center;color:var(--ink)!important;background:none!important;box-shadow:none!important}
 § .mdi .mic svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -2238,3 +2240,97 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 § .mdv{flex:none;height:1px;margin:10px 0!important;background:var(--line2,var(--bd))}
 § .mdf{flex:none}
 @media (prefers-reduced-motion:reduce){§ .mdr,§ .mscr{transition:none}}
+
+/* ===== v655: bottom bar satu warna mengikuti logo (hitam), ikon putih, menu aktif merah mata logo. Sama di tema terang dan gelap. ===== */
+§ .bnav,§[data-theme=light] .bnav,§[data-theme=dark] .bnav{background:#0b0b0c!important;border:0!important;box-shadow:0 14px 30px -12px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+§ .bnav a,§[data-theme=light] .bnav a,§[data-theme=dark] .bnav a{color:rgba(255,255,255,.62)!important;background:transparent!important;box-shadow:none!important}
+§ .bnav a span,§[data-theme=light] .bnav a span{color:inherit!important}
+§ .bnav a[aria-current=page],§[data-theme=light] .bnav a[aria-current=page],§[data-theme=dark] .bnav a[aria-current=page]{background:#e5393a!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(229,57,58,.75)!important}
+§ .bnav a[aria-current=page] span,§[data-theme=light] .bnav a[aria-current=page] span{color:#fff!important;font-weight:700!important}
+§ .bnav a[aria-current=page] svg,§[data-theme=light] .bnav a[aria-current=page] svg{color:#fff!important;stroke:#fff!important;fill:none!important}
+§ .bnav a svg,§[data-theme=light] .bnav a svg{opacity:1!important;color:inherit!important;stroke:currentColor!important}
+§ .bnav a[aria-current=page] svg,§[data-theme=light] .bnav a[aria-current=page] svg{color:#fff!important;stroke:#fff!important}
+
+/* ===== v656: Beranda dipercantik, satu bahasa dengan logo (hitam + merah). Hero lebih tegas (judul beraksen, tombol utama merah, chip keunggulan), judul seksi berpenanda merah, Statistik kartu beraksen, Empat langkah jadi lini masa, Kemampuan jadi kisi dua kolom berwarna per kategori, FAQ beraksen, ajakan jadi kartu gelap. Hanya tampilan; isi dan perilaku tetap. ===== */
+§ .lgt{font-size:clamp(34px,10.4vw,54px)!important;line-height:1.04!important;letter-spacing:-.03em!important}
+§ .lgt .lgr{color:#ff5a5a}
+§[data-theme=light] .lgt .lgr{color:#d62d2e}
+§ .lgb1{background:#e5393a!important;color:#fff!important;border:0!important;box-shadow:0 14px 30px -12px rgba(229,57,58,.85)!important}
+§ .lgb2{background:color-mix(in srgb,var(--bg) 45%,transparent)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+§ .lgk{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+§ .lgk li{padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 50%,transparent);color:var(--ink);font:600 12px/1.2 var(--f-ui)}
+§ .lgk li:first-child{border-color:rgba(229,57,58,.5);color:#ff6b6b}
+§[data-theme=light] .lgk li:first-child{color:#c42627}
+§ .lgx h2{position:relative;padding-left:14px;font-size:26px!important;letter-spacing:-.025em}
+§ .lgx h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:4px;background:#e5393a}
+§ .lgx .lgd{padding-left:14px}
+§ .lgcta h2::before{display:none}
+§ .lgcta h2,§ .lgcta .lgd{padding-left:0}
+/* statistik */
+§ .lgst>div{border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,#e5393a 9%,var(--s1)),var(--s1) 60%)!important}
+§ .lgst i{background:color-mix(in srgb,#e5393a 16%,transparent)!important;border:1px solid rgba(229,57,58,.35)!important;color:#ff6b6b!important}
+§[data-theme=light] .lgst i{color:#c42627!important}
+§ .lgst b{font-size:26px!important;letter-spacing:-.02em}
+/* empat langkah: lini masa */
+§ #lpstp .lgc{gap:0}
+§ #lpstp .lgc article{position:relative;padding:0 0 24px!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+§ #lpstp .lgc article:last-child{padding-bottom:0!important}
+§ #lpstp .lgc article:not(:last-child)::after{content:"";position:absolute;left:17px;top:42px;bottom:6px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(229,57,58,.7),rgba(229,57,58,.08))}
+§ #lpstp .lgn{background:#e5393a!important;color:#fff!important;border:0!important;box-shadow:0 8px 18px -8px rgba(229,57,58,.8)}
+§ #lpstp .lgch{border-color:rgba(229,57,58,.45)!important;color:#ff6b6b!important;background:rgba(229,57,58,.08)!important}
+§[data-theme=light] #lpstp .lgch{color:#c42627!important}
+/* kemampuan: kisi dua kolom */
+§ #lpfit .lgc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+§ #lpfit .lgf{display:flex!important;flex-direction:column;align-items:flex-start;gap:6px;padding:14px!important;border-radius:20px}
+§ #lpfit .lgf i{width:42px;height:42px;margin-bottom:4px;border-radius:13px;background:color-mix(in srgb,var(--tc) 16%,transparent)!important;border:0!important;color:var(--tc)!important}
+§ #lpfit .lgf h3{font-size:16px!important;margin:0}
+§ #lpfit .lgf p{font-size:12.5px!important;line-height:1.45;margin:0;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+§ #lpfit .lgf b{margin-top:auto!important;padding:3px 10px;border-radius:999px;font-size:11.5px;background:color-mix(in srgb,var(--tc) 14%,transparent);color:color-mix(in srgb,var(--tc) 72%,var(--ink))}
+@media (min-width:720px){§ #lpfit .lgc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* faq */
+§ .lgq details{border-radius:18px;transition:border-color .2s}
+§ .lgq details[open]{border-color:rgba(229,57,58,.5)}
+§ .lgq summary::after{color:#ff6b6b}
+§[data-theme=light] .lgq summary::after{color:#c42627}
+/* ajakan akhir */
+§ .lgcta{margin-top:34px!important;padding:30px 20px!important;border-radius:28px;border:1px solid rgba(229,57,58,.4);background:radial-gradient(120% 120% at 50% 0,rgba(229,57,58,.38),transparent 65%),#0b0b0c;box-shadow:0 24px 50px -28px rgba(229,57,58,.6)}
+§ .lgcta h2{color:#fff!important}
+§ .lgcta .lgd{color:rgba(255,255,255,.72)!important}
+§ .lgcta .lgb1{background:#fff!important;color:#0b0b0c!important;box-shadow:0 14px 30px -14px rgba(0,0,0,.6)!important}
+/* warna per kategori di kisi Kemampuan (semua kategori aslinya satu warna hijau) */
+§ #lpfit .lgf:nth-child(1){--fc:#ff6b6b}§ #lpfit .lgf:nth-child(2){--fc:#1ed760}§ #lpfit .lgf:nth-child(3){--fc:#ff8fb8}§ #lpfit .lgf:nth-child(4){--fc:#8f9aff}
+§ #lpfit .lgf:nth-child(5){--fc:#ffc83d}§ #lpfit .lgf:nth-child(6){--fc:#5cd0d8}§ #lpfit .lgf:nth-child(7){--fc:#ff9a4d}§ #lpfit .lgf:nth-child(8){--fc:#4c8dff}
+§ #lpfit .lgf i{background:color-mix(in srgb,var(--fc,#e5393a) 18%,transparent)!important;color:var(--fc,#e5393a)!important}
+§[data-theme=light] #lpfit .lgf i{color:color-mix(in srgb,var(--fc,#e5393a) 70%,#111)!important}
+§ #lpfit .lgf b{background:color-mix(in srgb,var(--fc,#e5393a) 15%,transparent)!important;color:color-mix(in srgb,var(--fc,#e5393a) 75%,var(--ink))!important}
+/* ===== v663: kompatibel semua DPI/lebar layar. HP beda ukuran tampilan (display size), skala font, dan zoom browser mengubah lebar CSS (±280 sampai 600px) ===== */
+html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
+§,§ body{max-width:100%;overflow-x:clip}
+§ img,§ video,§ canvas,§ svg,§ iframe{max-width:100%}
+§ h1,§ h2,§ h3,§ .bt,§ .nxh b,§ .tr b{overflow-wrap:anywhere}
+§ .top .brand .bt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+§ .top .ib,§ .top .pill{flex:none}
+@media (pointer:coarse){§ input:not([type=checkbox]):not([type=radio]):not([type=range]),§ select,§ textarea{font-size:max(16px,1em)!important}}
+@media (max-width:359px){
+  § .top{padding:8px 10px!important;gap:4px!important;min-height:56px!important}
+  § .top .ib{width:36px!important;height:36px!important;min-width:36px!important}
+  § .top .logo{width:34px!important;height:34px!important}
+  § .top .brand{gap:6px!important}
+  § .top .pill{display:none!important}
+  § .top .logo{width:30px!important;height:30px!important}
+  § .top .brand .bt{font-size:14.5px!important}
+  § .bnav span,§ .bnav b,§ .bnav em{font-size:10.5px!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  § .bnav{width:calc(100% - 16px)!important}
+  § .kmk .kg,§ .nxin{grid-template-columns:minmax(0,1fr)!important}
+  § .owp .ogr{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  § .tps{gap:6px}
+  § .lgh{padding-left:16px!important;padding-right:16px!important}
+  § .gate{padding-left:12px!important;padding-right:12px!important}
+  § .mdr{width:min(92vw,360px)!important}
+}
+@media (max-width:299px){§ .top .brand .bt{font-size:13px!important}§ .top .ib{width:32px!important;height:32px!important;min-width:32px!important}§ .top .mu{display:none!important}}
+@media (min-width:600px){§ .bnav{max-width:560px!important}}
+@media (max-height:480px) and (orientation:landscape){§.hm .lgh{min-height:0!important;padding-top:20px!important;padding-bottom:24px!important}§ .gate{align-items:flex-start!important}}
+/* v663b: desktop. Hero layar penuh tidak lagi terpotong pembungkus #main (overflow-x:clip), pill status tidak menimpa tombol musik */
+@media (min-width:900px){§ #main,§ .hm,§ .hm #main{overflow-x:visible}§ .top .pill{flex:none;white-space:nowrap}§ .top .mu{flex:none}}
+@media (min-width:900px){§.hm .lgh{padding-left:max(32px,calc((100vw - 1040px)/2))!important;padding-right:max(32px,calc((100vw - 1040px)/2))!important}§ .top .pill{margin-right:10px!important}}

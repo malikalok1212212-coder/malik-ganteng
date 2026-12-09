@@ -210,6 +210,46 @@ module.exports = {
         { key: 'Format', label: 'Format', max: 5 }
       ],
       check: (m) => (m.Format && !/^[A-Za-z]{3,4}$/.test(m.Format)) ? 'Format hanya huruf, contoh png atau jpg.' : '' },
+    // api-cloud: GET /maker/peak?text=&channel=&views=&time=&apikey= (thumbnail YouTube gaya "Kok Bisa? - Seberapa Peak ...", hasil PNG 1080x1920; text wajib, channel/views/time opsional).
+    // Balasan dibaca lewat bentuk 'cloudimg' di api/tool.js (gambar biner, data URI, atau link). Kunci hanya dari env CLOUDAPI_API_KEY (server), tidak pernah ditaruh di kode.
+    'peak': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_PEAK || '/maker/peak', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 50000,
+      fields: [
+        { key: 'text', label: 'Teks', req: true, max: 120 },
+        { key: 'channel', label: 'Channel', max: 40 },
+        { key: 'views', label: 'Views', max: 20 },
+        { key: 'time', label: 'Waktu', max: 20 }
+      ] },
+    // api-cloud: GET /maker/lirikcode?title=&audio=&duration=&start=&fade=&lyrics=&format=&apikey= (video lirik gaya ngetik kode + audio). title/audio opsional tapi salah satunya harus ada;
+    // duration 5-60 detik (bawaan 30), start = detik awal klip (kosong = otomatis), fade = geser lirik (detik, boleh negatif), lyrics = LRC [mm:ss.xx]. format dikunci mp4 (video langsung, dibaca sebagai biner; json base64 tidak dipakai).
+    // Hasil besar disimpan sementara di Blob lewat bigToBlob. Render bisa lama, timeout 56 dtk (batas fungsi 60 dtk).
+    'lirik-code': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_LIRIKCODE || '/maker/lirikcode', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 56000, qs: { format: 'mp4' },
+      fields: [
+        { key: 'title', label: 'Judul lagu', max: 150 },
+        { key: 'audio', label: 'Link audio', kind: 'url', max: 2000 },
+        { key: 'duration', label: 'Durasi', max: 3 },
+        { key: 'start', label: 'Mulai dari', max: 8 },
+        { key: 'fade', label: 'Geser lirik', max: 8 },
+        { key: 'lyrics', label: 'Lirik LRC', max: 6000 }
+      ],
+      check: (m) => (!m.title && !m.audio) ? 'Isi Judul lagu atau Link audio.' : (m.duration && !(/^\d{1,2}$/.test(m.duration) && +m.duration >= 5 && +m.duration <= 60)) ? 'Durasi harus angka 5 sampai 60 detik.' : (m.start && !/^\d{1,5}(\.\d{1,2})?$/.test(m.start)) ? 'Mulai dari harus angka detik, contoh 12 atau 12.5.' : (m.fade && !/^-?\d{1,3}(\.\d{1,2})?$/.test(m.fade)) ? 'Geser lirik harus angka, contoh -1.5 atau 2.' : '' },
+    // api-cloud (kategori Stalker): GET /stalk/tiktok?username=%40nama&apikey= -> { status, creator, result:{ id, username, nickname, avatar, avatarLarger, bio, bioLink, verified, isPrivate, isLive, createdAt,
+    // stats:{ followers, following, likes, videos, friends }, settings:{ download, duet, stitch }, latestVideo:{ title, createTime, duration, plays, likes, comments, shares, url }, profileUrl }, quota }.
+    // Username dikirim dengan awalan @ (sesuai docs, %40). quota (termasuk apikey) tidak diteruskan ke browser. Dibaca lewat shape 'actiktokstalk' di api/tool.js.
+    'tiktok-stalker': { ac: true, cache: 120, base: AC_BASE, type: 'text', path: process.env.CLOUDAPI_PATH_STALKTIKTOK || '/stalk/tiktok', method: 'GET', param: 'username', keyParam: AC_KEY_PARAM, stripAt: true, atUser: true, shape: 'actiktokstalk', timeout: 30000, pattern: /^@[A-Za-z0-9._]{2,24}$/, patternMsg: 'Username TikTok hanya huruf, angka, titik, dan garis bawah (2 sampai 24 karakter), contoh malikamprembio.' },
+    // api-cloud (kategori Stalker): GET /stalk/freefire?uid=&apikey= -> { status, creator, result:{ uid, nickname, region, level, rank, rankingPoints, csRank, liked, primeLevel, guild:{ guildName, guildLevel, memberNum, capacity },
+    // social:{ signature }, credit:{ creditScore }, ban:{ isBanned, status }, pet:{ name, speciesName, level, skinName, skillName }, character:{ name, icon }, avatarUrl, createdAt, lastLoginAt }, quota }.
+    // uid hanya angka. quota (termasuk apikey) tidak diteruskan ke browser. Dibaca lewat shape 'acffstalk' di api/tool.js.
+    'ff-stalker': { ac: true, cache: 120, base: AC_BASE, type: 'text', path: process.env.CLOUDAPI_PATH_STALKFF || '/stalk/freefire', method: 'GET', param: 'uid', keyParam: AC_KEY_PARAM, shape: 'acffstalk', timeout: 30000, pattern: /^\d{5,14}$/, patternMsg: 'UID Free Fire hanya angka (5 sampai 14 digit), contoh 12345678.' },
+    // api-cloud (kategori Stalker): GET /stalk/instagram?username=%40nama&apikey= -> { status, creator, result:{ profile:{ id, username, fullName, bio, avatar, verified, isPrivate, followers, following, posts, externalUrl },
+    // storyCount, stories[] }, quota }. Username dikirim dengan awalan @. quota (apikey) tidak diteruskan ke browser. Dibaca lewat shape 'acigstalk' di api/tool.js.
+    'ig-stalker': { ac: true, cache: 120, base: AC_BASE, type: 'text', path: process.env.CLOUDAPI_PATH_STALKIG || '/stalk/instagram', method: 'GET', param: 'username', keyParam: AC_KEY_PARAM, stripAt: true, atUser: true, shape: 'acigstalk', timeout: 35000, pattern: /^@[A-Za-z0-9._]{1,30}$/, patternMsg: 'Username Instagram hanya huruf, angka, titik, dan garis bawah (maksimal 30 karakter), contoh kucing_hytam22.' },
+    // api-cloud (kategori Stalker): GET /stalk/mlstalk?id=&server=&apikey= -> { status, result:{ userId, zoneId, nickname, region, caption } } (tanpa quota di contoh docs).
+    // id = User ID, server = Zone ID, keduanya angka. caption (teks siap kirim bot WA) dibuang. Tanpa cache: kunci cache hanya memuat isian pertama, jadi bisa tertukar antar server. Shape 'acmlstalk' di api/tool.js.
+    'ml-stalker': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_STALKML || '/stalk/mlstalk', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'acmlstalk', timeout: 30000,
+      fields: [
+        { key: 'id', label: 'User ID', req: true, kind: 'digits', max: 14 },
+        { key: 'server', label: 'Zone ID', req: true, kind: 'digits', max: 6 }
+      ] },
     // api-cloud: GET /tools/removebg?url= (url = link gambar) -> { status, creator, result:'data:image/png;base64,...', quota:{...} }. PNG transparan.
     // result berupa data URI, dibaca bentuk 'cloudimg' di tool.js; quota (termasuk apikey) tidak diteruskan ke browser. Kunci hanya dari env CLOUDAPI_API_KEY (server).
     'hapus-background': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_REMOVEBG || '/tools/removebg', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 50000,
