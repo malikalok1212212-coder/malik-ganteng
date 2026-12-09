@@ -106,6 +106,7 @@ profil:{title:'Profil',html:()=>{const u=AUTH.user,ow=u&&u.isOwner;
 Object.assign(PAGES,{info:{title:'Info',
  html:()=>shell('Info aplikasi',hero('info','Info','Versi, status koneksi, mode offline, dan notifikasi push.')+
   `<dl class="nfo"><div><dt>Versi</dt><dd>v${esc(MV)}</dd></div><div><dt>Dibuka sebagai</dt><dd>${matchMedia('(display-mode: standalone)').matches||navigator.standalone?'Aplikasi terpasang':'Browser'}</dd></div><div><dt>Koneksi</dt><dd id="inet"></dd></div></dl>
+  ${pwaBtn()}
   <h3 class="sech">Mode offline</h3>
   <p class="hint" id="ioff" role="status" style="margin:0 0 10px">Memeriksa…</p>
   <div class="row"><button type="button" id="iref">Segarkan cache offline</button></div>
