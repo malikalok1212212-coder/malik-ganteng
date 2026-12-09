@@ -22,10 +22,13 @@ const ICO = {
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', reply: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 016 6v3"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', left: '<path d="M15 6l-6 6 6 6"/>', right: '<path d="M9 6l6 6-6 6"/>',
-  pin: '<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>', block: '<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>'
+  pin: '<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>', home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>', adduser: '<circle cx="10" cy="8" r="4"/><path d="M3 20c.8-4 3.5-6 7-6M18 14v6M15 17h6"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', ring: '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="3.5"/>', block: '<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>'
 };
 const RX = ['👍', '❤️', '😂', '😮', '😢', '🙏'], SRX = ['❤️', '😂', '😮', '😢', '🙏', '🔥', '👍']; // sama dengan REACTS di api/_dm.js dan api/_story.js
 const ic = (k) => svg(ICO[k]);
+/* Hub Chat: tab bawah Chat / Status / Profil dan baris Global Chat yang selalu di paling atas daftar. */
+const hubTabs = (on) => `<nav class="sx-tabs hub" aria-label="Chat, Status, Profil">${[['dm', 'Chat', 'chat', '/dm'], ['status', 'Status', 'ring', '/status'], ['profil', 'Profil', 'user', '/profil']].map((x) => `<a href="${x[3]}" data-hub="${x[0]}"${x[0] === on ? ' aria-current="page"' : ''}>${ic(x[2])}<span>${x[1]}</span></a>`).join('')}</nav>`;
+const globRow = () => `<button type="button" class="sx-row sx-glob" data-g="1"><span class="sx-av sx-gav" style="--c:#fbbf24">${ic('globe')}</span><span class="sx-rm"><span class="sx-rt"><b>Global Chat</b></span><span class="sx-rs"><span>Semua pengguna ada di sini</span></span></span></button>`;
 const COL = ['#fbbf24', '#8f9aff', '#4fd69a', '#ffc83d', '#5cd0d8', '#ff8fb8', '#ff9a4d'];
 const hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COL[h % COL.length]; };
 const av = (p, cls) => `<span class="sx-av ${cls || ''}" style="--c:${hue(p.h)}"><b>${esc(String(p.name || p.h || '?').charAt(0).toUpperCase())}</b>${p.pic && /^https:\/\//.test(p.pic) ? `<img src="${esc(p.pic)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}${p.online ? '<i class="on" title="online"></i>' : ''}</span>`;
@@ -153,15 +156,16 @@ function dmInit(r) {
 
   /* ---- daftar percakapan + pencarian ---- */
   function list() {
-    root.innerHTML = `<div class="sx-top"><a class="sx-ic" href="/" aria-label="Kembali">${ic('back')}</a><h2>Pesan</h2><span class="sp"></span></div><div class="sx-sbar"><span>${ic('search')}</span><input id="sq" type="search" placeholder="Cari username untuk mulai chat" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" aria-label="Cari username"></div><div class="sx-body" id="lb" aria-live="polite">${loadBox()}</div>`;
-    const lb = $(root, '#lb'), sq = $(root, '#sq'); let key = '', timer = 0, term = '', dead = false, convs = null, ver = 0;
+    root.innerHTML = `<div class="sx-top"><a class="sx-ic hub-home" href="/" aria-label="Beranda">${ic('home')}</a><h2>Chat</h2><span class="sp"></span></div><div class="sx-sbar"><span>${ic('search')}</span><input id="sq" type="search" placeholder="Cari atau mulai chat baru" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" aria-label="Cari username"></div><div class="sx-body" id="lb" aria-live="polite">${globRow()}${loadBox()}</div><button type="button" class="sx-fab hub-fab" data-a="newchat" aria-label="Mulai chat baru">${ic('adduser')}</button>${hubTabs('dm')}`;
+    const lb = $(root, '#lb'), sq = $(root, '#sq');
+    $(root, '.hub-fab').onclick = () => { sq.focus(); }; let key = '', timer = 0, term = '', dead = false, convs = null, ver = 0;
     const row = (c) => `<button type="button" class="sx-row" data-h="${esc(c.h)}">${av(c)}<span class="sx-rm"><span class="sx-rt"><b>${esc(c.name)}</b><time>${c.pin ? '<span class="sx-pn" title="Disematkan">📌</span>' : ''}${c.last ? stamp(c.last.ts) : ''}</time></span><span class="sx-rs">${c.last ? (c.last.mine ? '<em class="you">Kamu:</em> ' : '') + `<span class="${c.unread ? 'u' : ''}${c.last.del ? ' dl' : ''}">${esc(String(c.last.t).slice(0, 80))}</span>` : `<span>@${esc(c.h)}</span>`}${c.unread ? `<em class="sx-bd">${c.unread > 99 ? '99+' : c.unread}</em>` : ''}</span></span></button>`;
     function draw() {
       if (term.length >= 2) return;
       if (!convs) return;
       const k = JSON.stringify(convs.map((c) => [c.h, c.unread, c.last && c.last.ts, c.last && c.last.t, c.online, c.name, c.pic, c.pin]));
       if (k === key) return; key = k;
-      lb.innerHTML = convs.length ? convs.map(row).join('') : `<div class="sx-empty"><div class="sx-eic">💬</div><h3>Belum ada percakapan</h3><p>Cari username temanmu di atas untuk mulai chat pribadi.</p></div>`;
+      lb.innerHTML = globRow() + (convs.length ? convs.map(row).join('') : `<div class="sx-empty"><div class="sx-eic">💬</div><h3>Belum ada chat pribadi</h3><p>Cari username temanmu di atas untuk mulai chat.</p></div>`);
     }
     async function pull() {
       const v = ++ver; const j = await api('convs'); if (v !== ver || dead || !alive()) return;
@@ -173,12 +177,12 @@ function dmInit(r) {
       if (!j.ok) { lb.innerHTML = errBox(j.error, 's'); return; }
       key = ''; lb.innerHTML = j.users.length ? `<div class="sx-lbl">Hasil pencarian</div>` + j.users.map((u) => `<button type="button" class="sx-row" data-h="${esc(u.h)}">${av(u)}<span class="sx-rm"><span class="sx-rt"><b>${esc(u.name)}</b></span><span class="sx-rs"><span>@${esc(u.h)} · ${esc(seenLbl(u))}</span></span></span></button>`).join('') : `<div class="sx-empty"><div class="sx-eic">🔎</div><h3>Tidak ditemukan</h3><p>Tidak ada pengguna dengan username “${esc(t)}”. Pengguna baru muncul setelah membuka Malik Tools.</p></div>`;
     }
-    sq.oninput = () => { term = sq.value.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, ''); clearTimeout(timer); if (term.length < 2) { key = ''; draw(); if (!term && convs) lb.innerHTML = convs.length ? convs.map(row).join('') : ''; return; } lb.innerHTML = loadBox('Mencari...'); timer = setTimeout(search, 300); };
+    sq.oninput = () => { term = sq.value.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, ''); clearTimeout(timer); if (term.length < 2) { key = ''; draw(); if (!term && convs) lb.innerHTML = globRow() + (convs.length ? convs.map(row).join('') : ''); return; } lb.innerHTML = loadBox('Mencari...'); timer = setTimeout(search, 300); };
     let pt = 0, lp = null;
-    lb.onclick = (e) => { if (e.target.closest('[data-retry]')) { convs = null; lb.innerHTML = loadBox(); pull(); return; } const b = e.target.closest('.sx-row'); if (b && !lp) open(b.dataset.h); lp = null; };
-    lb.addEventListener('pointerdown', (e) => { const b = e.target.closest('.sx-row'); if (!b || term.length >= 2) return; clearTimeout(pt); pt = setTimeout(() => { lp = b; chatMenu(convs && convs.find((x) => x.h === b.dataset.h), b.dataset.h, () => pull()); }, 600); });
+    lb.onclick = (e) => { if (e.target.closest('[data-retry]')) { convs = null; lb.innerHTML = loadBox(); pull(); return; } const g = e.target.closest('[data-g]'); if (g) { RGO('chat'); return; } const b = e.target.closest('.sx-row'); if (b && !lp) open(b.dataset.h); lp = null; };
+    lb.addEventListener('pointerdown', (e) => { const b = e.target.closest('.sx-row'); if (!b || b.dataset.g || term.length >= 2) return; clearTimeout(pt); pt = setTimeout(() => { lp = b; chatMenu(convs && convs.find((x) => x.h === b.dataset.h), b.dataset.h, () => pull()); }, 600); });
     ['pointerup', 'pointerleave', 'pointercancel', 'scroll'].forEach((ev) => lb.addEventListener(ev, () => clearTimeout(pt), { passive: true }));
-    lb.addEventListener('contextmenu', (e) => { const b = e.target.closest('.sx-row'); if (b && term.length < 2) { e.preventDefault(); lp = b; chatMenu(convs && convs.find((x) => x.h === b.dataset.h), b.dataset.h, () => pull()); } });
+    lb.addEventListener('contextmenu', (e) => { const b = e.target.closest('.sx-row'); if (b && !b.dataset.g && term.length < 2) { e.preventDefault(); lp = b; chatMenu(convs && convs.find((x) => x.h === b.dataset.h), b.dataset.h, () => pull()); } });
     let n = 0; const t = setInterval(() => { if (!alive()) { dead = true; clearInterval(t); return; } if (document.hidden || term.length >= 2) return; if (++n % 3 === 0) pull(); }, 2000);
     ready().then(pull);
     return () => { dead = true; clearInterval(t); clearTimeout(timer); clearTimeout(pt); };
@@ -509,5 +513,5 @@ function statusInit(r) {
   seenNow(); pull(true);
   const t = setInterval(() => { if (!alive()) { dead = true; clearInterval(t); return; } if (!document.hidden && !document.querySelector('.sx-sv,.sx-sheet')) pull(); }, 20000);
 }
-PAGES.status = { title: 'Status', html: () => (AUTH.user ? `<section class="sx sx-st" id="sxst"><div class="sx-top"><a class="sx-ic" href="/" aria-label="Kembali">${ic('back')}</a><h2>Status</h2><span class="sp"></span><button type="button" class="sx-ic" data-a="fab" aria-label="Buat status baru">${ic('plus')}</button></div><div class="sx-body" id="sb">${loadBox()}</div><button type="button" class="sx-fab" data-a="fab" aria-label="Buat status baru">${ic('cam')}</button></section>` : gate('Status')), init: (r) => { if (AUTH.user) statusInit(r); } };
+PAGES.status = { title: 'Status', html: () => (AUTH.user ? `<section class="sx sx-st" id="sxst"><div class="sx-top"><a class="sx-ic hub-home" href="/" aria-label="Beranda">${ic('home')}</a><h2>Status</h2><span class="sp"></span><button type="button" class="sx-ic" data-a="fab" aria-label="Buat status baru">${ic('plus')}</button></div><div class="sx-body" id="sb">${loadBox()}</div><button type="button" class="sx-fab hub-fab" data-a="fab" aria-label="Buat status baru">${ic('cam')}</button>${hubTabs('status')}</section>` : gate('Status')), init: (r) => { if (AUTH.user) statusInit(r); } };
 })();

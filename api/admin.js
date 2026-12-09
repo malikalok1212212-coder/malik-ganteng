@@ -226,7 +226,7 @@ module.exports = async (req, res) => {
     if (action === 'live' && req.method === 'GET') {
       if (!R.configured()) return fail(500, 'Upstash Redis belum diatur.');
       try {
-        const now = Date.now(), WIN = 100000, day = new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
+        const now = Date.now(), WIN = 60000, day = new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
         const ZK = 'mt:pres:site', HK = 'mt:pres:tool', SK = 'mt:pres:sub', FK = 'mt:pres:feed', PK = 'mt:pres:peak';
         const lite = String((req.query && req.query.lite) || '') === '1';
         const [online, flat, uv, opens, peak, feedRaw] = await R.run([
@@ -250,7 +250,7 @@ module.exports = async (req, res) => {
             return { sub, name: String(rec.dname || rec.name || email.split('@')[0] || 'Pengguna').slice(0, 40), role: roleOf(email, rec), pic: /^https:\/\/[^\s"'<>]{1,300}$/.test(pic) ? pic : '', tool: subs[sub].tool, tabs: subs[sub].tabs, ago: Math.max(0, Math.round((now - subs[sub].at) / 1000)) };
           }).sort((a, b) => a.ago - b.ago).slice(0, 40);
         }
-        const feed = (feedRaw || []).map((x) => String(x).split('|')).map((x) => [x[0], Math.max(0, Math.round((now - Number(x[1])) / 1000)), Number(x[1]) || 0]).filter((x) => /^[a-z0-9-]{1,40}$/.test(x[0]) && x[1] < 900).slice(0, 8); // [tool, detik lalu, waktu mentah]
+        const feed = (feedRaw || []).map((x) => String(x).split('|')).map((x) => [x[0], Math.max(0, Math.round((now - Number(x[1])) / 1000)), Number(x[1]) || 0]).filter((x) => /^[a-z0-9-]{1,40}$/.test(x[0]) && x[1] < 1800).slice(0, 8); // [tool, detik lalu, waktu mentah]
         const on = Number(online) || 0, out = { ok: true, now, dayStart: stats.dayStart(now), online: on, members, guests: Math.max(0, on - members.length), uv: Math.max(Number(uv) || 0, on), opens: Number(opens) || 0, peak: Math.max(Number(peak) || 0, on), tools, feed };
         if (!lite) { const sm = await stats.summary(7); out.days = sm.days; out.last = sm.last; }
         return res.status(200).json(out);

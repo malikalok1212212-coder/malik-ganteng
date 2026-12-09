@@ -151,7 +151,7 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
  let typing=false;
  const isTyping=a=>!!a&&((a.tagName==='INPUT'&&!/^(checkbox|radio|range|button|submit|reset|file|color|image)$/i.test(a.type))||a.tagName==='TEXTAREA'||a.isContentEditable);
  const sync=()=>{
-  const h=RH(),g=document.querySelector('.gate'),gate=!!g&&g.getClientRects().length>0,off=h==='chat'||h==='dm'||h==='owner'||gate;
+  const h=RH(),g=document.querySelector('.gate'),gate=!!g&&g.getClientRects().length>0,off=h==='chat'||h==='dm'||h==='status'||h==='owner'||gate;
   bar.hidden=off;bar.classList.toggle('kb',typing);document.body.classList.toggle('hasbn',!off&&!typing);
   links.forEach(a=>a.dataset.k===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   requestAnimationFrame(place);

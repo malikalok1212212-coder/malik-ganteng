@@ -903,7 +903,7 @@ async function livePing(ev){if(document.hidden)return;if(ev!==true&&Date.now()-l
  const h=RH(),t=tools.some(x=>x.id===h)?h:'';
  try{const r=await fetch('/api/presence?id='+encodeURIComponent(livePid())+(t?'&t='+encodeURIComponent(t):'')+(t&&ev===true?'&ev=1':''),{cache:'no-store'});LIVE=await r.json();if(LIVE&&LIVE.ok){LIVEH.push(LIVE.online);LIVEH=LIVEH.slice(-24);LIVET.push(Date.now());LIVET=LIVET.slice(-24);try{sessionStorage.setItem('mt_lvh',JSON.stringify(LIVEH));sessionStorage.setItem('mt_lvt',JSON.stringify(LIVET))}catch(e){}}}catch(e){LIVE=null}
  liveDraw()}
-setInterval(()=>livePing(),15000);addEventListener('hashchange',()=>setTimeout(()=>livePing(tools.some(x=>x.id===RH())),400));document.addEventListener('visibilitychange',()=>{if(!document.hidden)livePing()});setTimeout(()=>livePing(),1500);
+setInterval(()=>livePing(),15000);addEventListener('hashchange',()=>setTimeout(()=>livePing(tools.some(x=>x.id===RH())),400));document.addEventListener('visibilitychange',()=>{if(!document.hidden)livePing()});setTimeout(()=>livePing(),1500);addEventListener('pagehide',()=>{try{fetch('/api/presence?id='+encodeURIComponent(livePid())+'&bye=1',{keepalive:true,cache:'no-store'})}catch(e){}});
 setInterval(()=>{document.querySelectorAll('#live [data-at]').forEach(e=>{e.textContent=liveAgo(Math.max(0,Math.round((Date.now()-Number(e.dataset.at))/1000)))})},1000);
 let ACC='';
 const vib=p=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(p)}catch(e){}};

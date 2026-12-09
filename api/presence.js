@@ -1,11 +1,11 @@
 const { guard } = require('./_http');
 const { getUser } = require('./_auth');
-// Pengunjung online: tiap tab mengirim denyut ringan; yang diam > 100 detik dianggap pergi.
+// Pengunjung online: tiap tab mengirim denyut ringan; yang diam > 60 detik dianggap pergi.
 // Tanpa IP: hanya id acak dari browser + id tool yang sedang dibuka. Bila pengunjung sedang login, id akunnya
 // (sub) ikut dicatat di hash SK supaya panel developer bisa menampilkan siapa yang online. Respons publik tetap
 // hanya berisi angka dan nama tool, tidak pernah nama atau akun orang.
 const R = require('./_redis');
-const ZK = 'mt:pres:site', HK = 'mt:pres:tool', SK = 'mt:pres:sub', FK = 'mt:pres:feed', PK = 'mt:pres:peak', WIN = 100000;
+const ZK = 'mt:pres:site', HK = 'mt:pres:tool', SK = 'mt:pres:sub', FK = 'mt:pres:feed', PK = 'mt:pres:peak', WIN = 60000;
 let cache = { at: 0, tools: [] };
 
 module.exports = async (req, res) => {
@@ -18,6 +18,10 @@ module.exports = async (req, res) => {
   const id = String(q.id || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 24);
   const tool = /^[a-z0-9-]{1,40}$/.test(String(q.t || '')) ? String(q.t) : '';
   const now = Date.now();
+  if (String(q.bye) === '1') { // tab ditutup: hapus langsung supaya angka online turun saat itu juga
+    if (id.length >= 8 && R.configured()) { try { await R.run([['ZREM', ZK, id], ['HDEL', HK, id], ['HDEL', SK, id]]); } catch (e) { /* abaikan */ } }
+    return res.status(200).json({ ok: true });
+  }
   try {
     const day = new Date(now + 7 * 3600e3).toISOString().slice(0, 10); // hari menurut WIB
     const UV = 'mt:pres:uv:' + day, OP = 'mt:pres:op:' + day;

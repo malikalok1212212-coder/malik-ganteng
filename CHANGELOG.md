@@ -1,5 +1,9 @@
 # Riwayat perubahan
 
+## Perubahan v676: hub Chat (Chat, Status, Profil)
+- `/dm` kini jadi halaman **Chat** bergaya hub: tombol rumah, kolom "Cari atau mulai chat baru", baris **Global Chat** selalu paling atas (membuka `/chat`), lalu chat pribadi (sematkan, hapus lewat tekan lama tetap jalan), serta tombol bulat tambah chat yang memfokuskan pencarian.
+- Tab bawah **Chat / Status / Profil** di halaman Chat dan Status (bottom bar utama disembunyikan di Status). Tombol kembali Global Chat ke hub Chat. Hanya struktur; tema tidak diubah. Blok v676 di `src/redesign.css`.
+
 ## Perubahan v675: header atas diperbesar
 - Header atas dibuat sedikit lebih besar: tinggi, logo, judul "Malik Tools", tombol, dan ikon.
 

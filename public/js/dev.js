@@ -62,13 +62,14 @@ function ownerInit(r){if(!r.querySelector('#og'))return; // bukan developer: hal
   return'<p class="hint" style="margin:14px 0 6px">'+CD.length+' kode tersimpan</p>'+CD.map(c=>{const st=KST[c.status]||KST.aktif;return'<div class="ur" data-c="'+esc(c.code)+'"><div class="uh"><div class="g"><b><span class="kcode">'+esc(c.pretty||c.code)+'</span><span class="tg2 '+roleB(c.role)[1]+'">'+roleB(c.role)[0]+'</span><span class="tg2 '+st[1]+'">'+st[0]+'</span></b><small>'+esc(kdesc(c))+'</small></div></div><div class="acts"><button type="button" data-a="kcopy">Salin</button><button type="button" data-a="kwho">Pemakai</button><button type="button" data-a="kdel">Hapus</button></div><div class="hl" hidden></div></div>'}).join('')}
  const kfill=()=>{const e=$(r,'#kl');if(e)e.innerHTML=klist()};
  const kreload=async()=>{const l=await adm('codes');if(l.ok){CD=l.codes;kfill()}else say(l.error||'Gagal memuat kode.','bad')};
-let LV=null,LT=null,LP=false,LS=0,LN=0,LH=(typeof LIVEH!=='undefined'&&Array.isArray(LIVEH)?LIVEH.slice(-40):[]),LC='wait',LF=0,LFull=0,LTK=null,LB=false,LIDLE=false;
+let LV=null,LT=null,LP=false,LS=0,LN=0,LH=[],LC='wait',LF=0,LFull=0,LTK=null,LB=false,LIDLE=false;
  const clk=t=>new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(/\./g,':');
  const ago=s=>s<5?'baru saja':s<60?s+' dtk lalu':s<3600?Math.floor(s/60)+' mnt lalu':Math.floor(s/3600)+' jam lalu';
  const lvFetch=async a=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const x=await fetch('/api/admin?action='+a,{credentials:'same-origin',cache:'no-store',signal:ac.signal});return await x.json()}catch(e){return{ok:false}}finally{clearTimeout(t)}};
- const spark=()=>{const v=LH.length>1?LH:[0,0],w=120,h=44,mx=Math.max(1,...v),mn=Math.min(...v),rg=Math.max(1,mx-mn),st=w/(v.length-1);
-  const d=v.map((y,i)=>(i?'L':'M')+(i*st).toFixed(1)+' '+(mx===mn?h/2:h-4-((y-mn)/rg)*(h-12)).toFixed(1)).join('');
-  return `<svg class="dvsp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${mx===mn?'':`<path class="a" d="${d}L${w} ${h}L0 ${h}Z"/>`}<path class="l" d="${d}"/></svg>`};
+ const spark=()=>{const v=LH.length>1?LH:[LH[0]||0,LH[0]||0],w=120,h=44,mx=Math.max(2,...v),st=w/(v.length-1),P=v.map((y,i)=>[i*st,h-4-(y/mx)*(h-10)]),f=n=>n.toFixed(1);
+  let d='M'+f(P[0][0])+' '+f(P[0][1]);for(let i=1;i<P.length-1;i++){const a=P[i],b=P[i+1];d+='Q'+f(a[0])+' '+f(a[1])+' '+f((a[0]+b[0])/2)+' '+f((a[1]+b[1])/2)}
+  const e=P[P.length-1];d+='L'+f(e[0])+' '+f(e[1]);
+  return `<svg class="dvsp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${d}L${w} ${h}L0 ${h}Z"/><path class="l" d="${d}"/></svg>`};
  const lvFeed=()=>{if(!LV)return'<p class="note">Menunggu data...</p>';const f=LV.feed||[],t=LV.tools||[];return (t.length?'<div class="dvc">'+t.map(x=>`<span class="tg2 g">${esc(tn(x[0]))} · ${nf(x[1])}</span>`).join('')+'</div>':'')+(f.length?f.map(x=>`<div class="dvr"><b>${esc(tn(x[0]))}</b><span>${ago(x[1])}</span></div>`).join(''):'<p class="note">Belum ada tool yang dibuka baru-baru ini.</p>')};
  const lvMem=()=>{if(!LV)return'<p class="note">Menunggu data...</p>';const m=LV.members||[];if(!m.length)return'<p class="note">Belum ada akun yang sedang online. Pengunjung tanpa login dihitung sebagai tamu.</p>';
   return m.slice(0,8).map(x=>{const rb=roleB(x.role||'member');return `<div class="dvm"><span class="cav">${/^https:\/\//.test(x.pic||'')?`<img src="${esc(x.pic)}" alt="" referrerpolicy="no-referrer" loading="lazy">`:esc((x.name||'?').charAt(0).toUpperCase())}</span><span class="g"><b>${esc(x.name)}<span class="tg2 ${rb[1]}">${rb[0]}</span></b><small>${x.tool?esc(tn(x.tool)):'Beranda'}${x.tabs>1?' · '+x.tabs+' tab':''}</small></span><span class="dvt">${ago(x.ago)}</span></div>`}).join('')+(m.length>8?`<p class="hint" style="margin:6px 0 0">+${m.length-8} akun lainnya</p>`:'')};
@@ -80,7 +81,7 @@ let LV=null,LT=null,LP=false,LS=0,LN=0,LH=(typeof LIVEH!=='undefined'&&Array.isA
  const flash=el=>{el.classList.remove('dvf');void el.offsetWidth;el.classList.add('dvf')};
  const tween=(e,a,b)=>{if(a===b||!e.isConnected||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){e.textContent=nf(b);return}const t0=performance.now(),D=500,f=t=>{const p=Math.min(1,(t-t0)/D),q=1-Math.pow(1-p,3);e.textContent=nf(Math.round(a+(b-a)*q));if(p<1&&e.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)};
  function lvPaint(){if(LV&&!LP&&LC==='ok'&&Date.now()-LV.recv>20000)LC='retry';const st=LP?'off':LC,bx=$(r,'#lvb'),l=$(r,'#lvl'),t=$(r,'#lvt'),x=$(r,'#lvx');if(bx)bx.dataset.st=st;if(l)l.textContent=lvLbl();if(t)t.textContent=lvAgo();if(x)x.textContent=LP?'Lanjutkan':'Jeda'}
- function lvApply(j){LV=j;j.recv=Date.now();LC='ok';LF=0;LH.push(j.online);if(LH.length>40)LH=LH.slice(-40);
+ function lvApply(j){LV=j;j.recv=Date.now();LC='ok';LF=0;LH.push(j.online);if(LH.length>60)LH=LH.slice(-60);
   r.querySelectorAll('[data-lv]').forEach(e=>{const v=LV[e.dataset.lv]||0;if(e.dataset.v===String(v))return;const o=Number(e.dataset.v);e.dataset.v=String(v);tween(e,isNaN(o)?v:o,v);flash(e)});
   lvPaint();const sp=$(r,'#lvsp');if(sp)sp.innerHTML=spark();const sb=$(r,'#lvsub');if(sb)sb.textContent=lvSub();
   const m=$(r,'#lvm');if(m){const h=lvMem();if(m.dataset.h!==h){m.dataset.h=h;m.innerHTML=h}}
