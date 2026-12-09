@@ -679,26 +679,19 @@ let dq='',dopen=new Set(['tools']);
 const PGC={'semua-tool':'#8f9aff',chat:'#4fd69a',dm:'#8f9aff',status:'#ff8fb8',streak:'#ff9a4d',role:'#ffc83d',changelog:'#4fd69a',feedback:'#4fd69a',stats:'#4fd69a',info:'#4fd69a',riwayat:'#4fd69a',profil:'#4fd69a'},DCOL=Object.fromEntries(CATS.map(c=>[c.k,c.c]));
 Object.assign(IC,{'semua-tool':svg('<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>'),dm:svg('<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.8L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5z"/>'),status:svg('<circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="4"/>'),streak:svg('<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/>')});
 const DSUB={"Beranda": "balik ke halaman utama", "Semua Tool": "semua tool dalam satu tempat", "Global Chat": "ngobrol bareng pengguna lain", "Pesan": "chat pribadi kamu", "Status": "cerita singkat 24 jam", "Streak": "jaga api harianmu", "Beli Koin": "isi koin biar makin lega", "Changelog": "apa aja yang baru", "Feedback": "kirim saran dan laporan", "Stats": "statistik dan status layanan", "Info": "tentang Malik Tools", "Riwayat": "tool yang terakhir kamu pakai", "Profil": "akun, koin, dan pengaturan kamu", "Developer": "panel khusus developer", "Saluran": "kabar terbaru", "Chat Developer": "tanya langsung ke Malik"};
-drw.innerHTML=`<div class="dh dhm"><span>Menu</span></div><div class="dp" id="dprof"></div><div class="dgr dg2 dgm"><a class="dl" id="dhome" href="/"><span class="ic">${svg(IC.home)}</span><span class="tx"><b>Beranda</b><small>${DSUB.Beranda}</small></span></a><a class="dl" href="/semua-tool" data-pg="semua-tool" style="--c:${PGC['semua-tool']}"><span class="ic">${svg(IC['semua-tool'])}</span><span class="tx"><b>Semua Tool</b><small>${DSUB['Semua Tool']}</small></span></a></div><div class="dgr dg2">${[['chat','Global Chat'],['dm','Pesan'],['status','Status'],['streak','Streak'],['role','Beli Koin'],['changelog','Changelog'],['feedback','Feedback'],['stats','Stats'],['info','Info'],['riwayat','Riwayat'],['profil','Profil']].map(x=>`<a class="dl" href="/${x[0]}" data-pg="${x[0]}" style="--c:${PGC[x[0]]}"><span class="ic">${svg(IC[x[0]])}</span><span class="tx"><b>${x[1]}</b><small>${DSUB[x[1]]||''}</small></span></a>`).join('')}<a class="dl" id="downer" href="/owner" data-pg="owner" style="display:none;--c:#fbbf24"><span class="ic">${svg(IC.owner)}</span><span class="tx"><b>Developer</b><small>${DSUB.Developer}</small></span><span class="tg2" style="margin-left:auto">ADMIN</span></a></div><div class="dh dhk"><span>Komunitas</span></div><div class="dgr dg2 dgk">${[['https://whatsapp.com/channel/0029VbEOTvX6GcGLFkDqfv22','Saluran','#25d366','<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/>'],[`https://wa.me/${CONTACT_WA}`,'Chat Developer','#5cd0d8','<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>'],['https://www.tiktok.com/@malikamprembio','TikTok','#25f4ee','<path d="M14 4v10.5a3.5 3.5 0 11-3.5-3.5M14 4c.3 2.3 1.9 3.8 4.5 4"/>','@malikamprembio'],['https://www.instagram.com/kucing_hytam22','Instagram','#ff5fa2','<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.8"/><path d="M16.8 7.2h.01"/>','@kucing_hytam22'],['https://www.facebook.com/search/top?q=Kuching%20Hytam','Facebook','#4c8dff','<path d="M15 3.5h-2a3.5 3.5 0 00-3.5 3.5v3H7v3.5h2.5V21H13v-7.5h2.5l.5-3.5H13V7.2c0-.5.3-.7.8-.7H15z"/>','@Kuching Hytam']].map(x=>`<a class="dl" href="${x[0]}" target="_blank" rel="noopener noreferrer" style="--c:${x[2]}"><span class="ic">${svg(x[3])}</span><span class="tx"><b>${x[1]}</b><small>${x[4]||DSUB[x[1]]||''}</small></span><span class="ext" aria-hidden="true">↗</span></a>`).join('')}</div><div class="dh dhi"><span>Informasi</span></div><div class="dgr dgi">${[['/tentang','Tentang','<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'],['/privasi','Privasi','<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>'],['/syarat','Syarat','<path d="M7 3h8l4 4v14H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'],['/bantuan','Bantuan','<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>']].map(x=>`<a class="dl" href="${x[0]}" style="--c:#8f9aff"><span class="ic">${svg(x[2])}</span>${x[1]}</a>`).join('')}</div><div class="dh" hidden><span>Kategori</span><button type="button" id="dall"></button></div><div class="dfoot"><b>Malik Tools</b><span>Gratis, cepat, tanpa ribet<br>Dibuat oleh Malik</span></div>`;
-const DI=Object.fromEntries(CATS.map(c=>[c.k,c.i])),DD=Object.fromEntries(CATS.map(c=>[c.k,c.d]));
-const dLbl=()=>{$(drw,'#dall').textContent=dopen.size===DCATS.length?'Tutup semua':'Buka semua'};
+const DNAV=[['','Beranda','home'],['semua-tool','Semua Tool','semua-tool'],['chat','Global Chat','chat'],['dm','Pesan','dm'],['status','Status','status'],['streak','Streak','streak'],['role','Beli Koin','role'],['changelog','Changelog','changelog'],['feedback','Feedback','feedback'],['stats','Stats','stats'],['info','Info','info'],['riwayat','Riwayat','riwayat'],['profil','Profil','profil']],
+ DLOGOUT='<path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4"/><path d="M16 8l4 4-4 4M20 12H10"/>',DLOGIN='<path d="M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4"/><path d="M8 8l-4 4 4 4M4 12h10"/>';
+drw.className='mdr';scrim.className='mscr';
+drw.innerHTML=`<div class="mdh"><a class="mdb" href="/" aria-label="Malik Tools, ke beranda"><img src="/icon-192.png?v=501" alt="" width="48" height="48"><b>Malik Tools</b></a><button type="button" class="mdx" id="dclose" aria-label="Tutup menu">${svg(IC.close)}</button></div><nav class="mdn" aria-label="Menu utama">${DNAV.map(x=>`<a class="mdi" href="/${x[0]}"${x[0]?` data-pg="${x[0]}"`:' id="dhome"'}><span class="mic">${svg(IC[x[2]])}</span><span>${x[1]}</span></a>`).join('')}<a class="mdi" id="downer" href="/owner" data-pg="owner" hidden><span class="mic">${svg(IC.owner)}</span><span>Developer</span></a></nav><div class="mdv"></div><div class="mdf" id="dfoot"></div>`;
 const hl=(t,q)=>{t=esc(t);if(!q||/[&<>"']/.test(q))return t;const i=t.toLowerCase().indexOf(q);return i<0?t:t.slice(0,i)+'<mark>'+t.slice(i,i+q.length)+'</mark>'+t.slice(i+q.length)};
-function dList(){const cur=RH(),q=dq.trim().toLowerCase();
- {const u=AUTH.user,nm=pName()||'Tamu',ph=pPic(),rl=u?roleB(u.isOwner?'developer':u.role):null;
-  $(drw,'#dprof').innerHTML=`<span class="av">${ph?`<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer">`:esc(nm.charAt(0).toUpperCase())}</span><div class="g"><b>${esc(nm)}${u?vchk(u.isOwner?'developer':u.role):''}</b>${u?`<span class="tg2 ${rl[1]}">${rl[0]}</span>${cbadge(u.badge)}`:'<small>Belum masuk</small>'}</div>${u?'<button type="button" id="dout" aria-label="Keluar">Keluar</button>':''}`}
- const ow=AUTH.user&&AUTH.user.isOwner;$(drw,'#downer').style.display=ow?'':'none';const hp=$(document,'.top .pill');if(hp){if(ow){hp.textContent='Developer';hp.classList.toggle('dev',true);hp.title='Mode Developer'}else{hp.classList.toggle('dev',false);mtPill()}}
- $(drw,'#dhome').toggleAttribute('aria-current',!cur);drw.querySelectorAll('[data-pg]').forEach(a=>a.dataset.pg===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(!cur)$(drw,'#dhome').setAttribute('aria-current','page');
- dLbl();
- {const by=id=>tools.find(x=>x.id===id),it=t=>`<a class="dl" href="/${t.id}" style="--c:${META[t.id].c}"${cur===t.id?' aria-current="page"':''}><span class="ic">${svg(IC[t.id])}</span><span class="tx"><b>${esc(t.name)}${isNew(t.id)?'<span class="nwb">BARU</span>':''}</b><small>${esc(META[t.id].lead)}</small></span></a>`,
-  fv=(ls.get('mt_fav')||[]).map(by).filter(Boolean).slice(0,6),rc=(ls.get('mt_recent')||[]).map(by).filter(x=>x&&!fv.includes(x)).slice(0,4),
-  grp=(n,l,c)=>l.length?`<section class="cg on qk" style="--tc:${c}"><div class="qh"><i></i>${n}<em>${l.length}</em></div><div class="sub2"><div>${l.map(it).join('')}</div></div></section>`:'';
-  void grp}
- const out=!$(drw,'#dlist')?'':DCATS.map(([k,n])=>{const tot=tools.filter(t=>catOf(t)===k),ts=tot.filter(t=>!q||(t.name+' '+META[t.id].lead).toLowerCase().includes(q));if(!ts.length&&(q||tot.length))return'';const op=!!tot.length&&(!!q||dopen.has(k));
-  return `<section class="cg${op?' on':''}" style="--tc:${DCOL[k]}"><button type="button" class="cat" data-k="${k}" aria-expanded="${op}"><span class="ci">${svg(DI[k])}</span><span class="ct"><b>${n}</b><small>${DD[k]}</small></span><em>${tot.length?(q?ts.length+'/':'')+tot.length:'Segera'}</em>${svg(IC.chev)}</button><div class="sub2"><div>${ts.map(t=>`<a class="dl" href="/${t.id}" style="--c:${META[t.id].c}"${cur===t.id?' aria-current="page"':''}><span class="ic">${svg(IC[t.id])}</span><span class="tx"><b>${hl(t.name,q)}${isNew(t.id)?'<span class="nwb">BARU</span>':''}</b><small>${esc(META[t.id].lead)}</small></span></a>`).join('')}</div></div></section>`}).join('');
- {const dl=$(drw,'#dlist');if(dl)dl.innerHTML=out||'<div class="emp">Tidak ada tool yang cocok<small>Coba kata kunci lain</small></div>'}}
+function dList(){const cur=RH(),u=AUTH.user,ow=!!(u&&u.isOwner);
+ $(drw,'#downer').hidden=!ow;const hp=$(document,'.top .pill');if(hp){if(ow){hp.textContent='Developer';hp.classList.toggle('dev',true);hp.title='Mode Developer'}else{hp.classList.toggle('dev',false);mtPill()}}
+ $(drw,'#dhome').toggleAttribute('aria-current',!cur);if(!cur)$(drw,'#dhome').setAttribute('aria-current','page');
+ drw.querySelectorAll('[data-pg]').forEach(a=>a.dataset.pg===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $(drw,'#dfoot').innerHTML=u?`<button type="button" class="mdi" id="dout"><span class="mic">${svg(DLOGOUT)}</span><span>Keluar (${esc(pName()||'akun')})</span></button>`:`<button type="button" class="mdi" id="din"><span class="mic">${svg(DLOGIN)}</span><span>Masuk atau Daftar</span></button>`}
 function setDrawer(on){
  if(on){root.style.setProperty('--hh',$(document,'.top').getBoundingClientRect().bottom+'px');dList()}
- drw.classList.toggle('on',on);if(on){drw.classList.add('anim');clearTimeout(setDrawer.t);setDrawer.t=setTimeout(()=>drw.classList.remove('anim'),900);drw.querySelectorAll('.dp,.st,.dl,.dh,.sr,.cg').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,14)))}scrim.classList.toggle('on',on);
+ drw.classList.toggle('on',on);if(on){}scrim.classList.toggle('on',on);
  mn.setAttribute('aria-expanded',on);mn.setAttribute('aria-label',on?'Tutup menu':'Buka menu');mn.innerHTML=svg(on?IC.close:IC.menu);
  document.documentElement.style.overflow=on?'hidden':''}
 mn.innerHTML=svg(IC.menu);
@@ -706,16 +699,15 @@ mn.onclick=()=>setDrawer(!drw.classList.contains('on'));
 scrim.onclick=()=>setDrawer(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&drw.classList.contains('on')){setDrawer(false);mn.focus()}});
 drw.addEventListener('click',e=>{
- if(e.target.id==='dout'){authLogout();return}
- if(e.target.closest('a')){setDrawer(false);return}
- const c=e.target.closest('.cat');if(c){const k=c.dataset.k,o=!dopen.has(k);o?dopen.add(k):dopen.delete(k);c.parentNode.classList.toggle('on',o);c.setAttribute('aria-expanded',o);dLbl();return}
- if(e.target.id==='dall'){dopen=dopen.size===DCATS.length?new Set():new Set(DCATS.map(x=>x[0]));dList()}});
-{const dqi=$(drw,'#dq');if(dqi)dqi.oninput=e=>{dq=e.target.value;dList()}}
+ if(e.target.closest('#dout')){setDrawer(false);authLogout();return}
+ if(e.target.closest('#din')){setDrawer(false);window.mtGate&&window.mtGate('login');return}
+ if(e.target.closest('#dclose')){setDrawer(false);mn.focus();return}
+ if(e.target.closest('a'))setDrawer(false)});
 {let x0=0,y0=0,dx=0,go=false;
  drw.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;go=false},{passive:true});
- drw.addEventListener('touchmove',e=>{const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;if(!go){if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.5&&mx>0)go=true;else return}
-  dx=Math.max(0,mx);drw.style.transition='none';drw.style.transform='translateX('+dx+'px)'},{passive:true});
- const end=()=>{if(!go)return;go=false;drw.style.transition='';drw.style.transform='';if(dx>70)setDrawer(false)};
+ drw.addEventListener('touchmove',e=>{const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;if(!go){if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.5&&mx<0)go=true;else return}
+  dx=Math.min(0,mx);drw.style.transition='none';drw.style.transform='translateX('+dx+'px)'},{passive:true});
+ const end=()=>{if(!go)return;go=false;drw.style.transition='';drw.style.transform='';if(dx<-70)setDrawer(false)};
  drw.addEventListener('touchend',end);drw.addEventListener('touchcancel',end)}
 const LGFAQ=[["Apa itu Malik Tools?", "Malik Tools adalah kumpulan tool gratis yang dipakai langsung di browser HP: downloader video TikTok, YouTube, dan Instagram, maker gambar dan stiker, pencari lagu Spotify, aktivasi premium, dan puluhan utilitas harian."], ["Apakah Malik Tools gratis?", "Ya. Daftar gratis dan dapat 5 koin di awal, lalu 3 koin setiap 24 jam setelah habis. Beberapa tool juga berlabel Gratis."], ["Perlu pasang aplikasi?", "Tidak. Buka maliktools.biz.id dari browser HP, tablet, atau laptop."], ["Apakah Malik Tools menjual perkakas?", "Bukan. Malik Tools adalah situs tool digital, bukan produsen atau penjual perkakas tangan. Alamat resminya maliktools.biz.id."]];
 function guestHeroHtml(){
@@ -911,38 +903,15 @@ async function pwaGo(){if(dpr){const e=dpr;dpr=null;try{e.prompt();await e.userC
 function pwaSync(){const on=pwaCan();document.querySelectorAll('.pwab').forEach(b=>b.hidden=!on);}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dpr=e;pwaSync()});
 addEventListener('appinstalled',()=>{dpr=null;pwaSync();const i=document.getElementById('pwai');if(i)i.hidden=false});
-function drawerExtras(){const d=document.getElementById('drw');if(!d||d.querySelector('#pwab'))return;const dl0=d.querySelector('#dall'),ft=dl0&&dl0.closest('.dh');if(!ft)return;
- const w=document.createElement('div');w.innerHTML=`<button type="button" class="pwab" id="pwab" hidden><img src="${PWA_IMG}" alt="" width="44" height="44"><span><b>Pasang ke layar utama</b><small>Jadi aplikasi di HP-mu</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
- while(w.firstChild)ft.before(w.firstChild);
- const pb=d.querySelector('#pwab');pb.hidden=!pwaCan();pb.onclick=pwaGo;
- // v536: blok "Aplikasi": status pasang, notifikasi, bagikan
- const ic=x=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x}</svg>`,
-  g=document.createElement('div');g.className='dapp';
- g.innerHTML=`<div class="ains" id="pwai" hidden><span class="ic" style="--c:#4fd69a">${ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</span><span class="tx"><b>Aplikasi terpasang</b><small>Kamu memakai Malik Tools dari layar utama</small></span></div>`+
-  `<button type="button" class="dl abtn" id="dnot" hidden style="--c:#ffc83d"><span class="ic">${ic('<path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/>')}</span><span class="tx"><b>Notifikasi</b><small id="dnots">Memeriksa...</small></span><span class="sw" aria-hidden="true"><i></i></span></button>`+
-  `<button type="button" class="dl abtn" id="dshr" style="--c:#8f9aff"><span class="ic">${ic('<path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/>')}</span><span class="tx"><b>Bagikan aplikasi</b><small id="dshrs">Kirim link Malik Tools ke temanmu</small></span></button>`;
- ft.before(g);
- const sync=()=>{g.querySelector('#pwai').hidden=!isStd();
-  const nb=g.querySelector('#dnot'),ns=g.querySelector('#dnots'),can=PUSH.ok(),on=!!ls.get('mt_push')&&can&&'Notification' in window&&Notification.permission==='granted';
-  nb.hidden=!can&&!(isIOS&&!isStd());nb.classList.toggle('on',on);nb.setAttribute('role','switch');nb.setAttribute('aria-checked',on);
-  ns.textContent=!can?'Pasang ke Layar Utama dulu':!AUTH.user?'Masuk dulu untuk mengaktifkan':('Notification' in window&&Notification.permission==='denied')?'Diblokir di pengaturan browser':on?'Aktif: pesan baru tetap masuk saat ditutup':'Mati: ketuk untuk menyalakan'};
- new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['class']});setTimeout(sync,0);/* PUSH didefinisikan di bawah (const), jadi tunda sampai skrip selesai dimuat */
- g.querySelector('#dnot').onclick=async()=>{const nb=g.querySelector('#dnot'),ns=g.querySelector('#dnots');if(!PUSH.ok())return;nb.disabled=true;
-  const on=nb.classList.contains('on');let r;try{r=on?await PUSH.off():await PUSH.on(false)}catch(e){r={ok:false,error:'Gagal mengubah notifikasi.'}}
-  nb.disabled=false;sync();if(r&&r.ok===false&&r.error)ns.textContent=r.error;else vib(10)};
- g.querySelector('#dshr').onclick=async()=>{const ss=g.querySelector('#dshrs'),u=location.origin+'/',t='Malik Tools: tools gratis di browser HP';
-  try{if(navigator.share){await navigator.share({title:'Malik Tools',text:t,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(u);ss.textContent='Link disalin';setTimeout(()=>{ss.textContent='Kirim link Malik Tools ke temanmu'},2200)}catch(e){ss.textContent=u}}}
 // getar kecil saat hasil muncul
 try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1&&n.matches&&(n.matches('.out')||n.querySelector('.out'))&&!n.querySelector('.sk')&&!n.querySelector('.mtprc')){vib(12);return}}}).observe(document.getElementById('main'),{childList:true,subtree:true})}catch(e){}
 // tarik untuk segarkan (beranda)
 (()=>{let y0=0,dy=0,on=false;const el=document.createElement('div');el.className='ptr';el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';document.body.appendChild(el);
  const home=()=>!RH()&&scrollY<=0;
  const ptrCls=()=>document.documentElement.classList.toggle('ptrh',!RH());ptrCls();addEventListener('hashchange',ptrCls);
- addEventListener('touchstart',e=>{if(!home()||e.touches.length!==1||(e.target.closest&&e.target.closest('.drw,.scrim,.mdl,.lbx,[role=dialog]')))return;y0=e.touches[0].clientY;dy=0;on=true;const hd=document.querySelector('.top');el.style.top=((hd?hd.getBoundingClientRect().bottom:60)-38)+'px'},{passive:true});
+ addEventListener('touchstart',e=>{if(!home()||e.touches.length!==1||(e.target.closest&&e.target.closest('.mdr,.mscr,.mdl,.lbx,[role=dialog]')))return;y0=e.touches[0].clientY;dy=0;on=true;const hd=document.querySelector('.top');el.style.top=((hd?hd.getBoundingClientRect().bottom:60)-38)+'px'},{passive:true});
  addEventListener('touchmove',e=>{if(!on)return;dy=e.touches[0].clientY-y0;if(dy<=0){el.style.opacity=0;return}el.classList.remove('on');const p=Math.min(dy,110);el.style.opacity=Math.min(1,p/70);el.style.transform=`translateY(${Math.min(p*.5,54)}px) rotate(${p*3}deg)`},{passive:true});
  addEventListener('touchend',async()=>{if(!on)return;on=false;el.classList.add('on');if(dy>85&&home()){vib(15);el.classList.add('spin');el.style.opacity=1;el.style.transform='translateY(54px)';try{sessionStorage.setItem('mt_ld','1')}catch(e){}setTimeout(()=>location.reload(),350)}else{el.style.opacity=0;el.style.transform='translateY(0)'}dy=0},{passive:true})})();
-try{drawerExtras()}catch(e){}
 function route(){render()} // tanpa transisi/fade: halaman langsung diganti, skeleton jadi penanda memuat
 
 /* ===== Sistem developer ===== */

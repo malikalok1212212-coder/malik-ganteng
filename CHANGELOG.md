@@ -1,5 +1,10 @@
 # Riwayat perubahan
 
+## Perubahan v653: drawer (menu samping) diganti total, gaya OkkotsuMD
+- **Drawer lama dihapus seluruhnya:** kartu profil, kolom cari, daftar kategori tool, blok Komunitas, tautan informasi, blok Aplikasi (pasang, notifikasi, bagikan), dan kaki halaman beserta ratusan baris gayanya tidak dipakai lagi (`drawerExtras`, `dLbl`, pencarian drawer dibuang dari `core.js`).
+- **Drawer baru:** panel kiri setinggi layar (lebar maks 360 px / 86%), header logo + "Malik Tools" + tombol X bulat, daftar Beranda, Semua Tool, Global Chat, Pesan, Status, Streak, Beli Koin, Changelog, Feedback, Stats, Info, Riwayat, Profil (Developer hanya untuk owner). Menu aktif berupa pil abu-abu, lalu garis pemisah dan **Keluar (nama)**; tamu melihat **Masuk atau Daftar**.
+- Ikut tema terang dan gelap. Ketuk area gelap, tombol X, atau geser ke kiri untuk menutup. Kelas baru `mdr`/`mscr` di `src/redesign.css` (`python3 scripts/build-redesign.py`, `npm run bump`).
+
 ## Perubahan v652: layar login tidak lagi tembus saat digeser, tampilan dibagusin
 - **Perbaikan tembus:** saat layar login terbuka, halaman di belakangnya dikunci (`html.gok`, scroll dimatikan). Geseran di layar login tidak lagi merambat ke beranda (`overscroll-behavior: contain`, penjaga sentuhan dan roda mouse di `core.js`). Layar login juga naik ke z-index 10045 sehingga tidak ada lapisan lain yang muncul di atasnya, dan popup saluran WhatsApp ditutup begitu login dibuka.
 - **Tampilan:** latar polos dengan cahaya aksen lembut, kartu kaca dengan bayangan halus, tab Masuk/Daftar berbentuk pil, kolom isian 52 px dengan cincin fokus, tombol utama dengan indikator memuat, tombol tutup bulat, animasi masuk halus, tinggi memakai `100dvh` dan aman untuk notch. Teks tombol utama kini terbaca di tema terang.

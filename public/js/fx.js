@@ -27,7 +27,7 @@
           lerp:.12,
           smoothWheel:true,
           // area yang punya scroll sendiri (menu samping, sheet, textarea, chat) jangan dibajak
-          prevent:function(n){return !!(n.closest&&n.closest('.drw,.gate,.ls,.osl,.lbx,textarea,select,[data-lenis-prevent]'))}
+          prevent:function(n){return !!(n.closest&&n.closest('.mdr,.drw,.gate,.ls,.osl,.lbx,textarea,select,[data-lenis-prevent]'))}
         });
     window.mtLenis=lenis;
     var st=document.createElement('style');st.textContent='html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}';document.head.appendChild(st);
