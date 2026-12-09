@@ -13,7 +13,7 @@ SITE = 'https://www.maliktools.biz.id'
 LASTMOD = '2026-12-04'  # lastmod sitemap
 LASTMOD_ID = '1 Desember 2026'  # tanggal teks kebijakan; ubah hanya bila isi Privasi/Syarat berubah
 MUV = str(int(hashlib.sha1((pathlib.Path(__file__).resolve().parent.parent / 'public' / 'js' / 'musik.js').read_bytes()).hexdigest()[:7], 16))  # sama dengan scripts/bump.js
-CSSV = 605  # versi ?v= page.css, naikkan setiap page.css diubah
+CSSV = 606  # versi ?v= page.css, naikkan setiap page.css diubah
 
 src = (PUB / 'js' / 'tools.js').read_text(encoding='utf8')
 start = src.index('const TOOLS_FULL=[')

@@ -232,3 +232,10 @@ body.info{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .idock a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 8px;border-radius:20px;color:var(--muted);font:600 12px/1 var(--fu);text-decoration:none}
 .idock a:hover,.idock a:active{background:var(--warm);color:var(--ink)}
 .idock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* v672: teks deskripsi rapi: lebar baris nyaman, jarak baris lega, tanpa kata yatim */
+.lead,.note,.cd p,.cd li{text-wrap:pretty;overflow-wrap:break-word}
+.lead{max-width:60ch!important;font-size:1.05rem;line-height:1.65}
+.note{font-family:Inter,system-ui,sans-serif!important;font-size:.9rem;line-height:1.6;max-width:60ch}
+.cd p,.cd li{line-height:1.7}
+.cd h3{text-wrap:balance}

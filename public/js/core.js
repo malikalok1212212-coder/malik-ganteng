@@ -922,13 +922,18 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dpr=e;pwaSync()});
 addEventListener('appinstalled',()=>{dpr=null;pwaSync();const i=document.getElementById('pwai');if(i)i.hidden=false});
 // getar kecil saat hasil muncul
 try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1&&n.matches&&(n.matches('.out')||n.querySelector('.out'))&&!n.querySelector('.sk')&&!n.querySelector('.mtprc')){vib(12);return}}}).observe(document.getElementById('main'),{childList:true,subtree:true})}catch(e){}
-// tarik untuk segarkan (beranda)
-(()=>{let y0=0,dy=0,on=false;const el=document.createElement('div');el.className='ptr';el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';document.body.appendChild(el);
- const home=()=>!RH()&&scrollY<=0;
- const ptrCls=()=>document.documentElement.classList.toggle('ptrh',!RH());ptrCls();addEventListener('hashchange',ptrCls);
- addEventListener('touchstart',e=>{if(!home()||e.touches.length!==1||(e.target.closest&&e.target.closest('.mdr,.mscr,.mdl,.lbx,[role=dialog]')))return;y0=e.touches[0].clientY;dy=0;on=true;const hd=document.querySelector('.top');el.style.top=((hd?hd.getBoundingClientRect().bottom:60)-38)+'px'},{passive:true});
- addEventListener('touchmove',e=>{if(!on)return;dy=e.touches[0].clientY-y0;if(dy<=0){el.style.opacity=0;return}el.classList.remove('on');const p=Math.min(dy,110);el.style.opacity=Math.min(1,p/70);el.style.transform=`translateY(${Math.min(p*.5,54)}px) rotate(${p*3}deg)`},{passive:true});
- addEventListener('touchend',async()=>{if(!on)return;on=false;el.classList.add('on');if(dy>85&&home()){vib(15);el.classList.add('spin');el.style.opacity=1;el.style.transform='translateY(54px)';try{sessionStorage.setItem('mt_ld','1')}catch(e){}setTimeout(()=>location.reload(),350)}else{el.style.opacity=0;el.style.transform='translateY(0)'}dy=0},{passive:true})})();
+// tarik untuk segarkan (semua halaman): indikator kucing kecil yang berubah ekspresi
+(()=>{const TH=80;let y0=0,x0=0,dy=0,on=false,rdy=false;const el=document.createElement('div');el.className='kptr';el.setAttribute('aria-hidden','true');
+ el.innerHTML='<svg class="kp-f" viewBox="0 0 40 40"><path class="kp-ear" d="M7 14L9 3l9 5zM33 14L31 3l-9 5z"/><circle class="kp-bd" cx="20" cy="22" r="15"/><circle class="kp-e1" cx="14" cy="21" r="2.2"/><circle class="kp-e1" cx="26" cy="21" r="2.2"/><path class="kp-e2" d="M11.5 22q2.5-4 5 0M23.5 22q2.5-4 5 0"/><circle class="kp-bl" cx="9.5" cy="26.5" r="2.6"/><circle class="kp-bl" cx="30.5" cy="26.5" r="2.6"/><path class="kp-m1" d="M17.5 26.5q2.5 2 5 0"/><path class="kp-m2" d="M17 25.5q3 5 6 0z"/></svg><span class="kp-t">Tarik terus…</span>';
+ document.body.appendChild(el);const tx=el.querySelector('.kp-t'),fc=el.querySelector('.kp-f');
+ const sY=()=>Math.max(scrollY||0,document.documentElement.scrollTop||0,document.body.scrollTop||0);
+ const blocked=t=>{if(!t||!t.closest)return false;if(t.closest('.mdr,.mscr,.mdl,.lbx,.gate,.aov,.amp-s,[role=dialog],input,textarea,select,canvas,[contenteditable="true"],main.chatp'))return true;for(let n=t;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){if(n.scrollTop>0)return true}return false};
+ const ptrCls=()=>document.documentElement.classList.add('ptrh');ptrCls();
+ const reset=()=>{el.classList.remove('rdy');el.classList.add('on');el.style.opacity=0;el.style.transform='translate(-50%,-30px)';rdy=false;tx.textContent='Tarik terus…'};
+ addEventListener('touchstart',e=>{if(sY()>0||e.touches.length!==1||blocked(e.target))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;on=true;rdy=false;const hd=document.querySelector('.top');el.style.top=((hd?hd.getBoundingClientRect().bottom:60)+6)+'px'},{passive:true});
+ addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0];dy=t.clientY-y0;if(Math.abs(t.clientX-x0)>Math.abs(dy)&&Math.abs(t.clientX-x0)>14){on=false;reset();return}if(dy<=0||sY()>0){el.style.opacity=0;return}el.classList.remove('on','spin');const p=Math.min(dy,120);el.style.opacity=Math.min(1,p/50);el.style.transform=`translate(-50%,${Math.min(p*.45,46)-14}px)`;fc.style.transform=`rotate(${Math.sin(p/14)*9}deg)`;const r=dy>TH;if(r!==rdy){rdy=r;el.classList.toggle('rdy',r);tx.textContent=r?'Lepas, yuk!':'Tarik terus…';if(r)vib(8)}},{passive:true});
+ addEventListener('touchcancel',()=>{if(!on)return;on=false;fc.style.transform='';reset()},{passive:true});
+ addEventListener('touchend',()=>{if(!on)return;on=false;fc.style.transform='';el.classList.add('on');if(dy>TH&&sY()<=0){vib(15);el.classList.remove('rdy');el.classList.add('spin');tx.textContent='Sebentar ya…';el.style.opacity=1;el.style.transform='translate(-50%,32px)';try{sessionStorage.setItem('mt_ld','1')}catch(e){}setTimeout(()=>location.reload(),600)}else reset();dy=0},{passive:true})})();
 function route(){render()} // tanpa transisi/fade: halaman langsung diganti, skeleton jadi penanda memuat
 
 /* ===== Sistem developer ===== */

@@ -1,5 +1,32 @@
 # Riwayat perubahan
 
+## Perubahan v675: header atas diperbesar
+- Header atas dibuat sedikit lebih besar: tinggi, logo, judul "Malik Tools", tombol, dan ikon.
+
+## Perubahan v674: musik latar diganti
+- Musik latar diganti dengan lagu baru: "Deixa Eu Te Chamar De Meu Amor" (Yasmin Sensação), durasi 2:24 dan diputar berulang.
+
+## Perubahan v673: judul dan deskripsi Google beranda dipersingkat
+- `<title>` beranda dipersingkat jadi "Malik Tools - Tools gratis: downloader TikTok, YouTube" (54 karakter) dan `meta description` jadi sekitar 150 karakter, menyebut "maliktools" tanpa spasi, supaya tidak terpotong "…" di hasil pencarian Google. Hanya teks; fitur dan routing tidak berubah.
+
+## Perubahan v672: teks deskripsi dirapikan di semua halaman
+- Deskripsi di halaman tool (`.thero .sub`) disamakan: 14 px, jarak baris 1,55, lebar baris maksimal 56 karakter. Teks bantuan `.hint` dan catatan `.note` tidak lagi memakai font monospace (Space Mono) sehingga paragraf lebih mudah dibaca: 12,5 px, jarak baris 1,55.
+- `text-wrap: pretty` dan `overflow-wrap: break-word` dipasang di semua teks deskripsi supaya tidak ada kata yatim di baris terakhir dan tidak ada teks panjang yang meluber. Judul pertanyaan di halaman FAQ memakai `text-wrap: balance`.
+- Halaman statis (Tentang, Privasi, Syarat, Bantuan, dan 106 halaman `/tools/*`): `.lead`, `.note`, dan isi `.cd` diberi lebar baris 60 karakter dan jarak baris lebih lega di `public/page.css` (versi `?v=606`).
+- Blok v672 di `src/redesign.css`. Hanya gaya; isi kalimat tidak diubah.
+
+## Perubahan v671: tarik-untuk-refresh jadi kucing lucu, aktif di semua halaman
+- Indikator tarik-untuk-refresh kini berupa kucing kecil dengan ekspresi berubah: mengantuk saat ditarik ("Tarik terus…"), senang bergoyang saat melewati batas ("Lepas, yuk!"), lalu melompat-lompat saat memuat ("Sebentar ya…"). Warna badan mengikuti aksen tema. Gerakan dimatikan bila pengguna memilih `prefers-reduced-motion`.
+- Sebelumnya hanya jalan di beranda; sekarang jalan di semua halaman dan tool (`public/js/core.js`). Tidak aktif di dalam popup/drawer/lightbox, kolom isian, kanvas, halaman Global Chat, atau saat area yang sedang di-scroll belum di posisi paling atas. Geseran ke samping (misalnya deretan chip) tidak memicu refresh.
+- Gaya `.kptr` di blok v671 pada `src/redesign.css`; `public/style.css` dibangun ulang. Tidak ada perubahan fitur, API, atau routing.
+
+## Perubahan v670: hero beranda dirapikan
+- Teks deskripsi hero tidak lagi tenggelam di atas video terang: scrim gelap di area teks diperkuat (mode gelap dan terang) dan warna teks dibuat mendekati putih (sebelumnya abu `--muted`), ukuran 15,5 px dengan bobot 500.
+- Judul hero lebih lega: `letter-spacing` -.03em jadi -.015em, `line-height` 1.1, `text-wrap:balance`. Jarak pill, judul, deskripsi, dan tombol dibuat konsisten.
+- Pill "Malik Tools online" dan tombol sekunder lebih solid (latar 88% dan 72%) supaya tetap jelas di atas video.
+- Indikator tarik-untuk-refresh (`.ptr`) tidak lagi muncul separuh tertutup header: posisi awal 6 px di bawah header dan geser maksimal 40 px (`public/js/core.js`).
+- Blok v670 di `src/redesign.css`. Tidak ada perubahan fitur, API, atau routing.
+
 ## Perubahan v669: sisa glow dibersihkan di semua halaman
 - Putaran kedua setelah v664. Dibuang dari `src/style.css`, `src/redesign.css`, `public/page.css`, `private/admin.html`, `public/js/tools.js`, `hidup.js`, dan `sholat.js`: bayangan berwarna ber-blur (tombol ajakan `.cta` di halaman tool, logo dan tombol di panel admin, kartu dan tombol jadwal sholat, penanda progres, ring berdenyut), bayangan putih/`currentColor` ber-blur, animasi `mtglow` pada logo header, serta 84 gradasi radial cahaya di kartu, hero, header, halaman Profil, admin, dan latar `body`. Lapisan cahaya SVG di halaman Sholat ikut dihapus.
 - Tetap dipertahankan: cincin fokus/outline (blur 0), bayangan gelap netral untuk kedalaman, pola titik, wallpaper pilihan pengguna di Profil, dan blur gambar latar pemutar (bukan glow).
