@@ -1,5 +1,18 @@
 # Riwayat perubahan
 
+## Perubahan v667: mode "Situs desktop" di HP
+- Di HP dengan Chrome mode Situs desktop (lebar ±980px, layar tinggi) hero dulu setinggi layar (1800px lebih) dan semua teks, header, serta bottom bar tampak sangat kecil. Kini untuk `(min-width:900px) and (pointer:coarse)`: tampilan diperbesar 1.55x (`zoom`), tinggi hero dibatasi maks 560px, dan tinggi berbasis layar (layar login, drawer, chat) dikoreksi supaya tidak melebihi layar. Layar sentuh dengan lebar kurang dari 900px dan desktop dengan mouse tidak terpengaruh. Blok v667 di `src/redesign.css`.
+
+## Perubahan v666: header atas diperbesar
+- Tinggi header 60 jadi 72 px, logo 46 px, judul 20 px, tombol 46 px dengan ikon 26 px. Diperkecil bertahap di layar <420px, <360px, dan <300px supaya judul tetap utuh. `--toph` ikut disesuaikan. Blok v666 di `src/redesign.css`.
+
+## Perubahan v665: chip hero dihapus, FAQ tidak terbuka sendiri
+- Chip keunggulan di hero beranda (jumlah tool, Gratis, Tanpa pasang aplikasi) dihapus (`guestHeroHtml` di `core.js`).
+- Pertanyaan pertama di "Pertanyaan umum" tidak lagi terbuka otomatis; semua pertanyaan tertutup sampai diketuk.
+
+## Perubahan v664: efek glow dihapus
+- Semua bayangan berwarna ber-blur (glow merah/ungu/aksen pada tombol, kartu, ajakan akhir, ikon), `text-shadow`, dan `drop-shadow` berwarna dibuang dari `src/style.css` dan `src/redesign.css`; cahaya radial di layar login, kartu ajakan akhir, header menu samping, dan hero tool diratakan. Cincin fokus (aksesibilitas) dan bayangan gelap netral untuk kedalaman tetap. Blok v664 di `src/redesign.css`.
+
 ## Perubahan v663: kompatibel semua DPI dan lebar layar (HP dan desktop)
 - Perbaikan tampilan acak-acakan di HP dengan DPI, ukuran tampilan, atau skala font berbeda: `text-size-adjust` dikunci 100%, halaman dicegah melebar ke samping, gambar/video/kanvas tidak melebihi layar, judul panjang dibungkus, kolom isian di layar sentuh minimal 16px (mencegah zoom otomatis).
 - **Desktop (>=900px):** hero layar penuh tidak lagi terpotong pembungkus halaman (teks judul dan tombol dulu terpotong di kiri), teks hero diratakan dengan header (kolom 1040px), pill status tidak menimpa tombol musik.
