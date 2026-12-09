@@ -10,10 +10,9 @@
     + '.top>:nth-child(2){animation-delay:.06s}.top>:nth-child(3){animation-delay:.12s}.top>:nth-child(4){animation-delay:.18s}'
     + '@keyframes mtin{from{opacity:0;transform:translateY(-14px) scale(.86)}}'
     /* logo: kilau lewat + denyut cahaya aksen */
-    + '.top .logo{position:relative;animation:mtglow 3.6s ease-in-out infinite;transition:transform .2s}'
+    + '.top .logo{position:relative;transition:transform .2s}'
     + '.top .logo:after{content:"";position:absolute;inset:-30% -60%;pointer-events:none;display:none!important;transform:translateX(-110%);animation:mtglint 5.2s ease-in-out 1.4s infinite}'
     + '.top .logo.mtpop{animation:mtpop .5s cubic-bezier(.3,1.5,.5,1)}'
-    + '@keyframes mtglow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc,#e5232e) 0%,transparent)}50%{box-shadow:0 0 14px 1px color-mix(in srgb,var(--acc,#e5232e) 55%,transparent)}}'
     + '@keyframes mtglint{0%,62%{transform:translateX(-110%)}100%{transform:translateX(110%)}}'
     + '@keyframes mtpop{0%{transform:scale(1)}35%{transform:scale(.84) rotate(-6deg)}70%{transform:scale(1.14) rotate(4deg)}100%{transform:scale(1)}}'
     /* titik status / mahkota: cincin denyut + mahkota bergoyang */

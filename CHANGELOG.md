@@ -1,5 +1,12 @@
 # Riwayat perubahan
 
+## Perubahan v669: sisa glow dibersihkan di semua halaman
+- Putaran kedua setelah v664. Dibuang dari `src/style.css`, `src/redesign.css`, `public/page.css`, `private/admin.html`, `public/js/tools.js`, `hidup.js`, dan `sholat.js`: bayangan berwarna ber-blur (tombol ajakan `.cta` di halaman tool, logo dan tombol di panel admin, kartu dan tombol jadwal sholat, penanda progres, ring berdenyut), bayangan putih/`currentColor` ber-blur, animasi `mtglow` pada logo header, serta 84 gradasi radial cahaya di kartu, hero, header, halaman Profil, admin, dan latar `body`. Lapisan cahaya SVG di halaman Sholat ikut dihapus.
+- Tetap dipertahankan: cincin fokus/outline (blur 0), bayangan gelap netral untuk kedalaman, pola titik, wallpaper pilihan pengguna di Profil, dan blur gambar latar pemutar (bukan glow).
+
+## Perubahan v668: drawer menyesuaikan layar
+- Tinggi baris menu samping dihitung dari tinggi layar (36-46 px) sehingga semua menu sampai Keluar muat tanpa terpotong di HP pendek; font menu 14,5-17 px mengikuti. Header drawer dirapatkan, judul "Malik Tools" memakai font situs (sebelumnya serif). Mode Situs desktop ikut dikoreksi. Blok v668 di `src/redesign.css`.
+
 ## Perubahan v667: mode "Situs desktop" di HP
 - Di HP dengan Chrome mode Situs desktop (lebar ±980px, layar tinggi) hero dulu setinggi layar (1800px lebih) dan semua teks, header, serta bottom bar tampak sangat kecil. Kini untuk `(min-width:900px) and (pointer:coarse)`: tampilan diperbesar 1.55x (`zoom`), tinggi hero dibatasi maks 560px, dan tinggi berbasis layar (layar login, drawer, chat) dikoreksi supaya tidak melebihi layar. Layar sentuh dengan lebar kurang dari 900px dan desktop dengan mouse tidak terpengaruh. Blok v667 di `src/redesign.css`.
 

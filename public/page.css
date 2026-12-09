@@ -68,7 +68,7 @@ main.wrap{padding:26px 16px 6px}
 /* v414: Elevated dark UI, selaras dengan beranda (permukaan bertingkat, garis 1px, bayangan lembut, aksen kuning hemat) */
 :root{--bg:#0b0c0f;--panel:#13151a;--s3:#22262f;--bd:rgba(255,255,255,.1);--line:rgba(255,255,255,.075);--sh:transparent;--ink:#eceef3;--muted:#98a0ad;--grid:transparent;--acct:#ffc83d;--e2:0 1px 2px rgba(0,0,0,.4),0 12px 28px -16px rgba(0,0,0,.75);--fu:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--fd:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 :root[data-theme="light"]{--bg:#f2f3f6;--panel:#fff;--s3:#f6f7f9;--bd:rgba(16,19,26,.12);--line:rgba(16,19,26,.09);--ink:#14161b;--muted:#5b6370;--acct:#8a5a00;--e2:0 1px 2px rgba(16,19,26,.06),0 12px 28px -16px rgba(16,19,26,.25)}
-body{background:var(--bg) radial-gradient(90% 38% at 50% -6%,rgba(255,200,61,.09),transparent 70%) no-repeat;font-family:var(--fu)}
+body{background:var(--bg) linear-gradient(transparent,transparent) no-repeat;font-family:var(--fu)}
 body::before,body::after{display:none}
 a{text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--acc) 70%,transparent)}
 a:hover,a:active{background:transparent;color:var(--acct)}
@@ -86,7 +86,7 @@ h1{font-family:var(--fd);text-shadow:none}
 .cd{margin-right:0;border:1px solid var(--line);background:var(--panel);box-shadow:var(--e2);border-radius:20px}
 .cd h2{background:var(--s3);color:var(--ink);border-bottom:1px solid var(--line);font-family:var(--fd);box-shadow:inset 3px 0 0 var(--c)}
 .cd li::marker{color:var(--c)}
-.cta{margin-right:0;background:var(--acc);color:#141413;border:0;box-shadow:0 10px 24px -12px color-mix(in srgb,var(--acc) 75%,transparent);font-family:var(--fd);border-radius:16px}
+.cta{margin-right:0;background:var(--acc);color:#141413;border:0;box-shadow:none;font-family:var(--fd);border-radius:16px}
 .cta:hover{background:var(--acc);color:#141413}
 footer{font-family:var(--fu)}
 .fl a,.tl a{background:var(--panel);border:1px solid var(--line);box-shadow:var(--e2);font:600 .8rem var(--fu)}
@@ -97,7 +97,7 @@ footer{font-family:var(--fu)}
 /* v461 REDESIGN: hitam-charcoal + aksen merah, border tipis, tanpa bayangan keras */
 :root{--bg:#0b0b0d;--panel:#242426;--bd:rgba(255,255,255,.12);--sh:transparent;--ink:#f5f5f6;--muted:#a1a1a9;--on:#0a0a0b;--acc:#fbbf24;--ok:#3ecf8e;--grid:transparent;--photo:0;--c:#fbbf24}
 :root[data-theme="light"]{--bg:#f4f4f5;--panel:#fff;--bd:rgba(11,11,13,.14);--sh:transparent;--ink:#121214;--muted:#5d5d66;--acc:#0a0a0b;--grid:transparent;--photo:0}
-body{font-family:Inter,system-ui,sans-serif!important;background:var(--bg) radial-gradient(80% 30% at 50% -8%,rgba(251,191,36,.11),transparent 72%) no-repeat!important}
+body{font-family:Inter,system-ui,sans-serif!important;background:var(--bg) linear-gradient(transparent,transparent) no-repeat!important}
 body::before,body::after{display:none!important}
 .brand img,.ib,.go,.tag,.upd,.fl a,.tl a,.cd,.cta,.panel,.card,section,details{border-width:1px!important;box-shadow:none!important}
 .cd,.panel,.card,details{border-radius:20px!important;background:var(--panel)!important;--c:var(--acc)!important}
@@ -181,8 +181,8 @@ main.prose{padding-top:18px}
 /* v580: warna halaman info (Tentang, Privasi, Syarat, Bantuan) dan halaman tool SEO disamakan persis dengan aplikasi: token yang sama dengan redesign.css (charcoal netral, garis 1px, aksen netral putih/hitam, tanpa kuning), radius 20/16/12 dan font Plus Jakarta Sans. */
 :root{--bg:#0a0a0b;--s1:#111113;--panel:#17171a;--s3:#222226;--bd:rgba(255,255,255,.11);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);--ink:#f5f5f5;--muted:#8e8e96;--on:#0a0a0b;--acc:#f5f5f5;--acct:#fbbf24;--ok:#3ecf8e;--c:#f5f5f5;--warm:rgba(255,255,255,.07);--warmink:#f5f5f5;--e2:0 1px 2px rgba(0,0,0,.35),0 12px 28px -16px rgba(0,0,0,.8)}
 :root[data-theme="light"]{--bg:#f7f7f8;--s1:#fff;--panel:#fff;--s3:#efeff1;--bd:rgba(10,10,11,.12);--line:rgba(11,11,13,.09);--line2:rgba(11,11,13,.16);--ink:#0a0a0b;--muted:#62626b;--on:#fff;--acc:#0a0a0b;--acct:#a16207;--ok:#16794a;--c:#0a0a0b;--warm:rgba(10,10,11,.06);--warmink:#0a0a0b;--e2:0 1px 2px rgba(11,11,13,.08)}
-body{background:var(--bg) radial-gradient(80% 32% at 50% -8%,rgba(251,191,36,.06),transparent 72%) no-repeat!important}
-:root[data-theme="light"] body{background:var(--bg) radial-gradient(80% 32% at 50% -8%,rgba(251,191,36,.08),transparent 72%) no-repeat!important}
+body{background:var(--bg) linear-gradient(transparent,transparent) no-repeat!important}
+:root[data-theme="light"] body{background:var(--bg) linear-gradient(transparent,transparent) no-repeat!important}
 .bar{background:var(--bg);border-bottom:1px solid var(--line)}
 .ib{background:var(--panel);border:1px solid var(--line2)!important;border-radius:12px}
 .cd,.panel,.card,details{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:20px!important}
