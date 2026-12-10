@@ -7917,3 +7917,6 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:ro
 .cmsg.cfl{background:color-mix(in srgb,var(--tc,#4fd69a) 16%,transparent);border-radius:12px}
 
 /* ===== REDESIGN-END ===== */
+/* v682: kolom grid beranda dikunci selebar layar. Tanpa ini, satu isi yang lebar (min-content) melebarkan kolom, margin persen hero full-bleed (50% - 50vw) ikut membesar dan hero terdorong keluar layar di kanan sehingga beranda tampak kosong. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lg{grid-template-columns:minmax(0,1fr)}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):root:root:root:root:root:root .lg>*{min-width:0}

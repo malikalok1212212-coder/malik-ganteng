@@ -106,9 +106,31 @@ const ORIGINAL = process.env.STORY_ORIGINAL !== '0'
 const KEEP_HEVC = process.env.STORY_KEEP_HEVC === '1'
 const TWO_PASS = process.env.STORY_2PASS !== '0'
 const BITRATE_X = Math.min(3, Math.max(0.5, Number(process.env.STORY_BITRATE_X) || 1))
-const AUDIO_COPY = new Set(['aac', 'mp3', 'ac3', 'eac3'])
+// Hanya AAC yang aman diputar WhatsApp di dalam MP4 (AC3/E-AC3/MP3 sering gagal: "file video bermasalah"), selain itu di-encode ke AAC.
+const AUDIO_COPY = new Set(['aac'])
 const HDR_TRC = new Set(['smpte2084', 'arib-std-b67'])
+const TONEMAP = 'zscale=t=linear:npl=1000,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p'
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
+
+// Periksa berkas hasil sebelum dikirim: harus H.264 8-bit (+ AAC bila ada audio) dan bisa didekode penuh tanpa galat.
+// Bila gagal, proses lanjut ke cara berikutnya (encode ulang) daripada mengirim video yang tidak bisa diputar di WhatsApp.
+function checkStreams(info) {
+    const st = Array.isArray(info?.streams) ? info.streams : []
+    const v = st.find(x => x.codec_type === 'video' && !x.disposition?.attached_pic)
+    const a = st.find(x => x.codec_type === 'audio')
+    if (!v) return 'tidak ada stream video'
+    if (v.codec_name !== 'h264' && !(KEEP_HEVC && v.codec_name === 'hevc' && /^yuv420p$/.test(String(v.pix_fmt || '')))) return `codec video ${v.codec_name} tidak aman untuk WhatsApp`
+    if (!/^yuvj?420p$/.test(String(v.pix_fmt || ''))) return `pix_fmt ${v.pix_fmt} tidak aman untuk WhatsApp`
+    if (a && a.codec_name !== 'aac') return `codec audio ${a.codec_name} tidak aman untuk WhatsApp`
+    return ''
+}
+async function verifyOut(file) {
+    const { stdout } = await run('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file], { maxBuffer: 10 * 1024 * 1024 })
+    const bad = checkStreams(JSON.parse(stdout))
+    if (bad) throw new Error('hasil tidak aman: ' + bad)
+    const { stderr } = await run('ffmpeg', ['-hide_banner', '-v', 'error', '-xerror', '-i', file, '-f', 'null', '-'], { timeout: 180000, maxBuffer: 10 * 1024 * 1024 })
+    if (String(stderr || '').trim()) throw new Error('hasil tidak bisa didekode: ' + String(stderr).trim().split('\n')[0].slice(0, 120))
+}
 
 // Rencana murni (tanpa I/O, bisa dites): info = JSON dari `ffprobe -show_streams -show_format`, srcBytes = ukuran file asli.
 function planOriginal(info, srcBytes, opts = {}) {
@@ -125,10 +147,12 @@ function planOriginal(info, srcBytes, opts = {}) {
     const codec = String(v.codec_name || '')
     const sdr8 = /^yuvj?420p$/.test(String(v.pix_fmt || ''))
     const hdr = HDR_TRC.has(String(v.color_transfer || ''))
-    const videoCopy = (codec === 'h264' && sdr8) || hdr || ((opts.keepHevc ?? KEEP_HEVC) && codec === 'hevc')
+    // Salin tanpa encode HANYA bila hasilnya pasti bisa diputar WhatsApp: H.264 8-bit (atau HEVC 8-bit bila STORY_KEEP_HEVC=1).
+    // HDR (iPhone HLG, HEVC 10-bit) TIDAK disalin lagi: banyak HP Android menolaknya ("Video ini tidak tersedia karena file video bermasalah"), jadi di-encode H.264 8-bit.
+    const videoCopy = !hdr && ((codec === 'h264' && sdr8) || ((opts.keepHevc ?? KEEP_HEVC) && codec === 'hevc' && sdr8))
     const boost = opts.boost ?? BITRATE_X
     return {
-        codec, w: v.width, h: v.height, dur, hasAudio: !!a, hdr, videoCopy,
+        codec, w: v.width, h: v.height, dur, hasAudio: !!a, hdr, videoCopy, tone: hdr ? 'zscale' : '',
         audioCopy: !a || AUDIO_COPY.has(String(a.codec_name || '')),
         vb: clamp(Math.round(vKbps * boost), 500, 60000),
         ab: clamp(aKbps || 160, 128, 256)
@@ -142,8 +166,12 @@ function argsOriginal(plan, src, out, o = {}) {
     if (trim) a.push('-ss', String(start), '-t', String(len))
     a.push('-i', src, '-map', '0:v:0')
     if (plan.hasAudio) a.push('-map', '0:a:0') // hanya video + audio utama: track data/timecode .mov membuat muxer MP4 gagal
-    if (plan.videoCopy) a.push('-c:v', 'copy')
+    if (plan.videoCopy) a.push('-c:v', 'copy', ...(plan.codec === 'hevc' ? ['-tag:v', 'hvc1'] : []))
     else {
+        // HDR -> SDR: tone-map bila filter zscale ada ('zscale'), kalau tidak cukup ubah ke 8-bit dan beri tanda warna bt709 ('plain')
+        if (plan.tone === 'zscale') a.push('-vf', TONEMAP)
+        else if (plan.tone === 'plain') a.push('-vf', 'format=yuv420p')
+        if (plan.tone) a.push('-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709')
         a.push('-c:v', 'libx264', '-preset', preset, '-threads', String(threads), '-profile:v', 'high', '-pix_fmt', 'yuv420p',
             '-b:v', `${plan.vb}k`, '-maxrate', `${Math.round(plan.vb * 1.15)}k`, '-bufsize', `${plan.vb * 2}k`)
         if (pass) a.push('-pass', String(pass), '-passlogfile', log)
@@ -493,7 +521,7 @@ async function processJob(m, sock, code) {
                 const trim = start > 0.05 || (plan.dur > 0 && len < plan.dur - 0.75) // web mengirim durasi penuh: biasanya tidak dipotong
                 const out = path.join(dir, 'orig.mp4'), log = path.join(dir, 'pass')
                 const opt = { timeout: 900000, maxBuffer: 20 * 1024 * 1024 }
-                const tries = [{ ...plan }, { ...plan, videoCopy: false, audioCopy: false }, { ...plan, videoCopy: false, audioCopy: false, light: true }]
+                const tries = [{ ...plan }, { ...plan, videoCopy: false, audioCopy: false, tone: plan.hdr ? 'plain' : '' }, { ...plan, videoCopy: false, audioCopy: false, tone: plan.hdr ? 'plain' : '', light: true }]
                     .filter((t, i, arr) => arr.findIndex(u => JSON.stringify(u) === JSON.stringify(t)) === i)
                 let done = null
                 for (const t of tries) {
@@ -503,6 +531,7 @@ async function processJob(m, sock, code) {
                         const two = !t.videoCopy && TWO_PASS && !t.light
                         if (two) await run('ffmpeg', argsOriginal(t, src, out, { ...base, pass: 1 }), opt)
                         await run('ffmpeg', argsOriginal(t, src, out, { ...base, pass: two ? 2 : 0 }), opt)
+                        await verifyOut(out)
                         done = t
                         break
                     } catch (e) { console.error('[storyclean] mode asli gagal, coba cara lain:', ffTail(e, 6)) }
@@ -598,4 +627,4 @@ async function handleStyCode(m, sock) {
     return true
 }
 
-export { pluginConfig as config, handler, handleStyCode, scheduleDelete, planOriginal, argsOriginal }
+export { pluginConfig as config, handler, handleStyCode, scheduleDelete, planOriginal, argsOriginal, checkStreams }

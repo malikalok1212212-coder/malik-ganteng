@@ -1,11 +1,18 @@
 # Riwayat perubahan
 
-## Perubahan v682: tool baru Like Menu (Foto/Video) di kategori Maker
+## Perubahan v682: tool baru Like Menu (Foto/Video) di kategori Maker + perbaikan beranda kosong + perbaikan video Story Clean
 - **Tool `likemenu`** memakai endpoint api-cloud `GET /maker/likemenu` (`username`, `mediaUrl`, `color`, `ratio`, `json=0`). Menghasilkan tampilan menu tahan-lama "Batal suka / Bagikan" dengan foto atau video sendiri dan username yang bisa diganti. Foto jadi PNG, video jadi MP4.
 - **Isian:** Username (wajib, "@" ditambahkan otomatis), Foto atau video (opsional: pilih dari perangkat, tempel link, atau link TikTok video/slide), Warna (hex 6 digit tanpa #, bawaan abu-abu 898680), Rasio (bawaan Potret 9:16).
 - **Server (`api/_config.js`):** `json=0` dikunci supaya balasan berupa file langsung; hasil besar disimpan sementara di Blob (`bigToBlob`). Validasi: username hanya huruf, angka, titik, garis bawah; warna harus 6 digit hex. Path bisa diganti lewat env `CLOUDAPI_PATH_LIKEMENU`. Kunci tetap hanya dari `CLOUDAPI_API_KEY`.
 - **Klien:** terdaftar di `core.js` (daftar, ikon hati, kartu, kategori Maker, langkah loading) dan `tools.js`. Nama berkas unduhan otomatis `.mp4` bila hasilnya video (sebelumnya selalu memakai nama bawaan tool).
 - Halaman SEO `/tools/likemenu` dan sitemap dibuat ulang lewat `scripts/build-seo.py`. Tes baru di `tests/peak.test.js` (PNG, MP4, validasi).
+- **Perbaikan bug beranda kosong (hero terdorong keluar layar):** wadah beranda `.lg` berupa grid dengan kolom otomatis. Bila ada satu isi yang lebar (min-content), kolom ikut melebar, lalu margin persen hero full-bleed (`calc(50% - 50vw)`) ikut membesar sehingga hero bergeser ke kanan (diuji: kiri hero di x=699 px) dan layar tampak hitam kosong dengan potongan tipis gambar di tepi kanan. Kolom kini dikunci `minmax(0,1fr)` dan anak grid diberi `min-width:0` di `src/style.css` (lalu `scripts/minify-css.py`). Diuji dengan menyuntikkan elemen selebar 1700 px: hero tetap di x=0 selebar layar.
+- **Perbaikan Story Clean: video hasil "kualitas asli" tidak bisa diputar di WhatsApp ("Video ini tidak tersedia karena file video bermasalah", thumbnail abu-abu).** Penyebab yang paling mungkin (tidak bisa dipastikan tanpa file aslinya): mode asli menyalin stream apa adanya, termasuk video HDR iPhone (HEVC 10-bit) dan audio AC3/E-AC3/MP3, dan banyak HP Android menolak kombinasi itu di dalam MP4. Perubahan di `bot/storyclean.js`:
+  - Salin tanpa encode hanya untuk **H.264 8-bit**. **HDR (HLG/HDR10) tidak disalin lagi**: di-encode H.264 8-bit dengan tone-map ke SDR (filter `zscale`; bila filter tidak ada, cukup diubah ke 8-bit dan diberi tanda warna bt709). Resolusi, fps, dan bitrate tetap sama dengan asli.
+  - Audio hanya disalin bila **AAC**; AC3, E-AC3, dan MP3 di-encode ke AAC (sebelumnya disalin).
+  - **Pemeriksaan hasil sebelum dikirim** (`verifyOut`): ffprobe harus H.264 8-bit (+ AAC bila ada audio) dan seluruh video harus bisa didekode tanpa galat. Bila gagal, otomatis lanjut ke cara berikutnya (encode ulang) dan tidak mengirim video rusak. Baris debug (`STORY_DEBUG=1`) tetap menampilkan cara yang dipakai.
+  - Bila `STORY_KEEP_HEVC=1`, HEVC 8-bit disalin dengan tag `hvc1`.
+  - Tes baru di `tests/storyclean-original.test.js`; diuji lokal dengan contoh HEVC HLG + AC3 dan H.264 + AC3: hasilnya H.264/yuv420p + AAC.
 - **Catatan:** nilai rasio selain `portrait` (`landscape`, `square`) belum terkonfirmasi dari docs; ubah daftarnya di `tools.js` bila nama di provider berbeda.
 
 ## Perubahan v681b: kode Stiker Suara 10 menit dan sekali pakai (sama seperti Story Clean)
