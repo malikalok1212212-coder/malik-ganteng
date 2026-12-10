@@ -188,6 +188,18 @@ module.exports = {
         { key: 'imageUrl', label: 'Foto', kind: 'url', max: 2000 }
       ],
       check: (m) => { const n = String(m.songs || '').split('|').map((x) => x.trim()).filter(Boolean).length; return n < 1 ? 'Isi minimal satu lagu.' : n > 5 ? 'Maksimal 5 lagu, pisahkan dengan tanda |.' : ''; } },
+    // api-cloud: GET /maker/likemenu?username=&mediaUrl=&color=&ratio=&json=0&apikey= -> tampilan menu tahan-lama "Batal suka / Bagikan" dengan foto atau video + username.
+    // username wajib ("@" ditambahkan otomatis). mediaUrl opsional: link foto/video atau link TikTok (video/slide); file juga bisa diunggah ke field "media" (multipart/POST), tetapi situs ini
+    // mengunggah dulu ke Blob lalu mengirim link-nya lewat mediaUrl. Foto -> PNG, video -> MP4 (maks 40 MB, video maks 30 dtk). color = hex 6 digit tanpa # (bawaan abu-abu 898680).
+    // ratio bawaan portrait. json=0 dikunci: balasan berupa file langsung (biner), dibaca bentuk 'cloudimg'; hasil besar disimpan sementara di Blob lewat bigToBlob. Kunci hanya dari env CLOUDAPI_API_KEY.
+    'likemenu': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_LIKEMENU || '/maker/likemenu', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 56000, qs: { json: '0' },
+      fields: [
+        { key: 'username', label: 'Username', req: true, max: 40 },
+        { key: 'mediaUrl', label: 'Foto atau video', kind: 'url', max: 2000 },
+        { key: 'color', label: 'Warna', max: 7 },
+        { key: 'ratio', label: 'Rasio', max: 20 }
+      ],
+      check: (m) => !/^@?[A-Za-z0-9._]{1,39}$/.test(String(m.username || '').trim()) ? 'Username hanya boleh huruf, angka, titik, dan garis bawah (maksimal 39 karakter).' : (m.color && !/^[0-9a-fA-F]{6}$/.test(m.color)) ? 'Warna harus 6 digit hex tanpa #, contoh c0525e.' : (m.ratio && !/^[A-Za-z0-9:_-]{1,20}$/.test(m.ratio)) ? 'Rasio tidak valid.' : '' },
     // api-cloud: GET /maker/auralys-v2?imageUrl=&spotify1=&spotify2=&spotify3=&spotify4=&version=&ratio=&apikey= (imageUrl dan spotify1 wajib; spotify2-4 opsional, tiap isian = link atau judul lagu;
     // version bawaan orbit, ratio bawaan 9:16) -> { status:true, creator, result:{ url } } (url gambar hasil). status:false -> { error }. result.url dibaca bentuk 'cloudimg' di api/tool.js.
     'auralys-v2': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_AURALYS2 || '/maker/auralys-v2', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 55000,

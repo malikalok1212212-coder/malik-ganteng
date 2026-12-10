@@ -1,5 +1,13 @@
 # Riwayat perubahan
 
+## Perubahan v682: tool baru Like Menu (Foto/Video) di kategori Maker
+- **Tool `likemenu`** memakai endpoint api-cloud `GET /maker/likemenu` (`username`, `mediaUrl`, `color`, `ratio`, `json=0`). Menghasilkan tampilan menu tahan-lama "Batal suka / Bagikan" dengan foto atau video sendiri dan username yang bisa diganti. Foto jadi PNG, video jadi MP4.
+- **Isian:** Username (wajib, "@" ditambahkan otomatis), Foto atau video (opsional: pilih dari perangkat, tempel link, atau link TikTok video/slide), Warna (hex 6 digit tanpa #, bawaan abu-abu 898680), Rasio (bawaan Potret 9:16).
+- **Server (`api/_config.js`):** `json=0` dikunci supaya balasan berupa file langsung; hasil besar disimpan sementara di Blob (`bigToBlob`). Validasi: username hanya huruf, angka, titik, garis bawah; warna harus 6 digit hex. Path bisa diganti lewat env `CLOUDAPI_PATH_LIKEMENU`. Kunci tetap hanya dari `CLOUDAPI_API_KEY`.
+- **Klien:** terdaftar di `core.js` (daftar, ikon hati, kartu, kategori Maker, langkah loading) dan `tools.js`. Nama berkas unduhan otomatis `.mp4` bila hasilnya video (sebelumnya selalu memakai nama bawaan tool).
+- Halaman SEO `/tools/likemenu` dan sitemap dibuat ulang lewat `scripts/build-seo.py`. Tes baru di `tests/peak.test.js` (PNG, MP4, validasi).
+- **Catatan:** nilai rasio selain `portrait` (`landscape`, `square`) belum terkonfirmasi dari docs; ubah daftarnya di `tools.js` bila nama di provider berbeda.
+
 ## Perubahan v681b: kode Stiker Suara 10 menit dan sekali pakai (sama seperti Story Clean)
 - **Masa berlaku kode STC** turun dari 90 menit ke **10 menit** (`api/_stc.js`). Halaman menampilkan hitung mundur dan "sekali pakai".
 - **Sekali pakai di server:** `?stc=get` kini membaca lalu langsung menghanguskan kode (GET + DEL, hanya satu pemanggil yang menang). Sebelumnya hanya dicatat di database bot. Bila pembuatan stiker gagal setelah kode terbaca, kode tidak bisa dipakai lagi dan pengguna membuat kode baru, sama seperti Story Clean.
