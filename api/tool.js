@@ -1260,7 +1260,7 @@ module.exports = async (req, res) => {
     if (!u) return fail(401, 'Masuk dulu untuk melihat koin.');
     try {
       const rec = await store.getUser(u.sub);
-      return res.status(200).json({ ok: true, credits: credits.info(rec, roleOf(u.email, rec)) });
+      return res.status(200).json({ ok: true, credits: credits.info(rec, roleOf(u.email, rec)), log: credits.logOf(rec, 20) });
     } catch (e) { return fail(503, 'Data koin belum bisa dibaca.'); }
   }
   if (req.method !== 'POST') return fail(405, 'Metode tidak diizinkan.');
@@ -1326,7 +1326,7 @@ module.exports = async (req, res) => {
             const ci = credits.info(r0, roleOf(me.email, r0));
             if (!ci.unlimited) {
               if (ci.left < price) { const err = new Error('NOCREDIT'); err.ci = ci; throw err; }
-              fromBonus = credits.charge(r0, price);
+              fromBonus = credits.charge(r0, price, Date.now(), tid);
             }
             return r0;
           });
@@ -1342,7 +1342,7 @@ module.exports = async (req, res) => {
     try { r = await reactChannel(fl, tool.variant); } catch (e) { r = { ok: false, code: 504, error: 'Gagal menghubungi provider.' }; }
     if (!r.ok) {
       if (reserved) {
-        try { await store.mutateUser(me.sub, (r0) => { if (!r0) return null; credits.refund(r0, reserved, Date.now(), fromBonus); return r0; }); }
+        try { await store.mutateUser(me.sub, (r0) => { if (!r0) return null; credits.refund(r0, reserved, Date.now(), fromBonus, tid); return r0; }); }
         catch (e) { console.error('[refund]', e && e.message); }
       }
       return fail(r.code || 400, r.error);
@@ -1367,7 +1367,7 @@ module.exports = async (req, res) => {
             const ci = credits.info(r0, roleOf(me.email, r0));
             if (!ci.unlimited) {
               if (ci.left < price) { const err = new Error('NOCREDIT'); err.ci = ci; throw err; }
-              fromBonus = credits.charge(r0, price);
+              fromBonus = credits.charge(r0, price, Date.now(), tid);
             }
             return r0;
           });
@@ -1383,7 +1383,7 @@ module.exports = async (req, res) => {
     try { r = await capcutPro(); } catch (e) { r = { ok: false, code: 504, error: 'Gagal menghubungi provider.' }; }
     if (!r.ok) {
       if (reserved) {
-        try { await store.mutateUser(me.sub, (r0) => { if (!r0) return null; credits.refund(r0, reserved, Date.now(), fromBonus); return r0; }); }
+        try { await store.mutateUser(me.sub, (r0) => { if (!r0) return null; credits.refund(r0, reserved, Date.now(), fromBonus, tid); return r0; }); }
         catch (e) { console.error('[refund]', e && e.message); }
       }
       return fail(r.code || 400, r.error);
@@ -1468,7 +1468,7 @@ module.exports = async (req, res) => {
           const ci = credits.info(r, roleOf(me.email, r));
           if (!ci.unlimited) {
             if (ci.left < price) { const err = new Error('NOCREDIT'); err.ci = ci; throw err; }
-            fromBonus = credits.charge(r, price);
+            fromBonus = credits.charge(r, price, Date.now(), tid);
           }
           return r;
         });
@@ -1815,7 +1815,7 @@ module.exports = async (req, res) => {
     if (!done && sKind === 'e' && !(me && isOwner(me.email))) report('tool.' + tid, sMsg || 'provider error'); // kegagalan provider langsung terpantau
     if (!(me && isOwner(me.email))) await stats.record(tid, done ? 'o' : sKind, me && me.sub, sMsg); // statistik global; tes developer tidak dihitung
     if (reserved && !done) { // provider gagal / timeout / hasil ditolak: koin yang sudah dipotong dikembalikan
-      try { await store.mutateUser(me.sub, (r) => { if (!r) return null; credits.refund(r, reserved, Date.now(), fromBonus); return r; }); }
+      try { await store.mutateUser(me.sub, (r) => { if (!r) return null; credits.refund(r, reserved, Date.now(), fromBonus, tid); return r; }); }
       catch (e) { console.error('[refund]', e && e.message); }
     }
     // foto yang diunggah dari perangkat dihapus lagi setelah diproses

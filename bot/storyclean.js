@@ -23,29 +23,144 @@ const pluginConfig = {
 }
 
 const run = promisify(execFile)
-// Kecepatan encode: superfast + semua core CPU. Bisa diubah lewat env STORY_PRESET (ultrafast/superfast/veryfast) dan STORY_THREADS.
+// Env: STORY_PRESET, STORY_THREADS, STORY_SEND (video/doc/small), STORY_TMP_DIR
 const PRESET = process.env.STORY_PRESET || 'superfast'
 const THREADS = process.env.STORY_THREADS || '0'
-// Cara kirim: 'video' (default) = tampil sebagai video, ukuran/bitrate tidak diubah; kalau gagal otomatis dikirim sebagai dokumen. 'doc' = selalu dokumen mp4.
-const SEND = process.env.STORY_SEND || 'video' // video (default) = kirim sebagai video, kualitas penuh tanpa batas ukuran (STORY_MAXMB=angka bila mau dibatasi); doc = dokumen mp4; small = video dibatasi 14.8 MB
+const SEND = process.env.STORY_SEND || 'video'
 const SEND_DOC = SEND === 'doc'
-// Folder sementara ada di dalam proyek (bukan /tmp sistem yang di hosting sering kecil). Bisa diganti lewat env STORY_TMP_DIR.
-// JANGAN pakai folder 'tmp' atau 'temp': ichigo-temp-cleaner menghapusnya tiap 10 menit dan langsung kalau >10 MB (video pasti lewat), sehingga file 'in' hilang di tengah proses.
+// JANGAN pakai folder 'tmp'/'temp': ichigo-temp-cleaner menghapusnya di tengah proses.
 const TMP_BASE = process.env.STORY_TMP_DIR || path.join(process.cwd(), 'data', 'story-work')
 const ffTail = (e, n = 3) => String(e?.stderr || e?.message || '').split('\n').map(x => x.trim()).filter(Boolean).slice(-n).join(' | ')
 const freeMB = async (dir) => { try { const st = await fs.statfs(dir); return Math.floor((st.bavail * st.bsize) / 1048576) } catch { return null } }
+
+// Kirim video tanpa kompres ulang library: enkripsi + upload file asli, lalu relayMessage. Matikan dengan STORY_RAW=0.
+export async function sendRawVideo(sock, chat, m, buf, { caption, file, dir, seconds, deps, mentions } = {}) {
+    const B = deps || await import('ichigo')
+    const enc = await B.encryptedStream(buf, 'video', { logger: sock.logger })
+    const tmpThumb = path.join(dir, 'thumb.jpg')
+    let jpegThumbnail, width, height, thumbErr = ''
+    try {
+        const { stdout } = await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height:stream_side_data=rotation', '-of', 'json', file])
+        const st = (JSON.parse(stdout).streams || [])[0] || {}
+        width = st.width; height = st.height
+        const rot = Math.abs(Number((st.side_data_list || [])[0]?.rotation || 0))
+        if (rot === 90 || rot === 270) [width, height] = [height, width]
+    } catch (e) { thumbErr = 'ffprobe: ' + ffTail(e, 1) }
+    for (const ss of ['0.5', '0']) {
+        try {
+            await run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', ss, '-i', file, '-frames:v', '1', '-vf', 'scale=96:-2,format=yuvj420p', '-q:v', '8', '-strict', 'unofficial', tmpThumb], { timeout: 60000 })
+            jpegThumbnail = await fs.readFile(tmpThumb)
+            if (jpegThumbnail?.length > 500) break
+            jpegThumbnail = undefined
+        } catch (e) { thumbErr = 'ffmpeg: ' + ffTail(e, 1) }
+    }
+    if (!jpegThumbnail) {
+        try {
+            await fs.rm(tmpThumb, { force: true }).catch(() => {})
+            await run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', file, '-frames:v', '1', '-vf', 'scale=96:-2', '-q:v', '8', '-pix_fmt', 'yuvj420p', '-f', 'image2', '-c:v', 'mjpeg', tmpThumb], { timeout: 60000 })
+            const t = await fs.readFile(tmpThumb)
+            if (t?.length > 500) jpegThumbnail = t
+        } catch (e) { thumbErr += ' | cadangan: ' + ffTail(e, 1) }
+    }
+    if (jpegThumbnail) thumbErr = ''
+    try {
+        // Dukung library baru (encFilePath) dan lama (encWriteStream / bodyPath)
+        let src = enc.encFilePath || enc.encWriteStream
+        if (Buffer.isBuffer(src)) src = (await import('node:stream')).Readable.from(src)
+        if (!src && enc.bodyPath) src = (await import('node:fs')).createReadStream(enc.bodyPath)
+        if (!src) throw new Error('encryptedStream tidak mengembalikan data (kunci: ' + Object.keys(enc).join(',') + ')')
+        const up = await sock.waUploadToServer(src, { fileEncSha256B64: enc.fileEncSha256.toString('base64'), mediaType: 'video', timeoutMs: 600000 })
+        const videoMessage = {
+            url: up.mediaUrl, directPath: up.directPath, mediaKey: enc.mediaKey,
+            fileEncSha256: enc.fileEncSha256, fileSha256: enc.fileSha256,
+            fileLength: buf.length,
+            mimetype: 'video/mp4', caption, seconds: Math.max(1, Math.round(seconds || 0)),
+            // width/height tidak dikirim (default) supaya tombol unduh menampilkan ukuran MB, bukan "HD"
+            ...(process.env.STORY_RAW_DIM === '1' && width ? { width, height } : {}), ...(jpegThumbnail ? { jpegThumbnail } : {}),
+            mediaKeyTimestamp: Math.floor(Date.now() / 1000),
+            ...(mentions?.length ? { contextInfo: { mentionedJid: mentions } } : {})
+        }
+        const full = B.generateWAMessageFromContent(chat, { videoMessage }, { userJid: sock.user?.id, quoted: m })
+        await sock.relayMessage(chat, full.message, { messageId: full.key.id })
+        full._raw = { thumb: !!jpegThumbnail, thumbKB: jpegThumbnail ? (jpegThumbnail.length / 1024).toFixed(1) : 0, thumbErr, width, height }
+        return full
+    } finally {
+        if (enc.encFilePath) await fs.rm(enc.encFilePath, { force: true }).catch(() => {})
+        if (enc.bodyPath) await fs.rm(enc.bodyPath, { force: true }).catch(() => {})
+        if (enc.originalFilePath) await fs.rm(enc.originalFilePath, { force: true }).catch(() => {})
+        await fs.rm(tmpThumb, { force: true }).catch(() => {})
+    }
+}
+
 const BASE = 'https://www.maliktools.biz.id'
 const CODE_RE = /\bSTY-[2-9A-HJKMNP-Z]{6}\b/i
 const LV = { ringan: [1.03, 1.05, 0.4], sedang: [1.07, 1.12, 0.8], kuat: [1.12, 1.2, 1.2] }
-const DEBUG = process.env.STORY_DEBUG === '1' // pesan debug ke pengguna: mati secara default, nyalakan dengan STORY_DEBUG=1
-// Antrean: video diproses satu per satu (ffmpeg berat), sisanya menunggu giliran, tidak ditolak.
+// Mode KUALITAS ASLI (default): video TIDAK dikompres ulang dan ukuran MB hasil dijaga sama dengan file asli.
+//  - H.264 8-bit (HP Android, WhatsApp, TikTok, dll.): stream disalin apa adanya (-c copy), isi frame identik, ukuran sama.
+//  - HDR (iPhone HLG / Dolby Vision): juga disalin supaya warna tidak rusak.
+//  - Codec lain (HEVC SDR, VP9, WebM, 10-bit): di-encode ke H.264 dengan resolusi + fps asli dan bitrate video SAMA dengan asli
+//    (2-pass supaya MB hasil mendekati file asli). Audio disalin kalau formatnya cocok untuk MP4.
+// Mati: STORY_ORIGINAL=0 (kembali ke mode lama: filter + scale + bitrate bebas). Simpan HEVC apa adanya: STORY_KEEP_HEVC=1.
+// STORY_2PASS=0 = 1 pass (lebih cepat, ukuran kurang presisi). STORY_BITRATE_X=1.2 = bitrate video 20% lebih tinggi dari asli (untuk HEVC -> H.264).
+const ORIGINAL = process.env.STORY_ORIGINAL !== '0'
+const KEEP_HEVC = process.env.STORY_KEEP_HEVC === '1'
+const TWO_PASS = process.env.STORY_2PASS !== '0'
+const BITRATE_X = Math.min(3, Math.max(0.5, Number(process.env.STORY_BITRATE_X) || 1))
+const AUDIO_COPY = new Set(['aac', 'mp3', 'ac3', 'eac3'])
+const HDR_TRC = new Set(['smpte2084', 'arib-std-b67'])
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
+
+// Rencana murni (tanpa I/O, bisa dites): info = JSON dari `ffprobe -show_streams -show_format`, srcBytes = ukuran file asli.
+function planOriginal(info, srcBytes, opts = {}) {
+    const streams = Array.isArray(info?.streams) ? info.streams : []
+    const v = streams.find(x => x.codec_type === 'video' && !x.disposition?.attached_pic)
+    if (!v) return null
+    const a = streams.find(x => x.codec_type === 'audio')
+    const fmt = info.format || {}
+    const dur = parseFloat(fmt.duration) || parseFloat(v.duration) || 0
+    const kb = (x) => Math.round((parseFloat(x) || 0) / 1000)
+    const aKbps = a ? kb(a.bit_rate) : 0
+    const totalKbps = kb(fmt.bit_rate) || (dur > 0 ? Math.round(srcBytes * 8 / 1000 / dur) : 0)
+    const vKbps = kb(v.bit_rate) || (totalKbps ? Math.max(300, totalKbps - (a ? (aKbps || 128) : 0)) : 6000)
+    const codec = String(v.codec_name || '')
+    const sdr8 = /^yuvj?420p$/.test(String(v.pix_fmt || ''))
+    const hdr = HDR_TRC.has(String(v.color_transfer || ''))
+    const videoCopy = (codec === 'h264' && sdr8) || hdr || ((opts.keepHevc ?? KEEP_HEVC) && codec === 'hevc')
+    const boost = opts.boost ?? BITRATE_X
+    return {
+        codec, w: v.width, h: v.height, dur, hasAudio: !!a, hdr, videoCopy,
+        audioCopy: !a || AUDIO_COPY.has(String(a.codec_name || '')),
+        vb: clamp(Math.round(vKbps * boost), 500, 60000),
+        ab: clamp(aKbps || 160, 128, 256)
+    }
+}
+
+// Argumen ffmpeg untuk satu rencana. pass: 0 = satu kali jalan, 1/2 = pass 1 (tanpa keluaran) / pass 2.
+function argsOriginal(plan, src, out, o = {}) {
+    const { start = 0, len = 0, trim = false, pass = 0, log = '', preset = PRESET, threads = THREADS } = o
+    const a = ['-hide_banner', '-loglevel', 'error', '-y']
+    if (trim) a.push('-ss', String(start), '-t', String(len))
+    a.push('-i', src, '-map', '0:v:0')
+    if (plan.hasAudio) a.push('-map', '0:a:0') // hanya video + audio utama: track data/timecode .mov membuat muxer MP4 gagal
+    if (plan.videoCopy) a.push('-c:v', 'copy')
+    else {
+        a.push('-c:v', 'libx264', '-preset', preset, '-threads', String(threads), '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+            '-b:v', `${plan.vb}k`, '-maxrate', `${Math.round(plan.vb * 1.15)}k`, '-bufsize', `${plan.vb * 2}k`)
+        if (pass) a.push('-pass', String(pass), '-passlogfile', log)
+    }
+    if (pass === 1) return [...a, '-an', '-f', 'null', '-']
+    if (plan.hasAudio) a.push(...(plan.audioCopy ? ['-c:a', 'copy'] : ['-c:a', 'aac', '-b:a', `${plan.ab}k`]))
+    return [...a, '-movflags', '+faststart', out]
+}
+const DEBUG = process.env.STORY_DEBUG === '1'
+// Antrean: video diproses satu per satu
 const MAX_QUEUE = Math.max(1, Number(process.env.STORY_QUEUE_MAX) || 10)
 const PER_USER = Math.max(1, Number(process.env.STORY_QUEUE_PER_USER) || 2)
-const queue = [] // { m, sock, code, sender }
-const active = new Set() // kode yang sedang diproses atau menunggu
+const queue = []
+const active = new Set()
 let running = false
 
-// Bersihkan folder sementara sisa proses yang terhenti (restart/crash) agar disk tidak penuh
+// Bersihkan folder sementara sisa restart/crash
 ;(async () => {
     try {
         for (const tmp of [TMP_BASE, path.join(process.cwd(), 'tmp'), os.tmpdir()]) for (const name of await fs.readdir(tmp).catch(() => [])) {
@@ -60,16 +175,16 @@ let running = false
 // Minta server menghapus file yang sudah lewat 10 menit
 if (!globalThis.__stySweep) globalThis.__stySweep = setInterval(() => { fetch(`${BASE}/api/upload?sty=sweep`).catch(() => {}) }, 60000).unref()
 
-// Hapus otomatis: semua pesan bot (teks + video/dokumen hasil) dihapus STORY_DELETE_MIN menit setelah selesai (default 10, 0 = mati).
-// Daftar yang menunggu disimpan di data/story-del.json supaya tetap terhapus walau bot restart.
-const DEL_MS = Math.max(0, Number(process.env.STORY_DELETE_MIN ?? 10) || 0) * 60000
+// Hapus otomatis pesan setelah STORY_DELETE_MIN menit (default 5, 0 = mati)
+const DEL_MS = Math.max(0, Number(process.env.STORY_DELETE_MIN ?? 5) || 0) * 60000
 const DEL_FILE = path.join(process.cwd(), 'data', 'story-del.json')
-let pendingDel = [] // { chat, key, at }
+let pendingDel = []
 let delResumed = false
-let curSock = null // socket terbaru (socket bisa diganti saat reconnect)
+let curSock = null
 const savePending = () => fs.mkdir(path.dirname(DEL_FILE), { recursive: true }).then(() => fs.writeFile(DEL_FILE, JSON.stringify(pendingDel))).catch(() => {})
 const keyOf = (chat, res) => {
     if (!res) return null
+    if (res.__key) return res.__key
     if (typeof res === 'string') return { remoteJid: chat, fromMe: true, id: res }
     const k = res.key || res.message?.key
     return k?.id ? { remoteJid: k.remoteJid || chat, fromMe: true, id: k.id } : null
@@ -104,10 +219,10 @@ async function resumeDelete(sock) {
 
 const botKey = () => ({ 'x-bot-key': process.env.STC_BOT_KEY || '' })
 
-// Cek kode tanpa memakainya (server baru: ?sty=peek). Server lama belum punya peek: kode dianggap sah, dicek lagi saat diproses.
+// Cek kode tanpa memakainya
 async function peek(code) {
     try {
-        const r = await fetch(`${BASE}/api/upload?sty=peek&code=${code}`, { headers: botKey() })
+        const r = await fetch(`${BASE}/api/upload?sty=peek&code=${code}`, { headers: botKey(), signal: AbortSignal.timeout(20000) })
         const j = await r.json().catch(() => null)
         if (j?.ok) return { ok: true }
         if (/tidak dikenal/i.test(String(j?.error || ''))) return { ok: true }
@@ -127,10 +242,10 @@ async function enqueue(m, sock, code) {
         try { await m.react('❌') } catch {}
         return m.reply(`❌ *GAGAL*\n\n> ${chk.error}`)
     }
-    if (active.has(code)) return // kode yang sama masuk saat dicek
+    if (active.has(code)) return
     active.add(code)
     queue.push({ m, sock, code, sender })
-    const pos = queue.length + (running ? 1 : 0) // 1 = langsung jalan
+    const pos = queue.length + (running ? 1 : 0)
     if (pos > 1) {
         try { await m.react('📥') } catch {}
         scheduleDelete(sock, chat, await m.reply(`📥 *MASUK ANTREAN*\n\n> Posisimu: *${pos}*\n> Bot memproses satu per satu. Hasil dikirim saat gilirannya tiba.`))
@@ -175,20 +290,84 @@ async function handler(m, { sock }, forcedCode) {
     return enqueue(m, sock, code)
 }
 
+// ===== Loading hidup =====
+const STG = { unduh: ['📥', 'Mengunduh file', 5, 25, 6], baca: ['🔍', 'Membaca file', 25, 30, 3], encode: ['🎞', 'Menjernihkan video', 30, 90, 20], kirim: ['📤', 'Mengirim hasil', 90, 99, 10] }
+const BAR = (p) => { const n = Math.max(0, Math.min(10, Math.round(p / 10))); return '▰'.repeat(n) + '▱'.repeat(10 - n) }
+function loadText(p, stage, tick, done, info) {
+    if (done) return `✅ *Proses selesai*\n\n${BAR(100)} *100%*\n> ✨ Hasil HD sudah dikirim`
+    const [ic, label] = STG[stage] || STG.unduh
+    return `${['⏳', '⌛'][tick % 2]} *Memproses Video*\n\n${BAR(p)} *${p}%*\n> ${ic} ${label}${'.'.repeat(tick % 4)}${info ? `\n> 📦 ${info}` : ''}`
+}
+
+// Kirim & edit langsung lewat relayMessage (tidak lewat m.reply / sendMessage)
+async function sendText(sock, chat, m, text) {
+    const B = await import('ichigo')
+    const msg = B.generateWAMessageFromContent(chat, { extendedTextMessage: { text } }, { userJid: sock.user?.id, quoted: m })
+    await sock.relayMessage(chat, msg.message, { messageId: msg.key.id })
+    return msg
+}
+const editText = (sock, chat, key, text) => sock.relayMessage(chat, {
+    protocolMessage: { key, type: 14, editedMessage: { extendedTextMessage: { text } }, timestampMs: Date.now() }
+}, { additionalAttributes: { edit: '1' } })
+
+function makeLoader(sock, chat, first) {
+    const key = keyOf(chat, first)
+    if (!key) console.error('[storyclean] loader: key pesan tidak ketemu:', first)
+    let stage = 'unduh', since = Date.now(), tau = STG.unduh[4], tick = 0, shown = 5, finished = false
+    let fails = 0, info = '', frac = null
+    let chain = Promise.resolve()
+    const edit = (text, force = false) => {
+        chain = chain.then(async () => {
+            if (!key || (fails >= 5 && !force)) return
+            let t
+            try {
+                await Promise.race([
+                    editText(sock, chat, key, text),
+                    new Promise((_, rej) => { t = setTimeout(() => rej(new Error('edit timeout')), 8000) })
+                ])
+                fails = 0
+            } catch (e) {
+                fails++
+                console.error('[storyclean] loader edit gagal:', e?.message || e)
+            } finally { clearTimeout(t) }
+        })
+        return chain
+    }
+    const pct = () => {
+        const [, , lo, hi] = STG[stage]
+        const p = frac !== null
+            ? Math.round(lo + (hi - lo) * frac)
+            : Math.round(lo + (hi - lo) * (1 - Math.exp(-((Date.now() - since) / 1000) / tau)))
+        shown = Math.max(shown, Math.min(hi, p))
+        return shown
+    }
+    const timer = setInterval(() => { if (finished) return; tick++; edit(loadText(pct(), stage, tick, false, info)) }, 3000)
+    timer.unref?.()
+    return {
+        set(name, durSec) { if (!STG[name] || finished) return; stage = name; since = Date.now(); frac = null; info = ''; tau = name === 'encode' ? Math.max(8, (durSec || 15) * 1.2) : STG[name][4] },
+        prog(f, i) { frac = Math.max(0, Math.min(1, f)); info = i || '' },
+        async done() { if (finished) return; finished = true; clearInterval(timer); await edit(loadText(100, stage, tick, true), true) },
+        async stop() { if (finished) return; finished = true; clearInterval(timer); await edit('❌ *PROSES BERHENTI*\n\n> Lihat pesan di bawah.', true) }
+    }
+}
+
 async function processJob(m, sock, code) {
     const chat = m.chat || m.jid
     let dir
-    const msgs = [] // semua pesan yang dikirim bot untuk kode ini (dihapus otomatis nanti)
+    let loader = null
+    const msgs = []
     const say = async (t) => { const r = await m.reply(t); msgs.push(r); return r }
     try {
         try { await m.react('⏳') } catch {}
-        const r = await fetch(`${BASE}/api/upload?sty=get&code=${code}`, { headers: botKey() })
+        const r = await fetch(`${BASE}/api/upload?sty=get&code=${code}`, { headers: botKey(), signal: AbortSignal.timeout(30000) })
         const j = await r.json().catch(() => null)
         if (!j?.ok) {
             try { await m.react('❌') } catch {}
             return say(`❌ *GAGAL*\n\n> ${j?.error || 'Kode tidak bisa dibaca.'}`)
         }
-        await say('⏳ *MEMPROSES STORY*\n\n> Tunggu sebentar, hasil dikirim per bagian.')
+        const first = await sendText(sock, chat, m, loadText(5, 'unduh', 0))
+        msgs.push(first)
+        loader = makeLoader(sock, chat, first)
 
         await fs.mkdir(TMP_BASE, { recursive: true })
         const free = await freeMB(TMP_BASE)
@@ -199,26 +378,36 @@ async function processJob(m, sock, code) {
         dir = await fs.mkdtemp(path.join(TMP_BASE, 'sty-'))
         const src = path.join(dir, 'in')
 
-        // Video besar diunggah per bagian 4 MB (j.parts); disambung berurutan ke satu file di disk.
-        // Tiap bagian dicek: harus berhasil diunduh dan bukan halaman HTML/JSON (server bisa membalas 200 berisi halaman error).
-        // Unduh paralel: 4 bagian sekaligus (urutan tetap), lalu ditulis berurutan ke satu file.
+        // Unduh paralel 4 bagian, ditulis berurutan; tiap bagian dicoba maks 3 kali
         let total_bytes = 0
         const urls = Array.isArray(j.parts) && j.parts.length ? j.parts : [j.url]
+        if (!urls[0]) throw new Error('server tidak memberi alamat file (parts/url kosong)')
         const grab = async (u) => {
-            const file = await fetch(new URL(u, BASE).href)
-            if (!file.ok) throw new Error('unduh gagal')
-            const ct = String(file.headers.get('content-type') || '').toLowerCase()
-            if (/text\/html|application\/json|text\/plain/.test(ct)) throw new Error('bagian berkas bukan media (' + ct + ')')
-            return Buffer.from(await file.arrayBuffer())
+            for (let t = 1; t <= 3; t++) {
+                try {
+                    const file = await fetch(new URL(u, BASE).href, { headers: botKey(), signal: AbortSignal.timeout(60000) })
+                    if (!file.ok) throw new Error('unduh gagal (' + file.status + ')')
+                    const ct = String(file.headers.get('content-type') || '').toLowerCase()
+                    if (/text\/html|application\/json|text\/plain/.test(ct)) throw new Error('bagian berkas bukan media (' + ct + ')')
+                    return Buffer.from(await file.arrayBuffer())
+                } catch (e) {
+                    console.error(`[storyclean] unduh bagian gagal (percobaan ${t}/3):`, e?.message || e)
+                    if (t === 3) throw e
+                    await new Promise(res => setTimeout(res, 1500))
+                }
+            }
         }
+        loader.prog(0, `0.0 MB (0/${urls.length} bagian)`)
         await fs.writeFile(src, '')
         for (let k = 0; k < urls.length; k += 4) {
             const bufs = await Promise.all(urls.slice(k, k + 4).map(grab))
             for (const b of bufs) { await fs.appendFile(src, b); total_bytes += b.length }
+            const got = Math.min(urls.length, k + 4)
+            loader.prog(got / urls.length, `${(total_bytes / 1048576).toFixed(1)} MB (${got}/${urls.length} bagian)`)
         }
         if (total_bytes < 1024) throw new Error('berkas kosong')
+        loader.set('baca')
 
-        // Pastikan file bisa dibaca sebelum diproses; kalau tidak, beri tahu jelas.
         try {
             await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', src])
         } catch {
@@ -232,9 +421,8 @@ async function processJob(m, sock, code) {
             ? `[0:v]scale=720:1280:force_original_aspect_ratio=increase:flags=bicubic,crop=720:1280,${fx}[v]`
             : j.format === 'blur'
                 ? `[0:v]split[a][b];[a]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,boxblur=20:2,eq=brightness=-0.1[bg];[b]scale=720:1280:force_original_aspect_ratio=decrease:flags=bicubic[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,${fx}[v]`
-                : `[0:v]scale='if(gt(iw,ih),min(1920,max(1280,iw)),-2)':'if(gt(iw,ih),-2,min(1920,max(1280,ih)))':flags=bicubic,${fx}[v]` // ukuran asli dipertahankan (sisi panjang 1280 sampai 1920), tidak diperkecil
+                : `[0:v]scale='if(gt(iw,ih),min(1920,max(1280,iw)),-2)':'if(gt(iw,ih),-2,min(1920,max(1280,ih)))':flags=bicubic,${fx}[v]`
 
-        // Durasi tidak dibatasi: pakai durasi asli video (ffprobe). Bitrate asli juga dibaca supaya kualitas tidak diturunkan.
         let dur = j.dur
         let srcKbps = 0
         try {
@@ -245,28 +433,104 @@ async function processJob(m, sock, code) {
             srcKbps = Math.round((parseFloat(f.bit_rate) || 0) / 1000)
         } catch {}
 
+        const who = String(m.sender || '').split('@')[0].split(':')[0]
+        const mentions = m.sender ? [m.sender] : []
+        const baseCap = (n, t) => `HD- StoryClean${t > 1 ? ` (${n}/${t})` : ''}${who ? `\n👤 @${who}` : ''}`
+
+        loader.set('encode', dur)
+        const dbg = []
+        // Kirim satu hasil sebagai VIDEO tanpa kompres ulang (RAW), cadangan: video biasa, lalu dokumen mp4.
+        const deliver = async (buf, cap, file, secs, fileName) => {
+            const sendDoc = async () => msgs.push(await sock.sendMessage(chat, { document: buf, mimetype: 'video/mp4', fileName, caption: cap, mentions }, { quoted: m }))
+            if (SEND_DOC) return sendDoc()
+            try {
+                let res = null
+                if (process.env.STORY_RAW !== '0') {
+                    try {
+                        res = await sendRawVideo(sock, chat, m, buf, { caption: cap, file, dir, seconds: secs, mentions })
+                        dbg.push(`cara kirim: RAW | thumbnail: ${res._raw?.thumb ? 'ada ' + res._raw.thumbKB + ' KB' : 'TIDAK ADA ' + (res._raw?.thumbErr || '')} | ukuran: ${res._raw?.width || '?'}x${res._raw?.height || '?'}`)
+                    } catch (er) {
+                        console.error('[storyclean] kirim RAW gagal, pakai cara biasa:', er?.message || er)
+                        dbg.push(`kirim RAW gagal (${String(er?.message || er).slice(0, 80)}), pakai cara biasa`)
+                    }
+                }
+                if (!res) res = await sock.sendMessage(chat, { video: buf, mimetype: 'video/mp4', caption: cap, mentions }, { quoted: m })
+                msgs.push(res)
+                const fl = res?.message?.videoMessage?.fileLength
+                dbg.push(`dikirim sebagai video: fileLength ${fl != null ? (Number(String(fl)) / 1048576).toFixed(1) + ' MB' : 'tidak terbaca'} (file asli ${(buf.length / 1048576).toFixed(1)} MB)`)
+                try {
+                    const hash = res?.message?.videoMessage?.fileSha256
+                    const mine = (await import('crypto')).createHash('sha256').update(buf).digest('base64')
+                    const theirs = hash ? Buffer.from(hash).toString('base64') : null
+                    dbg.push(`sha256 upload: ${theirs == null ? 'tidak terbaca' : theirs === mine ? 'SAMA dengan file asli' : 'BEDA dari file asli (dikompres ulang)'}`)
+                } catch {}
+            } catch (ev) {
+                console.error('[storyclean] kirim video gagal, kirim dokumen:', ev?.message || ev)
+                dbg.push('kirim video gagal, dikirim sebagai dokumen')
+                await sendDoc()
+            }
+        }
+
         if (j.kind === 'image') {
             const out = path.join(dir, 'out.jpg')
-            await run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, '-frames:v', '1', '-vf', `scale=1080:-2:flags=bicubic,unsharp=5:5:${Math.max(0.6, sh)}`, '-q:v', '2', out], { timeout: 120000 })
-            msgs.push(await sock.sendMessage(chat, { image: await fs.readFile(out), caption: 'Story Clean' }, { quoted: m }))
+            await run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, '-frames:v', '1', '-vf', `scale='max(iw,1080)':-2:flags=bicubic,unsharp=5:5:${Math.max(0.6, sh)}`, '-q:v', '2', out], { timeout: 120000 })
+            msgs.push(await sock.sendMessage(chat, { image: await fs.readFile(out), caption: baseCap(1, 1), mentions }, { quoted: m }))
+            await loader.done()
             try { await m.react('✅') } catch {}
             return
         }
 
-        // Bagian maksimal 30 detik dan tiap bagian dijaga di bawah ~15 MB: lebih kecil dari batas WhatsApp, jadi tidak dikompres ulang.
-        // Bitrate dihitung dari panjang bagian (pendek = lebih tajam); CRF 18 membatasi dari atas supaya tidak boros.
-        // Anggaran ~14.5 MB per bagian (di bawah batas kompres ulang WhatsApp). Supaya bitrate tidak turun, bagian dipendekkan
-        // sesuai bitrate asli video: makin tinggi bitrate aslinya, makin pendek tiap bagian (min 10 detik, maks 30 detik).
-        // Default: TIDAK dipecah, dikirim 1 video sesuai durasi asli (anggaran ukuran 14.8 MB, atau 64 MB kalau STORY_SEND=doc, bitrate menyesuaikan durasi).
-        // Mau pecah per bagian lagi (30 dtk)? set env STORY_SPLIT=1.
+        // ===== Mode kualitas asli: tanpa kompres, MB sama dengan file asli (sesuai catatan "Tanpa kompres" di website) =====
+        if (ORIGINAL && (j.format === 'asli' || !j.format)) {
+            let plan = null
+            try {
+                const { stdout } = await run('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', src], { maxBuffer: 10 * 1024 * 1024 })
+                plan = planOriginal(JSON.parse(stdout), total_bytes)
+            } catch (e) { console.error('[storyclean] probe asli gagal, pakai mode biasa:', ffTail(e, 3)) }
+            if (plan) {
+                const start = Math.max(0, Number(j.start) || 0)
+                const len = plan.dur > 0 ? Math.min(Number(j.dur) || plan.dur, Math.max(1, plan.dur - start)) : Number(j.dur) || 0
+                const trim = start > 0.05 || (plan.dur > 0 && len < plan.dur - 0.75) // web mengirim durasi penuh: biasanya tidak dipotong
+                const out = path.join(dir, 'orig.mp4'), log = path.join(dir, 'pass')
+                const opt = { timeout: 900000, maxBuffer: 20 * 1024 * 1024 }
+                const tries = [{ ...plan }, { ...plan, videoCopy: false, audioCopy: false }, { ...plan, videoCopy: false, audioCopy: false, light: true }]
+                    .filter((t, i, arr) => arr.findIndex(u => JSON.stringify(u) === JSON.stringify(t)) === i)
+                let done = null
+                for (const t of tries) {
+                    try {
+                        await fs.rm(out, { force: true }).catch(() => {})
+                        const base = { start, len, trim, log, ...(t.light ? { preset: 'ultrafast', threads: 1 } : {}) }
+                        const two = !t.videoCopy && TWO_PASS && !t.light
+                        if (two) await run('ffmpeg', argsOriginal(t, src, out, { ...base, pass: 1 }), opt)
+                        await run('ffmpeg', argsOriginal(t, src, out, { ...base, pass: two ? 2 : 0 }), opt)
+                        done = t
+                        break
+                    } catch (e) { console.error('[storyclean] mode asli gagal, coba cara lain:', ffTail(e, 6)) }
+                }
+                if (!done) throw new Error('mode asli gagal total')
+                const buf = await fs.readFile(out)
+                if (buf.length < 20000) return say('⚠️ *TIDAK ADA HASIL*\n\n> Video tidak bisa diambil.')
+                const mb = (n) => (n / 1048576).toFixed(1).replace('.', ',')
+                const same = done.videoCopy && !trim
+                dbg.push(`mode asli: ${done.videoCopy ? 'salin tanpa encode ulang' : `encode H.264 ${done.vb}k, ${TWO_PASS && !done.light ? '2-pass' : '1-pass'}`}, audio ${done.hasAudio ? (done.audioCopy ? 'disalin' : `AAC ${done.ab}k`) : 'tidak ada'}, ${done.w}x${done.h}, asli ${mb(total_bytes)} MB -> hasil ${mb(buf.length)} MB`)
+                loader.set('kirim')
+                const cap = `${baseCap(1, 1)}\n📦 ${same ? `${mb(buf.length)} MB · kualitas asli` : `${mb(buf.length)} MB (asli ${mb(total_bytes)} MB)`}`
+                await deliver(buf, cap, out, len, 'story-clean.mp4')
+                await loader.done()
+                if (DEBUG) { try { await say(`🛠 *DEBUG STORY CLEAN* (mode asli)\n\n> ${dbg.join('\n> ')}`) } catch {} }
+                try { await m.react('✅') } catch {}
+                return
+            }
+        }
+
+        // Default 1 video utuh. STORY_SPLIT=1 untuk pecah per bagian, STORY_MAXMB untuk batas ukuran.
         const SPLIT = process.env.STORY_SPLIT === '1'
-        const MAXMB = SPLIT ? 14.5 : SEND === 'small' ? 14.8 : (Number(process.env.STORY_MAXMB) || 0) // 0 = tanpa batas ukuran (default)
+        const MAXMB = SPLIT ? 14.5 : SEND === 'small' ? 14.8 : (Number(process.env.STORY_MAXMB) || 0)
         const BUDGET_KBIT = MAXMB ? MAXMB * 8 * 1024 : Infinity
         const wantV = Math.max(4000, Math.min(60000, Math.round(srcKbps * 0.95) || 6000))
         const PART = SPLIT ? Math.max(10, Math.min(j.part || 30, 30, Math.floor(BUDGET_KBIT / (wantV + 160)))) : Math.max(1, dur)
         const total = Math.ceil(dur / PART)
         let sent = 0
-        const dbg = []
         for (let i = 0; i < total; i++) {
             const len = Math.min(PART, dur - i * PART)
             const vb = Math.max(1200, Math.min(wantV, Math.floor(BUDGET_KBIT / Math.max(1, len)) - 160))
@@ -279,38 +543,24 @@ async function processJob(m, sock, code) {
             try {
                 await run('ffmpeg', enc(PRESET, THREADS), opt)
             } catch (e1) {
-                // Server dengan memori kecil sering gagal di mode normal: ulangi dengan mode paling ringan
                 console.error('[storyclean] ffmpeg gagal, coba mode ringan:', ffTail(e1, 6))
                 await fs.rm(out, { force: true }).catch(() => {})
                 await run('ffmpeg', enc('ultrafast', 1), opt)
             }
             const buf = await fs.readFile(out)
             dbg.push(`bagian ${i + 1}: target ${vb}k, hasil ${(buf.length / 1048576).toFixed(1)} MB`)
-            if (buf.length < 20000) break // bagian di luar durasi video
-            const cap = total > 1 ? `Story Clean ${i + 1}/${total}` : 'Story Clean'
-            const sendDoc = async () => msgs.push(await sock.sendMessage(chat, { document: buf, mimetype: 'video/mp4', fileName: `story-clean${total > 1 ? '-' + (i + 1) : ''}.mp4`, caption: cap }, { quoted: m }))
-            if (SEND_DOC) await sendDoc()
-            else {
-                try {
-                    // Dikirim sebagai VIDEO (bukan dokumen) dengan file yang sama persis: bitrate dan ukuran tidak diubah.
-                    const res = await sock.sendMessage(chat, { video: buf, mimetype: 'video/mp4', caption: cap }, { quoted: m })
-                    msgs.push(res)
-                    const fl = res?.message?.videoMessage?.fileLength
-                    dbg.push(`dikirim ke WA sebagai video: fileLength ${fl != null ? (Number(String(fl)) / 1048576).toFixed(1) + ' MB' : 'tidak terbaca'} (file asli ${(buf.length / 1048576).toFixed(1)} MB)`)
-                } catch (ev) {
-                    // Cadangan: kalau WhatsApp menolak video besar, kirim dokumen mp4 supaya hasil tetap sampai
-                    console.error('[storyclean] kirim video gagal, kirim dokumen:', ev?.message || ev)
-                    dbg.push('kirim video gagal, dikirim sebagai dokumen')
-                    await sendDoc()
-                }
-            }
+            if (buf.length < 20000) break
+            loader.set('kirim')
+            const cap = baseCap(i + 1, total)
+            await deliver(buf, cap, out, len, `story-clean${total > 1 ? '-' + (i + 1) : ''}.mp4`)
             sent++
             await fs.rm(out, { force: true }).catch(() => {})
         }
-        if (DEBUG) {
-            try { await say(`🛠 *DEBUG STORY CLEAN* (v6-antrean)\n\n> Diterima dari web: *${(total_bytes / 1048576).toFixed(1)} MB*\n> Durasi diproses: *${Math.round(dur)} dtk* (web minta ${j.dur} dtk, mulai ${j.start})\n> Bitrate asli: *${srcKbps} kbps* → target video: *${wantV} kbps*\n> Mode: *${j.format || '-'}* / level *${j.level || '-'}*\n> ${dbg.join('\n> ')}\n\n_Nyalakan/matikan: env STORY_DEBUG=1_`) } catch {}
-        }
         if (!sent) return say('⚠️ *TIDAK ADA HASIL*\n\n> Tidak ada bagian video yang bisa diambil.')
+        await loader.done()
+        if (DEBUG) {
+            try { await say(`🛠 *DEBUG STORY CLEAN* (v12-loader)\n\n> Diterima dari web: *${(total_bytes / 1048576).toFixed(1)} MB*\n> Durasi diproses: *${Math.round(dur)} dtk* (web minta ${j.dur} dtk, mulai ${j.start})\n> Bitrate asli: *${srcKbps} kbps* → target video: *${wantV} kbps*\n> Mode: *${j.format || '-'}* / level *${j.level || '-'}*\n> ${dbg.join('\n> ')}\n\n_Nyalakan/matikan: env STORY_DEBUG=1_`) } catch {}
+        }
         try { await m.react('✅') } catch {}
     } catch (err) {
         console.error('[storyclean]', err)
@@ -322,13 +572,19 @@ async function processJob(m, sock, code) {
         const detail = DEBUG ? ffTail(err, 3) : ''
         return say('❌ *GAGAL MEMPROSES*\n\n> Buat kode baru di web lalu coba lagi.' + (detail ? `\n> _${detail.slice(0, 300)}_` : ''))
     } finally {
+        await loader?.stop()
         if (dir) await fs.rm(dir, { recursive: true, force: true }).catch(() => {})
-        scheduleDelete(sock, chat, msgs) // hapus teks + video/dokumen setelah STORY_DELETE_MIN menit
+        scheduleDelete(sock, chat, msgs)
+        // Di grup, hapus juga pesan pengirim kode (bot harus admin)
+        try {
+            const uk = m.key?.id ? { remoteJid: m.key.remoteJid || chat, fromMe: false, id: m.key.id, ...(m.key.participant || m.sender ? { participant: m.key.participant || m.sender } : {}) } : null
+            if (uk && chat.endsWith('@g.us')) scheduleDelete(sock, chat, [{ __key: uk }])
+        } catch {}
     }
 }
 
-// Dipanggil dari handler.js untuk pesan biasa (tanpa prefix) yang berisi kode STY-XXXXXX.
-const recent = new Map() // chat|kode -> waktu; menahan kode yang dikirim dobel
+// Dipanggil dari handler.js untuk pesan tanpa prefix berisi kode STY-XXXXXX
+const recent = new Map()
 async function handleStyCode(m, sock) {
     if (!m?.body || m.fromMe || m.isBot || m.isNewsletter) return false
     const code = CODE_RE.exec(String(m.body))?.[0]?.toUpperCase()
@@ -336,10 +592,10 @@ async function handleStyCode(m, sock) {
     const key = `${m.chat || m.jid}|${code}`
     const now = Date.now()
     for (const [k, t] of recent) if (now - t > 120000) recent.delete(k)
-    if (recent.has(key)) return true // kode sama dikirim berulang: abaikan diam-diam
+    if (recent.has(key)) return true
     recent.set(key, now)
     await handler(m, { sock }, code)
     return true
 }
 
-export { pluginConfig as config, handler, handleStyCode, scheduleDelete }
+export { pluginConfig as config, handler, handleStyCode, scheduleDelete, planOriginal, argsOriginal }

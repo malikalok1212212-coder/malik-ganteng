@@ -115,7 +115,7 @@ function applyPlan(rec, plan, now = Date.now()) {
   if (cur === 'owner') return 'Role OWNER sudah punya koin tak terbatas, tidak perlu membeli koin.';
   // Paket koin: koin masuk ke saldo (tidak hangus) dan pembeli otomatis menjadi VIP (permanen; PAY_VIP_DAYS > 0 = masa aktif dalam hari, diperpanjang tiap beli).
   // Premium tidak dijual: diberikan developer lewat kode redeem gratis. Premium dinaikkan jadi VIP; VIP yang sudah permanen tetap permanen.
-  if (plan.coins > 0) return redeem.apply(rec, { role: 'vip', days: VIP_DAYS, coins: plan.coins }, now, roleActive);
+  if (plan.coins > 0) return redeem.apply(rec, { role: 'vip', days: VIP_DAYS, coins: plan.coins, why: 'beli' }, now, roleActive);
   // Pesanan lama (sebelum sistem koin): terapkan sebagai role seperti dulu.
   if (plan.role === 'owner') { rec.role = 'owner'; delete rec.roleUntil; delete rec.crMax; delete rec.cr; delete rec.crBonus; return null; }
   if (plan.role === 'premium' || plan.role === 'vip') return redeem.apply(rec, { role: plan.role, days: plan.days }, now, roleActive);

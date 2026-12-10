@@ -1,5 +1,36 @@
 # Riwayat perubahan
 
+## Perubahan v681b: kode Stiker Suara 10 menit dan sekali pakai (sama seperti Story Clean)
+- **Masa berlaku kode STC** turun dari 90 menit ke **10 menit** (`api/_stc.js`). Halaman menampilkan hitung mundur dan "sekali pakai".
+- **Sekali pakai di server:** `?stc=get` kini membaca lalu langsung menghanguskan kode (GET + DEL, hanya satu pemanggil yang menang). Sebelumnya hanya dicatat di database bot. Bila pembuatan stiker gagal setelah kode terbaca, kode tidak bisa dipakai lagi dan pengguna membuat kode baru, sama seperti Story Clean.
+- **File video, foto, dan audio** dihapus 10 menit setelah kode dibuat lewat jadwal yang sama dengan Story Clean (`mt:sty:del`, `schedule()` di `api/_sty.js`), tidak lagi menunggu cron 2 jam.
+- Bot (`plugins/sticker/stc.js`): pesan kedaluwarsa menyebut 10 menit dan sekali pakai; kode dicatat terpakai begitu terbaca; pesan galat menambahkan "kode sudah hangus" bila stiker gagal dibuat. Tes baru di `tests/stc.test.js`.
+
+## Perubahan v681: Story Clean tanpa kompres, ukuran MB sama dengan aslinya
+- **Mode kualitas asli (default)** di `bot/storyclean.js`. Sebelumnya semua video di-encode ulang dengan filter (kontras, saturasi, penajaman), `fps=30` paksa, skala 1280-1920, bitrate minimal 4000 kbps, dan audio dibuat ulang 160 kbps, sehingga isi frame berubah dan ukuran MB melenceng dari file asli.
+- **H.264 8-bit** (kebanyakan video HP): stream disalin apa adanya (`-c copy`), isi frame identik dan ukuran file sama. **HDR** (iPhone HLG): juga disalin supaya warna tidak rusak.
+- **Codec lain** (HEVC SDR, VP9/WebM, 10-bit): di-encode ke H.264 dengan **resolusi dan fps asli**, bitrate video **sama dengan asli** (2-pass supaya MB hasil mendekati asli; uji lokal 100,4 % untuk HEVC dan 101,7 % untuk VP9). Audio disalin bila AAC/MP3/AC3, selain itu AAC 128-256 kbps.
+- Caption hasil menampilkan ukuran: `Story Clean · kualitas asli · 5,9 MB` atau `Story Clean · 3,1 MB (asli 3,1 MB)`. Bila cara salin atau 2-pass gagal, bot otomatis mencoba encode biasa lalu mode ringan.
+- **Foto:** tidak lagi diperkecil ke 1080 px (hanya diperbesar bila lebih kecil dari 1080 px).
+- Env baru (semua opsional): `STORY_ORIGINAL=0` (kembali ke mode lama), `STORY_KEEP_HEVC=1` (HEVC disalin), `STORY_2PASS=0` (1 pass, lebih cepat), `STORY_BITRATE_X=1.2` (bitrate video 20 % di atas asli).
+- `bot/storyclean.js` disamakan dengan plugin bot kucinghytam (`plugins/tools/storyclean.js`): loader progres, kirim RAW, mention, hapus otomatis tetap ada, ditambah mode kualitas asli di atas. Caption: `HD- StoryClean` + baris `📦 ukuran`.
+- Halaman Story Clean menampilkan catatan "Tanpa kompres". Tes di `tests/storyclean-original.test.js`.
+
+## Perubahan v680: Pencarian chat, Riwayat tool, Tab Error, pembelian di riwayat koin
+- **Global Chat:** tombol cari (kaca pembesar) di header membuka kolom pencarian atas pesan atau nama yang sudah dimuat (30 hasil terbaru). Mengetuk hasil menggulung ke pesan itu dan menyorotnya sebentar. Pesan yang belum dimuat perlu "Muat pesan lama" dulu.
+- **Riwayat tool:** riwayat isian terakhir (sebelumnya hanya 5 tool) kini juga berlaku untuk semua tool berisian link (`input#e` bertipe url, misalnya downloader). Profil punya kartu lipat "Riwayat tool" yang berisi tool dan isian terakhirnya; mengetuk membuka tool dengan kolom link terisi. Tombol "Hapus semua riwayat". Semua tersimpan di perangkat (localStorage), tidak dikirim ke server.
+- **Panel Developer, tab Error:** kegagalan provider dan galat server dari `GET /api/admin?action=errors` (kini 200 catatan) dikelompokkan per sumber, dengan hitungan 1 jam / 24 jam, pesan terakhir, dan penanda Bermasalah (3+ error per jam), Perlu dipantau, atau Tenang. Ada tombol muat ulang dan hapus semua catatan.
+- **Riwayat koin:** pembelian koin lewat QRIS kini tercatat sebagai "Pembelian koin" (sebelumnya akan terbaca sebagai kode redeem). Tes di `tests/config.test.js`.
+
+## Perubahan v679: Riwayat koin, Terakhir dipakai, Salin di Global Chat
+- **Riwayat koin (Profil):** tiap koin yang terpakai, dikembalikan (tool gagal), atau bertambah (kode redeem, streak, developer) dicatat, 40 terakhir per akun (`rec.cl`, di `api/_credits.js`). `GET /api/tool?credits=1` kini menyertakan `log` (20 terakhir); Profil menampilkannya di kartu lipat "Riwayat koin" dengan nama tool dan waktu. Hanya catatan, saldo dan aturan jatah tidak berubah. Tes di `tests/config.test.js`.
+- **Beranda anggota:** baris "Terakhir dipakai" (maks. 6 tool dari riwayat perangkat) di atas Statistik. Data `mt_recent` sebelumnya tersimpan tetapi tidak pernah ditampilkan.
+- **Global Chat:** menu pesan punya tombol Salin (teks pesan), seperti di Chat pribadi.
+
+## Perubahan v678: Cek Konfigurasi di panel Developer + login Google lebih tahan banting
+- **Tab baru "Konfigurasi"** (Developer > Lainnya): menampilkan variabel lingkungan mana yang terbaca server yang sedang berjalan (Google, kunci sesi, email developer, Redis, Blob, SMTP, provider, pembayaran, Web Push, bot). Hanya status Terbaca / Periksa / Belum diisi / Tidak aktif, nilai tidak pernah dikirim. Mendeteksi spasi atau tanda kutip nyasar, kunci sesi kurang dari 32 karakter, format Client ID yang janggal, dan menguji koneksi Redis (PING). Aksi `GET /api/admin?action=config`, khusus developer. Tes di `tests/config.test.js`.
+- **Login Google:** bila konfigurasi belum sempat terbaca (misalnya server lambat bangun), halaman Profil mengambil ulang tanpa batas 4 detik sebelum menyimpulkan variabel belum diatur, dan pesan galatnya kini menyebut cek Production + Redeploy.
+
 ## Perubahan v676: hub Chat (Chat, Status, Profil)
 - `/dm` kini jadi halaman **Chat** bergaya hub: tombol rumah, kolom "Cari atau mulai chat baru", baris **Global Chat** selalu paling atas (membuka `/chat`), lalu chat pribadi (sematkan, hapus lewat tekan lama tetap jalan), serta tombol bulat tambah chat yang memfokuskan pencarian.
 - Tab bawah **Chat / Status / Profil** di halaman Chat dan Status (bottom bar utama disembunyikan di Status). Tombol kembali Global Chat ke hub Chat. Hanya struktur; tema tidak diubah. Blok v676 di `src/redesign.css`.

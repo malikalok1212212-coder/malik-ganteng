@@ -64,3 +64,19 @@ test('stc new: harus login bila login diwajibkan', async () => {
   const r = await call(up, { query: { stc: 'new' }, body: body() });
   assert.ok([200, 401].includes(r.status));
 });
+
+test('stc: kode berlaku 10 menit, sekali pakai, dan file dijadwalkan hapus (sama seperti Story Clean)', async () => {
+  fake.reset();
+  const n = await call(up, { cookie, query: { stc: 'new' }, body: body({ audio: { url: A, start: 0, dur: 5 } }) });
+  assert.equal(n.body.ok, true, JSON.stringify(n.body));
+  assert.equal(n.body.ttl, 600, 'kode berlaku 10 menit');
+  const g = await call(up, { method: 'GET', query: { stc: 'get', code: n.body.code } });
+  assert.equal(g.body.ok, true);
+  const again = await call(up, { method: 'GET', query: { stc: 'get', code: n.body.code } });
+  assert.equal(again.status, 404, 'kode kedua kali ditolak');
+  const { run } = require('../api/_redis');
+  const [due] = await run([['ZRANGE', 'mt:sty:del', 0, -1, 'WITHSCORES']]);
+  assert.ok(due.includes(V) && due.includes(A), 'video dan audio dijadwalkan dihapus');
+  const at = Number(due[due.indexOf(V) + 1]);
+  assert.ok(at > Date.now() + 9 * 60e3 && at <= Date.now() + 10 * 60e3 + 2000, 'dihapus sekitar 10 menit setelah kode dibuat');
+});

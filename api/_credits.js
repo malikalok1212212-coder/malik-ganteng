@@ -28,6 +28,17 @@ const cost = (id, custom) => {
   return Object.prototype.hasOwnProperty.call(CREDIT_TOOLS, id) ? CREDIT_TOOLS[id] : 0;
 };
 
+// Riwayat koin: 40 catatan terakhir per akun di rec.cl = [[waktu, perubahan (+/-), alasan]]. Hanya catatan, tidak memengaruhi saldo.
+const LOG_MAX = 40;
+function note(rec, delta, why, now = Date.now()) {
+  if (!rec || !delta) return;
+  const w = String(why || '').replace(/[^a-z0-9:_-]/gi, '').slice(0, 40) || (delta < 0 ? 'pakai' : 'tambah');
+  const l = Array.isArray(rec.cl) ? rec.cl : [];
+  l.push([now, Math.max(-MAXC, Math.min(MAXC, Math.round(delta))), w]);
+  rec.cl = l.length > LOG_MAX ? l.slice(l.length - LOG_MAX) : l;
+}
+const logOf = (rec, n = 20) => (rec && Array.isArray(rec.cl) ? rec.cl.slice(-n).reverse().map((x) => ({ at: x[0], d: x[1], why: x[2] })) : []);
+
 // Saldo koin yang dibeli / didapat (di luar jatah gratis).
 const balanceOf = (rec) => (rec && Number.isFinite(rec.coin) ? Math.max(0, Math.floor(rec.coin)) : START + (rec && rec.crBonus > 0 ? Math.floor(rec.crBonus) : 0));
 // Buat saldo tersimpan (sekali) dan buang sisa data sistem limit harian.
@@ -57,7 +68,7 @@ function info(rec, role, now = Date.now()) {
 
 // Potong n koin (pemanggil sudah memastikan total cukup): jatah gratis lebih dulu, sisanya dari saldo.
 // Mengembalikan jumlah yang diambil dari jatah gratis (dioper ke refund() bila provider gagal).
-function charge(rec, n = 1, now = Date.now()) {
+function charge(rec, n = 1, now = Date.now(), why = '') {
   const b = seed(rec);
   let fd = freeOf(rec, now).left; // jatah efektif (termasuk isi ulang yang sudah jatuh tempo)
   const take = Math.min(Math.max(0, n), fd);
@@ -66,11 +77,12 @@ function charge(rec, n = 1, now = Date.now()) {
   if (fd > 0) delete rec.fr; // masih ada: tidak ada hitung mundur
   else if (take > 0) rec.fr = now + WINDOW; // baru saja habis: mulai hitung mundur 24 jam
   rec.coin = Math.max(0, b - (n - take));
+  note(rec, -Math.max(0, n), why ? 'pakai:' + why : 'pakai', now);
   return take;
 }
 // Kembalikan koin yang sudah dipotong bila provider gagal. fromFree = bagian yang tadi diambil dari jatah gratis: kembali ke jatah
 // (hitung mundur dibatalkan karena jatah ada lagi); sisanya kembali ke saldo.
-function refund(rec, n = 1, now = Date.now(), fromFree = 0) {
+function refund(rec, n = 1, now = Date.now(), fromFree = 0, why = '') {
   if (!rec || !(n > 0)) return;
   const b = seed(rec);
   const f = Math.min(n, Math.max(0, Math.floor(Number(fromFree)) || 0));
@@ -79,10 +91,11 @@ function refund(rec, n = 1, now = Date.now(), fromFree = 0) {
     if (rec.fd > 0) delete rec.fr;
   }
   rec.coin = Math.min(MAXC, b + (n - f));
+  note(rec, n, why ? 'kembali:' + why : 'kembali', now);
 }
 // Tambah koin ke saldo (pembelian, kode redeem, kompensasi developer). Tidak menyentuh jatah gratis.
-function add(rec, n) { const b = seed(rec); rec.coin = Math.min(MAXC, b + Math.max(0, Math.floor(Number(n)) || 0)); return rec.coin; }
+function add(rec, n, why = '') { const b = seed(rec); rec.coin = Math.min(MAXC, b + Math.max(0, Math.floor(Number(n)) || 0)); note(rec, rec.coin - b, why || 'tambah'); return rec.coin; }
 // Atur saldo persis (developer). Hanya saldo; jatah gratis tidak diubah.
-function set(rec, n) { seed(rec); rec.coin = Math.max(0, Math.min(MAXC, Math.floor(Number(n)) || 0)); return rec.coin; }
+function set(rec, n, why = '') { const b = seed(rec); rec.coin = Math.max(0, Math.min(MAXC, Math.floor(Number(n)) || 0)); note(rec, rec.coin - b, why || 'atur'); return rec.coin; }
 
-module.exports = { START, FREE_START, FREE_RESET, WINDOW, MAXC, cost, info, charge, refund, add, set, balanceOf };
+module.exports = { logOf, note, START, FREE_START, FREE_RESET, WINDOW, MAXC, cost, info, charge, refund, add, set, balanceOf };

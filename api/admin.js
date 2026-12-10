@@ -161,6 +161,41 @@ module.exports = async (req, res) => {
 
     // Selanjutnya khusus developer
     if (!me || !isOwner(me.email)) return fail(403, 'Khusus developer.');
+    // Cek konfigurasi: hanya mengirim status ada/tidak dan petunjuk perbaikan, tidak pernah mengirim nilai variabelnya.
+    if (action === 'config' && req.method === 'GET') {
+      const raw = (k) => process.env[k];
+      const has = (k) => typeof raw(k) === 'string' && raw(k).trim() !== '';
+      const dirty = (k) => has(k) && (raw(k) !== raw(k).trim() || /^["'].*["']$/.test(raw(k).trim()));
+      const row = (group, k, label, need, extra) => {
+        const set = has(k); let state = set ? 'ok' : (need ? 'bad' : 'off'), note = '';
+        if (set && dirty(k)) { state = 'warn'; note = 'Ada spasi atau tanda kutip di awal/akhir nilai. Hapus lalu simpan ulang.'; }
+        if (set && extra) { const m = extra(String(raw(k)).trim()); if (m) { state = 'warn'; note = m; } }
+        if (!set && need) note = 'Wajib diisi. Tambahkan di Vercel > Settings > Environment Variables, centang Production, lalu Redeploy.';
+        if (!set && !need) note = 'Opsional. Fitur terkait belum aktif.';
+        return { group, k, label, state, note };
+      };
+      const items = [
+        row('Login', 'GOOGLE_CLIENT_ID', 'Login Google', true, (v) => (/\.apps\.googleusercontent\.com$/.test(v) ? '' : 'Formatnya tidak biasa. Client ID Google berakhiran .apps.googleusercontent.com')),
+        row('Login', 'SESSION_SECRET', 'Kunci sesi', true, (v) => (v.length >= 32 ? '' : 'Terlalu pendek, minimal 32 karakter.')),
+        row('Login', 'DEVELOPER_EMAILS', 'Email developer', !has('OWNER_EMAILS')),
+        row('Login', 'SITE_URL', 'Alamat situs', false),
+        row('Penyimpanan', 'UPSTASH_REDIS_REST_URL', 'Redis (URL)', true),
+        row('Penyimpanan', 'UPSTASH_REDIS_REST_TOKEN', 'Redis (token)', true),
+        row('Penyimpanan', 'BLOB_READ_WRITE_TOKEN', 'Unggah foto (Vercel Blob)', false),
+        row('Email', 'SMTP_HOST', 'SMTP host', false), row('Email', 'SMTP_USER', 'SMTP user', false), row('Email', 'SMTP_PASS', 'SMTP sandi', false),
+        row('Provider', 'CLOUDAPI_API_KEY', 'api-cloud', false), row('Provider', 'NEXADEV_API_KEY', 'NexaDev', false),
+        row('Pembayaran', 'MELDAPAY_APIKEY', 'Meldapay QRIS', false),
+        row('Notifikasi', 'VAPID_PUBLIC_KEY', 'Web Push (publik)', false), row('Notifikasi', 'VAPID_PRIVATE_KEY', 'Web Push (privat)', false),
+        row('Bot', 'BOT_SECRET', 'Rahasia bot WhatsApp', false)
+      ];
+      let redis = { state: 'off', note: 'Belum diatur.' };
+      if (R.configured()) {
+        const t0 = Date.now();
+        try { await R.run([['PING']]); redis = { state: 'ok', note: 'Terhubung (' + (Date.now() - t0) + ' ms).' }; } catch (e) { redis = { state: 'bad', note: 'Variabel ada, tetapi Redis tidak merespons. Cek URL dan token.' }; }
+      }
+      const bad = items.filter((x) => x.state === 'bad').length, warn = items.filter((x) => x.state === 'warn').length;
+      return res.status(200).json({ ok: true, now: Date.now(), env: process.env.VERCEL_ENV || 'lokal', region: process.env.VERCEL_REGION || '', node: process.version, items, redis, bad, warn });
+    }
     // Kode redeem (Premium / VIP): buat, lihat, hapus. Tidak perlu memuat seluruh daftar pengguna.
     if (['codes', 'codeinfo', 'codegen', 'codedel', 'codepreview', 'codeannounce'].includes(action)) {
       if (!store.ready()) return fail(500, 'Upstash Redis belum diatur, kode redeem belum bisa disimpan.');
@@ -266,7 +301,7 @@ module.exports = async (req, res) => {
         const role = roleOf(u.email, u), o = { sub, ...u, owner: isOwner(u.email), role, roleUntil: roleUntilOf(u.email, u) };
         if (!o.owner && ['premium', 'vip'].includes(u.role) && u.roleUntil && u.roleUntil <= now) o.lapsed = { role: u.role, at: u.roleUntil }; // role sudah habis (otomatis jadi member)
         o.credit = credits.info(u, role);
-        delete o.cr; delete o.crBonus; delete o.crMax; delete o.coin; delete o.fd; delete o.fr; delete o.picture; delete o.dpic; // hemat ukuran; saldo koin sudah ada di o.credit
+        delete o.cl; delete o.cr; delete o.crBonus; delete o.crMax; delete o.coin; delete o.fd; delete o.fr; delete o.picture; delete o.dpic; // hemat ukuran; saldo koin sudah ada di o.credit
         return o;
       }).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
       return res.status(200).json({ ok: true, store: true, now, dayStart: stats.dayStart(now), users, tools: [], prices: pricesOf(st.tools), plans: plansOf(st.tools), off: offOf(st.tools), announce: st.announce, annState: annState(st.announce, now) });
@@ -283,7 +318,7 @@ module.exports = async (req, res) => {
       } catch (e) { return fail(500, 'Laporan belum bisa dibaca.'); }
     }
     if (action === 'errors' && req.method === 'GET') { // error server terakhir (provider gagal, kesalahan API)
-      try { return res.status(200).json({ ok: true, errors: await errlog.list(100) }); }
+      try { return res.status(200).json({ ok: true, errors: await errlog.list(200), now: Date.now() }); }
       catch (e) { return fail(500, 'Catatan error belum bisa dibaca.'); }
     }
     if (action === 'log' && req.method === 'GET') { // catatan aktivitas, opsional per pengguna (?sub=)
@@ -329,7 +364,7 @@ module.exports = async (req, res) => {
         const rec = await store.mutateUser(body.sub, (r) => {
           if (!r) return null;
           before = credits.balanceOf(r);
-          if (mode === 'add') credits.add(r, n); else if (mode === 'sub') credits.set(r, Math.max(0, before - n)); else credits.set(r, n);
+          if (mode === 'add') credits.add(r, n, 'dev'); else if (mode === 'sub') credits.set(r, Math.max(0, before - n), 'dev'); else credits.set(r, n, 'dev');
           return r;
         });
         if (!rec) return fail(404, 'Pengguna tidak ditemukan.');

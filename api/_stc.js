@@ -9,7 +9,7 @@ const { getUser, loginRequired, isOwner } = require('./_auth');
 const store = require('./_store');
 
 const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // tanpa 0 O 1 I L supaya mudah dibaca
-const TTL = 90 * 60; // detik; file sementara di uploads/ disapu cron tiap 2 jam, jadi kode berlaku 90 menit
+const TTL = 10 * 60; // detik; kode berlaku 10 menit dan SEKALI PAKAI (sama seperti Story Clean). File unggahan ikut dihapus 10 menit setelah kode dibuat (lihat _sty.js: schedule/sweep)
 const CODE_RE = /^STC-[2-9A-HJKMNP-Z]{6}$/;
 const MAX_VISUAL_SEC = 25, MAX_AUDIO_SEC = 60;
 const SHAPES = ['persegi', 'ubah', 'rounded', 'bulat'];
@@ -51,9 +51,24 @@ async function save(code, data) {
   if (R.configured()) { await R.run([['SET', 'mt:stc:' + code, json, 'EX', TTL]]); return; }
   mem.set(code, { json, exp: Date.now() + TTL * 1000 });
 }
-async function load(code) {
-  if (R.configured()) { const [v] = await R.run([['GET', 'mt:stc:' + code]]); return v ? JSON.parse(v) : null; }
-  const e = mem.get(code); return e && e.exp > Date.now() ? JSON.parse(e.json) : null;
+// Ambil kode dan langsung hanguskan (sekali pakai): hanya satu pemanggil yang menang (DEL mengembalikan 1 untuk yang pertama saja).
+async function take(code) {
+  if (R.configured()) {
+    const [v] = await R.run([['GET', 'mt:stc:' + code]]);
+    if (!v) return { none: true };
+    const [won] = await R.run([['DEL', 'mt:stc:' + code]]);
+    return won ? { data: JSON.parse(v) } : { used: true };
+  }
+  const e = mem.get(code);
+  if (!e || e.exp <= Date.now()) return { none: true };
+  return mem.delete(code) ? { data: JSON.parse(e.json) } : { used: true };
+}
+
+// File video/foto dan audio dihapus saat kode kedaluwarsa (10 menit), memakai jadwal yang sama dengan Story Clean.
+async function expire(d) {
+  const sty = require('./_sty');
+  await sty.schedule([d.visual.url, d.audio && d.audio.url], Date.now() + TTL * 1000).catch((e) => console.error('[stc] jadwal hapus', e && e.message));
+  sty.sweep().catch(() => {});
 }
 
 module.exports = async (req, res) => {
@@ -70,9 +85,11 @@ module.exports = async (req, res) => {
     if (await rate.limited('stc-get', ip, 60, 60)) return fail(429, 'Terlalu banyak permintaan.');
     const code = String(req.query.code || '').trim().toUpperCase();
     if (!CODE_RE.test(code)) return fail(400, 'Format kode salah. Contoh: STC-8K4M2P');
-    const data = await load(code);
-    if (!data) return fail(404, 'Kode tidak ditemukan atau sudah kedaluwarsa.');
-    return res.status(200).json({ ok: true, code, ...data });
+    require('./_sty').sweep().catch((e) => console.error('[stc] sweep', e && e.message)); // hapus file yang sudah lewat 10 menit
+    const got = await take(code);
+    if (got.none) return fail(404, 'Kode tidak ditemukan atau sudah kedaluwarsa.');
+    if (got.used) return fail(404, 'Kode sudah dipakai.');
+    return res.status(200).json({ ok: true, code, ...got.data });
   }
 
   if (mode === 'new') { // dari browser pengguna yang login
@@ -88,8 +105,8 @@ module.exports = async (req, res) => {
       const code = newCode();
       if (R.configured()) {
         const [ok] = await R.run([['SET', 'mt:stc:' + code, JSON.stringify(c.data), 'EX', TTL, 'NX']]);
-        if (ok === 'OK') return res.status(200).json({ ok: true, code, ttl: TTL });
-      } else if (!mem.has(code)) { await save(code, c.data); return res.status(200).json({ ok: true, code, ttl: TTL }); }
+        if (ok === 'OK') { await expire(c.data); return res.status(200).json({ ok: true, code, ttl: TTL }); }
+      } else if (!mem.has(code)) { await save(code, c.data); await expire(c.data); return res.status(200).json({ ok: true, code, ttl: TTL }); }
     }
     return fail(500, 'Gagal membuat kode. Coba lagi.');
   }

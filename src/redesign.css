@@ -2447,3 +2447,31 @@ html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:1
 § .sx-glob .sx-gav{display:grid;place-items:center;background:var(--c);color:var(--on,#111)}
 § .sx-glob .sx-gav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 § .sx-top .hub-home svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* v679: riwayat koin di Profil */
+.crl{margin:0 0 14px;border:1px solid var(--line,rgba(127,127,127,.28));border-radius:14px}
+.crl summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:14px;list-style:none}
+.crl summary::-webkit-details-marker{display:none}
+.crl ul{list-style:none;margin:0;padding:0 14px 6px;max-height:300px;overflow:auto}
+.crl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line,rgba(127,127,127,.2));font-size:13.5px}
+.crl li span{display:flex;flex-direction:column;min-width:0}
+.crl li small{opacity:.65;font-size:11.5px}
+.crl li b{font-variant-numeric:tabular-nums}
+.crl li b.pos{color:#16a34a}.crl li b.neg{color:#dc2626}
+
+/* v679: Terakhir dipakai di beranda (anggota) */
+.lgrcs{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.lgrcs::-webkit-scrollbar{display:none}
+.lgrcs a{flex:none;display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:14px;border:1px solid var(--line,rgba(127,127,127,.28));text-decoration:none;color:inherit;font-weight:600;font-size:13.5px;white-space:nowrap}
+.lgrcs a i{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}
+.lgrcs a i svg{width:18px;height:18px}
+
+/* v680: pencarian pesan Global Chat */
+.csr{display:none;padding:8px 12px 6px;border-bottom:1px solid var(--line,rgba(127,127,127,.25))}
+.csr.on{display:block}
+.csr input{width:100%;box-sizing:border-box}
+.csl{max-height:230px;overflow:auto;margin-top:6px}
+.csl button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:8px 4px;border:0;border-top:1px solid var(--line,rgba(127,127,127,.2));background:none;color:inherit;font:inherit;font-size:13.5px;border-radius:0}
+.csl button span{opacity:.85;overflow-wrap:anywhere}
+.csl button small{opacity:.6;font-size:11.5px}
+.cmsg.cfl{background:color-mix(in srgb,var(--tc,#4fd69a) 16%,transparent);border-radius:12px}

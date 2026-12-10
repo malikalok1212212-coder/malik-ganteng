@@ -55,7 +55,7 @@ function apply(rec, c, now, roleActive) {
     const ms = c.days > 0 ? c.days * DAY : 0;
     if (cur === 'vip' && c.role === 'premium') { // VIP tidak diturunkan; bila kode berisi koin, koinnya tetap masuk (pembeli koin otomatis VIP)
       if (!coins) return 'Kamu sedang VIP. Kode Premium tidak bisa dipakai selama VIP masih aktif.';
-      c.skippedRole = true; credits.add(rec, coins); return null;
+      c.skippedRole = true; credits.add(rec, coins, c.why || 'redeem'); return null;
     }
     if (cur === c.role) {
       if (!rec.roleUntil && !coins) return 'Role ' + roleName(cur) + ' kamu sudah permanen, kode ini tidak perlu dipakai.';
@@ -65,7 +65,7 @@ function apply(rec, c, now, roleActive) {
       if (ms === 0) delete rec.roleUntil; else rec.roleUntil = now + ms;
     }
   } else if (!coins) return 'Kode ini tidak berisi koin. Hubungi developer.';
-  if (coins > 0) credits.add(rec, coins);
+  if (coins > 0) credits.add(rec, coins, c.why || 'redeem');
   return null;
 }
 // Kalimat hasil untuk pengguna dan log, mis. "+50 koin masuk ke saldo" atau "PREMIUM 7 hari aktif".

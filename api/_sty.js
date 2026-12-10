@@ -38,6 +38,14 @@ async function removeFile(url) {
     if (!r.ok) throw new Error('supabase ' + r.status);
   } else if (u.pathname.startsWith('/uploads/')) await require('@vercel/blob').del(url);
 }
+// Jadwalkan penghapusan file (dipakai Story Clean dan Stiker Suara: file hilang 10 menit setelah kode dibuat).
+async function schedule(urls, at) {
+  for (const u of urls) {
+    if (!u) continue;
+    if (R.configured()) await R.run([['ZADD', 'mt:sty:del', at, u]]);
+    else memDel.set(u, at);
+  }
+}
 // Hapus file yang sudah lewat waktunya. Yang gagal dihapus tetap di daftar dan dicoba lagi.
 async function sweep() {
   let due;
@@ -95,12 +103,9 @@ module.exports = async (req, res) => {
   const code = 'STY-' + Array.from(crypto.randomBytes(6), (x) => ALPHA[x % ALPHA.length]).join('');
   if (R.configured()) await R.run([['SET', 'mt:sty:' + code, JSON.stringify(c.data), 'EX', TTL]]);
   else mem.set(code, { json: JSON.stringify(c.data), exp: Date.now() + TTL * 1000 });
-  const at = Date.now() + TTL * 1000;
-  for (const u of c.data.parts || [c.data.url]) {
-    if (R.configured()) await R.run([['ZADD', 'mt:sty:del', at, u]]);
-    else memDel.set(u, at);
-  }
+  await schedule(c.data.parts || [c.data.url], Date.now() + TTL * 1000);
   return res.status(200).json({ ok: true, code, ttl: TTL });
 };
 module.exports.clean = clean;
 module.exports.sweep = sweep;
+module.exports.schedule = schedule;

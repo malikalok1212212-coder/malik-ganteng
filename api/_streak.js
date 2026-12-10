@@ -84,7 +84,7 @@ async function claim(me, now = Date.now()) {
     if (used) entry.shield = used;
     await R.run([['HSET', REC, sub, JSON.stringify(nw)], ['ZADD', daysKey(sub), today, dayStr(today)], ['ZREMRANGEBYSCORE', daysKey(sub), 0, today - 800], ['LPUSH', histKey(sub), JSON.stringify(entry)], ['LTRIM', histKey(sub), 0, 199]]);
     try {
-      await store.mutateUser(sub, (r) => { r = r || { firstSeen: now, logins: 0, email: me.email, name: me.name }; credits.add(r, rw.coins); return r; });
+      await store.mutateUser(sub, (r) => { r = r || { firstSeen: now, logins: 0, email: me.email, name: me.name }; credits.add(r, rw.coins, 'streak'); return r; });
     } catch (e) { // koin gagal masuk: batalkan catatan streak supaya pengguna bisa klaim lagi
       await R.run([old.last || old.cur ? ['HSET', REC, sub, JSON.stringify(old)] : ['HDEL', REC, sub], ['ZREM', daysKey(sub), dayStr(today)], ['LPOP', histKey(sub)]]).catch(() => {});
       throw e;
@@ -117,7 +117,7 @@ async function buyShield(me, now = Date.now()) {
     if ((cur.sh || 0) >= SHIELD_MAX) throw new Error('SHIELD_FULL');
     await R.run([['HSET', REC, sub, JSON.stringify({ ...cur, sh: (cur.sh || 0) + 1 })]]);
   } catch (e) {
-    await store.mutateUser(sub, (r) => { if (!r) return null; credits.add(r, SHIELD_COST); return r; }).catch(() => {});
+    await store.mutateUser(sub, (r) => { if (!r) return null; credits.add(r, SHIELD_COST, 'streak'); return r; }).catch(() => {});
     if (e && e.message === 'SHIELD_FULL') return { ok: false, code: 'max', error: 'Pelindungmu sudah penuh (' + SHIELD_MAX + ').', ...(await status(sub, now)) };
     throw e;
   }
