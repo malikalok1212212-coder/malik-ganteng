@@ -1,5 +1,9 @@
 # Riwayat perubahan
 
+## Perubahan v682b: cek Konfigurasi mengenali Redis dari integrasi Vercel (KV_*) + jumlah tool di Tentang
+- **Panel Developer > Konfigurasi:** baris Redis (URL dan token) hanya memeriksa `UPSTASH_REDIS_REST_*`, padahal `api/_redis.js` juga membaca `KV_REST_API_URL` dan `KV_REST_API_TOKEN` (nama bawaan integrasi Upstash di Vercel). Akibatnya Redis yang sebenarnya terhubung tampil "Belum diisi". Kini kedua pasang nama dikenali. Tes di `tests/config.test.js`.
+- `public/tentang.html`: "Saat ini ada 107 tool" jadi 114.
+
 ## Perubahan v682: tool baru Like Menu (Foto/Video) di kategori Maker + perbaikan beranda kosong + perbaikan video Story Clean
 - **Tool `likemenu`** memakai endpoint api-cloud `GET /maker/likemenu` (`username`, `mediaUrl`, `color`, `ratio`, `json=0`). Menghasilkan tampilan menu tahan-lama "Batal suka / Bagikan" dengan foto atau video sendiri dan username yang bisa diganti. Foto jadi PNG, video jadi MP4.
 - **Isian:** Username (wajib, "@" ditambahkan otomatis), Foto atau video (opsional: pilih dari perangkat, tempel link, atau link TikTok video/slide), Warna (hex 6 digit tanpa #, bawaan abu-abu 898680), Rasio (bawaan Potret 9:16).

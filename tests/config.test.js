@@ -58,3 +58,15 @@ test('riwayat koin: pembelian koin dicatat sebagai beli, bukan kode redeem', () 
   redeem.apply(rec2, { role: 'vip', days: 30, coins: 5 }, Date.now(), () => false);
   assert.equal(c.logOf(rec2)[0].why, 'redeem');
 });
+
+test('cek konfigurasi: Redis dari integrasi Vercel (KV_REST_API_*) terbaca', async () => {
+  const keys = ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'KV_REST_API_URL', 'KV_REST_API_TOKEN'], old = {};
+  for (const k of keys) { old[k] = process.env[k]; delete process.env[k]; }
+  process.env.KV_REST_API_URL = 'https://contoh.upstash.io'; process.env.KV_REST_API_TOKEN = 'tokencontoh';
+  try {
+    const r = await call(admin, { method: 'GET', query: { action: 'config' }, cookie: cookieFor('d1', 'dev@contoh.id') });
+    const u = r.body.items.find((x) => x.label === 'Redis (URL)'), t = r.body.items.find((x) => x.label === 'Redis (token)');
+    assert.equal(u.state, 'ok'); assert.equal(t.state, 'ok');
+    assert.ok(!JSON.stringify(r.body).includes('tokencontoh'));
+  } finally { for (const k of keys) { if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k]; } }
+});

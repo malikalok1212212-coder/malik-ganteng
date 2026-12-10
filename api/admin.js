@@ -174,13 +174,15 @@ module.exports = async (req, res) => {
         if (!set && !need) note = 'Opsional. Fitur terkait belum aktif.';
         return { group, k, label, state, note };
       };
+      // Redis boleh memakai nama UPSTASH_* atau KV_* (integrasi Vercel); api/_redis.js membaca keduanya, jadi pengecekan ini juga.
+      const rowAlt = (group, k, alt, label, need) => { const use = has(k) || !has(alt) ? k : alt; return row(group, use, label, need); };
       const items = [
         row('Login', 'GOOGLE_CLIENT_ID', 'Login Google', true, (v) => (/\.apps\.googleusercontent\.com$/.test(v) ? '' : 'Formatnya tidak biasa. Client ID Google berakhiran .apps.googleusercontent.com')),
         row('Login', 'SESSION_SECRET', 'Kunci sesi', true, (v) => (v.length >= 32 ? '' : 'Terlalu pendek, minimal 32 karakter.')),
         row('Login', 'DEVELOPER_EMAILS', 'Email developer', !has('OWNER_EMAILS')),
         row('Login', 'SITE_URL', 'Alamat situs', false),
-        row('Penyimpanan', 'UPSTASH_REDIS_REST_URL', 'Redis (URL)', true),
-        row('Penyimpanan', 'UPSTASH_REDIS_REST_TOKEN', 'Redis (token)', true),
+        rowAlt('Penyimpanan', 'UPSTASH_REDIS_REST_URL', 'KV_REST_API_URL', 'Redis (URL)', true),
+        rowAlt('Penyimpanan', 'UPSTASH_REDIS_REST_TOKEN', 'KV_REST_API_TOKEN', 'Redis (token)', true),
         row('Penyimpanan', 'BLOB_READ_WRITE_TOKEN', 'Unggah foto (Vercel Blob)', false),
         row('Email', 'SMTP_HOST', 'SMTP host', false), row('Email', 'SMTP_USER', 'SMTP user', false), row('Email', 'SMTP_PASS', 'SMTP sandi', false),
         row('Provider', 'CLOUDAPI_API_KEY', 'api-cloud', false), row('Provider', 'NEXADEV_API_KEY', 'NexaDev', false),
