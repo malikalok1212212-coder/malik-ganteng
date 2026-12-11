@@ -34,8 +34,6 @@ function sniff(b) {
 }
 
 module.exports = async (req, res) => {
-  if (req.query && req.query.sty) return require('./_sty')(req, res); // Story Clean: ?sty=new (browser) / ?sty=get (bot)
-  if (req.query && req.query.stc) return require('./_stc')(req, res); // Stiker Suara: ?stc=new (browser) / ?stc=get (bot), lihat api/_stc.js
   if (!guard(req, res)) return;
   res.setHeader('Cache-Control', 'no-store');
   const fail = (code, error) => res.status(code).json({ ok: false, error });
@@ -50,7 +48,7 @@ module.exports = async (req, res) => {
   const ip = clientIp(req);
   // Batas per akun (IP bersama seperti kantor/warnet tidak saling menghalangi); batas IP longgar tetap ada sebagai pengaman.
   const rk = who ? 'u' + who.sub : ip;
-  const isPart = String((req.query && req.query.part) || '') === '1'; // video besar dipotong 4 MB per bagian (Story Clean)
+  const isPart = String((req.query && req.query.part) || '') === '1'; // video besar dipotong 4 MB per bagian (video besar)
   if (isPart) {
     if (await rate.limited('uploadpart-ip', ip, 300, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
     if (await rate.limited('uploadpart', rk, 150, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');

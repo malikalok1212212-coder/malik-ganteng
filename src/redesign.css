@@ -1374,45 +1374,6 @@ svg.i.hm,.hmic svg.i,.hmw svg.i{fill:none;stroke:currentColor;stroke-width:2;str
 §[data-theme=light] .lhq span,§[data-theme=light] .lhq span svg{color:var(--ink)!important;stroke:var(--ink)!important}
 §[data-theme=light] #main .tile,§[data-theme=light] #main .thero .tile,§[data-theme=light] main span.tile{box-shadow:none!important;filter:none!important}
 
-/* ===== v590: Stiker Suara. Isi tool dibagi 4 langkah berurutan (media, tampilan, suara, buat) dalam kartu; preview di atas papan kotak-kotak dengan bentuk yang terlihat; bentuk dan sumber suara jadi tombol pilihan; setiap slider punya nilai di sebelah labelnya; kartu kode berbentuk tiket. Dropdown tersembunyi (#ssb, #ssm) benar-benar tidak tampil lagi. Hanya CSS dan markup tool, tanpa perubahan API. ===== */
-§ [data-tool=stiker-suara] select[hidden]{display:none}
-§ [data-tool=stiker-suara] .ss{display:flex;flex-direction:column;gap:12px}
-§ [data-tool=stiker-suara] .ss-st{background:var(--field);border:1px solid var(--line);border-radius:var(--r2);padding:16px}
-§ [data-tool=stiker-suara] .ss-h{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:600 15px/1.2 "Space Grotesk",sans-serif;letter-spacing:-.01em;color:var(--ink);text-transform:none}
-§ [data-tool=stiker-suara] .ss-n{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:var(--on)!important;font-size:12.5px;font-weight:700;line-height:1}
-§ [data-tool=stiker-suara] .ss-st .drop{margin:0}
-§ [data-tool=stiker-suara] .ss-stage{display:grid;place-items:center;padding:14px;border-radius:var(--r3);border:1px solid var(--line);background-color:color-mix(in srgb,var(--ink) 7%,var(--panel));background-image:linear-gradient(45deg,var(--line) 25%,transparent 25%,transparent 75%,var(--line) 75%),linear-gradient(45deg,var(--line) 25%,transparent 25%,transparent 75%,var(--line) 75%);background-size:16px 16px;background-position:0 0,8px 8px}
-§ [data-tool=stiker-suara] .ss-pv{position:relative;width:min(100%,280px);aspect-ratio:1/1;margin:0;overflow:hidden;background:var(--panel);touch-action:none;cursor:grab;border-radius:0;box-shadow:0 0 0 2px var(--ink)}
-§ [data-tool=stiker-suara] .ss-tip{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
-§ [data-tool=stiker-suara] .ss-fl{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:16px 0 6px}
-§ [data-tool=stiker-suara] .ss-fl label{margin:0;font-size:13.5px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
-§ [data-tool=stiker-suara] .ss-fl b{font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-§ [data-tool=stiker-suara] .ss input[type=range]{display:block;width:100%;margin:0;padding:0;height:28px;accent-color:var(--acct);background:none;border:0}
-§ [data-tool=stiker-suara] .ss-shape,§ [data-tool=stiker-suara] .ss-snd{margin:0}
-§ [data-tool=stiker-suara] .ss .seg button{min-height:44px;gap:8px;font-size:13.5px;font-weight:600;border-radius:var(--r3);box-shadow:none}
-§ [data-tool=stiker-suara] .ss .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-§ [data-tool=stiker-suara] .ss .seg button:disabled{opacity:.4;cursor:not-allowed}
-§ [data-tool=stiker-suara] .ss-shape i{flex:none;width:16px;height:16px;border:2px solid currentColor;display:block}
-§ [data-tool=stiker-suara] .ss-sq{border-radius:2px}
-§ [data-tool=stiker-suara] .ss-rd{border-radius:6px}
-§ [data-tool=stiker-suara] .ss-ci{border-radius:50%}
-§ [data-tool=stiker-suara] #ssaw{margin-top:14px}
-§ [data-tool=stiker-suara] .ss-wv{margin:12px 0 0}
-§ [data-tool=stiker-suara] .ss-wv canvas{display:block;width:100%;height:72px;margin:0;border-radius:var(--r3);border:1px solid var(--line);background:var(--panel)}
-§ [data-tool=stiker-suara] .ss-play{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:16px 0 0;font-size:14px;font-weight:600;border-radius:var(--r3)}
-§ [data-tool=stiker-suara] .ss-play svg{width:16px;height:16px;fill:currentColor;stroke:none}
-§ [data-tool=stiker-suara] .ss-go{width:100%;min-height:52px;margin-top:16px;font-size:16px;font-weight:700;border-radius:var(--r2)}
-§ [data-tool=stiker-suara] .ss-st .row{gap:0}
-§ [data-tool=stiker-suara] .ss-ok{margin:12px 0 0;padding:18px 16px;text-align:center;border:1px solid var(--line)!important;border-radius:var(--r2);background:var(--field)}
-§ [data-tool=stiker-suara] .ss-ok-t{font-size:13.5px;font-weight:600;color:var(--muted)}
-§ [data-tool=stiker-suara] .ss-code{margin:12px 0 8px;padding:16px 10px;border:2px dashed var(--line2);border-radius:var(--r2);background:var(--panel);font:800 30px/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--ink);user-select:all;word-break:break-all}
-§ [data-tool=stiker-suara] .ss-ok-s{font-size:12.5px;color:var(--muted)}
-§ [data-tool=stiker-suara] .ss-ok .row{justify-content:center;margin-top:16px;gap:10px}
-§ [data-tool=stiker-suara] .ss-ok .row>*{flex:1 1 150px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;text-align:center;border-radius:var(--r3)}
-§ [data-tool=stiker-suara] .ss-ok-n{margin:14px 0 0;font-size:13px;line-height:1.55;color:var(--muted)}
-@media (max-width:360px){§ [data-tool=stiker-suara] .ss-st{padding:14px}§ [data-tool=stiker-suara] .ss-code{font-size:26px}}
-§ [data-tool=stiker-suara] .ss-ok .row>a.btn{background:var(--field);color:var(--ink);border:1px solid var(--line2)}
-
 /* ===== v591 Rapikan tampilan (beranda + kartu sholat + tombol pemandu). Hanya CSS. ===== */
 /* Kartu sholat: buang garis aksen kecil yang menempel di pojok gambar */
 § .sltc::before{display:none!important}
@@ -2475,3 +2436,46 @@ html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:1
 .csl button span{opacity:.85;overflow-wrap:anywhere}
 .csl button small{opacity:.6;font-size:11.5px}
 .cmsg.cfl{background:color-mix(in srgb,var(--tc,#4fd69a) 16%,transparent);border-radius:12px}
+
+/* v683: bottom bar gaya dock melayang (pil gelap, item aktif ikon kuning + kotak tipis, label putih). Blok ini sengaja paling akhir supaya menang atas aturan bnav sebelumnya. */
+§ .bnav,§[data-theme=light] .bnav,§[data-theme=dark] .bnav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:min(520px,calc(100% - 28px))!important;max-width:none!important;padding:6px!important;gap:4px!important;overflow:visible!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:28px!important;background:#121214!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 14px 30px -12px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.3)!important}
+§ .bnav .bni{display:none!important}
+§ .bnav a,§[data-theme=light] .bnav a,§[data-theme=dark] .bnav a{min-height:58px!important;padding:8px 2px 7px!important;gap:5px!important;border:1px solid transparent!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important;color:#8c8c93!important;transition:background-color .22s ease,border-color .22s ease,color .22s ease!important}
+§ .bnav a svg,§[data-theme=light] .bnav a svg,§[data-theme=dark] .bnav a svg{width:24px!important;height:24px!important;stroke-width:2!important;fill:none!important;opacity:1!important;color:inherit!important;stroke:currentColor!important}
+§ .bnav a span,§[data-theme=light] .bnav a span,§[data-theme=dark] .bnav a span{font:600 12px/1.1 var(--f-ui)!important;letter-spacing:0!important;color:inherit!important}
+§ .bnav a[aria-current=page],§[data-theme=light] .bnav a[aria-current=page],§[data-theme=dark] .bnav a[aria-current=page]{background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.1)!important;box-shadow:none!important;color:#fff!important}
+§ .bnav a[aria-current=page] svg,§[data-theme=light] .bnav a[aria-current=page] svg,§[data-theme=dark] .bnav a[aria-current=page] svg{color:#f5b324!important;stroke:#f5b324!important;fill:none!important;stroke-width:2.1!important}
+§ .bnav a[aria-current=page] span,§[data-theme=light] .bnav a[aria-current=page] span,§[data-theme=dark] .bnav a[aria-current=page] span{color:#fff!important;font-weight:700!important}
+@media (max-width:360px){§ .bnav{width:calc(100% - 20px)!important;padding:5px!important}§ .bnav a{min-height:54px!important}§ .bnav a span{font-size:11px!important}}
+
+/* v683c: menu drawer gaya Gelap Minimalis (hitam pekat, garis tipis, satu aksen kuning; item aktif berkotak tipis). Paling akhir supaya menang atas aturan .mdr sebelumnya. */
+§ .mscr,§[data-theme=light] .mscr,§[data-theme=dark] .mscr{background:rgba(0,0,0,.62)!important}
+§ .mdr,§[data-theme=light] .mdr,§[data-theme=dark] .mdr{background:#0b0b0c!important;color:#f2f2f3!important;border-left:1px solid rgba(255,255,255,.08)!important;box-shadow:-16px 0 48px rgba(0,0,0,.6)!important;padding-left:14px!important;padding-right:14px!important}
+§ .mdh,§[data-theme=light] .mdh{margin:calc(-14px - env(safe-area-inset-top,0px)) -14px 8px;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 16px;background:none!important;border-bottom:1px solid rgba(255,255,255,.08)}
+§ .mdb img{width:44px;height:44px;border-radius:13px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+§ .mdb b,§[data-theme=light] .mdb b{font:700 20px/1.1 "Space Grotesk",Inter,system-ui,sans-serif!important;color:#f2f2f3!important;letter-spacing:-.01em}
+§ .mdt small,§[data-theme=light] .mdt small{color:#8c8c93!important}
+§ .mdx,§[data-theme=light] .mdx{width:38px!important;height:38px!important;border:1px solid rgba(255,255,255,.1)!important;background:#131315!important;color:#c9c9ce!important}
+§ .mdl,§[data-theme=light] .mdl{display:block;margin:14px 12px 6px;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6f6f77!important}
+§ .mdi,§[data-theme=light] .mdi{min-height:46px!important;border:1px solid transparent!important;border-radius:16px!important;color:#a4a4ab!important;font-weight:600!important;background:transparent!important;transition:background-color .2s ease,border-color .2s ease,color .2s ease!important}
+§ .mdi .mic,§[data-theme=light] .mdi .mic{color:#8c8c93!important}
+§ .mdi[aria-current],§[data-theme=light] .mdi[aria-current],§[data-theme=dark] .mdi[aria-current]{background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.1)!important;color:#fff!important;font-weight:700!important}
+§ .mdi[aria-current] .mic,§[data-theme=light] .mdi[aria-current] .mic{color:#f5b324!important}
+@media (hover:hover){§ .mdi:hover,§[data-theme=light] .mdi:hover{background:rgba(255,255,255,.04)!important;color:#fff!important}§ .mdi[aria-current]:hover{background:rgba(255,255,255,.06)!important}}
+§ .mdi:active,§[data-theme=light] .mdi:active{background:rgba(255,255,255,.07)!important}
+§ .mdv,§[data-theme=light] .mdv{background:rgba(255,255,255,.08)!important}
+§ .mdi:focus-visible,§ .mdx:focus-visible,§ .mdb:focus-visible{outline:2px solid #f5b324!important}
+
+/* v683d: header atas gaya Gelap Minimalis (hitam pekat, garis tipis, tombol kotak gelap, satu aksen kuning). Paling akhir supaya menang atas aturan .top sebelumnya. */
+§ .top,§[data-theme=light] .top,§[data-theme=dark] .top{background:#0b0b0c!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#f2f2f3!important}
+§ .top .brand,§ .top .brand .bt,§[data-theme=light] .top .brand .bt{font:700 18px/1.1 "Space Grotesk",Inter,system-ui,sans-serif!important;letter-spacing:-.01em!important;color:#f2f2f3!important}
+§ .top .logo,§ .top .logo:has(>img){border:1px solid rgba(255,255,255,.12)!important;border-radius:12px!important}
+§ .top .logo:not(:has(>img)){background:#131315!important;color:#f5b324!important}
+§ .top .ib,§ .top #th,§ .top #mn,§ .top .mu,§[data-theme=light] .top .ib,§[data-theme=light] .top #th,§[data-theme=light] .top #mn,§[data-theme=light] .top .mu{background:#131315!important;color:#c9c9ce!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:13px!important;box-shadow:none!important}
+§ .top .ib svg,§ .top #th svg,§ .top #mn svg,§ .top .mu svg,§[data-theme=light] .top .ib svg,§[data-theme=light] .top #th svg,§[data-theme=light] .top #mn svg,§[data-theme=light] .top .mu svg{color:#c9c9ce!important;stroke:currentColor!important;opacity:1!important}
+§ .top .ib:active,§ .top #th:active,§ .top #mn:active{background:#1b1b1e!important}
+@media (hover:hover){§ .top .ib:hover,§ .top .mu:hover{border-color:rgba(255,255,255,.2)!important;color:#fff!important}}
+§ .top .mu[aria-pressed=true],§[data-theme=light] .top .mu[aria-pressed=true]{background:#f5b324!important;border-color:#f5b324!important;color:#0b0b0c!important}
+§ .top .mu[aria-pressed=true] svg,§[data-theme=light] .top .mu[aria-pressed=true] svg{color:#0b0b0c!important}
+§ .top .pill,§ .top .pill.dev,§[data-theme=light] .top .pill{background:#131315!important;color:#c9c9ce!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:13px!important;box-shadow:none!important}
+§ .top .ib:focus-visible,§ .top .mu:focus-visible,§ .top .brand:focus-visible{outline:2px solid #f5b324!important;outline-offset:2px}

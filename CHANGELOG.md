@@ -1,5 +1,20 @@
 # Riwayat perubahan
 
+## Perubahan v683d: header atas tema Gelap Minimalis
+- Header atas (`.top`) kini hitam pekat dengan garis bawah tipis; nama situs Space Grotesk putih, tombol menu/tema/musik berkotak gelap berbingkai tipis, pil status gelap, tombol musik aktif berlatar kuning. Hanya CSS (blok v683d paling akhir di `src/redesign.css`); markup dan JS tidak berubah. Gelap di tema terang maupun gelap.
+
+## Perubahan v683c: menu drawer tema Gelap Minimalis
+- Drawer menu (tombol menu di header) kini hitam pekat dengan garis tipis, judul Space Grotesk, label grup kecil abu-abu, item abu-abu, dan item aktif berkotak tipis dengan ikon kuning (sama dengan bottom bar v683b). Hanya CSS (blok v683c paling akhir di `src/redesign.css`); isi menu dan JS tidak berubah. Drawer gelap di tema terang maupun gelap.
+
+## Perubahan v683b: bottom bar gaya dock melayang
+- Bottom bar (`#bnav`) kini berbentuk pil gelap melayang: ikon abu-abu, item aktif berikon kuning dengan label putih tebal dan kotak tipis berbingkai. Hanya CSS (blok v683 paling akhir di `src/redesign.css`, `public/style.css` dibuild ulang); penanda merah `.bni` disembunyikan. Isi menu dan JS tidak berubah.
+
+## Perubahan v683: tool Story Clean dan Stiker Suara dihapus
+- Tool **Story Clean** (`story-clean`) dan **Stiker Suara** (`stiker-suara`) dihapus seluruhnya: tool di `public/js/tools.js`, ikon/meta/kategori/langkah/daftar baru di `public/js/core.js`, halaman SEO `public/tools/*`, sitemap, konfigurasi `api/_config.js` (`CLOUDAPI_PATH_STORYCLEAN` tidak dipakai lagi), pembaca balasan `storyClean()` di `api/tool.js`, CSS tool di `src/redesign.css` (build ulang `public/style.css`), dan jumlah tool di Tentang (105).
+- API kode `?sty=` dan `?stc=` di `api/upload.js` dihapus bersama `api/_sty.js` dan `api/_stc.js`. Unggah video besar (`?part=1` dan `?a=token`) tetap ada karena dipakai tool lain.
+- Plugin bot `bot/storyclean.js` dihapus. **Bot di server perlu menghapus plugin `storyclean` dan plugin stiker suara** supaya tidak memanggil endpoint yang sudah tidak ada.
+- Tes `stc`, `sty-code`, `sty-parts`, dan `storyclean-original` dihapus. Versi cache di-bump. Semua cek dan 257 tes lolos.
+
 ## Perubahan v682b: video besar di Like Menu + cek Konfigurasi mengenali Redis dari integrasi Vercel (KV_*) + jumlah tool di Tentang
 - **Panel Developer > Konfigurasi:** baris Redis (URL dan token) hanya memeriksa `UPSTASH_REDIS_REST_*`, padahal `api/_redis.js` juga membaca `KV_REST_API_URL` dan `KV_REST_API_TOKEN` (nama bawaan integrasi Upstash di Vercel). Akibatnya Redis yang sebenarnya terhubung tampil "Belum diisi". Kini kedua pasang nama dikenali. Tes di `tests/config.test.js`.
 - `public/tentang.html`: "Saat ini ada 107 tool" jadi 114.
