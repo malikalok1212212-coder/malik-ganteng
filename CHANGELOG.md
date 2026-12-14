@@ -1,5 +1,14 @@
 # Riwayat perubahan
 
+## Perubahan v684b: teks header atas dirapikan
+- Nama situs di header kini dua warna (putih ke kuning aksen; di tema terang hitam ke cokelat tua) dengan subjudul kecil "Serba gratis" berhuruf mono kapital di bawahnya. Ukuran menyesuaikan lebar layar (21px di desktop, 19px di HP, 17px di bawah 420px); subjudul disembunyikan di bawah 360px. Marquee `.bti` untuk teks yang kepanjangan tetap berjalan.
+- Pil status ("Operasional", "Memeriksa", "Gangguan") di desktop (640px ke atas) kini berbentuk pil dengan teks mono kapital yang rapi dan titik status bulat. Sebelumnya teks meluber keluar kotak 40px dan menimpa tombol musik. Di HP tetap bulatan saja.
+- Hanya CSS (blok v684b paling akhir di `src/redesign.css`, `public/style.css` dibuild ulang); markup dan JS tidak berubah. Versi `?v=` style.css dibump dan cache service worker jadi `mt-v684b-header`.
+
+## Perubahan v684: tool PNG ke ASCII Art, MP4 ke ASCII Art, dan Lagu Card
+- Tiga tool baru, semuanya client-side (kategori Maker Gambar, tanpa API dan tanpa koin). `png-ke-ascii`: gambar jadi ASCII (lebar 30-200 karakter, set karakter Standar/Detail/Blok/Biner, warna hitam putih/hijau terminal/warna asli, latar gelap/terang, kontras), unduh PNG atau teks, salin teks. `mp4-ke-ascii`: video (maks. 90 detik, 100 MB) dirender ke kanvas sebagai ASCII lalu direkam realtime dengan `MediaRecorder` (hasil MP4 bila browser mendukung, kalau tidak WebM), suara asli ikut lewat `createMediaElementSource`. `lagu-card`: kartu lagu ala pemutar musik 1080 px (4:5, 9:16, 1:1) dengan cover opsional, tema gelap/terang/hijau/blur cover, progres dan tombol kontrol.
+- Pembantu bersama `ASC_*`/`asc*` ada di `public/js/tools.js` tepat sebelum `TOOLS_FULL`. Daftar `TOOL_IDX`, `IC`, `META`, `CAT`, `NEWT`, entri changelog, halaman SEO `public/tools/*.html`, dan sitemap diperbarui. Versi `?v=` core/tools/pages 663 jadi 664 dan cache service worker `mt-v684ascii`.
+
 ## Perubahan v683d: header atas tema Gelap Minimalis
 - Header atas (`.top`) kini hitam pekat dengan garis bawah tipis; nama situs Space Grotesk putih, tombol menu/tema/musik berkotak gelap berbingkai tipis, pil status gelap, tombol musik aktif berlatar kuning. Hanya CSS (blok v683d paling akhir di `src/redesign.css`); markup dan JS tidak berubah. Gelap di tema terang maupun gelap.
 

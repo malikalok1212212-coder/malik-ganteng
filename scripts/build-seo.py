@@ -10,7 +10,7 @@ import re, json, html, colorsys, pathlib, collections, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / 'public'
 SITE = 'https://www.maliktools.biz.id'
-LASTMOD = '2026-12-04'  # lastmod sitemap
+LASTMOD = '2026-12-14'  # lastmod sitemap
 LASTMOD_ID = '1 Desember 2026'  # tanggal teks kebijakan; ubah hanya bila isi Privasi/Syarat berubah
 MUV = str(int(hashlib.sha1((pathlib.Path(__file__).resolve().parent.parent / 'public' / 'js' / 'musik.js').read_bytes()).hexdigest()[:7], 16))  # sama dengan scripts/bump.js
 CSSV = 606  # versi ?v= page.css, naikkan setiap page.css diubah

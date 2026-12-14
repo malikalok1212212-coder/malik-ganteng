@@ -1056,6 +1056,25 @@ const mkDl=(cv,name,type,m,msg)=>cv.toBlob(b=>{if(!b)return mkBad(m,'Gagal membu
 const mkDrop=(id,t)=>`<label class="drop" for="${id}">${svg(IC.up)}<span><b>${t}</b><span>JPG, PNG, atau WebP.</span></span></label><input id="${id}" type="file" accept="image/*">`;
 const mkWrap=(x,t,mw)=>{const o=[];t.split('\n').forEach(p=>{let c='';p.split(/\s+/).forEach(q=>{const n=c?c+' '+q:q;if(c&&x.measureText(n).width>mw){o.push(c);c=q}else c=n});o.push(c)});return o};
 const MKGR=[['Hijau malam','#0f766e','#4fd69a'],['Senja','#ff9a4d','#db2777'],['Samudra','#1d4ed8','#06b6d4'],['Ungu neon','#7c3aed','#ec4899'],['Fajar','#ffc83d','#ef4444'],['Gelap','#0a0a0b','#3f3f46']];
+/* Pembantu tool ASCII Art (PNG ke ASCII, MP4 ke ASCII): semua diproses di browser. */
+const ASC_FONT='ui-monospace,Menlo,Consolas,"Courier New",monospace';
+const ASC_RAMPS={std:' .:-=+*#%@',detail:' .,:;i1tfLCG08@',blok:' ░▒▓█',biner:' 10'};
+const ascOpts=()=>[['std','Standar'],['detail','Detail'],['blok','Blok'],['biner','Biner (0 dan 1)']].map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');
+const ascColor=()=>'<label for="pm">Warna</label><select id="pm"><option value="bw">Hitam putih</option><option value="hijau">Hijau terminal</option><option value="warna">Warna asli</option></select><label for="pi">Latar</label><select id="pi"><option value="0">Gelap</option><option value="1">Terang</option></select>';
+const ascCv=document.createElement('canvas');
+/* Ukuran kanvas hasil: lebar target tw (px), jumlah kolom, rasio tinggi/lebar sumber. Sel karakter mengikuti lebar huruf monospace asli. */
+const ascGeom=(tw,cols,ar)=>{const x=ascCv.getContext('2d',{willReadFrequently:true}),fs=tw/(cols*.6);x.font=`${fs}px ${ASC_FONT}`;const cw=x.measureText('M').width,ch=fs,rows=Math.max(1,Math.round(cols*ar*cw/ch));return{fs,cw,ch,rows,W:Math.max(2,Math.round(cols*cw/2)*2),H:Math.max(2,Math.round(rows*ch/2)*2)}};
+/* Kecilkan sumber ke cols x rows piksel dan kembalikan datanya. deep=true menurunkan ukuran bertahap (gambar diam) supaya detailnya halus. */
+const ascRead=(src,sw,sh,cols,rows,light,deep)=>{let c=src,w=sw,h=sh;const bg=light?'#fff':'#000';
+ if(deep)while(w/2>=cols*2&&h/2>=rows*2){const t=document.createElement('canvas');w=Math.floor(w/2);h=Math.floor(h/2);t.width=w;t.height=h;const g=t.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(c,0,0,w,h);c=t}
+ ascCv.width=cols;ascCv.height=rows;const x=ascCv.getContext('2d',{willReadFrequently:true});x.fillStyle=bg;x.fillRect(0,0,cols,rows);x.imageSmoothingQuality='high';x.drawImage(c,0,0,cols,rows);return x.getImageData(0,0,cols,rows).data};
+/* Piksel jadi karakter. Latar gelap: terang = padat. Latar terang: gelap = padat. con = kontras (1 = normal). */
+const ascChars=(d,cols,rows,ramp,light,con)=>{const L=ramp.length-1,o=[];for(let y=0;y<rows;y++){let s='';for(let i=0;i<cols;i++){const k=(y*cols+i)*4;let v=(.299*d[k]+.587*d[k+1]+.114*d[k+2])/255;if(light)v=1-v;v=Math.min(1,Math.max(0,(v-.5)*con+.5));s+=ramp[Math.round(v*L)]}o.push(s)}return o};
+const ascPaint=(cv,g,lines,d,cols,mode,light,rampName)=>{const x=cv.getContext('2d'),mono=light?'#111':mode==='hijau'?'#35f27a':'#fff';x.fillStyle=light?'#fff':'#000';x.fillRect(0,0,cv.width,cv.height);x.font=`${g.fs}px ${ASC_FONT}`;x.textBaseline='top';
+ if(mode!=='warna'&&rampName!=='blok'){x.textAlign='left';x.fillStyle=mono;lines.forEach((s,y)=>x.fillText(s,0,y*g.ch));return}
+ x.textAlign='center';
+ for(let y=0;y<lines.length;y++)for(let i=0;i<cols;i++){const c=lines[y][i];if(c===' ')continue;const k=(y*cols+i)*4;x.fillStyle=mode==='warna'?`rgb(${d[k]},${d[k+1]},${d[k+2]})`:mono;if(rampName==='blok'){x.globalAlpha=ASC_RAMPS.blok.indexOf(c)/4;{const x0=Math.round(i*g.cw),y0=Math.round(y*g.ch);x.fillRect(x0,y0,Math.round((i+1)*g.cw)-x0,Math.round((y+1)*g.ch)-y0)}x.globalAlpha=1}else x.fillText(c,(i+.5)*g.cw,y*g.ch)}};
+const ascSave=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 const TOOLS_FULL=[
 amTool({id:'am-premium',name:'AM Premium',desc:'Aktifkan Alight Motion Pro lewat email verifikasi. Kalau satu jalur error, otomatis pindah ke jalur lain. Setiap aktivasi memakai 1 koin.',S:'am-send',V:'am-verif'}),
 canvasTool({id:'capcut-pro',name:'CapCut Pro',desc:'Buat akun CapCut Pro siap pakai secara instan: email, password, dan link klaim trial. Tidak perlu isian apa pun. Setiap pembuatan memakai 1 koin.',btn:'Buat akun CapCut Pro',wait:'Membuat akun CapCut Pro, mohon tunggu...',ok:'Akun CapCut Pro siap dipakai.',data:true,fields:[]}),
@@ -1819,6 +1838,127 @@ ${md.texts.length?`<p class="sxlh"><b>Teks terbaca (${md.texts.length})</b><span
    x.drawImage(st,0,0)};
   mkLoad(r,'#sf',m,i=>{im=i;cv.style.display='block';draw()});r.addEventListener('input',draw);
   $(r,'#dl').onclick=()=>{if(!im)return mkBad(m,'Pilih gambar dulu.');draw();mkDl(cv,'stiker.webp','image/webp',m,'Stiker diunduh. Impor ke WhatsApp lewat aplikasi pembuat stiker.')}}},
+{id:'png-ke-ascii',name:'PNG ke ASCII Art',desc:'Ubah foto atau gambar PNG, JPG, dan WebP jadi seni ASCII dari huruf dan simbol. Atur lebar, karakter, warna, dan kontras, lalu unduh sebagai PNG atau teks. Diproses di perangkatmu.',
+ html:()=>`${mkDrop('pa','Pilih gambar')}
+<label for="pc">Lebar (jumlah karakter)</label><input id="pc" type="range" min="30" max="200" value="100"><p class="hint" id="pcv" style="margin:4px 0 0">100 karakter</p>
+<label for="pr">Karakter</label><select id="pr">${ascOpts()}</select>
+${ascColor()}
+<label for="pk">Kontras</label><input id="pk" type="range" min="60" max="220" value="130">
+<canvas id="cv" style="width:100%;border-radius:12px;display:none;margin-top:12px"></canvas>
+<div class="row"><button class="primary" id="dl">Unduh PNG</button><button type="button" id="tx">Unduh teks</button><button type="button" id="cp">Salin teks</button></div><p class="msg" id="m" role="status"></p>`,
+ init:r=>{const cv=$(r,'#cv'),m=$(r,'#m');let im=null,txt='';
+  const draw=()=>{if(!im)return;const cols=+$(r,'#pc').value,light=$(r,'#pi').value==='1',rn=$(r,'#pr').value,mode=$(r,'#pm').value;$(r,'#pcv').textContent=cols+' karakter';
+   const g=ascGeom(1600,cols,im.height/im.width),d=ascRead(im,im.width,im.height,cols,g.rows,light,true),lines=ascChars(d,cols,g.rows,ASC_RAMPS[rn],light,$(r,'#pk').value/100);
+   cv.width=g.W;cv.height=g.H;ascPaint(cv,g,lines,d,cols,mode,light,rn);txt=lines.join('\n')};
+  mkLoad(r,'#pa',m,i=>{im=i;cv.style.display='block';draw()});r.addEventListener('input',draw);r.addEventListener('change',draw);
+  $(r,'#dl').onclick=()=>{if(!im)return mkBad(m,'Pilih gambar dulu.');mkDl(cv,'ascii-art.png','image/png',m,'ASCII art diunduh sebagai PNG.')};
+  $(r,'#tx').onclick=()=>{if(!im)return mkBad(m,'Pilih gambar dulu.');ascSave(new Blob([txt],{type:'text/plain'}),'ascii-art.txt');m.className='msg';m.textContent='Teks ASCII diunduh.'};
+  $(r,'#cp').onclick=()=>{if(!im)return mkBad(m,'Pilih gambar dulu.');const ok=()=>{m.className='msg';m.textContent='Teks ASCII disalin.'};try{navigator.clipboard.writeText(txt).then(ok,()=>mkBad(m,'Gagal menyalin. Pakai Unduh teks.'))}catch(e){mkBad(m,'Gagal menyalin. Pakai Unduh teks.')}}}},
+{id:'mp4-ke-ascii',name:'MP4 ke ASCII Art',desc:'Ubah video MP4 jadi video ASCII art dari huruf dan simbol, lengkap dengan suara aslinya. Maksimal 90 detik. Prosesnya berjalan di perangkatmu selama durasi video, tanpa unggah ke server.',
+ html:()=>`<label class="drop" for="vf">${svg(IC.up)}<span><b>Pilih video</b><span>MP4, WebM, atau MOV. Maksimal 90 detik dan 100 MB.</span></span></label><input id="vf" type="file" accept="video/*">
+<label for="vc">Lebar (jumlah karakter)</label><input id="vc" type="range" min="40" max="140" value="80"><p class="hint" id="vcv" style="margin:4px 0 0">80 karakter</p>
+<label for="vr">Karakter</label><select id="vr">${ascOpts()}</select>
+${ascColor()}
+<label for="vk">Kontras</label><input id="vk" type="range" min="60" max="220" value="130">
+<label for="vp">Kecepatan frame</label><select id="vp"><option value="15">15 fps (ringan)</option><option value="24" selected>24 fps</option><option value="30">30 fps (halus)</option></select>
+<label for="vs">Suara</label><select id="vs"><option value="1">Ikut suara video</option><option value="0">Tanpa suara</option></select>
+<canvas id="cv" style="width:100%;border-radius:12px;display:none;margin-top:12px"></canvas>
+<div class="row"><button class="primary" id="go">Mulai ubah ke ASCII</button><button type="button" id="sn">Simpan frame PNG</button></div>
+<p class="hint" id="pg"></p>
+<video id="pv" controls playsinline style="width:100%;border-radius:12px;display:none;margin-top:12px;background:#000"></video>
+<div class="row" id="dr" style="display:none"><button class="primary" id="dl">Unduh video ASCII</button></div><p class="msg" id="m" role="status"></p>`,
+ init:r=>{const cv=$(r,'#cv'),m=$(r,'#m'),go=$(r,'#go'),dl=$(r,'#dl'),pg=$(r,'#pg'),pv=$(r,'#pv'),dr=$(r,'#dr'),ctl=[...r.querySelectorAll('input,select')];
+  let vid=null,url='',busy=false,geo=null,out=null,ext='webm',purl='',rec=null,raf=0,stopFn=null;
+  const opt=()=>({cols:+$(r,'#vc').value,light:$(r,'#pi').value==='1',rn:$(r,'#vr').value,mode:$(r,'#pm').value,con:$(r,'#vk').value/100,fps:+$(r,'#vp').value});
+  const frame=()=>{if(!vid||!vid.videoWidth)return;const o=opt();if(!geo||geo.cols!==o.cols)geo=Object.assign(ascGeom(720,o.cols,vid.videoHeight/vid.videoWidth),{cols:o.cols});
+   if(cv.width!==geo.W||cv.height!==geo.H){cv.width=geo.W;cv.height=geo.H}
+   const d=ascRead(vid,vid.videoWidth,vid.videoHeight,o.cols,geo.rows,o.light,false),lines=ascChars(d,o.cols,geo.rows,ASC_RAMPS[o.rn],o.light,o.con);ascPaint(cv,geo,lines,d,o.cols,o.mode,o.light,o.rn)};
+  const lock=v=>{ctl.forEach(e=>{e.disabled=v})};
+  $(r,'#vf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(busy)return;
+   if(!/^video\//.test(f.type))return mkBad(m,'Pilih file video (MP4, WebM, atau MOV).');if(f.size>VIDBIG)return mkBad(m,'Ukuran video maksimal 100 MB.');
+   if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=url;
+   const ready=()=>{if(!isFinite(v.duration)||v.duration>90)return mkBad(m,'Durasi video maksimal 90 detik.');if(!v.videoWidth)return mkBad(m,'Video tidak bisa dibaca di browser ini. Coba MP4 (H.264).');
+    vid=v;geo=null;out=null;dr.style.display='none';pv.style.display='none';cv.style.display='block';m.className='msg';m.textContent='';pg.textContent='Durasi '+Math.round(v.duration)+' detik. Pratinjau memakai frame awal.';v.currentTime=Math.min(.1,v.duration/2)};
+   v.onloadedmetadata=()=>{if(v.duration===Infinity){v.addEventListener('timeupdate',()=>{v.currentTime=0;ready()},{once:true});v.currentTime=1e101}else ready()};
+   v.onseeked=()=>{if(!busy)frame()};v.onerror=()=>mkBad(m,'Video tidak bisa dibaca. Coba format MP4 (H.264).')};
+  r.addEventListener('input',e=>{if(e.target.id==='vf')return;$(r,'#vcv').textContent=$(r,'#vc').value+' karakter';if(vid&&!busy)frame()});
+  r.addEventListener('change',e=>{if(e.target.id!=='vf'&&vid&&!busy)frame()});
+  $(r,'#sn').onclick=()=>{if(!vid)return mkBad(m,'Pilih video dulu.');frame();mkDl(cv,'ascii-frame.png','image/png',m,'Frame diunduh sebagai PNG.')};
+  dl.onclick=()=>{if(out)ascSave(out,'ascii-video.'+ext)};
+  const fail=t=>{busy=false;cancelAnimationFrame(raf);if(vid)vid.pause();if(rec){rec.onstop=null;try{if(rec.state!=='inactive')rec.stop()}catch(e){}}lock(false);go.textContent='Mulai ubah ke ASCII';mkBad(m,t)};
+  go.onclick=async()=>{
+   if(busy){if(stopFn)stopFn();return}
+   if(!vid)return mkBad(m,'Pilih video dulu.');
+   if(typeof MediaRecorder==='undefined'||!cv.captureStream)return mkBad(m,'Browser ini belum bisa merekam hasilnya. Pakai Chrome atau Safari versi terbaru.');
+   const o=opt(),mime=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+   if(!mime)return mkBad(m,'Browser ini belum mendukung format rekaman video.');
+   busy=true;lock(true);go.textContent='Berhenti dan simpan';dr.style.display='none';pv.style.display='none';m.className='msg';m.textContent='';out=null;
+   try{
+    frame();const st=cv.captureStream(o.fps);let sound=false;
+    if($(r,'#vs').value==='1'){try{if(!vid._dst){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),s=ac.createMediaElementSource(vid),d=ac.createMediaStreamDestination();s.connect(d);vid._ac=ac;vid._dst=d}
+     await vid._ac.resume();vid.muted=false;vid._dst.stream.getAudioTracks().forEach(t=>st.addTrack(t));sound=true}catch(e){sound=false}}
+    if(!sound&&!vid._dst)vid.muted=true;
+    if(vid.currentTime>.05){await new Promise(ok=>{vid.addEventListener('seeked',ok,{once:true});vid.currentTime=0})}
+    const chunks=[];rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:2500000});
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=()=>{busy=false;cancelAnimationFrame(raf);lock(false);go.textContent='Ubah lagi';
+     if(!chunks.length)return mkBad(m,'Rekaman kosong. Coba lagi.');
+     out=new Blob(chunks,{type:mime.split(';')[0]});ext=mime.indexOf('mp4')>-1?'mp4':'webm';if(purl)URL.revokeObjectURL(purl);purl=URL.createObjectURL(out);pv.src=purl;pv.style.display='block';dr.style.display='flex';
+     pg.textContent='';m.className='msg';m.textContent='Selesai. Hasil berformat '+ext.toUpperCase()+(sound?' dengan suara.':'.')};
+    stopFn=()=>{if(!busy||!rec||rec.state==='inactive')return;busy=false;cancelAnimationFrame(raf);vid.pause();frame();setTimeout(()=>{try{rec.stop()}catch(e){}},250)};
+    vid.onended=()=>stopFn&&stopFn();
+    rec.start(1000);await vid.play();
+    let last=0;const tick=t=>{if(!busy)return;if(!r.isConnected){busy=false;vid.pause();try{rec.stop()}catch(e){}return}
+     if(t-last>=1000/o.fps-4){last=t;frame()}
+     pg.textContent='Merekam '+Math.round(vid.currentTime)+' dari '+Math.round(vid.duration)+' detik. Jangan tutup atau pindah tab dulu.';raf=requestAnimationFrame(tick)};
+    raf=requestAnimationFrame(tick);
+   }catch(e){fail('Gagal memulai perekaman. Coba lagi atau pakai browser lain.')}}}},
+{id:'lagu-card',name:'Lagu Card',desc:'Buat kartu lagu ala pemutar musik dengan cover, judul, artis, bar progres, dan tombol kontrol. Pilih tema gelap, terang, hijau, atau blur dari cover, lalu unduh PNG. Diproses di perangkatmu.',
+ html:()=>`<label for="lj">Judul lagu</label><input id="lj" maxlength="60" value="Judul Lagu">
+<label for="la">Artis</label><input id="la" maxlength="40" value="Nama Artis">
+${mkDrop('lc','Cover lagu (opsional)')}
+<label for="lt">Tema</label><select id="lt"><option value="blur">Blur dari cover</option><option value="gelap">Gelap</option><option value="terang">Terang</option><option value="hijau">Hijau</option></select>
+<label for="lu">Ukuran</label><select id="lu"><option value="1350">Postingan 4:5</option><option value="1920">Story 9:16</option><option value="1080">Persegi 1:1</option></select>
+<label for="ld">Durasi (menit:detik)</label><input id="ld" maxlength="5" inputmode="numeric" value="3:45">
+<label for="lp">Posisi lagu</label><input id="lp" type="range" min="0" max="100" value="35">
+<label for="ls">Tombol utama</label><select id="ls"><option value="1">Sedang diputar (ikon jeda)</option><option value="0">Dijeda (ikon putar)</option></select>
+<label for="lh">Tanda suka</label><select id="lh"><option value="1">Disukai</option><option value="0">Belum disukai</option></select>
+<canvas id="cv" width="1080" height="1350" style="width:100%;max-width:340px;border-radius:12px;display:block;margin:12px auto 0"></canvas>
+<div class="row"><button class="primary" id="dl">Unduh kartu</button></div><p class="msg" id="m" role="status"></p>`,
+ init:r=>{const cv=$(r,'#cv'),m=$(r,'#m');let cov=null;
+  const P=s=>new Path2D(s),NOTE=P('M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z'),
+   IP={shuf:P('M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z'),prev:P('M6 6h2v12H6zm3.5 6l8.5 6V6z'),play:P('M8 5v14l11-7z'),pause:P('M6 19h4V5H6v14zm8-14v14h4V5h-4z'),next:P('M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z'),rep:P('M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z'),
+   heart:P('M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z'),heartf:P('M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z')},
+   TH={gelap:{fg:'#fff',sub:'#b3b3b3',tr:'#4d4d4d',fl:'#fff',pb:'#fff',pi:'#000'},terang:{fg:'#111',sub:'#666',tr:'#cfcfd4',fl:'#111',pb:'#111',pi:'#fff'},hijau:{fg:'#fff',sub:'#d6f3ec',tr:'rgba(255,255,255,.35)',fl:'#fff',pb:'#fff',pi:'#000'},blur:{fg:'#fff',sub:'rgba(255,255,255,.8)',tr:'rgba(255,255,255,.35)',fl:'#fff',pb:'#fff',pi:'#000'}};
+  const ico=(x,p,cx,cy,s,col)=>{x.save();x.translate(cx-s/2,cy-s/2);x.scale(s/24,s/24);x.fillStyle=col;x.fill(p);x.restore()};
+  const fit=(x,t,mw)=>{if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'};
+  const sq=(src,n)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.imageSmoothingQuality='high';const s=Math.min(src.width,src.height);g.drawImage(src,(src.width-s)/2,(src.height-s)/2,s,s,0,0,n,n);return c};
+  const tm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const draw=()=>{const w=1080,h=+$(r,'#lu').value,th=$(r,'#lt').value,T=TH[th];cv.width=w;cv.height=h;const x=cv.getContext('2d');
+   const grad=(a,b)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,w,h)};
+   if(th==='gelap'){x.fillStyle='#121212';x.fillRect(0,0,w,h)}else if(th==='terang'){x.fillStyle='#f4f4f5';x.fillRect(0,0,w,h)}else if(th==='hijau')grad('#0f766e','#022c22');
+   else if(cov){const b=document.createElement('canvas');b.width=b.height=160;const g=b.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(sq(cov,24),0,0,160,160);const k=Math.max(w,h);x.imageSmoothingQuality='high';x.drawImage(b,(w-k)/2,(h-k)/2,k,k);x.fillStyle='rgba(0,0,0,.42)';x.fillRect(0,0,w,h)}
+   else{grad('#7c3aed','#ec4899');x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,0,w,h)}
+   const CW=w*.78,mx=(w-CW)/2,S=Math.min(CW,h-544),top=(h-(S+464))/2,cx0=(w-S)/2,cb=top+S;
+   x.save();x.shadowColor=th==='terang'?'rgba(0,0,0,.22)':'rgba(0,0,0,.5)';x.shadowBlur=60;x.shadowOffsetY=24;x.fillStyle='#222';x.beginPath();x.roundRect(cx0,top,S,S,28);x.fill();x.restore();
+   x.save();x.beginPath();x.roundRect(cx0,top,S,S,28);x.clip();
+   if(cov){const sc=Math.max(S/cov.width,S/cov.height);x.drawImage(cov,cx0+S/2-cov.width*sc/2,top+S/2-cov.height*sc/2,cov.width*sc,cov.height*sc)}
+   else{const g=x.createLinearGradient(cx0,top,cx0+S,top+S);g.addColorStop(0,'#7c3aed');g.addColorStop(1,'#ec4899');x.fillStyle=g;x.fillRect(cx0,top,S,S);ico(x,NOTE,cx0+S/2,top+S/2,S*.42,'rgba(255,255,255,.55)')}
+   x.restore();
+   x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=T.fg;x.font='700 58px system-ui,-apple-system,"Segoe UI",Arial,sans-serif';x.fillText(fit(x,$(r,'#lj').value.trim()||'Judul Lagu',CW-110),mx,cb+110);
+   x.fillStyle=T.sub;x.font='500 40px system-ui,-apple-system,"Segoe UI",Arial,sans-serif';x.fillText(fit(x,$(r,'#la').value.trim()||'Nama Artis',CW-110),mx,cb+170);
+   if($(r,'#lh').value==='1')ico(x,IP.heartf,mx+CW-34,cb+92,62,'#1ed760');else ico(x,IP.heart,mx+CW-34,cb+92,62,T.fg);
+   const mt=/^(\d{1,3}):([0-5]?\d)$/.exec($(r,'#ld').value.trim()),dur=mt?Math.max(1,+mt[1]*60+ +mt[2]):225,p=$(r,'#lp').value/100,el=Math.floor(dur*p),barY=cb+235;
+   x.fillStyle=T.tr;x.beginPath();x.roundRect(mx,barY-5,CW,10,5);x.fill();
+   if(p>0){x.fillStyle=T.fl;x.beginPath();x.roundRect(mx,barY-5,Math.max(10,CW*p),10,5);x.fill()}
+   x.beginPath();x.arc(mx+CW*p,barY,15,0,7);x.fillStyle=T.fl;x.fill();
+   x.fillStyle=T.sub;x.font='600 30px system-ui,-apple-system,"Segoe UI",Arial,sans-serif';x.textAlign='left';x.fillText(tm(el),mx,cb+300);x.textAlign='right';x.fillText('-'+tm(Math.max(0,dur-el)),mx+CW,cb+300);
+   const cy=cb+400;ico(x,IP.shuf,mx+30,cy,54,T.sub);ico(x,IP.prev,mx+CW*.27,cy,78,T.fg);
+   x.fillStyle=T.pb;x.beginPath();x.arc(w/2,cy,66,0,7);x.fill();
+   if($(r,'#ls').value==='1')ico(x,IP.pause,w/2,cy,76,T.pi);else ico(x,IP.play,w/2+3,cy,76,T.pi);
+   ico(x,IP.next,mx+CW*.73,cy,78,T.fg);ico(x,IP.rep,mx+CW-30,cy,54,T.sub)};
+  draw();mkLoad(r,'#lc',m,i=>{cov=i;draw()});r.addEventListener('input',draw);r.addEventListener('change',draw);
+  $(r,'#dl').onclick=()=>{draw();mkDl(cv,'lagu-card.png','image/png',m,'Kartu lagu diunduh sebagai PNG.')}}},
 {id:'watermark-foto',name:'Watermark Foto',desc:'Tempel teks watermark di foto: pojok, tengah, atau berulang miring menutupi seluruh foto. Atur warna, ukuran, dan transparansinya. Diproses di perangkatmu.',
  html:()=>`${mkDrop('wf','Pilih foto')}
 <label for="wt">Teks watermark</label><input id="wt" maxlength="40" value="@maliktools">
