@@ -567,9 +567,9 @@ META['sticker-wa']={c:'#4fd69a',note:'GRATIS',tab:'Stiker',lead:'Foto jadi stike
 META['watermark-foto']={c:'#4fd69a',note:'GRATIS',tab:'Watermark',lead:'Tempel teks watermark di foto'};
 META['avatar-bulat']={c:'#4fd69a',note:'GRATIS',tab:'Avatar',lead:'Foto profil bulat dengan bingkai'};
 Object.assign(IC,{'png-ke-ascii':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l2.500 3L7 15M12 15h5"/>','mp4-ke-ascii':'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.500v5l4.500-2.500z"/>','lagu-card':'<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="10" cy="15.500" r="1.800"/><path d="M11.800 15.500V8.500l4-1v2.500"/>'});
-META['png-ke-ascii']={c:'#4fd69a',note:'GRATIS',tab:'ASCII',lead:'Ubah gambar jadi seni ASCII dari huruf dan simbol'};
-META['mp4-ke-ascii']={c:'#4fd69a',note:'GRATIS',tab:'Video ASCII',lead:'Ubah video jadi video ASCII art dengan suara asli'};
-META['lagu-card']={c:'#4fd69a',note:'GRATIS',tab:'Lagu Card',lead:'Kartu lagu ala pemutar musik dengan cover dan progres'};
+META['png-ke-ascii']={c:'#4fd69a',note:'GRATIS',tab:'ASCII',lead:'Ubah gambar jadi seni ASCII dengan gaya cepat, warna, dan unduh PNG, teks, atau HTML'};
+META['mp4-ke-ascii']={c:'#4fd69a',note:'GRATIS',tab:'Video ASCII',lead:'Ubah video jadi video ASCII art dengan suara asli, pilih bagian dan resolusi'};
+META['lagu-card']={c:'#4fd69a',note:'GRATIS',tab:'Lagu Card',lead:'Ubah lagu MP3 jadi video pemutar musik gaya Apple Music atau Spotify, lengkap dengan lirik berjalan'};
 META['jadwal-imsakiyah']={c:'#2fbf8a',note:'GRATIS',tab:'Imsakiyah',lead:'Jadwal imsak dan buka puasa 30 hari'};
 META['konversi-hijriah']={c:'#4f9cff',note:'GRATIS',tab:'Hijriah',lead:'Ubah tanggal Masehi dan Hijriah'};
 META['teks-ke-pdf']={c:'#ff6b57',note:'GRATIS',tab:'PDF',lead:'Ubah teks jadi file PDF'};
