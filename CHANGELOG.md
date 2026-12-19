@@ -1,5 +1,19 @@
 # Riwayat perubahan
 
+## Perubahan v697: menu drawer dirapikan
+- **Warna**: aksen kuning (kartu akun, tombol Profil, cincin avatar, menu aktif, Beli Koin) diganti merah, sama dengan beranda, header, dan bottom bar. Latar drawer bersemu merah, bukan kuning.
+- **Ikon menu**: seragam abu; sebelumnya hijau, ungu, oranye, dan hijau lagi tanpa pola. Hanya menu aktif yang merah. Beli Koin berkartu gelap dengan garis tepi dan ikon merah (isi merah hanya untuk menu aktif, supaya tidak tertukar).
+- **Bentuk**: semua menu satu bentuk kartu (sebelumnya baris polos bercampur kartu), jarak antar baris 6 px, judul grup lebih kecil dan rapat.
+- **Muat satu layar**: pada 390x844 isi drawer tidak lagi melebihi layar (sebelumnya 852 px). Pada layar pendek, tombol Keluar menempel di bawah dan menu di atasnya bisa digeser.
+- Hanya CSS (`src/redesign.css`, blok v697). `npm run check` dan 292 tes lolos.
+
+## Perubahan v696: aksen bottom bar dan header disamakan dengan beranda (merah), hero dirapikan
+- **Warna**: beranda merah tetapi bottom bar (ikon aktif) dan header (nama "Tools", tombol musik aktif, fokus) kuning dari blok v683/v683d/v684b. Kini satu aksen merah `#ff5a5a` (gelap) / `#d62d2e` (terang) dan pil aktif bottom bar bernuansa merah. Blok v696 ada paling akhir di `src/redesign.css`.
+- **Hero beranda**: tombol "Mulai Sekarang" dan "Profil saya" sebelumnya menempel di bottom bar dan tertutup maskot; padding bawah dan tinggi minimum dihitung ulang. Celah 14 px di antara header dan hero dibuang.
+- **Header mode terang**: tombol tidak lagi kotak hitam pekat; putih dengan garis tipis.
+- **Statistik**: "Pengunjung online" tidak lagi menampilkan NaN bila data langsung tidak berisi angka (`lgLive()` di `core.js`).
+- Drawer (menu samping) belum diubah. Tes 292 lolos, `npm run check` lolos.
+
 ## Perubahan v693: tool baru Template Viral (Tools)
 - **Tool baru** `template-viral`: daftar template viral Alight Motion lewat api-cloud `GET /tools/templateviral?action=templates&limit=&page=`; dibaca `templateViral()`. Tampil judul, ID, rasio, durasi, slot, tier, dan paket proyek, dengan tombol Muat lagi (halaman berikutnya). `quota` dibuang di server.
 - **Belum ada**: action `search`, `detail`, grup, dan `resolve` (belum ada contoh balasannya dari provider). Link pratinjau juga belum ada di balasan daftar, jadi belum ada pratinjau video.
