@@ -288,6 +288,33 @@ module.exports = {
         { key: 'url', label: 'Gambar', req: true, kind: 'url', max: 2000 }
       ] }
     ,
+    // api-cloud: GET /ai/tofigure?image=<link gambar>&apikey= -> gambar PNG langsung (image/png, sekitar 2 MB): foto diubah jadi figur koleksi di atas meja.
+    // Dibaca bentuk 'cloudimg' (biner); hasil besar disimpan ke Blob lewat bigToBlob. Kunci hanya dari env CLOUDAPI_API_KEY (server). Prosesnya AI, bisa lama.
+    'to-figure': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_TOFIGURE || '/ai/tofigure', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 55000,
+      fields: [
+        { key: 'image', label: 'Gambar', req: true, kind: 'url', max: 2000 }
+      ] }
+    ,
+    // api-cloud: GET /canvas/profileff2?nama=&region=&lv=&like=&id=&bio=&apikey= -> gambar profil Free Fire MAX dari template (nama, region, level, like, UID, bio opsional).
+    // Dibaca bentuk 'cloudimg' (biner atau JSON base64); kunci hanya dari env CLOUDAPI_API_KEY (server), tidak pernah di kode.
+    'profile-ff': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_PROFILEFF2 || '/canvas/profileff2', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 45000,
+      fields: [
+        { key: 'nama', label: 'Nama', req: true, max: 24 },
+        { key: 'region', label: 'Region', req: true, max: 30 },
+        { key: 'lv', label: 'Level', req: true, kind: 'digits', max: 3 },
+        { key: 'like', label: 'Like', req: true, kind: 'digits', max: 9 },
+        { key: 'id', label: 'UID', req: true, kind: 'digits', max: 12 },
+        { key: 'bio', label: 'Bio', max: 100 }
+      ] }
+    ,
+    // api-cloud: GET /maker/musiccard?lagu=&artis=&apikey= (lagu wajib, artis opsional) -> kartu pemutar musik (gambar). Dibaca bentuk 'cloudimg' (biner atau JSON base64).
+    // Kunci hanya dari env CLOUDAPI_API_KEY (server), tidak pernah di kode.
+    'music-card': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_MUSICCARD || '/maker/musiccard', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 45000,
+      fields: [
+        { key: 'lagu', label: 'Judul lagu', req: true, max: 100 },
+        { key: 'artis', label: 'Artis', max: 100 }
+      ] }
+    ,
     // api-cloud: GET /canvas/quotecard?text=&bold=&json=&template=&apikey= (text wajib; bold 0|1; template 1-5, kosong = default). json=0 -> gambar langsung (image/jpeg), dibaca sebagai biner di api/tool.js.
     'quote-card': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_QUOTECARD || '/canvas/quotecard', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 45000, qs: { json: '0' },
       fields: [
@@ -298,6 +325,20 @@ module.exports = {
     ,
     // api-cloud: GET /tools/amfind?url= (link video TikTok) -> { status, creator, result:{ videoId, video, author, scanned:{comments,replies}, presets:[] }, quota }. Memindai komentar mencari link preset Alight Motion. status:false -> { error }.
     'am-find': { ac: true, base: AC_BASE, type: 'url', path: process.env.CLOUDAPI_PATH_AMFIND || '/tools/amfind', method: 'GET', param: 'url', keyParam: AC_KEY_PARAM, shape: 'amfind', timeout: 60000, host: /(^|\.)tiktok\.com$/i, hostMsg: 'Link harus dari TikTok (tiktok.com, vt.tiktok.com, atau vm.tiktok.com).' }
+    ,
+    // api-cloud: GET /tools/templateviral?action=templates&limit=&page= -> { status, result:{ items:[{ id, title, ai, tier, app, ratio, width, height, duration_s, slots, preview, package_id, projects:[{id,title,ratio}] }], next, counts:{ all, ai, mine } }, quota }.
+    // Baru action 'templates' (daftar) yang dipakai; action lain (search, detail, grup, resolve) belum ada contoh balasannya. Dibaca templateViral() di api/_toolkit.js; quota tidak diteruskan ke browser.
+    'template-viral': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_TEMPLATEVIRAL || '/tools/templateviral', method: 'GET', keyParam: AC_KEY_PARAM, qs: { action: 'templates' }, shape: 'templateviral', timeout: 30000,
+      fields: [
+        { key: 'limit', label: 'Jumlah', kind: 'digits', max: 2 },
+        { key: 'page', label: 'Halaman', kind: 'digits', max: 4 }
+      ],
+      check: (m) => (m.limit && (+m.limit < 1 || +m.limit > 50)) ? 'Jumlah harus 1 sampai 50.' : (m.page && +m.page < 1) ? 'Halaman minimal 1.' : '' }
+    ,
+    // api-cloud: GET /tools/preset-xml?url=&xml=0&apikey= (url = link share preset Alight Motion 5MB; xml=0 = balasan JSON, xml=1 = langsung unduh XML, tidak dipakai di sini) ->
+    // { status, creator, time, result:{ packageId, title, description, thumb, xml:[{ name, size, mime, url }], media:[{ name, size, mime, url }] }, quota }.
+    // Dibaca presetXml() di api/tool.js (hanya link https; quota/apikey tidak diteruskan ke browser). Kunci hanya dari env CLOUDAPI_API_KEY (server).
+    'preset-xml': { ac: true, base: AC_BASE, type: 'url', path: process.env.CLOUDAPI_PATH_PRESETXML || '/tools/preset-xml', method: 'GET', param: 'url', keyParam: AC_KEY_PARAM, qs: { xml: '0' }, shape: 'presetxml', timeout: 45000, host: /(^|\.)(alightcreative\.com|alightmotion\.com)$/i, hostMsg: 'Link harus berupa link share preset Alight Motion (alightcreative.com/am/share/...).' }
     ,
     // api-cloud: GET /downloader/pinterest?url=&apikey= (url = link pin, termasuk pin.it) -> { status, creator, result:{ media:[{ url, type:'image'|'video', width, height }], title, description, creator_username, reaction_counts:{ likes, comments }, created_at, tags }, quota }.
     // Dibaca acPinterest() di api/tool.js (hanya link https; quota tidak diteruskan ke browser). Kunci hanya dari env CLOUDAPI_API_KEY (server).

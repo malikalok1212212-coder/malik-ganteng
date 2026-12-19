@@ -217,7 +217,7 @@ body.info{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .info .inav a{min-height:38px;font-size:.84rem}
 .info .facts{gap:10px;margin-bottom:8px}
 .info .fact{padding:16px 8px;border-radius:18px}
-.info .fact:nth-child(1) b{color:var(--pa1)}.info .fact:nth-child(2) b{color:var(--pa2)}.info .fact:nth-child(3) b{color:var(--pa3)}
+
 .info .cd{margin:12px 0;padding:0 0 14px;border-radius:20px!important}
 .info .cd h2{display:flex;align-items:center;gap:10px;margin:0;padding:16px 18px 10px;background:none!important;border:0!important;box-shadow:none!important;font-size:1.08rem}
 .info .cd h2::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--pa1)}

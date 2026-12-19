@@ -10,10 +10,10 @@ import re, json, html, colorsys, pathlib, collections, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / 'public'
 SITE = 'https://www.maliktools.biz.id'
-LASTMOD = '2026-12-14'  # lastmod sitemap
+LASTMOD = '2026-12-19'  # lastmod sitemap
 LASTMOD_ID = '1 Desember 2026'  # tanggal teks kebijakan; ubah hanya bila isi Privasi/Syarat berubah
 MUV = str(int(hashlib.sha1((pathlib.Path(__file__).resolve().parent.parent / 'public' / 'js' / 'musik.js').read_bytes()).hexdigest()[:7], 16))  # sama dengan scripts/bump.js
-CSSV = 606  # versi ?v= page.css, naikkan setiap page.css diubah
+CSSV = 607  # versi ?v= page.css, naikkan setiap page.css diubah
 
 src = (PUB / 'js' / 'tools.js').read_text(encoding='utf8')
 start = src.index('const TOOLS_FULL=[')
@@ -198,7 +198,7 @@ assert 'idock' in INFO
 
 WA = 'https://wa.me/6285726471452'
 CH = 'https://whatsapp.com/channel/0029VbEOTvX6GcGLFkDqfv22'
-N = len(tools)
+N = len(re.findall(r"^\['[a-z0-9-]+',", re.search(r"const TOOL_IDX=\[(.*?)\n\];", _core, re.S).group(1), re.M))  # semua tool (termasuk downloader tanpa halaman statis), sama dengan angka di beranda
 LABELS = {'tentang': 'Tentang', 'privasi': 'Privasi', 'syarat': 'Syarat', 'bantuan': 'Bantuan'}
 TOC_PAGES = {'privasi', 'syarat'}  # halaman panjang: tampilkan "Lompat ke"
 INAV = '<nav class="inav" aria-label="Halaman informasi">' + ''.join(f'<a href="/{k}">{v}</a>' for k, v in LABELS.items()) + '</nav>'

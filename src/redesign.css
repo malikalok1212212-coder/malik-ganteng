@@ -2496,3 +2496,53 @@ html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:1
 @media (max-width:419px){§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .top .brand .bt{font-size:17px!important}§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .top .brand .bt::after{font-size:9px!important;letter-spacing:.12em!important}}
 §:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8)[data-theme=light] .top .brand .bt .bti{background:linear-gradient(90deg,#141413 0,#141413 40%,#b45309 60%,#b45309 100%);-webkit-background-clip:text;background-clip:text}
 §:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8)[data-theme=light] .top .brand .bt::after{color:#6b6b73!important;-webkit-text-fill-color:#6b6b73}
+
+/* ===== v689 rapikan: hero tool rata atas, kartu kategori ganjil melebar ===== */
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .panel .thero{align-items:flex-start!important;gap:12px!important}
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .panel .thero .tile{flex:none!important;margin:2px 0 0!important}
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .panel .thero>div{flex:1 1 0!important;min-width:0!important;padding:0!important}
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .panel .thero h2{margin:0 0 4px!important;line-height:1.2!important}
+§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) .panel .thero .sub{margin:0!important}
+@media (max-width:719px){§:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) #lpfit .lgc>:last-child:nth-child(odd){grid-column:1/-1!important}}
+
+/* v695: drawer (menu samping) didesain ulang: kartu akun di atas, ikon berwarna per menu, item aktif bergaris aksen, grup Komunitas dan Lainnya jadi kisi 2 kolom, tombol Beli Koin emas, footer bertombol. Paling akhir supaya menang atas v683c. */
+§ .mdr,§[data-theme=light] .mdr,§[data-theme=dark] .mdr{background:radial-gradient(120% 55% at 100% 0%,rgba(245,179,36,.12),transparent 60%),#0b0b0c!important;width:min(88vw,372px)!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:none}
+§ .mdr::-webkit-scrollbar,§[data-theme=light] .mdr::-webkit-scrollbar,§[data-theme=dark] .mdr::-webkit-scrollbar{display:none}
+§ .mdh,§[data-theme=light] .mdh,§[data-theme=dark] .mdh{border-bottom:0!important;margin-bottom:2px!important;padding-bottom:10px!important}
+§ .mdb img,§[data-theme=light] .mdb img,§[data-theme=dark] .mdb img{width:42px!important;height:42px!important;border-radius:12px!important}
+§ .mdu,§[data-theme=light] .mdu,§[data-theme=dark] .mdu{flex:none;margin:4px 0 2px}
+§ .mdu-c,§[data-theme=light] .mdu-c,§[data-theme=dark] .mdu-c{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:linear-gradient(135deg,rgba(245,179,36,.16),rgba(245,179,36,.03) 65%),#131315;border:1px solid rgba(245,179,36,.24)}
+§ .mdu-a,§[data-theme=light] .mdu-a,§[data-theme=dark] .mdu-a{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#1b1b1e;color:#f5b324;font:700 18px/1 "Space Grotesk",Inter,system-ui,sans-serif;box-shadow:0 0 0 2px #0b0b0c,0 0 0 3.5px #f5b324}
+§ .mdu-a img,§[data-theme=light] .mdu-a img,§[data-theme=dark] .mdu-a img{width:100%;height:100%;object-fit:cover;display:block}
+§ .mdu-a svg,§[data-theme=light] .mdu-a svg,§[data-theme=dark] .mdu-a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+§ .mdu-t,§[data-theme=light] .mdu-t,§[data-theme=dark] .mdu-t{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+§ .mdu-t b,§[data-theme=light] .mdu-t b,§[data-theme=dark] .mdu-t b{font:700 15px/1.2 Inter,system-ui,sans-serif;color:#f2f2f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+§ .mdu-t small,§[data-theme=light] .mdu-t small,§[data-theme=dark] .mdu-t small{font:500 12px/1.25 Inter,system-ui,sans-serif;color:#9a9aa2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+§ .mdu-go,§[data-theme=light] .mdu-go,§[data-theme=dark] .mdu-go{flex:none;display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;margin:0;border:0;border-radius:11px;background:#f5b324;color:#0b0b0c!important;font:700 13px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+§ .mdu-go:active,§[data-theme=light] .mdu-go:active,§[data-theme=dark] .mdu-go:active{transform:scale(.96)}
+§ .mdn,§[data-theme=light] .mdn,§[data-theme=dark] .mdn{gap:0!important}
+§ .mdg,§[data-theme=light] .mdg,§[data-theme=dark] .mdg{display:flex;flex-direction:column;gap:2px}
+§ .mdg.g2,§[data-theme=light] .mdg.g2,§[data-theme=dark] .mdg.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+§ .mdl,§[data-theme=light] .mdl,§[data-theme=dark] .mdl{display:flex!important;align-items:center;gap:8px;margin:16px 6px 8px!important;color:#7a7a82!important}
+§ .mdl::after,§[data-theme=light] .mdl::after,§[data-theme=dark] .mdl::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.07)}
+§ .mdg.g2 .mdl,§[data-theme=light] .mdg.g2 .mdl,§[data-theme=dark] .mdg.g2 .mdl{grid-column:1/-1;margin-bottom:0!important}
+§ .mdi,§[data-theme=light] .mdi,§[data-theme=dark] .mdi{position:relative;gap:12px!important;padding:0 10px!important;min-height:48px!important;border-radius:16px!important;font:600 15px/1.2 Inter,system-ui,sans-serif!important;color:#c9c9ce!important}
+§ .mdi .mic,§[data-theme=light] .mdi .mic,§[data-theme=dark] .mdi .mic{width:34px!important;height:34px!important;border-radius:11px!important;background:color-mix(in srgb,var(--ic,#f5b324) 14%,#111113)!important;color:var(--ic,#f5b324)!important}
+§ .mdi .mic svg.i,§[data-theme=light] .mdi .mic svg.i,§[data-theme=dark] .mdi .mic svg.i{width:19px!important;height:19px!important;stroke-width:1.8!important}
+§ .mdi[aria-current],§[data-theme=light] .mdi[aria-current],§[data-theme=dark] .mdi[aria-current]{background:color-mix(in srgb,var(--ic,#f5b324) 11%,#0f0f10)!important;border-color:color-mix(in srgb,var(--ic,#f5b324) 38%,transparent)!important;color:#fff!important}
+§ .mdi[aria-current] .mic,§[data-theme=light] .mdi[aria-current] .mic,§[data-theme=dark] .mdi[aria-current] .mic{background:color-mix(in srgb,var(--ic,#f5b324) 24%,#111113)!important;color:var(--ic,#f5b324)!important}
+§ .mdi[aria-current]::before,§[data-theme=light] .mdi[aria-current]::before,§[data-theme=dark] .mdi[aria-current]::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:0 3px 3px 0;background:var(--ic,#f5b324)}
+§ .mdg.g2 .mdi,§[data-theme=light] .mdg.g2 .mdi,§[data-theme=dark] .mdg.g2 .mdi{min-height:54px!important;padding:0 9px!important;gap:9px!important;background:#111113!important;border:1px solid rgba(255,255,255,.07)!important;font-size:13.5px!important}
+§ .mdg.g2 .mdi[aria-current],§[data-theme=light] .mdg.g2 .mdi[aria-current],§[data-theme=dark] .mdg.g2 .mdi[aria-current]{background:color-mix(in srgb,var(--ic,#f5b324) 11%,#0f0f10)!important;border-color:color-mix(in srgb,var(--ic,#f5b324) 38%,transparent)!important}
+§ .mdg.g2 .mdi .mic,§[data-theme=light] .mdg.g2 .mdi .mic,§[data-theme=dark] .mdg.g2 .mdi .mic{width:30px!important;height:30px!important;border-radius:10px!important}
+§ .mdg.g2 .mdi[aria-current]::before,§[data-theme=light] .mdg.g2 .mdi[aria-current]::before,§[data-theme=dark] .mdg.g2 .mdi[aria-current]::before{display:none}
+§ .mdi.gold,§[data-theme=light] .mdi.gold,§[data-theme=dark] .mdi.gold{background:linear-gradient(135deg,rgba(255,200,61,.17),rgba(255,200,61,.04))!important;border-color:rgba(255,200,61,.3)!important;color:#fff!important}
+§ .mdf,§[data-theme=light] .mdf,§[data-theme=dark] .mdf{display:grid;gap:8px;margin-top:auto;padding-top:16px}
+§ .mdf .mdi,§[data-theme=light] .mdf .mdi,§[data-theme=dark] .mdf .mdi{background:#131315!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:16px!important}
+§ #dout,§[data-theme=light] #dout,§[data-theme=dark] #dout{--ic:#ff7a7a}
+§ #din,§[data-theme=light] #din,§[data-theme=dark] #din{--ic:#f5b324}
+§ .mdv,§[data-theme=light] .mdv,§[data-theme=dark] .mdv{display:none!important}
+§ .mdr.on .mdu,§[data-theme=light] .mdr.on .mdu,§[data-theme=dark] .mdr.on .mdu,§ .mdr.on .mdg,§[data-theme=light] .mdr.on .mdg,§[data-theme=dark] .mdr.on .mdg,§ .mdr.on .mdf,§[data-theme=light] .mdr.on .mdf,§[data-theme=dark] .mdr.on .mdf{animation:mdUp .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mdUp{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+§ .mdr.on .mdg:nth-of-type(2){animation-delay:.04s}§ .mdr.on .mdg:nth-of-type(3){animation-delay:.08s}§ .mdr.on .mdg:nth-of-type(4){animation-delay:.12s}§ .mdr.on .mdf{animation-delay:.16s}
+@media (prefers-reduced-motion:reduce){§ .mdr.on .mdu,§[data-theme=light] .mdr.on .mdu,§[data-theme=dark] .mdr.on .mdu,§ .mdr.on .mdg,§[data-theme=light] .mdr.on .mdg,§[data-theme=dark] .mdr.on .mdg,§ .mdr.on .mdf,§[data-theme=light] .mdr.on .mdf,§[data-theme=dark] .mdr.on .mdf{animation:none!important}}

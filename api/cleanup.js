@@ -1,5 +1,5 @@
 // Cron Vercel: hapus foto sementara di uploads/ (pengguna upload lalu pergi) dan bc/ (gambar broadcast developer) yang sudah lewat 2 jam.
-// Juga menyapu status/ (foto/video Status) yang lebih dari 25 jam.
+// Juga menyapu status/ (foto/video Status) yang lebih dari 25 jam, dan membuat cadangan harian data Redis (api/_backup.js).
 // Butuh env CRON_SECRET (Vercel otomatis mengirimnya sebagai Authorization: Bearer ...).
 const AGE = 2 * 60 * 60 * 1000;
 const AGE_STATUS = 25 * 60 * 60 * 1000; // status 24 jam: sisa file yang belum terhapus lewat aplikasi disapu di sini
@@ -23,6 +23,8 @@ module.exports = async (req, res) => {
   }
   let blob; try { blob = require('@vercel/blob'); } catch (e) { return res.status(sbDeleted ? 200 : 500).json({ ok: !!sbDeleted, deleted: sbDeleted }); }
   if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(200).json({ ok: true, deleted: sbDeleted });
+  let bk = null; // cadangan harian data Redis (api/_backup.js); gagal tidak boleh mengganggu pembersihan
+  try { bk = await require('./_backup').run(blob); } catch (e) { bk = { ok: false }; console.error('[backup]', e && e.message); }
   try {
     const old = []; let cursor;
     for (const prefix of ['uploads/', 'bc/', 'status/']) {
@@ -35,6 +37,6 @@ module.exports = async (req, res) => {
       } while (cursor);
     }
     for (let i = 0; i < old.length; i += 100) await blob.del(old.slice(i, i + 100));
-    return res.status(200).json({ ok: true, deleted: old.length + sbDeleted });
+    return res.status(200).json({ ok: true, deleted: old.length + sbDeleted, backup: bk });
   } catch (e) { console.error('[cleanup]', e && e.message); return res.status(500).json({ ok: false }); }
 };
