@@ -1,5 +1,19 @@
 # Riwayat perubahan
 
+## Perubahan v699: logo M dipakai di seluruh situs (header, menu, pop-up, halaman SEO, pemandu)
+- **Logo kucing diganti logo M** di header, menu samping, pop-up, footer, dan kartu ikon (`logo-app.png`, 192x192), di header halaman SEO (`logo.jpg`, 256x256), serta watermark halaman tool dan berkas vektor `logo-malik-tools.svg` dan `logo-malik-tools-wordmark.svg`. Semuanya dibuat ulang lewat `scripts/make-favicon.py` dari `src/icon-source.png`.
+- **Maskot pemandu** (`pemandu.png`, tombol bulat dan kartu pemandu di `guide.js`) juga jadi logo M dalam lingkaran hitam.
+- **Cache**: rujukan ikon dan gambar memakai `?v=699`; cache service worker diganti `mt-v699-logo`.
+- Catatan: `make-logo.py` (logo kucing lama) jangan dijalankan lagi tanpa menjalankan `make-favicon.py` sesudahnya.
+
+## Perubahan v698: favicon dan gambar link preview diganti logo M
+- **Favicon dan ikon aplikasi diganti total** dari logo M (`src/icon-source.png`): `favicon.ico` (16/32/48), `favicon-16.png`, `favicon-32.png`, `favicon.svg` (vektor), `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`. Dibuat ulang lewat skrip baru `scripts/make-favicon.py`.
+- **Link preview** (`og.jpg`, 1200x630): desain baru dengan logo M, judul, garis merah, dan alamat situs. Dipakai beranda dan semua halaman statis (`og:image` dan `twitter:image`).
+- **Cache**: semua rujukan ikon dan `og.jpg` memakai `?v=697` supaya browser, WhatsApp, dan penyedia preview mengambil gambar baru; cache service worker diganti `mt-v697-ikon`.
+- **Tidak diubah**: logo kucing di header, menu samping, dan pop-up tetap tampil seperti sebelumnya; berkasnya dipindah ke `logo-app.png` (salinan `icon-192.png` lama). `logo.jpg` (header halaman SEO) dan `pemandu.png` (maskot) juga tidak disentuh.
+- Notifikasi (push dan chat) memakai `icon-192.png` baru. `make-logo.py` diberi catatan agar `make-favicon.py` dijalankan sesudahnya.
+- `npm run check` dan 292 tes lolos.
+
 ## Perubahan v697: menu drawer dirapikan
 - **Warna**: aksen kuning (kartu akun, tombol Profil, cincin avatar, menu aktif, Beli Koin) diganti merah, sama dengan beranda, header, dan bottom bar. Latar drawer bersemu merah, bukan kuning.
 - **Ikon menu**: seragam abu; sebelumnya hijau, ungu, oranye, dan hijau lagi tanpa pola. Hanya menu aktif yang merah. Beli Koin berkartu gelap dengan garis tepi dan ikon merah (isi merah hanya untuk menu aktif, supaya tidak tertukar).

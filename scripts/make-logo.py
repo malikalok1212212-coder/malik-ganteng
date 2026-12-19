@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Buat ulang semua logo/ikon situs dari src/logo-source.png (logo putih di latar hitam). Jalankan: python3 scripts/make-logo.py"""
+# CATATAN v698: favicon, ikon aplikasi (icon-*.png, apple-touch-icon), favicon.svg, dan og.jpg kini dibuat scripts/make-favicon.py dari logo M. Bila skrip ini dijalankan, jalankan make-favicon.py sesudahnya supaya berkas-berkas itu tidak kembali ke logo kucing. Logo kucing dalam aplikasi ada di logo-app.png.
 import pathlib, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 R = pathlib.Path(__file__).resolve().parent.parent; P = R / 'public'
