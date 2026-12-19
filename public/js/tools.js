@@ -2404,21 +2404,48 @@ ${mkDrop('lc','Cover lagu (opsional)')}
   cv.onpointerup=cv.onpointercancel=()=>{on=null;cv.style.cursor='grab'};
   $(r,'#dl').onclick=()=>{if(!im)return mkBad(m,'Pilih foto dulu.');const o=document.createElement('canvas');paint(o,1024);mkDl(o,'avatar.png','image/png',m,'Avatar diunduh sebagai PNG transparan.')}}},
 {id:'like-menu',name:'Like Menu (Foto/Video)',desc:'Bikin tampilan menu tahan-lama ala TikTok (Sematkan ke atas, Jadikan privat, Bagikan, atau Batal suka) dengan foto atau video sendiri dan username yang bisa diganti. Foto jadi PNG, video jadi MP4. Link TikTok juga bisa dipakai, dan latar belakang bisa pakai screenshot TikTok aslimu. Diproses di perangkatmu.',
- html:()=>`<label for="lu">Username (@ ditambahkan otomatis)</label><input id="lu" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" value="maliktools" placeholder="maliktools">
-<label class="drop" for="lm">${svg(IC.up)}<span><b>Foto atau video dari perangkat</b><span>JPG, PNG, WebP, atau video MP4 (video diambil maksimal 30 detik).</span></span></label><input id="lm" type="file" accept="image/*,video/*">
-<label for="ll">Atau link video / foto TikTok</label><div class="row"><input id="ll" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://vt.tiktok.com/..."><button type="button" class="primary" id="lg">Ambil</button></div>
-<div id="ac" style="display:none"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div>
-<label for="lt">Jenis menu</label><select id="lt"><option value="p">Video profil: Sematkan ke atas, Jadikan privat, Bagikan</option><option value="s">Video disukai: Batal suka, Bagikan</option></select>
-<label for="lr">Rasio media</label><select id="lr"><option value="portrait">Potret (9:16)</option><option value="square">Kotak (1:1)</option><option value="landscape">Lanskap (16:9)</option></select>
-<label for="lc">Warna bar username</label><input id="lc" type="color" value="#3b475f" style="width:100%;height:44px;padding:4px">
-<label class="drop" for="lb">${svg(IC.up)}<span><b>Latar belakang (screenshot TikTok aslimu)</b><span>Opsional. Tanpa latar, dipakai latar gelap polos.</span></span></label><input id="lb" type="file" accept="image/*">
-<label for="ld">Gelap latar</label><input id="ld" type="range" min="30" max="90" value="62">
-<label for="lk">Blur latar</label><input id="lk" type="range" min="0" max="12" value="2">
-<label class="drop" for="la">${svg(IC.up)}<span><b>Foto kecil di baris Bagikan</b><span>Opsional, sampai 3 foto. Kosong: siluet bawaan.</span></span></label><input id="la" type="file" accept="image/*" multiple>
-<div class="row"><button type="button" id="lx">Hapus latar</button><button type="button" id="lv">Hapus media</button></div>
-<canvas id="cv" style="width:100%;max-width:280px;display:block;margin:14px auto 0;border-radius:14px;touch-action:manipulation"></canvas>
+ html:()=>`<style>
+main[data-tool="like-menu"] .lm{display:grid;gap:14px}
+main[data-tool="like-menu"] .lm-st{display:grid;justify-items:center;gap:10px;padding:16px 14px;border:1px solid var(--bd,#2b2b30);border-radius:18px;background:var(--field,#121214)}
+main[data-tool="like-menu"] .lm-st canvas{margin:0!important;box-shadow:0 12px 32px rgba(0,0,0,.38)}
+main[data-tool="like-menu"] .lm-st .row,main[data-tool="like-menu"] .lm-st .msg,main[data-tool="like-menu"] .lm-st .hint{width:100%;max-width:300px;margin:0;text-align:center}
+main[data-tool="like-menu"] .lm-st .row>button{flex:1}
+main[data-tool="like-menu"] .lm-fm{display:grid;gap:12px;min-width:0}
+main[data-tool="like-menu"] .lm-sc{display:grid;gap:12px;padding:14px;border:1px solid var(--bd,#2b2b30);border-radius:18px;min-width:0}
+main[data-tool="like-menu"] .lm-sc>h3{margin:0;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#9a9aa2)}
+main[data-tool="like-menu"] .lm-sc>h3::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--tc,#ff6b9a)}
+main[data-tool="like-menu"] .lm-sc label:not(.drop){display:block;margin:0 0 6px}
+main[data-tool="like-menu"] .lm-sc .drop{margin:0}
+main[data-tool="like-menu"] .lm-sc input[type=range]{margin:0;width:100%}
+main[data-tool="like-menu"] .lm-sc .row{margin:0}
+main[data-tool="like-menu"] .lm-g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+main[data-tool="like-menu"] .lm-g2>div{min-width:0}
+main[data-tool="like-menu"] .lm-sc select,main[data-tool="like-menu"] .lm-sc input:not([type=file]):not([type=range]){width:100%;box-sizing:border-box}
+@media(min-width:900px){main[data-tool="like-menu"] .lm{grid-template-columns:330px minmax(0,1fr);align-items:start}main[data-tool="like-menu"] .lm-st{position:sticky;top:84px}}
+</style>
+<div class="lm">
+<div class="lm-st"><canvas id="cv" style="width:100%;max-width:260px;display:block;border-radius:14px;touch-action:manipulation"></canvas>
 <p class="hint" id="lh" hidden>Ketuk pratinjau untuk memutar atau menjeda video.</p>
-<div class="row"><button class="primary" id="dl">Unduh PNG</button></div><p class="msg" id="m" role="status"></p>`,
+<div class="row"><button class="primary" id="dl">Unduh PNG</button></div><p class="msg" id="m" role="status"></p></div>
+<div class="lm-fm">
+<section class="lm-sc"><h3>Media</h3>
+<div><label for="lu">Username (@ ditambahkan otomatis)</label><input id="lu" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" value="maliktools" placeholder="maliktools"></div>
+<label class="drop" for="lm">${svg(IC.up)}<span><b>Foto atau video dari perangkat</b><span>JPG, PNG, WebP, atau video MP4 (video diambil maksimal 30 detik).</span></span></label><input id="lm" type="file" accept="image/*,video/*">
+<div><label for="ll">Atau link video / foto TikTok</label><div class="row"><input id="ll" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://vt.tiktok.com/..."><button type="button" class="primary" id="lg">Ambil</button></div></div>
+<div id="ac" style="display:none"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div>
+<div class="row"><button type="button" id="lv">Hapus media</button></div></section>
+<section class="lm-sc"><h3>Tampilan menu</h3>
+<div><label for="lt">Jenis menu</label><select id="lt"><option value="p">Video profil: Sematkan ke atas, Jadikan privat, Bagikan</option><option value="s">Video disukai: Batal suka, Bagikan</option></select></div>
+<div class="lm-g2"><div><label for="lr">Rasio media</label><select id="lr"><option value="portrait">Potret (9:16)</option><option value="square">Kotak (1:1)</option><option value="landscape">Lanskap (16:9)</option></select></div>
+<div><label for="lc">Warna bar username</label><input id="lc" type="color" value="#3b475f" style="height:48px;padding:4px"></div></div></section>
+<section class="lm-sc"><h3>Latar belakang</h3>
+<label class="drop" for="lb">${svg(IC.up)}<span><b>Screenshot TikTok aslimu</b><span>Opsional. Tanpa latar, dipakai latar gelap polos.</span></span></label><input id="lb" type="file" accept="image/*">
+<div class="lm-g2"><div><label for="ld">Gelap latar</label><input id="ld" type="range" min="30" max="90" value="62"></div>
+<div><label for="lk">Blur latar</label><input id="lk" type="range" min="0" max="12" value="2"></div></div>
+<div class="row"><button type="button" id="lx">Hapus latar</button></div></section>
+<section class="lm-sc"><h3>Foto di baris Bagikan</h3>
+<label class="drop" for="la">${svg(IC.up)}<span><b>Foto kecil (sampai 3)</b><span>Opsional. Kosong: siluet bawaan.</span></span></label><input id="la" type="file" accept="image/*" multiple></section>
+</div></div>`,
  init:r=>{const cv=$(r,'#cv'),m=$(r,'#m'),dl=$(r,'#dl'),st={med:null,vid:null,vurl:'',vfile:null,mw:0,mh:0,bg:null,av:[],busy:false};
   const F='700 29px "TikTok Sans","Proxima Nova",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
   const cover=(x,im,iw,ih,dx,dy,dw,dh)=>{const s=Math.max(dw/iw,dh/ih),w=iw*s,h=ih*s;x.drawImage(im,dx+(dw-w)/2,dy+(dh-h)/2,w,h)};
@@ -2429,7 +2456,7 @@ ${mkDrop('lc','Cover lagu (opsional)')}
   const icon=(x,k,cx,cy,s)=>{x.save();x.translate(cx,cy);if(k==='pin')x.rotate(Math.PI/4);x.scale(s/24,s/24);x.translate(-12,-12);x.strokeStyle='#fff';x.lineWidth=2.1;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(IC2[k]));x.restore()};
   const face=(x,cx,cy,d,im,i)=>{x.save();x.beginPath();x.arc(cx,cy,d/2+3,0,7);x.fillStyle='#313439';x.fill();x.beginPath();x.arc(cx,cy,d/2,0,7);x.clip();
    if(im)cover(x,im,im.width,im.height,cx-d/2,cy-d/2,d,d);else{x.fillStyle=['#8c8378','#d0d2d6','#a99772'][i%3];x.fillRect(cx-d/2,cy-d/2,d,d);x.fillStyle=i===1?'#fff':'rgba(255,255,255,.55)';x.beginPath();x.arc(cx,cy-d*.1,d*.17,0,7);x.fill();x.beginPath();x.ellipse(cx,cy+d*.46,d*.34,d*.3,0,Math.PI,0);x.fill()}x.restore()};
-  const scene=(x,W,H,o)=>{const k=W/720;x.save();x.scale(k,k);
+  const scene=(x,W,H,o)=>{const k=W/720;x.save();x.scale(k,k);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
    x.fillStyle='#1d2029';x.fillRect(0,0,720,1600);
    if(o.bg){x.save();if(o.blur>0&&'filter' in x)x.filter='blur('+o.blur*k+'px)';cover(x,o.bg,o.bg.width,o.bg.height,-24,-24,768,1648);x.restore();x.fillStyle='rgba(10,12,18,'+o.dark/100+')';x.fillRect(0,0,720,1600)}
    const R=o.ratio,cw=R==='landscape'?520:450,mh=R==='portrait'?797:R==='square'?450:Math.round(520*9/16),bh=72,ch=mh+bh,gap=34,rows=o.type==='s'?[['Batal suka','heart'],['Bagikan','share']]:[['Sematkan ke atas','pin'],['Jadikan privat','lock'],['Bagikan','share']],
@@ -2476,13 +2503,19 @@ ${mkDrop('lc','Cover lagu (opsional)')}
     const b=await q.blob();await setFile(new File([b],d.video_HD||d.video?'tiktok.mp4':'tiktok.jpg',{type:b.type||(d.video_HD||d.video?'video/mp4':'image/jpeg')}))}
    catch(e){mkBad(m,'Gagal mengambil media dari TikTok.')}finally{lg.disabled=false}};
   $(r,'#ll').onkeydown=e=>{if(e.key==='Enter')$(r,'#lg').click()};
-  const seek=(v,t)=>new Promise(ok=>{if(Math.abs(v.currentTime-t)<.001)return ok();let d=0;const f=()=>{if(d)return;d=1;v.removeEventListener('seeked',f);ok()};v.addEventListener('seeked',f);v.currentTime=t;setTimeout(f,1500)});
+  const seek=(v,t)=>new Promise(ok=>{if(Math.abs(v.currentTime-t)<.0005&&v.readyState>=2)return ok();let d=0;const f=()=>{if(d)return;d=1;v.removeEventListener('seeked',f);if(v.readyState>=2)return ok();const w=Date.now(),q=()=>v.readyState>=2||Date.now()-w>400?ok():setTimeout(q,8);q()};v.addEventListener('seeked',f);v.currentTime=t;setTimeout(f,1500)});
+  /* baca laju frame asli video (median selisih waktu frame), dibulatkan 24-60 fps; tanpa dukungan atau gagal: 30 */
+  const probeFps=v=>new Promise(ok=>{if(!v.requestVideoFrameCallback)return ok(30);const ts=[];let done=0;
+   const fin=()=>{if(done)return;done=1;try{v.pause()}catch(e){}const d=[];for(let i=1;i<ts.length;i++){const q=ts[i]-ts[i-1];if(q>.004&&q<.2)d.push(q)}
+    if(d.length<4)return ok(30);d.sort((a,b)=>a-b);let f=Math.round(1/d[d.length>>1]);if(1/d[Math.floor(d.length*.1)]>45)f=60;ok(Math.max(24,Math.min(60,f)))};
+   const cb=(n,md)=>{if(done)return;ts.push(md.mediaTime);if(ts.length>=30)return fin();v.requestVideoFrameCallback(cb)};
+   try{v.muted=true;v.currentTime=0;v.requestVideoFrameCallback(cb);v.play().then(()=>setTimeout(fin,1500),fin)}catch(e){fin()}});
   const recFallback=(v,dur,sx,paintF)=>new Promise(async(ok,no)=>{
    const mime=typeof MediaRecorder!=='undefined'&&sx.captureStream?['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)):'';
    if(!mime)return no(new Error('Browser ini belum mendukung membuat video. Coba Chrome atau Edge terbaru.'));
    const stm=sx.captureStream(30);let ac=null;
    try{const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();const s=ac.createMediaElementSource(v),dd=ac.createMediaStreamDestination();s.connect(dd);dd.stream.getAudioTracks().forEach(t=>stm.addTrack(t));v.muted=false}catch(e){}
-   const rec=new MediaRecorder(stm,{mimeType:mime,videoBitsPerSecond:4e6}),ch=[];rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+   const rec=new MediaRecorder(stm,{mimeType:mime,videoBitsPerSecond:8e6}),ch=[];rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
    rec.onstop=()=>{try{ac&&ac.close()}catch(e){}ok(new Blob(ch,{type:mime.split(';')[0]}))};
    try{v.loop=false;v.currentTime=0;await v.play()}catch(e){return no(new Error('Video tidak bisa diputar untuk direkam.'))}
    rec.start(500);const lp=()=>{paintF();m.textContent='Merekam video '+Math.min(99,Math.round(v.currentTime/dur*100))+'%...';if(v.currentTime>=dur-.05||v.ended){v.pause();rec.stop();return}requestAnimationFrame(lp)};lp()});
@@ -2491,13 +2524,20 @@ ${mkDrop('lc','Cover lagu (opsional)')}
    if(!st.vid){const c=document.createElement('canvas');paint(c,1080);return mkDl(c,'like-menu.png','image/png',m,'Gambar diunduh sebagai PNG.')}
    st.busy=true;dl.disabled=true;if(st.vid)st.vid.pause();m.className='msg';m.textContent='Menyiapkan video...';
    try{const ev=await mkVideo(st.vurl),dur=Math.min(ev.duration||0,30);if(!(dur>0))throw new Error('Durasi video tidak terbaca.');
-    const W=720,H=1600,sx=document.createElement('canvas');sx.width=W;sx.height=H;const x=sx.getContext('2d',{alpha:false}),o2=Object.assign(opt(),{med:ev,mw:ev.videoWidth,mh:ev.videoHeight}),paintF=()=>scene(x,W,H,o2);
+    m.textContent='Membaca suara dan laju frame...';
+    let W=720,H=1600,sx=document.createElement('canvas'),x=null;const o2=Object.assign(opt(),{med:ev,mw:ev.videoWidth,mh:ev.videoHeight}),paintF=()=>scene(x,W,H,o2),size=(w,h)=>{W=w;H=h;sx.width=w;sx.height=h;x=sx.getContext('2d',{alpha:false})};
     let pcm=null;try{pcm=await wcPcm(st.vfile,0,dur,0,0)}catch(e){}
-    const fps=30,n=Math.max(1,Math.round(dur*fps));let cfg=await wcSupport(W,H,fps,4e6,!!pcm);if(!cfg&&pcm){pcm=null;cfg=await wcSupport(W,H,fps,4e6,false)}
+    const fps=await probeFps(ev);
+    if(pcm&&!(await wcSupport(720,1600,30,1e6,true)))pcm=null;
+    /* utamakan 1080x2400 (HD) dengan bitrate tinggi; bila encoder tidak mendukung, turun ke 720x1600 */
+    let cfg=null;
+    for(const q of [[1080,2400,12e6],[720,1600,8e6]]){const bps=Math.round(q[2]*(fps>45?1.4:1));cfg=await wcSupport(q[0],q[1],fps,bps,!!pcm);if(cfg){size(q[0],q[1]);break}}
+    if(!cfg)size(720,1600);
+    const n=Math.max(1,Math.round(dur*fps)),half=.5/fps;
     let blob,ext='mp4';
-    if(cfg){blob=await wcRender({src:sx,fps,n,cfg,pcm:cfg.ac?pcm:null,draw:async i=>{await seek(ev,Math.min(i/fps,Math.max(0,ev.duration-.05)));paintF()},prog:(i,t)=>{m.textContent='Merender video '+Math.round(i/t*100)+'%...'}})}
+    if(cfg){blob=await wcRender({src:sx,fps,n,cfg,pcm:cfg.ac?pcm:null,draw:async i=>{await seek(ev,Math.max(0,Math.min((i+.5)/fps,(ev.duration||dur)-half)));paintF()},prog:(i,t)=>{m.textContent='Merender video '+Math.round(i/t*100)+'% ('+W+'x'+H+', '+fps+' fps)...'}})}
     else{blob=await recFallback(ev,dur,sx,paintF);ext=/mp4/.test(blob.type)?'mp4':'webm'}
-    ascSave(blob,'like-menu.'+ext);m.className='msg';m.textContent='Video diunduh sebagai '+ext.toUpperCase()+'.'}
+    ascSave(blob,'like-menu.'+ext);m.className='msg';m.textContent='Video diunduh sebagai '+ext.toUpperCase()+(cfg?' ('+W+'x'+H+', '+fps+' fps).':'.')}
    catch(e){mkBad(m,(e&&e.message&&e.message!=='x'?e.message:'Gagal membuat video.'))}
    finally{st.busy=false;dl.disabled=false;draw()}};
   lbl();draw()}},

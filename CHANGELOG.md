@@ -1,5 +1,11 @@
 # Riwayat perubahan
 
+## Perubahan v702: Like Menu dirapikan, hasil video HD dan tidak patah-patah
+- **Tata letak halaman `like-menu` disusun ulang:** pratinjau dan tombol Unduh kini di atas (di desktop menempel di kiri saat form di-scroll), isian dikelompokkan jadi empat kartu: Media, Tampilan menu, Latar belakang, Foto di baris Bagikan. Rasio dan warna bar berdampingan, Gelap dan Blur latar berdampingan, tombol Hapus media dan Hapus latar ada di kartunya masing-masing. Semua `id` isian tetap, jadi logika tool tidak berubah.
+- **Video tidak lagi patah-patah:** frame diambil di tengah rentang waktunya `(i+0,5)/fps` (sebelumnya tepat di batas, sehingga sebagian frame terduplikasi atau terlewat dan frame pertama bisa hitam), menunggu frame benar-benar siap sebelum digambar, dan laju frame mengikuti video asli (24 sampai 60 fps, dibaca lewat `requestVideoFrameCallback`; sumber rekaman layar dengan laju berubah-ubah memakai 60 fps). Sebelumnya selalu 30 fps.
+- **Video HD:** keluaran MP4 kini **1080x2400** dengan bitrate 12 Mbps (60 fps: 16,8 Mbps), turun otomatis ke 720x1600 (8 Mbps) bila encoder perangkat tidak mendukung. Sebelumnya 720x1600 pada 4 Mbps. Fallback MediaRecorder juga dinaikkan ke 8 Mbps. Penghalusan gambar kanvas diatur ke kualitas tinggi.
+- Berkas yang berubah: `public/js/tools.js` (blok `like-menu`), nomor versi cache di `public/index.html` dan `public/sw.js` lewat `npm run bump`.
+
 ## Perubahan v701: tool Like Menu (Foto/Video) dibuat ulang, kini seluruhnya jalan di perangkat (tanpa API luar)
 - **Tool `like-menu`** (kategori Maker) digambar sendiri di canvas mengikuti rekaman layar TikTok: kartu media dengan sudut membulat, bar username (@nama, warna bisa diganti), lalu menu gelap di bawahnya. Dua jenis menu: **Video profil** (Sematkan ke atas, Jadikan privat, Bagikan) dan **Video disukai** (Batal suka, Bagikan).
 - **Media:** foto (JPG, PNG, WebP) jadi **PNG 1080x2400**; video jadi **MP4 720x1600** (maksimal 30 detik, suara asli ikut). Render per frame lewat WebCodecs (H.264 + AAC); bila browser tidak mendukung, dipakai MediaRecorder (hasil MP4 atau WebM). Rasio media: Potret 9:16, Kotak 1:1, Lanskap 16:9.
