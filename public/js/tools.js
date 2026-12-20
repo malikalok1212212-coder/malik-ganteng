@@ -2535,9 +2535,24 @@ main[data-tool="like-menu"] .lm-sc select,main[data-tool="like-menu"] .lm-sc inp
     if(!cfg)size(720,1600);
     const n=Math.max(1,Math.round(dur*fps)),half=.5/fps;
     let blob,ext='mp4';
-    if(cfg){blob=await wcRender({src:sx,fps,n,cfg,pcm:cfg.ac?pcm:null,draw:async i=>{await seek(ev,Math.max(0,Math.min((i+.5)/fps,(ev.duration||dur)-half)));paintF()},prog:(i,t)=>{m.textContent='Merender video '+Math.round(i/t*100)+'% ('+W+'x'+H+', '+fps+' fps)...'}})}
+    /* ambil frame dengan memutar video pelan dan menangkap tiap frame yang benar-benar tampil (requestVideoFrameCallback):
+       lompat waktu (seek) di sebagian HP mengembalikan frame lama sehingga separuh frame kembar dan gerak kedat-kedut */
+    const useCap=!!ev.requestVideoFrameCallback,q=[];let end=false,mode=useCap?'cap':'seek',lastM=0;
+    const drawSeek=async i=>{o2.med=ev;o2.mw=ev.videoWidth;o2.mh=ev.videoHeight;await seek(ev,Math.max(0,Math.min((i+.5)/fps,(ev.duration||dur)-half)));paintF()};
+    const onFrame=(now,md)=>{if(end)return;const c=document.createElement('canvas');c.width=ev.videoWidth;c.height=ev.videoHeight;c.getContext('2d').drawImage(ev,0,0);q.push({m:md.mediaTime,c});lastM=md.mediaTime;
+     if(q.length>=8)ev.pause();ev.requestVideoFrameCallback(onFrame)};
+    const drawCap=async i=>{const t=i/fps+.004;let w=0;
+     for(;;){while(q.length>1&&q[1].m<=t)q.shift();if(q.length>1||end&&q.length)break;
+      if(end&&!q.length)return drawSeek(i);
+      if(ev.paused&&q.length<4&&!ev.ended)ev.play().catch(()=>{});
+      if(ev.ended){end=true;continue}
+      await wcSleep(4);w+=4;if(w>4000){mode='seek';end=true;return drawSeek(i)}}
+     if(ev.paused&&q.length<4&&!ev.ended)ev.play().catch(()=>{});
+     const f=q[0];o2.med=f.c;o2.mw=f.c.width;o2.mh=f.c.height;paintF()};
+    if(cfg&&mode==='cap'){ev.muted=true;ev.loop=false;ev.playbackRate=.3;await seek(ev,0);ev.requestVideoFrameCallback(onFrame);ev.play().catch(()=>{mode='seek'})}
+    if(cfg){blob=await wcRender({src:sx,fps,n,cfg,pcm:cfg.ac?pcm:null,draw:async i=>{if(mode==='cap')await drawCap(i);else await drawSeek(i)},prog:(i,t)=>{m.textContent='Merender video '+Math.round(i/t*100)+'% ('+W+'x'+H+', '+fps+' fps)...'}})}
     else{blob=await recFallback(ev,dur,sx,paintF);ext=/mp4/.test(blob.type)?'mp4':'webm'}
-    ascSave(blob,'like-menu.'+ext);m.className='msg';m.textContent='Video diunduh sebagai '+ext.toUpperCase()+(cfg?' ('+W+'x'+H+', '+fps+' fps).':'.')}
+    end=true;try{ev.pause()}catch(e){}ascSave(blob,'like-menu.'+ext);m.className='msg';m.textContent='Video diunduh sebagai '+ext.toUpperCase()+(cfg?' ('+W+'x'+H+', '+fps+' fps).':'.')}
    catch(e){mkBad(m,(e&&e.message&&e.message!=='x'?e.message:'Gagal membuat video.'))}
    finally{st.busy=false;dl.disabled=false;draw()}};
   lbl();draw()}},
