@@ -57,7 +57,9 @@ def font(sz, bold=True):
 og = Image.new('RGB', (W, H), (10, 10, 11))
 dr = ImageDraw.Draw(og)
 dr.text((W // 2, 275 * S), 'Malik Tools', font=font(112), fill=(247, 247, 248), anchor='mm')
-dr.rounded_rectangle((W // 2 - 48 * S, 362 * S, W // 2 + 48 * S, 370 * S), radius=4 * S, fill=(229, 57, 58))
+dr.rounded_rectangle((W // 2 - 48 * S, 362 * S, W // 2 + 48 * S, 370 * S), radius=4 * S, fill=(161, 161, 170))
 dr.text((W // 2, 430 * S), 'Semua yang kamu butuh, satu tempat.', font=font(40, False), fill=(190, 190, 197), anchor='mm')
 og.resize((1200, 630), Image.LANCZOS).save(P / 'og.jpg', quality=93, optimize=True)
 print('selesai; path svg', len(d), 'byte')
+
+import runpy, os; os.chdir(R); runpy.run_path(str(R / 'scripts' / 'make-favicon-m.py'))

@@ -1,4 +1,4 @@
-const V='mt-v699-logo',CORE=['/','/offline.html','/style.css?v=116611051','/js/core.js?v=708','/js/ui.js?v=185105507','/logo-app.png?v=706','/yuu.jpg','/icon-192.png?v=706','/favicon.ico?v=706','/favicon-32.png?v=706','/hero.jpg','/tamu.jpg','/bg.jpg'],LAZY=['/js/fx.js?v=209191232','/js/sholat.js?v=103351568','/js/hidup.js?v=194952635','/js/guide.js?v=21517152','/pemandu.png?v=699','/js/tools.js?v=708','/js/pages.js?v=708','/js/chat.js?v=708','/js/social.js?v=708'];
+const V='mt-v707-logo',CORE=['/','/offline.html','/style.css?v=190616443','/js/core.js?v=711','/js/ui.js?v=171485468','/logo-app.png?v=707','/yuu.jpg','/icon-192.png?v=707','/favicon.ico?v=708','/favicon-32.png?v=708','/hero.jpg','/tamu.jpg','/bg.jpg'],LAZY=['/js/fx.js?v=209191232','/js/sholat.js?v=103351568','/js/hidup.js?v=194952635','/js/guide.js?v=21517152','/pemandu.png?v=699','/js/tools.js?v=711','/js/pages.js?v=711','/js/chat.js?v=711','/js/social.js?v=711'];
 // Pasang: shell wajib lengkap, modul lazy (Tools, Halaman, Chat) dicoba terpisah supaya satu kegagalan tidak menggagalkan install. Hasilnya: situs bisa dibuka tanpa internet.
 const pre=c=>c.addAll(CORE).then(()=>Promise.all(LAZY.map(u=>c.add(u).catch(()=>{}))));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(pre).then(()=>self.skipWaiting()))});
@@ -48,7 +48,7 @@ self.addEventListener('push',e=>{
   const url=typeof d.url==='string'&&d.url.charAt(0)==='/'?d.url:'/chat';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
     if(cs.some(c=>c.visibilityState==='visible'&&c.focused))return;
-    return self.registration.showNotification(String(d.title||'Malik Tools').slice(0,80),{body:String(d.body||'').slice(0,120),icon:'/icon-192.png?v=706',badge:'/icon-192.png?v=706',tag:String(d.tag||'mt-chat'),renotify:true,data:{url}});
+    return self.registration.showNotification(String(d.title||'Malik Tools').slice(0,80),{body:String(d.body||'').slice(0,120),icon:'/icon-192.png?v=707',badge:'/icon-192.png?v=707',tag:String(d.tag||'mt-chat'),renotify:true,data:{url}});
   }));
 });
 // Kunci langganan diganti browser: daftar ulang otomatis supaya push tidak berhenti diam-diam.
