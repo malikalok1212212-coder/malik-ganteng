@@ -210,3 +210,6 @@ html:not(#h0):not(#h1):not(#h2):not(#h3):not(#h4):not(#h5):not(#h6):not(#h7):not
 .panel.owp .tfind,.panel.owp .acts.rnm input{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:12px;border:1px solid var(--line,#2a2a2f);background:transparent;color:var(--ink);font:inherit}
 .panel.owp .tfind{margin:0 0 12px}.panel.owp .acts.rnm{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:600px){.panel.owp{border:0!important;background:none!important;box-shadow:none!important}.panel.owp>.in{padding:12px 0!important}}
+
+/* Tombol melayang Global Chat dihilangkan */
+#fchat{display:none!important}
