@@ -1,0 +1,34 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
+      - run: npm test
+      - name: Audit dependensi (tidak memblokir)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm i --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
+      - name: Uji asap, sumber asli
+        run: node scripts/smoke.js public --all
+      - name: Uji asap, hasil minify seperti di Vercel
+        run: |
+          cp -r public "$RUNNER_TEMP/public-min"
+          node scripts/build-js.js --out "$RUNNER_TEMP/public-min"
+          node scripts/smoke.js "$RUNNER_TEMP/public-min" --all
