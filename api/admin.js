@@ -88,7 +88,12 @@ function pricesOf(m) {
 const { DEFAULT_PLANS, MAX_PLANS, cleanPlans, plansOf } = require('./_plans');
 
 // Tool yang dinonaktifkan sementara oleh developer: daftar id tool server. Disimpan di data tool dengan kunci khusus __off.
-const offOf = (m) => { const e = m && m.__off; return e && Array.isArray(e.list) ? e.list.filter((id) => Object.prototype.hasOwnProperty.call(cfg.tools, id)) : []; };
+// Tool yang berjalan penuh di browser tidak ada di cfg.tools, tetapi tetap boleh dinonaktifkan developer.
+const TOOL_ID = /^[a-z0-9][a-z0-9-]{1,39}$/;
+const offOf = (m) => { const e = m && m.__off; return e && Array.isArray(e.list) ? e.list.filter((id) => TOOL_ID.test(id)) : []; };
+
+// Nama tool yang diganti developer: { id: nama }, disimpan dengan kunci khusus __names.
+const namesOf = (m) => { const e = m && m.__names; return e && e.map && typeof e.map === 'object' ? e.map : {}; };
 
 // Pengumuman terjadwal: from (mulai tampil), until (kedaluwarsa otomatis), roles (kosong = semua). Developer selalu melihatnya.
 function annVisible(a, role, now = Date.now()) {
@@ -149,7 +154,7 @@ module.exports = async (req, res) => {
         if (me) { try { role = roleOf(me.email, await store.getUser(me.sub)); } catch (e) { /* anggap member */ } } else role = '';
         ann = annVisible(ann, role);
       } else ann = annVisible(ann, 'member');
-      return res.status(200).json({ ok: true, tools: [], prices: pricesOf(st && st.tools), plans: plansOf(st && st.tools), off: offOf(st && st.tools), announce: ann, pay: !!process.env.MELDAPAY_APIKEY });
+      return res.status(200).json({ ok: true, tools: [], server: Object.keys(cfg.tools), prices: pricesOf(st && st.tools), plans: plansOf(st && st.tools), off: offOf(st && st.tools), names: namesOf(st && st.tools), announce: ann, pay: !!process.env.MELDAPAY_APIKEY });
     }
 
     // Pengguna: tandai peringatan sudah dibaca
@@ -306,7 +311,7 @@ module.exports = async (req, res) => {
         delete o.cl; delete o.cr; delete o.crBonus; delete o.crMax; delete o.coin; delete o.fd; delete o.fr; delete o.picture; delete o.dpic; // hemat ukuran; saldo koin sudah ada di o.credit
         return o;
       }).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
-      return res.status(200).json({ ok: true, store: true, now, dayStart: stats.dayStart(now), users, tools: [], prices: pricesOf(st.tools), plans: plansOf(st.tools), off: offOf(st.tools), announce: st.announce, annState: annState(st.announce, now) });
+      return res.status(200).json({ ok: true, store: true, now, dayStart: stats.dayStart(now), users, tools: [], prices: pricesOf(st.tools), plans: plansOf(st.tools), off: offOf(st.tools), names: namesOf(st.tools), announce: st.announce, annState: annState(st.announce, now) });
     }
     if (action === 'stats' && req.method === 'GET') { // statistik global 7 hari
       try { return res.status(200).json({ ok: true, now: Date.now(), dayStart: stats.dayStart(), ...(await stats.summary(7)) }); }
@@ -410,12 +415,25 @@ module.exports = async (req, res) => {
 
     if (action === 'toggle') { // nonaktifkan / aktifkan lagi tool sementara
       const ids = Array.isArray(body.tools) ? body.tools.map(String) : [];
-      if (!ids.length || ids.length > 4 || ids.some((id) => !Object.prototype.hasOwnProperty.call(cfg.tools, id))) return fail(400, 'Tool tidak dikenal.');
+      if (!ids.length || ids.length > 4 || ids.some((id) => !TOOL_ID.test(id))) return fail(400, 'Tool tidak dikenal.');
       const set = new Set(offOf(st.tools));
       for (const id of ids) { if (body.off) set.add(id); else set.delete(id); }
       st.tools.__off = { id: '__off', list: [...set] };
       await store.save(st);
       await logIt(body.off ? 'tool-off' : 'tool-on', null, undefined, ids.join(', '));
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'rename') { // ganti nama tampilan tool; nama kosong = kembali ke nama asli
+      const id = String(body.tool || '');
+      const name = String(body.name || '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim();
+      if (!TOOL_ID.test(id)) return fail(400, 'Tool tidak dikenal.');
+      if (name && (name.length < 2 || name.length > 40)) return fail(400, 'Nama tool harus 2 sampai 40 karakter.');
+      const map = { ...namesOf(st.tools) };
+      if (name) map[id] = name; else delete map[id];
+      st.tools.__names = { id: '__names', map };
+      await store.save(st);
+      await logIt('tool-rename', null, undefined, id + ' → ' + (name || '(nama asli)'));
       return res.status(200).json({ ok: true });
     }
 

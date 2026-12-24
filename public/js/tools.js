@@ -1271,45 +1271,22 @@ const wcRender=async o=>{
 /*MP4WC_END*/
 function waVotechTool(){
  return {id:'wa-votech',name:'Vote Polling Channel WA',desc:'Kirim vote ke postingan polling WhatsApp Channel berdasarkan nomor opsi. Memerlukan API key provider plan Enterprise. Setiap eksekusi memakai 3 koin.',
- html:()=>`<div class="wvt tk2">
- <div class="out" style="margin-top:0"><span class="tag" style="display:inline-block;background:#f472b6;color:#111827;border-radius:99px;padding:4px 10px;font-weight:800">ENTERPRISE</span><p style="margin:10px 0 0">Khusus plan Enterprise. API key provider disimpan di server Malik Tools dan tidak ditampilkan di browser.</p></div>
- <div class="row" style="margin-top:14px" role="tablist" aria-label="Mode Votech"><button type="button" class="primary" data-mode="try" aria-selected="true">Try it out</button><button type="button" data-mode="fetch" aria-selected="false">Fetch</button><button type="button" data-mode="curl" aria-selected="false">cURL</button><button type="button" data-mode="response" aria-selected="false">Response</button></div>
- <section id="wvtry"><label for="wvurl">Link Postingan Saluran <small>url wajib</small></label><input id="wvurl" type="url" inputmode="url" autocomplete="off" placeholder="https://whatsapp.com/channel/0029.../2004">
- <label for="wvopt">Nomor Opsi <small>option wajib</small></label><input id="wvopt" type="text" inputmode="numeric" maxlength="2" value="1" placeholder="1">
- <div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div>
- <div class="row"><button type="button" class="primary" id="wvgo">Execute</button><button type="button" id="wvcopyurl">Copy URL</button></div></section>
- <section id="wvcode" hidden><pre id="wvpre" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><div class="row"><button type="button" id="wvcopycode">Salin kode</button></div></section>
- <section id="wvresponse" hidden><pre id="wvjson" style="white-space:pre-wrap;overflow-wrap:anywhere">Response belum tersedia. Jalankan Execute untuk melihat hasil.</pre></section>
- <p class="msg" id="wvm" role="status"></p><div id="wvresult"></div>
- </div>`,
- init:r=>{const $id=s=>$(r,s),url=$id('#wvurl'),opt=$id('#wvopt'),go=$id('#wvgo'),m=$id('#wvm'),res=$id('#wvresult'),tryBox=$id('#wvtry'),codeBox=$id('#wvcode'),responseBox=$id('#wvresponse'),pre=$id('#wvpre'),json=$id('#wvjson');let mode='try',lastCode='';
-  const enc=()=>({url:url.value.trim(),option:opt.value.trim()});
-  const endpoint=()=>{const v=enc();return 'https://api-cloud.my.id/tools/wa-votech?url='+encodeURIComponent(v.url)+'&option='+encodeURIComponent(v.option)};
-  const snippets=()=>{const u=endpoint();return mode==='curl'?`curl -s "${u}" \\
-  -H "X-API-Key: YOUR_API_KEY"`:`fetch("${u}", {
-  headers: { "X-API-Key": "YOUR_API_KEY" }
-})
-  .then(response => response.json())
-  .then(console.log);`};
-  const select=next=>{mode=next;tryBox.hidden=next!=='try';codeBox.hidden=!(next==='fetch'||next==='curl');responseBox.hidden=next!=='response';r.querySelectorAll('[data-mode]').forEach(b=>{const on=b.dataset.mode===next;b.classList.toggle('primary',on);b.setAttribute('aria-selected',on?'true':'false')});if(next==='fetch'||next==='curl')pre.textContent=snippets()};
-  r.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>select(b.dataset.mode));
+ html:()=>`<label for="wvurl">Link postingan saluran</label><input id="wvurl" type="url" inputmode="url" autocomplete="off" placeholder="https://whatsapp.com/channel/0029.../2004">
+<label for="wvopt">Nomor opsi</label><input id="wvopt" type="text" inputmode="numeric" maxlength="2" value="1">
+<div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div><div class="row"><button type="button" class="primary" id="wvgo">Kirim vote</button></div><p class="msg" id="wvm" role="status"></p><div id="wvresult"></div>`,
+ init:r=>{const $id=s=>$(r,s),url=$id('#wvurl'),opt=$id('#wvopt'),go=$id('#wvgo'),m=$id('#wvm'),res=$id('#wvresult');
   const fail=(msg,code)=>{go.disabled=false;m.className='msg bad';m.textContent=msg||'Permintaan gagal.';if(code===401&&!/Masuk dulu/.test(msg||''))$id('#ac').style.display='block'};
-  const updateResponse=x=>{lastCode=JSON.stringify(x,null,2);json.textContent=lastCode};
-  const run=async()=>{const v=enc();m.className='msg';m.textContent='';res.innerHTML='';
+  const run=async()=>{const v={url:url.value.trim(),option:opt.value.trim()};m.className='msg';m.textContent='';res.innerHTML='';
    if(!/^https:\/\/(www\.)?whatsapp\.com\/channel\/[A-Za-z0-9]{10,40}\/\d{1,12}\/?$/i.test(v.url))return fail('Isi link postingan WhatsApp Channel yang lengkap, termasuk nomor postingan.');
    if(!/^[1-9]\d?$/.test(v.option))return fail('Nomor opsi harus angka 1 sampai 99.');
-   go.disabled=true;m.textContent='Mengirim vote ke WhatsApp Channel...';
+   go.disabled=true;m.textContent='Mengirim vote ke WhatsApp Channel...';res.innerHTML=skx('wa-votech');
    const j=await api('wa-votech','',$id('#k').value,'',v);go.disabled=false;
-   if(!j.ok){const out={status:false,error:j.error||'Permintaan gagal.'};updateResponse(out);fail(j.error,j.code);return}
+   if(!j.ok){res.innerHTML='';fail(j.error,j.code);return}
    const d=j.data||{},rr=d.result||{},out={creator:d.creator||'Malik Tools',status:true,time:d.time||'',result:{target:rr.target||'',option:rr.option||v.option,responseTime:rr.responseTime||''}};
-   updateResponse(out);m.className='msg good';m.textContent='Vote berhasil diproses.';
-   res.innerHTML='<div class="out rescard"><div class="rch"><span class="rck">✓</span><b>Vote berhasil</b></div><ul class="rcl"><li><span>Target postingan</span><b><a href="'+esc(rr.target||'#')+'" target="_blank" rel="noopener noreferrer">Buka postingan</a></b></li><li><span>Nomor opsi</span><b>'+esc(String(rr.option||v.option))+'</b></li>'+(d.time?'<li><span>Waktu proses</span><b>'+esc(d.time)+'</b></li>':'')+(rr.responseTime?'<li><span>Respons API</span><b>'+esc(rr.responseTime)+'</b></li>':'')+'</ul><div class="row"><button type="button" id="wvcopyresult">Salin Response</button><button type="button" id="wvshowresponse">Lihat Response</button></div></div>';
-   $id('#wvcopyresult').onclick=e=>copy(lastCode,e.target);$id('#wvshowresponse').onclick=()=>select('response');
+   m.className='msg good';m.textContent='Vote berhasil diproses.';
+   res.innerHTML='<div class="out rescard"><div class="rch"><span class="rck">✓</span><b>Vote berhasil</b></div><ul class="rcl"><li><span>Target postingan</span><b><a href="'+esc(rr.target||'#')+'" target="_blank" rel="noopener noreferrer">Buka postingan</a></b></li><li><span>Nomor opsi</span><b>'+esc(String(rr.option||v.option))+'</b></li>'+(d.time?'<li><span>Waktu proses</span><b>'+esc(d.time)+'</b></li>':'')+(rr.responseTime?'<li><span>Respons API</span><b>'+esc(rr.responseTime)+'</b></li>':'')+'</ul></div>';
   };
-  const copyUrl=()=>copy(endpoint(),$id('#wvcopyurl'));
-  go.onclick=run;$id('#wvcopyurl').onclick=copyUrl;$id('#wvcopycode').onclick=e=>copy(pre.textContent,e.target);
-  [url,opt].forEach(el=>el.addEventListener('input',()=>{if(mode==='fetch'||mode==='curl')pre.textContent=snippets()}));
-  select('try');
+  go.onclick=run;[url,opt].forEach(el=>el.onkeydown=e=>{if(e.key==='Enter')run()});
  }};
 }
 
@@ -1340,65 +1317,41 @@ function otpTesterTool(){
 
 function ambulkTool(){
  return {id:'ambulk',name:'Premium Ambulk',desc:'Ambil data akun Premium dari provider berdasarkan jumlah permintaan. Menampilkan email, detail akun, paket, masa berlaku, dan tautan login. Setiap eksekusi memakai 1 koin.',
- html:()=>`<div class="amb tk2">
- <div class="out" style="margin-top:0"><span class="tag" style="display:inline-block;background:#c4b5fd;color:#111827;border-radius:99px;padding:4px 10px;font-weight:800">PREMIUM</span><p style="margin:10px 0 0">API key provider disimpan di server Malik Tools. Data akun hanya ditampilkan pada hasil permintaanmu. Jumlah akhir mengikuti respons provider.</p></div>
- <div class="row" style="margin-top:14px" role="tablist" aria-label="Mode Premium Ambulk"><button type="button" class="primary" data-mode="try" aria-selected="true">Try it out</button><button type="button" data-mode="fetch" aria-selected="false">Fetch</button><button type="button" data-mode="curl" aria-selected="false">cURL</button><button type="button" data-mode="response" aria-selected="false">Response</button></div>
- <section id="abtry"><label for="abamount">Jumlah Permintaan <small>amount wajib · 1–10</small></label><input id="abamount" type="number" inputmode="numeric" min="1" max="10" step="1" value="1" placeholder="1">
- <div class="row"><button type="button" class="primary" id="abgo">Execute</button><button type="button" id="abcopyurl">Copy URL</button></div></section>
- <section id="abcode" hidden><pre id="abpre" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><div class="row"><button type="button" id="abcopycode">Salin kode</button></div></section>
- <section id="abresponse" hidden><pre id="abjson" style="white-space:pre-wrap;overflow-wrap:anywhere">Response belum tersedia. Jalankan Execute untuk melihat hasil.</pre></section>
- <p class="msg" id="abm" role="status"></p><div id="abresult"></div>
- </div>`,
- init:r=>{const $id=s=>$(r,s),amount=$id('#abamount'),go=$id('#abgo'),m=$id('#abm'),res=$id('#abresult'),tryBox=$id('#abtry'),codeBox=$id('#abcode'),responseBox=$id('#abresponse'),pre=$id('#abpre'),json=$id('#abjson');let mode='try',lastCode='';
-  const enc=()=>({amount:amount.value.trim()}), endpoint=()=>`https://api-cloud.my.id/premium/ambulk?amount=${encodeURIComponent(enc().amount)}`;
-  const snippets=()=>{const u=endpoint();return mode==='curl'?`curl -s "${u}" \\
-  -H "X-API-Key: YOUR_API_KEY"`:`fetch("${u}", {
-  headers: { "X-API-Key": "YOUR_API_KEY" }
-})
-  .then(response => response.json())
-  .then(console.log);`};
-  const select=next=>{mode=next;tryBox.hidden=next!=='try';codeBox.hidden=!(next==='fetch'||next==='curl');responseBox.hidden=next!=='response';r.querySelectorAll('[data-mode]').forEach(b=>{const on=b.dataset.mode===next;b.classList.toggle('primary',on);b.setAttribute('aria-selected',on?'true':'false')});if(next==='fetch'||next==='curl')pre.textContent=snippets()};
-  r.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>select(b.dataset.mode));
+ html:()=>`<label for="abamount">Jumlah akun (1–10)</label><input id="abamount" type="number" inputmode="numeric" min="1" max="10" step="1" value="1">
+<div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div><div class="row"><button type="button" class="primary" id="abgo">Ambil akun Premium</button></div><p class="msg" id="abm" role="status"></p><div id="abresult"></div>`,
+ init:r=>{const $id=s=>$(r,s),amount=$id('#abamount'),go=$id('#abgo'),m=$id('#abm'),res=$id('#abresult');
   const fail=(msg)=>{go.disabled=false;m.className='msg bad';m.textContent=msg||'Permintaan gagal.'};
-  const updateResponse=x=>{lastCode=JSON.stringify(x,null,2);json.textContent=lastCode};
   const safeLogin=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'?u.href:''}catch(e){return ''}};
   const renderAccounts=(d)=>{const rr=d.result||{},accounts=Array.isArray(rr.accounts)?rr.accounts:[];
    const cards=accounts.map((a,i)=>{const login=safeLogin(a.login_url),rows=[['Email',a.email],['Akun / Password / Kode',a.account],['Tipe',a.type],['Tier',a.tier],['Plan',a.planName],['Order ID',a.orderId],['Berlaku hingga',a.validUntil]].filter(x=>x[1]!==undefined&&x[1]!==null&&String(x[1])!=='');
     return '<article class="out rescard" style="margin-top:12px"><div class="rch"><span class="rck">'+(i+1)+'</span><b>Akun Premium '+(i+1)+'</b></div><ul class="rcl">'+rows.map(x=>'<li><span>'+esc(x[0])+'</span><b style="overflow-wrap:anywhere">'+esc(String(x[1]))+'</b></li>').join('')+(login?'<li><span>Login</span><b><a href="'+esc(login)+'" target="_blank" rel="noopener noreferrer">Buka halaman login</a></b></li>':'')+'</ul><div class="row"><button type="button" data-copy-account="'+i+'">Salin data akun</button>'+(login?'<a class="btn" href="'+esc(login)+'" target="_blank" rel="noopener noreferrer">Login</a>':'')+'</div></article>';
    }).join('');
-   res.innerHTML='<div class="out rescard"><div class="rch"><span class="rck">✓</span><b>Permintaan selesai</b></div><ul class="rcl"><li><span>Diminta provider</span><b>'+esc(String(rr.requested??0))+'</b></li><li><span>Berhasil</span><b>'+esc(String(rr.success??accounts.length))+'</b></li><li><span>Akun diterima</span><b>'+esc(String(accounts.length))+'</b></li>'+(d.time?'<li><span>Waktu proses</span><b>'+esc(d.time)+'</b></li>':'')+'</ul><div class="row"><button type="button" id="abcopyall">Salin semua akun</button><button type="button" id="abshowresponse">Lihat Response</button></div></div>'+ (cards||'<p class="hint">Provider belum mengembalikan akun pada permintaan ini.</p>');
+   res.innerHTML='<div class="out rescard"><div class="rch"><span class="rck">✓</span><b>Permintaan selesai</b></div><ul class="rcl"><li><span>Diminta provider</span><b>'+esc(String(rr.requested??0))+'</b></li><li><span>Berhasil</span><b>'+esc(String(rr.success??accounts.length))+'</b></li><li><span>Akun diterima</span><b>'+esc(String(accounts.length))+'</b></li>'+(d.time?'<li><span>Waktu proses</span><b>'+esc(d.time)+'</b></li>':'')+'</ul><div class="row"><button type="button" id="abcopyall">Salin semua akun</button></div></div>'+ (cards||'<p class="hint">Provider belum mengembalikan akun pada permintaan ini.</p>');
    const accountText=a=>[['Email',a.email],['Akun / Password / Kode',a.account],['Tipe',a.type],['Tier',a.tier],['Plan',a.planName],['Order ID',a.orderId],['Berlaku hingga',a.validUntil],['Login',safeLogin(a.login_url)]].filter(x=>x[1]!==undefined&&x[1]!==null&&String(x[1])!=='').map(x=>x[0]+': '+String(x[1])).join('\n');
    res.querySelectorAll('[data-copy-account]').forEach(b=>b.onclick=()=>{const a=accounts[Number(b.dataset.copyAccount)];if(a)copy(accountText(a),b)});
    const all=res.querySelector('#abcopyall');if(all)all.onclick=()=>copy(accounts.map((a,i)=>'AKUN '+(i+1)+'\n'+accountText(a)).join('\n\n'),all);
-   $id('#abshowresponse').onclick=()=>select('response');
   };
-  const run=async()=>{const v=enc();m.className='msg';m.textContent='';res.innerHTML='';
+  const run=async()=>{const v={amount:amount.value.trim()};m.className='msg';m.textContent='';res.innerHTML='';
    if(!/^(?:[1-9]|10)$/.test(v.amount))return fail('Jumlah permintaan harus angka 1 sampai 10.');
    go.disabled=true;m.textContent='Meminta data akun Premium...';
+   res.innerHTML=skx('ambulk');
    const j=await api('ambulk','',$id('#k')?.value||'','',v);go.disabled=false;
-   if(!j.ok){const out={status:false,error:j.error||'Permintaan gagal.'};updateResponse(out);fail(j.error);return}
+   if(!j.ok){res.innerHTML='';if(j.code===401)$id('#ac').style.display='block';fail(j.error);return}
    const d=j.data||{},rr=d.result||{},out={creator:d.creator||'Malik Tools',status:true,time:d.time||'',result:{requested:rr.requested??0,success:rr.success??0,accounts:Array.isArray(rr.accounts)?rr.accounts:[]}};
-   updateResponse(out);m.className='msg good';m.textContent='Data akun berhasil diterima.';renderAccounts(out);
+   m.className='msg good';m.textContent='Data akun berhasil diterima.';renderAccounts(out);
   };
-  const copyUrl=()=>copy(endpoint(),$id('#abcopyurl'));go.onclick=run;$id('#abcopyurl').onclick=copyUrl;$id('#abcopycode').onclick=e=>copy(pre.textContent,e.target);
-  amount.addEventListener('input',()=>{if(mode==='fetch'||mode==='curl')pre.textContent=snippets()});select('try');
+  go.onclick=run;amount.onkeydown=e=>{if(e.key==='Enter')run()};
  }};
 }
 
 function viuV2Tool(){
  return {id:'viu-v2',name:'Premium VIU V2',desc:'Ambil data akun VIU Premium Lifetime: nomor akun, password, paket, dan nomor telepon. Setiap eksekusi memakai 1 koin.',
- html:()=>`<div class="amb tk2"><div class="out" style="margin-top:0"><span class="tag" style="display:inline-block;background:#c4b5fd;color:#111827;border-radius:99px;padding:4px 10px;font-weight:800">VIU PREMIUM</span><p style="margin:10px 0 0">API key provider disimpan di server Malik Tools. Kredensial akun hanya ditampilkan pada hasil permintaanmu.</p></div>
- <div class="row" style="margin-top:14px" role="tablist" aria-label="Mode Premium VIU V2"><button type="button" class="primary" data-mode="try" aria-selected="true">Try it out</button><button type="button" data-mode="fetch" aria-selected="false">Fetch</button><button type="button" data-mode="curl" aria-selected="false">cURL</button><button type="button" data-mode="response" aria-selected="false">Response</button></div>
- <section id="vvtry"><p class="hint">Endpoint tidak memerlukan parameter tambahan.</p><div class="row"><button type="button" class="primary" id="vvgo">Execute</button><button type="button" id="vvcopyurl">Copy URL</button></div></section>
- <section id="vvcode" hidden><pre id="vvpre" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><div class="row"><button type="button" id="vvcopycode">Salin kode</button></div></section><section id="vvresponse" hidden><pre id="vvjson" style="white-space:pre-wrap;overflow-wrap:anywhere">Response belum tersedia. Jalankan Execute untuk melihat hasil.</pre></section><p class="msg" id="vvm" role="status"></p><div id="vvresult"></div></div>`,
- init:r=>{const $id=s=>$(r,s),go=$id('#vvgo'),m=$id('#vvm'),res=$id('#vvresult'),pre=$id('#vvpre'),json=$id('#vvjson'),tryBox=$id('#vvtry'),codeBox=$id('#vvcode'),responseBox=$id('#vvresponse');let mode='try';
- const url='https://api-cloud.my.id/premium/viuv2',snippet=()=>mode==='curl'?`curl -s "${url}" \\\n  -H "X-API-Key: YOUR_API_KEY"`:`fetch("${url}", { headers: { "X-API-Key": "YOUR_API_KEY" } }).then(r => r.json()).then(console.log);`;
- const select=n=>{mode=n;tryBox.hidden=n!=='try';codeBox.hidden=!(n==='fetch'||n==='curl');responseBox.hidden=n!=='response';r.querySelectorAll('[data-mode]').forEach(b=>{let on=b.dataset.mode===n;b.classList.toggle('primary',on);b.setAttribute('aria-selected',on?'true':'false')});if(n==='fetch'||n==='curl')pre.textContent=snippet()};
- r.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>select(b.dataset.mode));const update=d=>json.textContent=JSON.stringify(d,null,2);
- const run=async()=>{go.disabled=true;m.className='msg';m.textContent='Mengambil data akun VIU Premium...';res.innerHTML='';const j=await api('viu-v2','','',$id('#k')?.value||'');go.disabled=false;if(!j.ok){let e={status:false,error:j.error||'Permintaan gagal.'};update(e);m.className='msg bad';m.textContent=e.error;return}const a=j.data?.result||{},out={status:true,result:a};update(out);m.className='msg good';m.textContent='Data akun VIU berhasil diterima.';
- const rows=[['Nomor Akun',a.accountNumber],['Durasi Paket',a.planDuration],['Password',a.password],['Status Paket',a.packageStatus],['Nomor Telepon',a.phoneNumber]].filter(x=>x[1]!==undefined&&x[1]!==null&&String(x[1])!=='');res.innerHTML='<article class="out rescard"><div class="rch"><span class="rck">✓</span><b>Akun VIU Premium</b></div><ul class="rcl">'+rows.map(x=>'<li><span>'+esc(x[0])+'</span><b style="overflow-wrap:anywhere">'+esc(String(x[1]))+'</b></li>').join('')+'</ul><div class="row"><button type="button" id="vvcopy">Salin data akun</button><button type="button" id="vvshow">Lihat Response</button></div></article>';
- $id('#vvcopy').onclick=e=>copy(rows.map(x=>x[0]+': '+x[1]).join('\n'),e.target);$id('#vvshow').onclick=()=>select('response');};
- go.onclick=run;$id('#vvcopyurl').onclick=e=>copy(url,e.target);$id('#vvcopycode').onclick=e=>copy(pre.textContent,e.target);select('try');}
+ html:()=>`<div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div><div class="row"><button type="button" class="primary" id="vvgo">Ambil akun VIU Premium</button></div><p class="msg" id="vvm" role="status"></p><div id="vvresult"></div>`,
+ init:r=>{const $id=s=>$(r,s),go=$id('#vvgo'),m=$id('#vvm'),res=$id('#vvresult');
+ const run=async()=>{go.disabled=true;m.className='msg';m.textContent='Mengambil data akun VIU Premium...';res.innerHTML=skx('viu-v2');const j=await api('viu-v2','','',$id('#k')?.value||'');go.disabled=false;if(!j.ok){res.innerHTML='';if(j.code===401)$id('#ac').style.display='block';m.className='msg bad';m.textContent=j.error||'Permintaan gagal.';return}const a=j.data?.result||{};m.className='msg good';m.textContent='Data akun VIU berhasil diterima.';
+ const rows=[['Nomor Akun',a.accountNumber],['Durasi Paket',a.planDuration],['Password',a.password],['Status Paket',a.packageStatus],['Nomor Telepon',a.phoneNumber]].filter(x=>x[1]!==undefined&&x[1]!==null&&String(x[1])!=='');res.innerHTML='<article class="out rescard"><div class="rch"><span class="rck">✓</span><b>Akun VIU Premium</b></div><ul class="rcl">'+rows.map(x=>'<li><span>'+esc(x[0])+'</span><b style="overflow-wrap:anywhere">'+esc(String(x[1]))+'</b></li>').join('')+'</ul><div class="row"><button type="button" id="vvcopy">Salin data akun</button></div></article>';
+ $id('#vvcopy').onclick=e=>copy(rows.map(x=>x[0]+': '+x[1]).join('\n'),e.target);};
+ go.onclick=run;}
  };
 }
 
