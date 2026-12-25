@@ -339,6 +339,17 @@ module.exports = {
         { key: 'seed', label: 'Seed', max: 40 }
       ] }
     ,
+    // api-cloud: GET /maker/ppgfx?text=&image=&color=&textcolor=&size=&json=0 -> foto profil GFX 1080x1080 (PNG). text maks 10, size 50-130. Kunci dari env CLOUDAPI_API_KEY.
+    'pp-gfx': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_PPGFX || '/maker/ppgfx', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 55000, qs: { json: '0' },
+      check: (v) => (v.size !== undefined && (Number(v.size) < 50 || Number(v.size) > 130) ? 'Ukuran karakter harus 50 sampai 130.' : ''),
+      fields: [
+        { key: 'text', label: 'Teks', req: true, max: 10 },
+        { key: 'image', label: 'Foto', req: true, max: 2000, kind: 'url' },
+        { key: 'color', label: 'Warna GFX', max: 20 },
+        { key: 'textcolor', label: 'Warna teks', max: 20 },
+        { key: 'size', label: 'Ukuran karakter', max: 3, kind: 'digits' }
+      ] }
+    ,
     // api-cloud: GET /maker/musiccard?lagu=&artis=&apikey= (lagu wajib, artis opsional) -> kartu pemutar musik (gambar). Dibaca bentuk 'cloudimg' (biner atau JSON base64).
     // Kunci hanya dari env CLOUDAPI_API_KEY (server), tidak pernah di kode.
     'music-card': { ac: true, base: AC_BASE, type: 'multi', path: process.env.CLOUDAPI_PATH_MUSICCARD || '/maker/musiccard', method: 'GET', keyParam: AC_KEY_PARAM, shape: 'cloudimg', bigToBlob: true, timeout: 45000,

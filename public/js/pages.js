@@ -186,7 +186,13 @@ Object.assign(PAGES,{info:{title:'Info',
     const{L,G}=groups(),q=Q.trim();
     $c.textContent=`${L.length} dari ${tools.length} tool ditemukan`;
     $a.textContent=act()?'Lihat semua':open.size?'Tutup semua':'Buka semua';
-    $l.innerHTML=G.length?G.map(([c,l],i)=>{const o=open.has(c.k);return `<section class="nxg${o?' open':''}" role="listitem" style="--tc:${TPC[c.k]||c.c};--i:${i}"><button type="button" class="nxh" data-g="${c.k}" aria-expanded="${o}" aria-controls="tp-${c.k}"><span class="nxi">${svg(c.i)}</span><span class="nxt"><b>${esc(c.n)}</b><small>${esc(c.d||'')}</small></span><span class="nxq">${l.length}</span><span class="nxc" aria-hidden="true">${chev}</span></button><div class="nxb" id="tp-${c.k}"><div class="nxin">${l.map(x=>row(x,fv,!!q)).join('')}</div></div></section>`}).join(''):`<div class="es" role="status">${svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8.5 11h5"/>')}<b>Tool tidak ditemukan</b><span>Coba kata lain, misalnya "QR", "gambar", atau "suara".</span></div>`;
+    $l.className='nxd';$a.style.setProperty('display','none','important');
+    let K=$f.dataset.c||'all';if(!G.some(g=>g[0].k===K))K='all';
+    const ALL=groups().G;$f.innerHTML=[['all','Semua'],...ALL.map(g=>[g[0].k,g[0].n])].map(([k,t])=>`<button type="button" role="tab" class="nxtab${K===k?' on':''}" data-c="${k}" aria-selected="${K===k}">${esc(t)}</button>`).join('');
+    {const on=$f.querySelector('.on');if(on)$f.scrollLeft=on.offsetLeft-$f.offsetLeft-($f.clientWidth-on.offsetWidth)/2}
+    $f.onclick=ev=>{const t=ev.target.closest('[data-c]');if(t){$f.dataset.c=t.dataset.c;draw()}};
+    $l.oncontextmenu=ev=>{const t=ev.target.closest('.nxa');if(!t)return;ev.preventDefault();const id=t.getAttribute('href').slice(1),f=ls.get('mt_fav')||[],i=f.indexOf(id);i>-1?f.splice(i,1):f.push(id);ls.set('mt_fav',f);if(navigator.vibrate)navigator.vibrate(15);draw()};
+    $l.innerHTML=G.length?G.filter(g=>K==='all'||g[0].k===K).map(([c,l])=>l.map(x=>`<a class="nxa" role="listitem" href="/${x.id}"><span class="nxai">${svg(IC[x.id]||IC.go)}</span><b>${esc(x.name)}</b><small>${esc(c.n)}${isNew(x.id)?' · Baru':''}${fv.includes(x.id)?' · ★':''}</small></a>`).join('')).join(''):`<div class="es" role="status">${svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8.5 11h5"/>')}<b>Tool tidak ditemukan</b><span>Coba kata lain, misalnya "QR", "gambar", atau "suara".</span></div>`;
     $l.querySelectorAll('.nxg').forEach(g=>{const h=g.querySelector('.nxh');const o=!!h&&open.has(h.dataset.g);g.classList.toggle('open',o);if(h)h.setAttribute('aria-expanded',o)})};
    $q.oninput=()=>{Q=$q.value;sync();draw()};
    $f.onclick=ev=>{const c=ev.target.closest('[data-f]');if(!c||c.dataset.f===F)return;F=c.dataset.f;sync();draw();};

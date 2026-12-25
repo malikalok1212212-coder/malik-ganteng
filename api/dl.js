@@ -59,10 +59,10 @@ function safeLookup(hostname, opts, cb) {
     cb(null, addrs[0].address, addrs[0].family);
   }, (e) => cb(e));
 }
-function get(u, timeoutMs) { // GET tanpa redirect, mengembalikan IncomingMessage
+function get(u, timeoutMs, range) { // GET tanpa redirect, mengembalikan IncomingMessage
   return new Promise((resolve, reject) => {
     const lib = u.protocol === 'https:' ? https : http;
-    const rq = lib.request(u, { method: 'GET', lookup: safeLookup, timeout: timeoutMs, headers: { 'User-Agent': 'MalikTools/1.0', Accept: '*/*' } }, resolve);
+    const rq = lib.request(u, { method: 'GET', lookup: safeLookup, timeout: timeoutMs, headers: Object.assign({ 'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36', Accept: '*/*' }, range ? { Range: range } : {}) }, resolve);
     rq.on('timeout', () => rq.destroy(new Error('timeout')));
     rq.on('error', reject);
     rq.end();
@@ -92,13 +92,16 @@ module.exports = async (req, res) => {
   let bad = badUrl(u); if (bad) return fail(400, bad);
 
   try {
-    let r = await get(u, 20000), hop = 0;
+    const h = (req.headers && req.headers.range) || '', range = /^bytes=\d*-\d*$/.test(h) ? h : '';
+    // CDN kadang gagal sesaat: coba sekali lagi sebelum menyerah.
+    const ambil = () => get(u, 20000, range).then((x) => (x.statusCode >= 500 ? (x.destroy(), get(u, 20000, range)) : x), () => get(u, 20000, range));
+    let r = await ambil(), hop = 0;
     // CDN video sering mengalihkan (redirect) ke alamat lain: ikuti maksimal 4 kali, tiap lompatan divalidasi ulang.
     while ([301, 302, 303, 307, 308].includes(r.statusCode || 0) && r.headers.location && hop < 4) {
       r.destroy();
       try { u = new URL(r.headers.location, u); } catch (e) { return fail(502, 'File tidak bisa diambil.'); }
       bad = badUrl(u); if (bad) return fail(400, bad);
-      r = await get(u, 20000); hop++;
+      r = await ambil(); hop++;
     }
     const code = r.statusCode || 0;
     if (code < 200 || code >= 300) { r.destroy(); return fail(502, 'File tidak bisa diambil (status ' + code + ').'); }
@@ -117,6 +120,9 @@ module.exports = async (req, res) => {
     else if (!okType) type = ({ mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', wav: 'audio/wav', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' })[ext] || 'application/octet-stream';
     if (ext) name = name.replace(/\.[A-Za-z0-9]+$/, '') + '.' + ext;
     res.setHeader('Content-Type', type);
+    // Pemutar video (terutama iPhone) meminta potongan file: teruskan jawaban 206.
+    if (code === 206 && r.headers['content-range']) { res.statusCode = 206; res.setHeader('Content-Range', r.headers['content-range']); }
+    res.setHeader('Accept-Ranges', 'bytes');
     res.setHeader('Content-Disposition', 'attachment; filename="' + name + '"');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (len) res.setHeader('Content-Length', String(len));
