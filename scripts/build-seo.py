@@ -84,7 +84,7 @@ PAGE = """<!DOCTYPE html>
 <meta property="og:title" content="@TITLE@">
 <meta property="og:description" content="@DESC@">
 <meta property="og:url" content="@URL@">
-<meta property="og:image" content="@SITE@/og.jpg?v=701">
+<meta property="og:image" content="@SITE@/og.jpg?v=703">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">@LD@</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -199,7 +199,7 @@ assert 'class="ib back"' in INFO
 _DOCK = ('<nav class="idock" aria-label="Navigasi utama">'
          '<a href="/">' + _IS('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>') + '<span>Beranda</span></a>'
          '<a href="/semua-tool">' + _IS('<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>') + '<span>Tools</span></a>'
-         '<a href="/role">' + _IS('<path d="M4 19h16M4 8l4 4 4-7 4 7 4-4-2 11H6z"/>') + '<span>Koin</span></a>'
+         '<a href="/chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Chat</span></a><a href="/role">' + _IS('<path d="M4 19h16M4 8l4 4 4-7 4 7 4-4-2 11H6z"/>') + '<span>Koin</span></a>'
          '<a href="/profil">' + _IS('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>') + '<span>Profil</span></a></nav>\n')
 INFO = INFO.replace('<script src="/js/musik.js', _DOCK + '<script src="/js/musik.js', 1)
 assert 'idock' in INFO
