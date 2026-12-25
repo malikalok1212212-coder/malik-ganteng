@@ -138,6 +138,7 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
  const IT=[
   ['','Beranda','#ffc83d','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],
   ['semua-tool','Tools','#8f9aff','<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>'],
+  ['chat','Chat','#5ac8fa','<path d="M4 5h16v11H10l-5 4v-4H4z"/>'],
   ['role','Koin','#ff9a4d','<path d="M4 19h16M4 8l4 4 4-7 4 7 4-4-2 11H6z"/>'],
   ['profil','Profil','#4fd69a','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']
  ];
