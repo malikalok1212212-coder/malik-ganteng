@@ -11,6 +11,13 @@ const rate = require('./_rate');
 const { report } = require('./_err');
 
 const safeUrl = (v, img) => { const x = typeof v === 'string' ? v.trim() : ''; return x.length <= 4000 && (/^https:\/\//i.test(x) || (img && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(x))) ? x : ''; };
+// Callback Meldapay hanya bisa satu URL per akun, jadi tagihan yang bukan milik Malik Tools diteruskan ke IchigoKurosaki.
+// Body mentah dan X-Signature dikirim apa adanya supaya penerima bisa memverifikasi sendiri.
+const FORWARD_URL = () => process.env.ICHIGO_HOOK_URL || 'https://ichigokurosaki.xyz/api/webhook';
+async function forward(raw, sig) {
+  const r = await fetch(FORWARD_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Signature': String(sig || '') }, body: raw, redirect: 'error', signal: AbortSignal.timeout(4000) });
+  if (!r.ok) throw new Error('penerusan callback dibalas HTTP ' + r.status);
+}
 const clip = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').slice(0, n);
 
 module.exports = async (req, res) => {
@@ -32,7 +39,12 @@ module.exports = async (req, res) => {
       const ev = String(p && p.event || ''), id = String(p && p.data && p.data.invoice_id || '');
       if (!pay.ID_RE.test(id) || !['deposit.paid', 'deposit.cancelled'].includes(ev)) return res.status(200).json({ ok: true, ignored: true });
       const o = await pay.getOrder(id);
-      if (!o) return res.status(200).json({ ok: true, ignored: true }); // bukan tagihan Malik Tools (mis. milik toko bot)
+      if (!o) { // bukan tagihan Malik Tools: teruskan ke IchigoKurosaki
+        if (ev !== 'deposit.paid') return res.status(200).json({ ok: true, ignored: true });
+        try { await forward(raw, req.headers['x-signature']); }
+        catch (e) { await report('pay.forward', e, id); return res.status(502).json({ ok: false, error: 'Gagal meneruskan callback.' }); }
+        return res.status(200).json({ ok: true, forwarded: true });
+      }
       // Isi callback tidak dipercaya: status asli selalu dicek ulang ke Meldapay sebelum role diberikan.
       const r = await pay.sync(id, alog, { force: true, timeout: 3500 });
       return res.status(200).json({ ok: true, status: r && r.status });

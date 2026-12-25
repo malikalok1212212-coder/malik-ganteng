@@ -12,6 +12,7 @@ const mel = { n: 0, inv: new Map(), calls: [] };
 const redisFetch = global.fetch;
 global.fetch = async (url, init) => {
   const u = String(url);
+  if (u.startsWith('https://ichigokurosaki.xyz')) return { ok: true, status: 200 };
   if (!u.startsWith('https://meldapay.com')) return redisFetch(url, init);
   const q = new URL(u).searchParams; mel.calls.push(new URL(u).pathname);
   assert.equal(q.get('apikey'), 'kunci-tes');
@@ -71,7 +72,7 @@ test('dua pengecekan bersamaan: koin hanya ditambahkan sekali', async () => {
 test('webhook: tanda tangan salah ditolak, bukan tagihan kita diabaikan, palsu tanpa pembayaran asli tidak memberi koin', async () => {
   const c = await act('create', { body: { plan: 'c20' }, cookie: ck }), id = c.body.order.id;
   assert.equal((await hook('deposit.paid', id, 'salah')).status, 401);
-  assert.equal((await hook('deposit.paid', 'INVLAIN99')).body.ignored, true);
+  assert.equal((await hook('deposit.paid', 'INVLAIN99')).body.forwarded, true);
   assert.equal((await hook('deposit.paid', id)).status, 200); // tanda tangan benar, tapi Meldapay bilang masih pending
   assert.equal((await userRec('u:budi')), null);
   mel.inv.get(id).status = 'paid';
@@ -139,4 +140,17 @@ test('buat tagihan: timeout Meldapay diulang sekali lalu berhasil', async () => 
     const c = await act('create', { body: { plan: 'c20' }, cookie: ck });
     assert.equal(c.status, 200, JSON.stringify(c.body)); assert.equal(n, 2);
   } finally { global.fetch = real; }
+});
+
+test('callback tagihan lain diteruskan utuh ke IchigoKurosaki', async () => {
+  const prev = global.fetch, got = [];
+  let up = true;
+  global.fetch = async (url, init) => { if (String(url).startsWith('https://ichigokurosaki.xyz')) { got.push(init); return { ok: up, status: up ? 200 : 503 }; } return prev(url, init); };
+  try {
+    const r = await hook('deposit.paid', 'INVLAIN1');
+    assert.equal(r.status, 200); assert.equal(got.length, 1);
+    assert.equal(got[0].headers['X-Signature'], crypto.createHmac('sha256', 'rahasia-webhook').update(got[0].body).digest('hex'));
+    assert.equal((await hook('deposit.paid', 'INVLAIN2', 'salah')).status, 401); assert.equal(got.length, 1);
+    up = false; assert.equal((await hook('deposit.paid', 'INVLAIN3')).status, 502);
+  } finally { global.fetch = prev; }
 });
