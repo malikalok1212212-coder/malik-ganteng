@@ -30,7 +30,8 @@ module.exports = async (req, res) => {
   // ---- callback Meldapay (server ke server) ----
   if (action === 'hook') {
     if (req.method !== 'POST') return fail(405, 'Metode tidak didukung.');
-    if (!pay.configured() || !store.ready()) return fail(503, 'Pembayaran belum aktif.');
+    // penerusan harus tetap jalan walau pembayaran Malik Tools sendiri belum diaktifkan
+    const aktif = pay.configured() && store.ready();
     try {
       const raw = await pay.rawBody(req);
       const secret = process.env.MELDAPAY_WEBHOOK_SECRET || '';
@@ -38,7 +39,7 @@ module.exports = async (req, res) => {
       let p; try { p = JSON.parse(raw.toString('utf8')); } catch (e) { return fail(400, 'Body bukan JSON.'); }
       const ev = String(p && p.event || ''), id = String(p && p.data && p.data.invoice_id || '');
       if (!pay.ID_RE.test(id) || !['deposit.paid', 'deposit.cancelled'].includes(ev)) return res.status(200).json({ ok: true, ignored: true });
-      const o = await pay.getOrder(id);
+      const o = aktif ? await pay.getOrder(id) : null;
       if (!o) { // bukan tagihan Malik Tools: teruskan ke IchigoKurosaki
         if (ev !== 'deposit.paid') return res.status(200).json({ ok: true, ignored: true });
         try { await forward(raw, req.headers['x-signature']); }
