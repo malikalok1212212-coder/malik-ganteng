@@ -248,8 +248,8 @@ const pPic=()=>(AUTH.user?(typeof AUTH.user.picture==='string'?AUTH.user.picture
    dan baru dimuat saat tool dibuka. Dijaga sinkron oleh `npm run check` (perbaiki dengan `npm run sync`). */
 const TOOL_IDX=[
 ['otp-tester','OTP Tester (Sandbox)'],
-['viu-v2','Premium VIU V2'],
-['ambulk','Premium Ambulk'],
+['viu-v2','Viu Premium'],
+['ambulk','AmBulk'],
 ['wa-votech','Vote Polling Channel WA'],
 ['am-premium','AM Premium'],
 ['capcut-pro','CapCut Pro'],
@@ -565,8 +565,8 @@ const META={
  'rch2':{c:'#ffc83d',note:'3 KOIN',tab:'Reaksi V2',lead:'Kirim reaksi emoji ke postingan channel WhatsApp'},
  'rch3':{c:'#ffc83d',note:'3 KOIN',tab:'Reaksi V3',lead:'Kirim reaksi emoji ke postingan channel WhatsApp'},
  'wa-votech':{c:'#ffc83d',note:'3 KOIN',tab:'Votech',lead:'Kirim vote ke postingan polling WhatsApp Channel'},
- 'viu-v2':{c:'#8b5cf6',note:'1 KOIN',tab:'VIU V2',lead:'Ambil data akun VIU Premium Lifetime'},
- 'ambulk':{c:'#8b5cf6',note:'1 KOIN',tab:'Ambulk',lead:'Ambil data akun Premium dari provider dengan jumlah permintaan'},
+ 'viu-v2':{c:'#8b5cf6',note:'1 KOIN',tab:'Viu Premium',lead:'Ambil data akun VIU Premium Lifetime'},
+ 'ambulk':{c:'#8b5cf6',note:'1 KOIN',tab:'AmBulk',lead:'Ambil data akun Premium dari provider dengan jumlah permintaan'},
  'image-to-prompt':{c:'#4fd69a',note:'GRATIS',tab:'Prompt',lead:'Ubah gambar jadi prompt AI yang detail'},
  'bypass-cf':{c:'#ffc83d',note:'GRATIS',tab:'Turnstile',lead:'Token Cloudflare Turnstile untuk sebuah situs'},
  'link-wa':{c:'#25d366',note:'DI BROWSER',tab:'WA',lead:'Link chat WhatsApp dengan pesan yang sudah terisi'},

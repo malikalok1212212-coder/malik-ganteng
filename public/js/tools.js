@@ -1316,7 +1316,7 @@ function otpTesterTool(){
 
 
 function ambulkTool(){
- return {id:'ambulk',name:'Premium Ambulk',desc:'Ambil data akun Premium dari provider berdasarkan jumlah permintaan. Menampilkan email, detail akun, paket, masa berlaku, dan tautan login. Setiap eksekusi memakai 1 koin.',
+ return {id:'ambulk',name:'AmBulk',desc:'Ambil data akun Premium dari provider berdasarkan jumlah permintaan. Menampilkan email, detail akun, paket, masa berlaku, dan tautan login. Setiap eksekusi memakai 1 koin.',
  html:()=>`<label for="abamount">Jumlah akun (1–10)</label><input id="abamount" type="number" inputmode="numeric" min="1" max="10" step="1" value="1">
 <div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div><div class="row"><button type="button" class="primary" id="abgo">Ambil akun Premium</button></div><p class="msg" id="abm" role="status"></p><div id="abresult"></div>`,
  init:r=>{const $id=s=>$(r,s),amount=$id('#abamount'),go=$id('#abgo'),m=$id('#abm'),res=$id('#abresult');
@@ -1345,7 +1345,7 @@ function ambulkTool(){
 }
 
 function viuV2Tool(){
- return {id:'viu-v2',name:'Premium VIU V2',desc:'Ambil data akun VIU Premium Lifetime: nomor akun, password, paket, dan nomor telepon. Setiap eksekusi memakai 1 koin.',
+ return {id:'viu-v2',name:'Viu Premium',desc:'Ambil data akun VIU Premium Lifetime: nomor akun, password, paket, dan nomor telepon. Setiap eksekusi memakai 1 koin.',
  html:()=>`<div id="ac"><label for="k">Kode akses</label><input id="k" type="password" autocomplete="off"></div><div class="row"><button type="button" class="primary" id="vvgo">Ambil akun VIU Premium</button></div><p class="msg" id="vvm" role="status"></p><div id="vvresult"></div>`,
  init:r=>{const $id=s=>$(r,s),go=$id('#vvgo'),m=$id('#vvm'),res=$id('#vvresult');
  const run=async()=>{go.disabled=true;m.className='msg';m.textContent='Mengambil data akun VIU Premium...';res.innerHTML=skx('viu-v2');const j=await api('viu-v2','','',$id('#k')?.value||'');go.disabled=false;if(!j.ok){res.innerHTML='';if(j.code===401)$id('#ac').style.display='block';m.className='msg bad';m.textContent=j.error||'Permintaan gagal.';return}const a=j.data?.result||{};m.className='msg good';m.textContent='Data akun VIU berhasil diterima.';
@@ -1357,8 +1357,8 @@ function viuV2Tool(){
 
 const TOOLS_FULL=[
 {id:'otp-tester',name:'OTP Tester (Sandbox)',desc:'Uji alur OTP secara lokal untuk nomor milik sendiri atau yang kamu berwenang uji. Tidak mengirim SMS dan tidak menghubungi layanan pihak ketiga.',html:otpTesterTool().html,init:otpTesterTool().init},
-{id:'viu-v2',name:'Premium VIU V2',desc:'Ambil data akun VIU Premium Lifetime: nomor akun, password, paket, dan nomor telepon. Setiap eksekusi memakai 1 koin.',html:viuV2Tool().html,init:viuV2Tool().init},
-{id:'ambulk',name:'Premium Ambulk',desc:'Ambil data akun Premium dari provider berdasarkan jumlah permintaan. Menampilkan email, detail akun, paket, masa berlaku, dan tautan login. Setiap eksekusi memakai 1 koin.',html:ambulkTool().html,init:ambulkTool().init},
+{id:'viu-v2',name:'Viu Premium',desc:'Ambil data akun VIU Premium Lifetime: nomor akun, password, paket, dan nomor telepon. Setiap eksekusi memakai 1 koin.',html:viuV2Tool().html,init:viuV2Tool().init},
+{id:'ambulk',name:'AmBulk',desc:'Ambil data akun Premium dari provider berdasarkan jumlah permintaan. Menampilkan email, detail akun, paket, masa berlaku, dan tautan login. Setiap eksekusi memakai 1 koin.',html:ambulkTool().html,init:ambulkTool().init},
 {id:'wa-votech',name:'Vote Polling Channel WA',desc:'Kirim vote ke postingan polling WhatsApp Channel berdasarkan nomor opsi. Memerlukan API key provider plan Enterprise. Setiap eksekusi memakai 3 koin.',html:waVotechTool().html,init:waVotechTool().init},
 amTool({id:'am-premium',name:'AM Premium',desc:'Aktifkan Alight Motion Pro lewat email verifikasi. Kalau satu jalur error, otomatis pindah ke jalur lain. Setiap aktivasi memakai 1 koin.',S:'am-send',V:'am-verif'}),
 canvasTool({id:'capcut-pro',name:'CapCut Pro',desc:'Buat akun CapCut Pro siap pakai secara instan: email, password, dan link klaim trial. Tidak perlu isian apa pun. Setiap pembuatan memakai 1 koin.',btn:'Buat akun CapCut Pro',wait:'Membuat akun CapCut Pro, mohon tunggu...',ok:'Akun CapCut Pro siap dipakai.',data:true,fields:[]}),

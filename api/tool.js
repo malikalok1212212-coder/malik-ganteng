@@ -539,8 +539,8 @@ module.exports = async (req, res) => {
       }
       if (t.shape === 'acambulk') {
         const rr = data && data.result && typeof data.result === 'object' && !Array.isArray(data.result) ? data.result : null;
-        if (data && data.status !== true) return { ok: false, code: 502, error: errText(data, 'Premium Ambulk menolak permintaan.'), retry: true };
-        if (!rr || !Array.isArray(rr.accounts)) return { ok: false, code: 502, error: 'Premium Ambulk mengembalikan format data yang tidak sesuai. Coba lagi atau hubungi developer.', retry: true };
+        if (data && data.status !== true) return { ok: false, code: 502, error: errText(data, 'AmBulk menolak permintaan.'), retry: true };
+        if (!rr || !Array.isArray(rr.accounts)) return { ok: false, code: 502, error: 'AmBulk mengembalikan format data yang tidak sesuai. Coba lagi atau hubungi developer.', retry: true };
         const safeText = (v, max = 240) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max) : '';
         const accounts = rr.accounts.slice(0, 50).map((a) => {
           if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
@@ -568,7 +568,7 @@ module.exports = async (req, res) => {
       }
       if (t.shape === 'acviuv2') {
         const rr = data && data.result && typeof data.result === 'object' && !Array.isArray(data.result) ? data.result : null;
-        if (!data || data.status !== true || !rr) return { ok: false, code: 502, error: errText(data, 'Premium VIU V2 menolak permintaan.'), retry: true };
+        if (!data || data.status !== true || !rr) return { ok: false, code: 502, error: errText(data, 'Viu Premium menolak permintaan.'), retry: true };
         const safeText = (v, max = 240) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max) : '';
         const number = (v) => Number.isFinite(Number(v)) ? Math.max(0, Math.min(1000000, Math.floor(Number(v)))) : 0;
         // Whitelist kredensial akun yang diminta. usage/quota/apikey tidak pernah diteruskan.
@@ -630,6 +630,8 @@ module.exports = async (req, res) => {
         if (!x) return { ok: false, code: 502, error: 'Provider tidak mengembalikan media. Pastikan link publik dan didukung, lalu coba lagi.', retry: true };
         return { ok: true, link: x.link, data: x.data };
       }
+      // Tool pembuat gambar/video wajib menghasilkan link; tanpa itu dianggap gagal supaya koin dikembalikan
+      if ((t.shape === 'image' || t.shape === 'video') && !findLink(data, null)) return { ok: false, code: 502, error: errText(data, 'Provider tidak mengembalikan hasil. Coba lagi.'), retry: true };
       return { ok: true, link: (t.type === 'email-link' || t.type === 'number') ? null : findLink(data, t.type === 'url' ? input : null), data };
     } catch (e) {
       const to = e && e.name === 'AbortError';

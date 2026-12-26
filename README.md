@@ -330,4 +330,3 @@ Riwayat perubahan ada di [CHANGELOG.md](CHANGELOG.md).
 **Premium Ambulk** (`GET /premium/ambulk?amount=`) mengambil data akun dari provider melalui header `X-API-Key` dengan `CLOUDAPI_API_KEY` di server. Jumlah dibatasi 1–10 per permintaan dan memakai 1 koin; respons hanya meneruskan field akun yang diizinkan (`email`, `account`, `type`, `tier`, `planName`, `orderId`, `validUntil`, `login_url`), bukan `quota` atau metadata kunci provider. Path dapat diganti lewat `CLOUDAPI_PATH_AMBULK`.
 
 - Tool baru **OTP Tester (Sandbox)**: simulator OTP 6 digit lokal di browser untuk menguji validasi dan alur verifikasi. Tidak terhubung ke provider SMS dan tidak mengirim OTP sungguhan.
-

@@ -1,4 +1,4 @@
-// Cek status provider (GenCipta, dan NexaDev bila kuncinya diisi) tanpa memakai kredit: hanya tes koneksi ke host, tanpa key.
+// Cek status provider (GenCipta, NexaDev, api-cloud) tanpa memakai kredit: hanya tes koneksi ke host, tanpa key.
 // Dianggap hidup bila host menjawab dengan status < 500; mati bila timeout, gagal koneksi, atau 5xx.
 const cfg = require('./_config');
 const R = require('./_redis');
@@ -42,15 +42,24 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
   if (cache && Date.now() - cache.at < TTL) return res.status(200).json(cache.body);
   const nxOn = !!process.env.NEXADEV_API_KEY;
-  const [gc, nx] = await Promise.all([ping(cfg.gcBase), nxOn ? ping(cfg.nxBase) : Promise.resolve({ ok: false, ms: 0 })]);
-  // Tool dengan jalur cadangan (AM Premium) baru dianggap gangguan bila GenCipta dan NexaDev sama-sama mati
-  const acOn = Object.values(cfg.tools || {}).some((t) => t.ac);
-  const ac = acOn ? await ping(cfg.acBase) : { ok: false, ms: 0 };
-  const acTools = Object.keys(cfg.tools || {}).filter((n) => cfg.tools[n].ac);
-  // Tool GenCipta (dan cadangannya) dinilai dari GenCipta; tool api-cloud dinilai dari api-cloud
-  const down = (gc.ok ? [] : Object.keys(cfg.tools || {}).filter((n) => !acTools.includes(n) && !(cfg.alts && cfg.alts[n] && nxOn && nx.ok)))
-    .concat(acOn && !ac.ok ? acTools : []);
-  const body = { ok: gc.ok, gencipta: gc.ok, nexadev: nxOn ? nx.ok : null, apicloud: acOn ? ac.ok : null, down, health: await healthMap(), at: Date.now() };
+  // NexaDev selalu dicek: banyak tool-nya berjalan tanpa kunci
+  const all = Object.entries(cfg.tools || {});
+  const [gc, nx, ac] = await Promise.all([ping(cfg.gcBase), ping(cfg.nxBase), ping(cfg.acBase)]);
+  // Tiap tool dinilai dari providernya sendiri. Tool lokal (cek situs, CapCut, dll.) tidak ikut; reaksi channel dinilai sesuai jalurnya.
+  const up = (t) => {
+    if (t.local === 'nexarch') return t.variant ? ac.ok : nx.ok;
+    if (t.ac) return ac.ok;
+    if (t.nx) return nx.ok;
+    if (t.gc) return gc.ok;
+    return true;
+  };
+  // Tool bercadangan (AM Premium) baru dianggap gangguan bila semua jalurnya mati
+  const down = all.filter(([n, t]) => {
+    const paths = [t, cfg.alts && cfg.alts[n], ...((cfg.chains && cfg.chains[n]) || [])].filter(Boolean);
+    if (t.fallback && cfg.tools[t.fallback]) paths.push(cfg.tools[t.fallback]);
+    return !paths.some(up);
+  }).map(([n]) => n);
+  const body = { ok: down.length === 0, gencipta: gc.ok, nexadev: nxOn ? nx.ok : null, apicloud: ac.ok, down, health: await healthMap(), at: Date.now() };
   cache = { at: Date.now(), body };
   // Opsional (env AUTO_OFF=1): tool yang providernya mati 3 kali cek berturut-turut ditutup otomatis, dibuka lagi saat pulih.
   if (process.env.AUTO_OFF === '1' && R.configured()) {

@@ -1,3 +1,8 @@
+## 26 Desember 2026
+
+- Perbaikan status provider: tiap tool dinilai dari providernya sendiri (GenCipta, NexaDev, api-cloud).
+- Perbaikan tool gambar/video GenCipta: balasan tanpa hasil dianggap gagal, koin dikembalikan.
+
 ## 24 Desember 2026
 
 - Tool baru: **OTP Tester (Sandbox)** untuk menguji alur OTP secara lokal. OTP 6 digit dibuat dan diverifikasi di browser; ada validasi nomor, persetujuan pengujian, masa berlaku 5 menit, cooldown 30 detik, dan batas 3 percobaan. Tidak mengirim SMS atau menghubungi layanan pihak ketiga.
