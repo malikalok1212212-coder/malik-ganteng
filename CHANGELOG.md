@@ -1,3 +1,10 @@
+## v60+: fitur HP
+- Perbaiki bottom navigation (error chatA di ui.js).
+- Bottom sheet, swipe untuk menutup, scroll snap, tombol melayang cari tool.
+
+## v60+: efek interaksi
+- Tombol magnet, muncul saat scroll, header mengecil, efek hover, dropdown info, kursor kustom (public/js/efek.js).
+
 ## v56: perbaikan tampilan
 - Pemandu hanya menyapa di beranda dan menutup sendiri.
 - Feedback: Tool terkait default "Pilih tool".

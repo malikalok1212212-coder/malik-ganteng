@@ -146,7 +146,7 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
  const place=()=>{const a=bar.querySelector('a[aria-current=page]');if(!a||bar.hidden||!a.offsetWidth){ind.style.opacity='0';return}
   const x=Math.round(a.offsetLeft+(a.offsetWidth-ind.offsetWidth)/2);ind.style.transform='translateX('+x+'px)';ind.style.opacity='1';
   if(!rdy){rdy=true;requestAnimationFrame(()=>requestAnimationFrame(()=>ind.classList.add('go')))}};
- const links=[...bar.querySelectorAll('a')],mn=document.getElementById('mn');
+ const links=[...bar.querySelectorAll('a')];
  let typing=false;
  const isTyping=a=>!!a&&((a.tagName==='INPUT'&&!/^(checkbox|radio|range|button|submit|reset|file|color|image)$/i.test(a.type))||a.tagName==='TEXTAREA'||a.isContentEditable);
  const sync=()=>{
@@ -159,9 +159,6 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
  // ketuk item yang sedang aktif: gulir ke atas (Beranda bukan reload)
  bar.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=RH();
   if(a.dataset.k===h){e.preventDefault();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
- // titik merah Chat mengikuti titik di tombol menu (diatur core.js)
- const dot=()=>chatA&&chatA.classList.toggle('nw',!!mn&&mn.classList.contains('nw'));
- if(mn){try{new MutationObserver(dot).observe(mn,{attributes:true,attributeFilter:['class']})}catch(e){}}dot();
  // saat mengetik, bar disembunyikan supaya tidak menutupi isian di atas keyboard
  addEventListener('focusin',e=>{if(isTyping(e.target)){typing=true;sync()}});
  addEventListener('focusout',()=>setTimeout(()=>{const t=isTyping(document.activeElement);if(t!==typing){typing=t;sync()}},80));
