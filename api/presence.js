@@ -1,11 +1,12 @@
 const { guard } = require('./_http');
 const { getUser } = require('./_auth');
-// Pengunjung online: tiap tab mengirim denyut ringan; yang diam > 60 detik dianggap pergi.
+// Pengunjung online: tiap tab mengirim denyut ringan; yang diam > 150 detik dianggap pergi.
 // Tanpa IP: hanya id acak dari browser + id tool yang sedang dibuka. Bila pengunjung sedang login, id akunnya
 // (sub) ikut dicatat di hash SK supaya panel developer bisa menampilkan siapa yang online. Respons publik tetap
 // hanya berisi angka dan nama tool, tidak pernah nama atau akun orang.
 const R = require('./_redis');
-const ZK = 'mt:pres:site', HK = 'mt:pres:tool', SK = 'mt:pres:sub', FK = 'mt:pres:feed', PK = 'mt:pres:peak', WIN = 60000;
+const ZK = 'mt:pres:site', HK = 'mt:pres:tool', SK = 'mt:pres:sub', FK = 'mt:pres:feed', PK = 'mt:pres:peak', WIN = 150000; // denyut klien tiap 60 detik
+let expAt = 0, expDay = ''; // perpanjang TTL cukup sekali per menit per instance (hemat kuota)
 let cache = { at: 0, tools: [] };
 
 module.exports = async (req, res) => {
@@ -40,12 +41,16 @@ module.exports = async (req, res) => {
       cmds.push(tool ? ['HSET', HK, id, tool] : ['HDEL', HK, id]);
       cmds.push(['PFADD', UV, id]);
       cmds.push(sub ? ['HSET', SK, id, sub] : ['HDEL', SK, id]);
-      cmds.push(['EXPIRE', SK, 300]);
     }
-    if (tool && String(q.ev) === '1') cmds.push(['LPUSH', FK, tool + '|' + now], ['LTRIM', FK, 0, 19], ['EXPIRE', FK, 3600], ['INCR', OP]);
-    cmds.push(['ZREMRANGEBYSCORE', ZK, 0, now - WIN], ['ZCARD', ZK], ['EXPIRE', ZK, 300], ['EXPIRE', HK, 300], ['EXPIRE', UV, 172800], ['EXPIRE', OP, 172800], ['PFCOUNT', UV], ['GET', OP], ['ZSCORE', PK, day], ['LRANGE', FK, 0, 9]);
+    if (tool && String(q.ev) === '1') cmds.push(['LPUSH', FK, tool + '|' + now], ['LTRIM', FK, 0, 19], ['EXPIRE', FK, 3600], ['INCR', OP], ['EXPIRE', OP, 172800]);
+    if (day !== expDay || now - expAt >= 60000) {
+      expAt = now;
+      expDay = day;
+      cmds.push(['EXPIRE', SK, 300], ['EXPIRE', ZK, 300], ['EXPIRE', HK, 300], ['EXPIRE', UV, 172800]);
+    }
+    cmds.push(['ZREMRANGEBYSCORE', ZK, 0, now - WIN], ['ZCARD', ZK], ['PFCOUNT', UV], ['GET', OP], ['ZSCORE', PK, day], ['LRANGE', FK, 0, 9]);
     const r = await R.run(cmds);
-    const n = cmds.length, online = Number(r[n - 9]) || 0;
+    const n = cmds.length, online = Number(r[n - 5]) || 0;
     const uv = Number(r[n - 4]) || 0, opens = Number(r[n - 3]) || 0;
     let peak = Number(r[n - 2]) || 0;
     if (online > peak) {

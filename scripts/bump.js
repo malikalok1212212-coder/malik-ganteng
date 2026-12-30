@@ -13,7 +13,7 @@ const num = (bufs) => {
   return String(parseInt(h.digest('hex').slice(0, 7), 16));
 };
 const rd = (f) => fs.readFileSync(pub(f));
-const BUNDLE = ['core', 'tools', 'pages', 'chat', 'social', 'dev', 'svgam'], SOLO = ['ui', 'fx', 'guide', 'hidup', 'sholat', 'musik'];
+const BUNDLE = ['core', 'tools', 'pages', 'social', 'dev', 'svgam'], SOLO = ['ui', 'fx', 'guide', 'hidup', 'sholat', 'musik'];
 
 const STATE = path.join(__dirname, 'bump-state.json');
 function bundleVersion() {

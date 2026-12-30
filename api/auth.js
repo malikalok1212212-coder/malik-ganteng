@@ -520,7 +520,7 @@ module.exports = async (req, res) => {
         }
         await R.run([['HDEL', 'mt:state:users', me.sub], ['DEL', 'mt:try:lf:' + uname]]);
         try {
-          await require('./_push').purgeUser(me.sub);
+          
         } catch (e) { /* abaikan */ }
         if (/blob\.vercel-storage\.com\/avatar\//.test(pic)) {
           try {

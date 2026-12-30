@@ -313,7 +313,7 @@ module.exports = async (req, res) => {
     if (action === 'live' && req.method === 'GET') {
       if (!R.configured()) return fail(500, 'Upstash Redis belum diatur.');
       try {
-        const now = Date.now(), WIN = 60000, day = new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
+        const now = Date.now(), WIN = 150000, day = new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
         const ZK = 'mt:pres:site', HK = 'mt:pres:tool', SK = 'mt:pres:sub', FK = 'mt:pres:feed', PK = 'mt:pres:peak';
         const lite = String((req.query && req.query.lite) || '') === '1';
         const [online, flat, uv, opens, peak, feedRaw] = await R.run([

@@ -742,27 +742,27 @@ function loadGis(){return new Promise((ok,no)=>{if(window.google&&google.account
 const authT0=performance.now();const authP=authLoad().then(()=>Math.round(performance.now()-authT0));authP.then(()=>{const h=RH();if(h==='profil'||h==='role')renderPage(h)});
 /* ===== Pemuat modul (lazy) ===== */
 const MV=(document.currentScript&&/[?&]v=([\w.-]+)/.exec(document.currentScript.src)||[])[1]||'0';
-const MODS={tools:'/js/tools.js',pages:'/js/pages.js',chat:'/js/chat.js',social:'/js/social.js',dev:'/js/dev.js',svgam:'/js/svgam.js'},MODP={};
-const PAGE_MOD={'semua-tool':'pages',riwayat:'pages',changelog:'pages',role:'pages',feedback:'pages',stats:'pages',info:'pages',profil:'pages',chat:'chat',dm:'social',status:'social',streak:'social',owner:'dev'};
+const MODS={tools:'/js/tools.js',pages:'/js/pages.js',social:'/js/social.js',dev:'/js/dev.js',svgam:'/js/svgam.js'},MODP={};
+const PAGE_MOD={'semua-tool':'pages',riwayat:'pages',changelog:'pages',role:'pages',feedback:'pages',stats:'pages',info:'pages',profil:'pages',streak:'social',owner:'dev'};
 const PAGES={};let RT=0;
 function loadMod(n){return MODP[n]||(MODP[n]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=MODS[n]+'?v='+MV;s.onload=()=>ok();s.onerror=()=>{delete MODP[n];s.remove();no(new Error('Modul '+n+' gagal dimuat'))};document.head.appendChild(s)}))}
 const modFail=()=>'<section class="panel"><div class="in"><p class="msg bad" role="status">Halaman gagal dimuat. Periksa koneksi internet.</p><div class="row"><button class="primary" type="button" data-mretry>Coba lagi</button></div></div></section>';
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-mretry]'))route()});
 /* Unduh diam-diam saat browser menganggur, supaya ketukan berikutnya terasa instan tanpa memberatkan pembukaan beranda. */
 function idleLoad(){const c=navigator.connection||{};if(c.saveData||/^(slow-2g|2g)$/.test(c.effectiveType||''))return;
- const go=()=>{['tools','pages','chat','social'].forEach((n,i)=>setTimeout(()=>loadMod(n).catch(()=>{}),i*400))};
+ const go=()=>{['tools','pages','social'].forEach((n,i)=>setTimeout(()=>loadMod(n).catch(()=>{}),i*400))};
  (window.requestIdleCallback||setTimeout)(go,{timeout:6000})}
 addEventListener('load',idleLoad);
-async function renderPage(id){const rt=++RT;if(!PAGES[id]){dock.hidden=true;main.innerHTML=skelHtml('page');try{await loadMod(PAGE_MOD[id])}catch(e){if(rt===RT)main.innerHTML=modFail();return}if(rt!==RT)return}const p=PAGES[id];dock.hidden=true;main.style.setProperty('--tc',PGC[id]||'#4fd69a');$(document,'#logo').innerHTML=svg(IC.back);main.classList.toggle('chatp',id==='chat');main.innerHTML=p.html();p.init&&p.init(main);document.title=p.title+' – Malik Tools';scrollTo(0,0)}
+async function renderPage(id){const rt=++RT;if(!PAGES[id]){dock.hidden=true;main.innerHTML=skelHtml('page');try{await loadMod(PAGE_MOD[id])}catch(e){if(rt===RT)main.innerHTML=modFail();return}if(rt!==RT)return}const p=PAGES[id];dock.hidden=true;main.style.setProperty('--tc',PGC[id]||'#4fd69a');$(document,'#logo').innerHTML=svg(IC.back);main.innerHTML=p.html();p.init&&p.init(main);document.title=p.title+' – Malik Tools';scrollTo(0,0)}
 const DCATS=CATS.map(c=>[c.k,c.n]);
 const drw=$(document,'#drw'),scrim=$(document,'#scrim'),mn=$(document,'#mn');
 let dq='',dopen=new Set(['tools']);
 const PGC={'semua-tool':'#8f9aff',chat:'#4fd69a',dm:'#8f9aff',status:'#ff8fb8',streak:'#ff9a4d',role:'#ffc83d',changelog:'#4fd69a',feedback:'#4fd69a',stats:'#4fd69a',info:'#4fd69a',riwayat:'#4fd69a',profil:'#4fd69a'},DCOL=Object.fromEntries(CATS.map(c=>[c.k,c.c]));
 Object.assign(IC,{'semua-tool':svg('<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>'),dm:svg('<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.8L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5z"/>'),status:svg('<circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="4"/>'),streak:svg('<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/>')});
 const DSUB={"Beranda": "balik ke halaman utama", "Semua Tool": "semua tool dalam satu tempat", "Global Chat": "ngobrol bareng pengguna lain", "Pesan": "chat pribadi kamu", "Status": "cerita singkat 24 jam", "Streak": "jaga api harianmu", "Beli Koin": "isi koin biar makin lega", "Changelog": "apa aja yang baru", "Feedback": "kirim saran dan laporan", "Stats": "statistik dan status layanan", "Info": "tentang Malik Tools", "Riwayat": "tool yang terakhir kamu pakai", "Profil": "akun, koin, dan pengaturan kamu", "Developer": "panel khusus developer", "Saluran": "kabar terbaru", "Chat Developer": "tanya langsung ke Malik"};
-const DNAV=[['','Beranda','home'],['semua-tool','Semua Tool','semua-tool'],['chat','Global Chat','chat'],['dm','Pesan','dm'],['status','Status','status'],['streak','Streak','streak'],['role','Beli Koin','role'],['changelog','Changelog','changelog'],['feedback','Feedback','feedback'],['stats','Stats','stats'],['info','Info','info'],['riwayat','Riwayat','riwayat'],['profil','Profil','profil']],
+const DNAV=[['','Beranda','home'],['semua-tool','Semua Tool','semua-tool'],['streak','Streak','streak'],['role','Beli Koin','role'],['changelog','Changelog','changelog'],['feedback','Feedback','feedback'],['stats','Stats','stats'],['info','Info','info'],['riwayat','Riwayat','riwayat'],['profil','Profil','profil']],
  DLOGOUT='<path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4"/><path d="M16 8l4 4-4 4M20 12H10"/>',DLOGIN='<path d="M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4"/><path d="M8 8l-4 4 4 4M4 12h10"/>';
-const DGRP=[['Utama',['','semua-tool']],['Komunitas',['chat','dm','status','streak']],['Akun',['role','profil','riwayat']],['Lainnya',['changelog','feedback','stats','info']]];
+const DGRP=[['Utama',['','semua-tool']],['Komunitas',['streak']],['Akun',['role','profil','riwayat']],['Lainnya',['changelog','feedback','stats','info']]];
 drw.className='mdr';scrim.className='mscr';
 drw.innerHTML=`<div class="mdh"><a class="mdb" href="/" aria-label="Malik Tools, ke beranda"><img src="/logo-app.png?v=707" alt="" width="48" height="48"><span class="mdt"><b>Malik Tools</b><small>Semua tool dalam satu tempat</small></span></a><button type="button" class="mdx" id="dclose" aria-label="Tutup menu">${svg(IC.close)}</button></div><div class="mdu" id="dusr"></div><nav class="mdn" aria-label="Menu utama">${DGRP.map(g=>`<div class="mdg${g[0]==='Komunitas'||g[0]==='Lainnya'?' g2':''}" role="group" aria-label="${g[0]}"><span class="mdl">${g[0]}</span>${g[1].map(k=>{const x=DNAV.find(y=>y[0]===k);return `<a class="mdi${x[0]==='role'?' gold':''}" style="--ic:${PGC[x[0]]||'#f5b324'}" href="/${x[0]}"${x[0]?` data-pg="${x[0]}"`:' id="dhome"'}><span class="mic">${svg(IC[x[2]])}</span><span>${x[1]}</span></a>`}).join('')}</div>`).join('')}<a class="mdi" id="downer" href="/owner" data-pg="owner" hidden><span class="mic">${svg(IC.owner)}</span><span>Developer</span></a></nav><div class="mdv"></div><div class="mdf" id="dfoot"></div>`;
 /* Bahasa ID/EN untuk beranda dan menu */
@@ -995,11 +995,11 @@ function liveDraw(){lgLive();const el=document.getElementById('live');if(!el)ret
  const feed=`<h4 class="hmsh">Baru saja dibuka</h4>${rows?`<div class="hmfd">${rows}</div>`:'<p class="hmnote">Belum ada aktivitas. Buka satu tool, nanti muncul di sini.</p>'}`;
  const rank=`<section class="hmc"><div class="hmhd"><h3>${tl.length?'Paling ramai sekarang':'Aktivitas tool'}</h3></div>${bars}${feed}</section>`;
  el.hidden=false;el.innerHTML=chart+rank;liveCount(el.querySelector('#lvn'),n)}
-async function livePing(ev){if(document.hidden)return;if(ev!==true&&Date.now()-liveT<12000)return;liveT=Date.now();
+async function livePing(ev){if(document.hidden)return;if(ev!==true&&Date.now()-liveT<45000)return;liveT=Date.now();
  const h=RH(),t=tools.some(x=>x.id===h)?h:'';
  try{const r=await fetch('/api/presence?id='+encodeURIComponent(livePid())+(t?'&t='+encodeURIComponent(t):'')+(t&&ev===true?'&ev=1':''),{cache:'no-store'});LIVE=await r.json();if(LIVE&&LIVE.ok){LIVEH.push(LIVE.online);LIVEH=LIVEH.slice(-24);LIVET.push(Date.now());LIVET=LIVET.slice(-24);try{sessionStorage.setItem('mt_lvh',JSON.stringify(LIVEH));sessionStorage.setItem('mt_lvt',JSON.stringify(LIVET))}catch(e){}}}catch(e){LIVE=null}
  liveDraw()}
-setInterval(()=>livePing(),15000);addEventListener('hashchange',()=>setTimeout(()=>livePing(tools.some(x=>x.id===RH())),400));document.addEventListener('visibilitychange',()=>{if(!document.hidden)livePing()});setTimeout(()=>livePing(),1500);addEventListener('pagehide',()=>{try{fetch('/api/presence?id='+encodeURIComponent(livePid())+'&bye=1',{keepalive:true,cache:'no-store'})}catch(e){}});
+setInterval(()=>livePing(),60000);addEventListener('hashchange',()=>setTimeout(()=>livePing(tools.some(x=>x.id===RH())),400));document.addEventListener('visibilitychange',()=>{if(!document.hidden)livePing()});setTimeout(()=>livePing(),1500);addEventListener('pagehide',()=>{try{fetch('/api/presence?id='+encodeURIComponent(livePid())+'&bye=1',{keepalive:true,cache:'no-store'})}catch(e){}});
 setInterval(()=>{document.querySelectorAll('#live [data-at]').forEach(e=>{e.textContent=liveAgo(Math.max(0,Math.round((Date.now()-Number(e.dataset.at))/1000)))})},1000);
 let ACC='';
 const vib=p=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(p)}catch(e){}};
@@ -1082,54 +1082,7 @@ const slug=v=>v.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').
 authP.then(()=>{dList();if(RH()==='owner')renderPage('owner');if(AUTH.user&&AUTH.user.warning)showWarn(AUTH.user.warning)});
 loadCustom().then(()=>{if(!PAGE_MOD[RH()])route()});
 
-/* ===== Global Chat ===== */
-async function chat(b,v,bf){
- try{const r=await fetch('/api/chat'+(!b?(v?'?v='+encodeURIComponent(v):bf?'?before='+bf:''):''),{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:b?JSON.stringify(b):undefined});return await r.json()}catch(e){return{ok:false,error:'Tidak bisa terhubung ke server.'}}}
-authP.then(()=>{if(RH()==='chat')renderPage('chat')});
-authP.then(()=>{const h=RH();if(h==='dm'||h==='status'||h==='streak')renderPage(h)});
-authP.then(()=>PUSH.sync());
-const mentionsMe=m=>{const u=AUTH.user;if(!u||!m||m.mine||(m.sub&&m.sub===u.sub))return false;if(m.all)return true;const n=(u.name||'').split(' ')[0].toLowerCase();return !!n&&!!m.text&&m.text.toLowerCase().includes('@'+n)};
-const notifOn=()=>ls.get('mt_notif')!==false;
-function showNotif(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const o={body,icon:'/icon-192.png?v=707',badge:'/icon-192.png?v=707',tag:'mt-chat',renotify:true,data:{url:'/chat'}};
- if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(title,o)).catch(()=>{try{new Notification(title,o)}catch(e){}});else new Notification(title,o)}catch(e){}}
-/* ===== Web Push (notifikasi saat situs ditutup; pengirim ada di api/_push.js) ===== */
-const PUSH={
- ok:()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,
- post:async b=>{try{const r=await fetch('/api/push',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch(e){return{ok:false,error:'Tidak bisa terhubung ke server.'}}},
- cfg:async()=>{try{return await(await fetch('/api/push',{credentials:'same-origin'})).json()}catch(e){return{ok:false}}},
- cur:async()=>{try{return await(await navigator.serviceWorker.ready).pushManager.getSubscription()}catch(e){return null}},
- // quiet=true: jangan memunculkan permintaan izin (dipakai sinkron otomatis); hanya jalan bila izin sudah diberikan.
- on:async quiet=>{
-  if(!PUSH.ok())return{ok:false,error:'Browser ini belum mendukung push. Di iPhone, pasang Malik Tools ke Layar Utama dulu.'};
-  if(!AUTH.user)return{ok:false,error:'Masuk dulu untuk mengaktifkan notifikasi.'};
-  if(Notification.permission==='denied')return{ok:false,error:'Izin notifikasi diblokir di pengaturan browser.'};
-  if(Notification.permission!=='granted'){if(quiet)return{ok:false};let p='';try{p=await Notification.requestPermission()}catch(e){}if(p!=='granted')return{ok:false,error:'Izin notifikasi tidak diberikan.'}}
-  const c=await PUSH.cfg();if(!c.enabled||!c.key)return{ok:false,error:'Push belum diaktifkan di server.'};
-  try{const reg=await navigator.serviceWorker.ready,key=Uint8Array.from(atob(c.key.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
-   let s=await reg.pushManager.getSubscription();
-   if(s&&s.options&&s.options.applicationServerKey&&btoa(String.fromCharCode(...new Uint8Array(s.options.applicationServerKey))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==c.key){await s.unsubscribe();s=null}
-   if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-   const j=await PUSH.post({op:'subscribe',sub:s.toJSON()});
-   if(!j.ok){try{await s.unsubscribe()}catch(e){}return{ok:false,error:j.error||'Gagal menyimpan langganan.'}}
-   ls.set('mt_push',true);return{ok:true}}catch(e){return{ok:false,error:'Gagal mengaktifkan push di perangkat ini.'}}},
- off:async()=>{ls.set('mt_push',false);try{const s=await PUSH.cur();if(s){const ep=s.endpoint;await s.unsubscribe();if(AUTH.user)await PUSH.post({op:'unsubscribe',endpoint:ep})}}catch(e){}return{ok:true}},
- sync:async()=>{if(ls.get('mt_push')&&PUSH.ok()&&AUTH.user&&Notification.permission==='granted')PUSH.on(true)}
-};
-function inToast(title,body){const old=document.querySelector('.ntf');if(old)old.remove();const d=document.createElement('div');d.className='ntf';d.setAttribute('role','status');
- d.innerHTML=`<i aria-hidden="true">${svg('<path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/>')}</i><div style="min-width:0"><b>${esc(title)}</b><span>${esc(body)}</span></div>`;
- d.onclick=()=>{d.remove();RGO('chat')};document.body.appendChild(d);setTimeout(()=>d.remove(),7000)}
-// Cek pesan baru yang menyebut kamu atau menandai semua orang. Pemakaian pertama hanya mencatat batas waktu (tanpa banjir notifikasi).
-function notifyScan(list){const u=AUTH.user;if(!u||!Array.isArray(list)||!list.length)return;
- const last=+ls.get('mt_nseen')||0,mx=list.reduce((a,m)=>Math.max(a,+m.ts||0),0);if(mx>last)ls.set('mt_nseen',mx);if(!last)return;
- const hits=list.filter(m=>(+m.ts||0)>last&&mentionsMe(m));if(!hits.length||!notifOn())return;
- if(RH()==='chat'&&!document.hidden)return; // sedang membaca Global Chat, pesannya sudah disorot
- const m=hits[hits.length-1],nm=(m.name||'Seseorang').split(' ')[0];
- const title=hits.length>1?hits.length+' pesan menyebutmu di Global Chat':(m.all?nm+' menandai semua orang':nm+' menyebut kamu'),body=(m.text||'').slice(0,90);
- if(document.hidden)showNotif(title,body);else inToast(title,body)}
-function chatDot(on){document.querySelectorAll('#mn,#fchat,.dl[data-pg="chat"]').forEach(e=>e.classList.toggle('nw',on));
- try{const b=document.title.replace(/^\(\*\) /,'');document.title=on?'(*) '+b:b;if(navigator.setAppBadge){on?navigator.setAppBadge():navigator.clearAppBadge()}}catch(e){}}
-authP.then(()=>{if(!AUTH.user)return;const scan=async()=>{try{const r2=await fetch('/api/chat',{credentials:'same-origin'});const j2=await r2.json();if(j2.ok){notifyScan(j2.messages);return j2.v}}catch(e){}return''};
- const tick=async()=>{if(RH()==='chat'&&!document.hidden)return;if(document.hidden&&!(notifOn()&&'Notification' in window&&Notification.permission==='granted'))return;try{const r=await fetch('/api/chat?peek=1&v='+encodeURIComponent(window.CHATV||''),{credentials:'same-origin'});const j=await r.json();if(!j.ok)return;if(!window.CHATV){window.CHATV=j.v;if(!ls.get('mt_nseen'))await scan();return}if(!j.same){chatDot(true);if(notifOn()){const v=await scan();window.CHATV=v||j.v}}}catch(e){}};tick();setInterval(tick,45000)});
+authP.then(()=>{if(RH()==='streak')renderPage('streak')});
 addEventListener('hashchange',route);Promise.race([Promise.resolve(authP).catch(()=>1),new Promise(r=>setTimeout(r,1800))]).then(()=>route());
 
 // ===== Gerbang login: tanpa akun, halaman tidak bisa dipakai =====
@@ -1214,18 +1167,11 @@ function mtChannel(){
 authP.then(()=>{if(!(AUTH.user||!AUTH.requireLogin))return;const f=()=>{if(scrollY<300||scrollY+innerHeight<document.documentElement.scrollHeight*.75)return;removeEventListener('scroll',f);mtChannel()};addEventListener('scroll',f,{passive:true})});
 
 /* Lencana sosial: pesan pribadi belum dibaca, status baru, streak siap klaim (satu permintaan ringan tiap 30 dtk saat tab terlihat). */
-const SOCB=(()=>{let st={dm:0,st:0,sk:{can:false,n:0}},prev=null,busy=false,chip=null;
- const flag=(sel,on)=>document.querySelectorAll(sel).forEach(e=>e.classList.toggle('nw',!!on));
- function paint(){flag('.dl[data-pg="dm"]',st.dm>0);flag('.dl[data-pg="status"]',st.st>0);flag('.dl[data-pg="streak"]',st.sk.can);
-  const mn=document.getElementById('mn');if(mn)mn.classList.toggle('sxn',st.dm>0||st.st>0||st.sk.can);
+const SOCB=(()=>{let st={sk:{can:false,n:0}},busy=false,chip=null;
+ function paint(){document.querySelectorAll('.dl[data-pg="streak"]').forEach(e=>e.classList.toggle('nw',!!st.sk.can));
+  const mn=document.getElementById('mn');if(mn)mn.classList.toggle('sxn',!!st.sk.can);
   if(chip){chip.hidden=!AUTH.user;chip.classList.toggle('hot',st.sk.n>0);chip.classList.toggle('todo',st.sk.can);chip.querySelector('b').textContent=st.sk.n;chip.setAttribute('aria-label','Streak '+st.sk.n+' hari'+(st.sk.can?', belum diklaim hari ini':''))}}
  function mount(){const th=document.getElementById('th');if(!th||chip)return;chip=document.createElement('a');chip.className='skchip';chip.href='/streak';chip.hidden=true;chip.innerHTML='<span aria-hidden="true">🔥</span><b>0</b>';th.parentNode.insertBefore(chip,th)}
- function notify(c){const n=document.querySelector('.sx-ntf');if(n)n.remove();const d=document.createElement('button');d.type='button';d.className='sx-ntf';d.setAttribute('role','status');
-  d.innerHTML='<i>\u{1F4AC}</i><span><b></b><small></small></span>';d.querySelector('b').textContent=c.name;d.querySelector('small').textContent=c.last&&!c.last.del?c.last.t:'Pesan baru';
-  d.onclick=()=>{d.remove();sxOpenDm(c.h)};document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),5200);setTimeout(()=>d.remove(),5600);
-  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){navigator.serviceWorker.ready.then(r=>r.showNotification(c.name,{body:d.querySelector('small').textContent,tag:'mt-dm',icon:'/icon-192.png',data:{url:'/dm?u='+encodeURIComponent(c.h)}})).catch(()=>{})}}
- async function refresh(){if(busy||!AUTH.user)return;busy=true;try{const since=Number(ls.get('mt_stseen'))||0;const r=await fetch('/api/social?a=badge&since='+since,{credentials:'same-origin'});const j=await r.json();if(j.ok){const up=prev!==null&&j.dm>prev;st=j;prev=j.dm;paint();
-   if(up&&!(RH()==='dm'&&!document.hidden&&/[?&]u=/.test(location.search))){try{const r2=await fetch('/api/social?a=convs',{credentials:'same-origin'});const j2=await r2.json();const c=j2.ok&&j2.convs.find(x=>x.unread>0);if(c)notify(c)}catch(e){}}}}catch(e){}busy=false}
+ async function refresh(){if(busy||!AUTH.user)return;busy=true;try{const r=await fetch('/api/social?a=badge',{credentials:'same-origin'});const j=await r.json();if(j.ok){st=j;paint()}}catch(e){}busy=false}
  return {refresh,mount,paint};})();
-window.sxOpenDm=h=>{h=String(h||'').toLowerCase();if(RH()==='dm')dispatchEvent(new CustomEvent('sx-open',{detail:h}));else{window.SX_NEXT=h;RGO('dm')}};
-authP.then(()=>{if(!AUTH.user)return;SOCB.mount();SOCB.paint();SOCB.refresh();setInterval(()=>{if(!document.hidden)SOCB.refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)SOCB.refresh()})});
+authP.then(()=>{if(!AUTH.user)return;SOCB.mount();SOCB.paint();SOCB.refresh();setInterval(()=>{if(!document.hidden)SOCB.refresh()},600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)SOCB.refresh()})});

@@ -98,7 +98,7 @@ let LV=null,LT=null,LP=false,LS=0,LN=0,LH=[],LC='wait',LF=0,LFull=0,LTK=null,LB=
   const full=Date.now()-LFull>60e3,j=await lvFetch(full?'live':'live&lite=1');if(!r.isConnected||tab!=='s'||LP)return;
   if(j.ok){if(full||j.days)LFull=Date.now();lvApply(j)}else{LF++;LC='retry';lvPaint()}
   LN++;if(LN%6===0){const o=await adm('overview');if(o.ok&&r.isConnected&&tab==='s'){S=o;lvOs()}}
-  LT=setTimeout(lvTick,j.ok?5000:Math.min(30000,5000*Math.pow(2,Math.max(0,LF-1))))}
+  LT=setTimeout(lvTick,j.ok?20000:Math.min(60000,20000*Math.pow(2,Math.max(0,LF-1))))}
  function lvKick(){if(!r.isConnected||tab!=='s'||LP)return;clearTimeout(LT);LT=setTimeout(lvTick,0)}
  function lvStart(){LS=Date.now();LFull=Date.now();if(!LB){LB=true;
    const vis=()=>{if(!r.isConnected){document.removeEventListener('visibilitychange',vis);removeEventListener('online',net);return}if(!document.hidden)lvKick()},net=()=>{LF=0;lvKick()};

@@ -374,7 +374,7 @@ h1,h2,h3,.lvn,.gate h1{font-family:'Bricolage Grotesque',Outfit,system-ui,sans-s
   <section class="card promo">
    <div class="spark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg></div>
    <h3>Broadcast ke semua pengguna</h3>
-   <p>Kirim pengumuman atau gambar lewat Global Chat dengan jeda terkontrol.</p>
+   <p>Kirim pengumuman atau gambar ke grup WhatsApp dengan jeda terkontrol.</p>
    <a class="btn" id="bc2" href="/admin/broadcast" style="text-decoration:none">Buat broadcast</a>
   </section>
  </div>
@@ -752,13 +752,13 @@ function lvDraw(j){LV.data=j;var n=j.online||0,mem=j.members||[],gu=j.guests||0,
 function lvUi(j){var p=$('lvp'),t=$('lvs'),f=$('lvt'),z=$('lvz');
  if(LV.paused){p.className='lvp off';t.textContent='JEDA';z.textContent='Lanjutkan';f.textContent=LV.auto?'Dijeda otomatis setelah 15 menit tanpa aktivitas, supaya hemat kuota Redis.':'Pembaruan dijeda.';return}
  z.textContent='Jeda';if(LV.err){p.className='lvp err';t.textContent='MENYAMBUNG';f.textContent=LV.msg||'Koneksi terputus, mencoba lagi...';return}
- p.className='lvp';t.textContent='LIVE';if(j)f.textContent='Diperbarui '+new Date(j.now||Date.now()).toLocaleTimeString('id-ID')+' · otomatis tiap 8 detik. Berhenti sendiri saat tab disembunyikan.'}
+ p.className='lvp';t.textContent='LIVE';if(j)f.textContent='Diperbarui '+new Date(j.now||Date.now()).toLocaleTimeString('id-ID')+' · otomatis tiap 20 detik. Berhenti sendiri saat tab disembunyikan.'}
 async function lvTick(){LV.t=0;if(!lvRun()||LV.busy)return;
  if(document.hidden){LV.t=setTimeout(lvTick,3000);return}
  if(Date.now()>LV.until){LV.paused=true;LV.auto=true;lvUi();return}
  LV.busy=true;var j=await J('/api/admin?action=live&lite=1');LV.busy=false;if(!lvRun())return;
  if(j&&j.ok)lvDraw(j);else{LV.err++;LV.msg=(j&&j.error)||'';lvUi()}
- LV.t=setTimeout(lvTick,LV.err?Math.min(30000,8000*(LV.err+1)):8000)}
+ LV.t=setTimeout(lvTick,LV.err?Math.min(60000,20000*(LV.err+1)):20000)}
 function lvSync(){var box=$('lv');if(box)box.hidden=MODE!=='live';if(!lvRun()){clearTimeout(LV.t);LV.t=0;lvUi(LV.data);return}
  if(!LV.t&&!LV.busy){LV.until=Date.now()+9e5;lvUi(LV.data);lvTick()}}
 $('lvz').onclick=function(){LV.paused=!LV.paused;LV.auto=false;if(!LV.paused)LV.until=Date.now()+9e5;lvSync()};

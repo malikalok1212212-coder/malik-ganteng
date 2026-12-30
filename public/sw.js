@@ -1,4 +1,4 @@
-const V='mt-v713-bersih',CORE=['/','/offline.html','/style.css?v=132674271','/js/core.js?v=734','/js/ui.js?v=142819287','/logo-app.png?v=707','/icon-192.png?v=707','/favicon.ico?v=708','/favicon-32.png?v=708'],LAZY=['/js/fx.js?v=209191232','/js/sholat.js?v=103351568','/js/hidup.js?v=194952635','/js/guide.js?v=83421671','/pemandu.png?v=699','/js/tools.js?v=734','/js/pages.js?v=734','/js/chat.js?v=734','/js/social.js?v=734'];
+const V='mt-v713-bersih',CORE=['/','/offline.html','/style.css?v=189002658','/js/core.js?v=737','/js/ui.js?v=198452281','/logo-app.png?v=707','/icon-192.png?v=707','/favicon.ico?v=708','/favicon-32.png?v=708'],LAZY=['/js/fx.js?v=209191232','/js/sholat.js?v=103351568','/js/hidup.js?v=194952635','/js/guide.js?v=125586299','/pemandu.png?v=699','/js/tools.js?v=737','/js/pages.js?v=737','/js/social.js?v=737'];
 // Pasang: shell wajib lengkap, modul lazy (Tools, Halaman, Chat) dicoba terpisah supaya satu kegagalan tidak menggagalkan install. Hasilnya: situs bisa dibuka tanpa internet.
 const pre=c=>c.addAll(CORE).then(()=>Promise.all(LAZY.map(u=>c.add(u).catch(()=>{}))));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(pre).then(()=>self.skipWaiting()))});
@@ -42,24 +42,5 @@ self.addEventListener('message',e=>{
   if(d.type==='refresh')e.waitUntil(caches.open(V).then(async c=>{for(const k of await c.keys())await c.delete(k);await pre(c);return(await c.keys()).length}).then(n=>p&&p.postMessage({ok:true,n}),()=>p&&p.postMessage({ok:false})));
 });
 
-// Web Push: notifikasi masuk saat situs ditutup. Bila jendela situs sedang terlihat, popup di dalam situs yang menangani (tanpa dobel).
-self.addEventListener('push',e=>{
-  let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():''}}
-  const url=typeof d.url==='string'&&d.url.charAt(0)==='/'?d.url:'/chat';
-  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
-    if(cs.some(c=>c.visibilityState==='visible'&&c.focused))return;
-    return self.registration.showNotification(String(d.title||'Malik Tools').slice(0,80),{body:String(d.body||'').slice(0,120),icon:'/icon-192.png?v=707',badge:'/icon-192.png?v=707',tag:String(d.tag||'mt-chat'),renotify:true,data:{url}});
-  }));
-});
-// Kunci langganan diganti browser: daftar ulang otomatis supaya push tidak berhenti diam-diam.
-self.addEventListener('pushsubscriptionchange',e=>{
-  e.waitUntil((async()=>{
-    let key=e.oldSubscription&&e.oldSubscription.options&&e.oldSubscription.options.applicationServerKey;
-    if(!key){const j=await(await fetch('/api/push',{credentials:'same-origin'})).json();if(!j.key)return;key=Uint8Array.from(atob(j.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))}
-    const s=await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-    await fetch('/api/push',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'subscribe',sub:s.toJSON()})});
-  })().catch(()=>{}));
-});
-
-self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'/chat';
+self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'/';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus' in c){if(c.navigate)c.navigate(u).catch(()=>{});return c.focus()}}return self.clients.openWindow(u)}))});

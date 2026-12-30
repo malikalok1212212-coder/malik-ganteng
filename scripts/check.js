@@ -53,12 +53,11 @@ for (const n of ['core', 'ui']) {
 }
 { // service worker: modul lazy dan berkas shell yang di-precache harus ada dan versinya sama dengan core.js
   const ver = (html.match(/\/js\/core\.js\?v=(\d+)/) || [])[1];
-  for (const n of ['tools', 'pages', 'chat', 'social']) {
+  for (const n of ['tools', 'pages', 'social']) {
     const m = swJs.match(new RegExp('/js/' + n + '\\.js\\?v=(\\d+)'));
     if (!m) fail('sw.js tidak me-precache /js/' + n + '.js (mode offline)'); else if (m[1] !== ver) fail('versi ' + n + '.js di sw.js (' + m[1] + ') tidak sama dengan core.js (' + ver + ')');
   }
   for (const f of ['offline.html', 'sw.js', 'manifest.webmanifest']) if (!fs.existsSync(path.join(root, 'public', f))) fail('public/' + f + ' tidak ada');
-  if (!/addEventListener\('push'/.test(swJs)) fail('sw.js tidak punya handler push');
 }
 try {
   if (!require('./csp').apply(require('./csp').policy()).same) fail('CSP di vercel.json basi (jalankan: npm run csp)');

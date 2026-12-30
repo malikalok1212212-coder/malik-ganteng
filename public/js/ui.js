@@ -1,7 +1,6 @@
 /* UI tambahan: tombol melayang, dropdown kustom, Coba lagi / banner gangguan / Bagikan. Dimuat setelah core.js. */
-(function(){const f=document.getElementById('fabs'),up=document.getElementById('fup'),ch=document.getElementById('fchat');if(!f)return;
- const sync=()=>{const g=document.querySelector('.gate'),gateOn=!!g&&g.getClientRects().length>0;f.hidden=RH()==='chat'||RH()==='dm'||gateOn;{const h=RH();ch.style.display=(h===''||h==='changelog'||h==='stats')?'':'none'}if(scrollY<=400)up.classList.remove('on')};
- ch.onclick=()=>{RGO('chat')};
+(function(){const f=document.getElementById('fabs'),up=document.getElementById('fup');if(!f)return;
+ const sync=()=>{const g=document.querySelector('.gate'),gateOn=!!g&&g.getClientRects().length>0;f.hidden=gateOn;if(scrollY<=400)up.classList.remove('on')};
  up.onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
  /* v578: tombol naik tidak lagi kedap-kedip. Hanya berubah saat arah gulir benar-benar berganti (selisih > 12px); gerakan kecil/jitter dan momentum diabaikan, status dipertahankan. */
  let lastY=scrollY,raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const y=scrollY,d=y-lastY;if(y<=400)up.classList.remove('on');else if(d<-12)up.classList.add('on');else if(d>12)up.classList.remove('on');if(Math.abs(d)>12||y<=400)lastY=y;const m=document.documentElement.scrollHeight-innerHeight;up.style.setProperty('--p',m>0?Math.min(100,Math.round(y/m*100)):0)})},{passive:true});
@@ -138,7 +137,6 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
  const IT=[
   ['','Beranda','#ffc83d','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],
   ['semua-tool','Tools','#8f9aff','<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>'],
-  ['chat','Chat','#5ac8fa','<path d="M4 5h16v11H10l-5 4v-4H4z"/>'],
   ['role','Koin','#ff9a4d','<path d="M4 19h16M4 8l4 4 4-7 4 7 4-4-2 11H6z"/>'],
   ['profil','Profil','#4fd69a','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']
  ];
@@ -148,11 +146,11 @@ setInterval(function(){tick++;if(typeof mtStatus==='function'&&tick%6===0)mtStat
  const place=()=>{const a=bar.querySelector('a[aria-current=page]');if(!a||bar.hidden||!a.offsetWidth){ind.style.opacity='0';return}
   const x=Math.round(a.offsetLeft+(a.offsetWidth-ind.offsetWidth)/2);ind.style.transform='translateX('+x+'px)';ind.style.opacity='1';
   if(!rdy){rdy=true;requestAnimationFrame(()=>requestAnimationFrame(()=>ind.classList.add('go')))}};
- const links=[...bar.querySelectorAll('a')],chatA=bar.querySelector('[data-k="chat"]'),mn=document.getElementById('mn');
+ const links=[...bar.querySelectorAll('a')],mn=document.getElementById('mn');
  let typing=false;
  const isTyping=a=>!!a&&((a.tagName==='INPUT'&&!/^(checkbox|radio|range|button|submit|reset|file|color|image)$/i.test(a.type))||a.tagName==='TEXTAREA'||a.isContentEditable);
  const sync=()=>{
-  const h=RH(),g=document.querySelector('.gate'),gate=!!g&&g.getClientRects().length>0,off=h===''||h==='chat'||h==='dm'||h==='status'||h==='owner'||gate;
+  const h=RH(),g=document.querySelector('.gate'),gate=!!g&&g.getClientRects().length>0,off=h===''||h==='owner'||gate;
   bar.hidden=off;bar.classList.toggle('kb',typing);document.body.classList.toggle('hasbn',!off&&!typing);
   links.forEach(a=>a.dataset.k===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   requestAnimationFrame(place);
