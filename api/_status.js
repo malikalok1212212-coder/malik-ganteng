@@ -26,7 +26,11 @@ function rateHealth(sum, now = Date.now()) {
 }
 async function healthMap() {
   if (!R.configured()) return {};
-  try { return rateHealth(await stats.summary(1)); } catch (e) { return {}; }
+  try {
+    return rateHealth(await stats.summary(1));
+  } catch (e) {
+    return {};
+  }
 }
 
 async function ping(base) {
@@ -34,8 +38,12 @@ async function ping(base) {
   try {
     const r = await fetch(base, { method: 'GET', signal: ac.signal, redirect: 'manual' });
     return { ok: r.status < 500, ms: Date.now() - t };
-  } catch (e) { return { ok: false, ms: Date.now() - t }; }
-  finally { clearTimeout(to); }
+  } catch (e) {
+    return { ok: false, ms: Date.now() - t };
+  }
+  finally {
+    clearTimeout(to);
+  }
 }
 
 module.exports = async (req, res) => {

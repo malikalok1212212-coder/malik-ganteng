@@ -7,7 +7,15 @@ const ctx = vm.createContext({ Blob });
 vm.runInContext(src.slice(a, b) + ';this.H={mp4Mux,wcBands};', ctx);
 const H = ctx.H;
 
-const boxes = (u8, s = 0, e = u8.length) => { const o = []; for (let p = s; p < e;) { const n = new DataView(u8.buffer, u8.byteOffset + p, 4).getUint32(0); o.push({ t: String.fromCharCode(...u8.subarray(p + 4, p + 8)), s: p, e: p + n }); p += n } return o };
+const boxes = (u8, s = 0, e = u8.length) => {
+  const o = [];
+  for (let p = s; p < e;) {
+    const n = new DataView(u8.buffer, u8.byteOffset + p, 4).getUint32(0);
+    o.push({ t: String.fromCharCode(...u8.subarray(p + 4, p + 8)), s: p, e: p + n });
+    p += n
+  }
+  return o
+};
 const find = (u8, box, t) => boxes(u8, box.s + 8, box.e).find((x) => x.t === t);
 
 test('mp4Mux: ftyp, moov di depan, mdat; durasi dan offset sampel benar', async () => {
@@ -44,8 +52,10 @@ test('wcBands: nada rendah menyalakan pita bass, nada tinggi pita atas', () => {
   const sr = 48000, N = sr, L = new Float32Array(N);
   for (let i = 0; i < N; i++) L[i] = .6 * Math.sin(2 * Math.PI * 100 * i / sr) + (i > sr / 2 ? .3 * Math.sin(2 * Math.PI * 5000 * i / sr) : 0);
   const pc = { L, R: L, off: 0, sr }, prev = new Float32Array(512);
-  let lo; for (let k = 0; k < 6; k++) lo = H.wcBands(pc, .25, prev);
+  let lo;
+  for (let k = 0; k < 6; k++) lo = H.wcBands(pc, .25, prev);
   assert.ok(lo[0] > .9 && lo[4] < .02, 'hanya bass');
-  let hi; for (let k = 0; k < 6; k++) hi = H.wcBands(pc, .75, prev);
+  let hi;
+  for (let k = 0; k < 6; k++) hi = H.wcBands(pc, .75, prev);
   assert.ok(hi[4] > .05, 'pita atas menyala setelah nada tinggi masuk');
 });

@@ -7,7 +7,9 @@ const R = require('./_redis');
 const stats = require('./_stats');
 const tcache = require('./_tcache');
 let blob = null;
-try { blob = require('@vercel/blob'); } catch (e) { /* opsional */ }
+try {
+  blob = require('@vercel/blob');
+} catch (e) { /* opsional */ }
 
 const rate = require('./_rate');
 const { report } = require('./_err');
@@ -81,7 +83,9 @@ module.exports = async (req, res) => {
     try {
       const rec = await store.getUser(u.sub);
       return res.status(200).json({ ok: true, credits: credits.info(rec, roleOf(u.email, rec)), log: credits.logOf(rec, 20) });
-    } catch (e) { return fail(503, 'Data koin belum bisa dibaca.'); }
+    } catch (e) {
+      return fail(503, 'Data koin belum bisa dibaca.');
+    }
   }
   if (req.method !== 'POST') return fail(405, 'Metode tidak diizinkan.');
   if (!accessOk(req))
@@ -91,7 +95,13 @@ module.exports = async (req, res) => {
   const ip = clientIp(req);
   if (await rate.limited('tool', ip, 20, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
   let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      body = {};
+    }
+  }
   body = body || {};
   // Nama tool datang dari pengguna: hanya kunci milik sendiri yang sah ("constructor", "__proto__" bukan tool)
   const ALIAS = { 'am-send2': 'am-send', 'am-verif2': 'am-verif' }; // AM Prem V2 sudah digabung ke AM Premium; id lama dari cache browser tetap jalan
@@ -103,11 +113,15 @@ module.exports = async (req, res) => {
   if (me && !isOwner(me.email) && await store.isBanned(me.sub)) return fail(403, 'Akun kamu diblokir oleh developer.');
   if (!tool) return fail(400, 'Tool tidak dikenal.');
   if (store.ready() && !(me && isOwner(me.email))) { // dinonaktifkan sementara oleh developer (developer sendiri tetap bisa mencoba)
-    try { const o = await store.getTool('__off'); if (o && Array.isArray(o.list) && o.list.includes(tid)) return fail(503, 'Tool ini sedang dinonaktifkan sementara karena ada gangguan. Coba lagi nanti.'); }
+    try {
+      const o = await store.getTool('__off');
+      if (o && Array.isArray(o.list) && o.list.includes(tid)) return fail(503, 'Tool ini sedang dinonaktifkan sementara karena ada gangguan. Coba lagi nanti.');
+    }
     catch (e) { /* Redis bermasalah: biarkan lewat */ }
     if (process.env.AUTO_OFF === '1') {
       try {
-        const R = require('./_redis'); const [raw] = await R.run([['GET', 'mt:autooff']]);
+        const R = require('./_redis');
+        const [raw] = await R.run([['GET', 'mt:autooff']]);
         const l = raw ? JSON.parse(raw) : [];
         if (Array.isArray(l) && l.includes(tid)) return fail(503, 'Provider tool ini sedang gangguan, jadi dijeda otomatis. Coba lagi beberapa menit lagi.');
       } catch (e) { /* biarkan lewat */ }
@@ -133,7 +147,11 @@ module.exports = async (req, res) => {
     // Koin (saldo yang sama dengan AM Generator). Dipotong dulu, dikembalikan bila reaksi gagal.
     let price = credits.cost(tid, null), reserved = 0, fromBonus = 0, cr = null;
     if (store.ready()) {
-      try { const ov = await store.getTool(tid); const n = ov ? parseInt(ov.credit, 10) : NaN; if (Number.isFinite(n)) price = Math.max(0, Math.min(99, n)); }
+      try {
+        const ov = await store.getTool(tid);
+        const n = ov ? parseInt(ov.credit, 10) : NaN;
+        if (Number.isFinite(n)) price = Math.max(0, Math.min(99, n));
+      }
       catch (e) { /* Redis bermasalah: pakai harga bawaan */ }
     }
     if (price) {
@@ -145,12 +163,17 @@ module.exports = async (req, res) => {
             r0 = r0 || { firstSeen: Date.now(), logins: 0, email: me.email, name: me.name };
             const ci = credits.info(r0, roleOf(me.email, r0));
             if (!ci.unlimited) {
-              if (ci.left < price) { const err = new Error('NOCREDIT'); err.ci = ci; throw err; }
+              if (ci.left < price) {
+                const err = new Error('NOCREDIT');
+                err.ci = ci;
+                throw err;
+              }
               fromBonus = credits.charge(r0, price, Date.now(), tid);
             }
             return r0;
           });
-          reserved = price; cr = credits.info(rec, roleOf(me.email, rec));
+          reserved = price;
+          cr = credits.info(rec, roleOf(me.email, rec));
         } catch (e) {
           if (e && e.message === 'NOCREDIT')
             return res.status(429).json({ ok: false, error: 'Koin tidak cukup. Tool ini butuh ' + price + ' koin, saldomu ' + (e.ci && e.ci.left != null ? e.ci.left : 0) + '. Beli koin di menu Beli Koin.', need: price, credits: e.ci });
@@ -159,11 +182,23 @@ module.exports = async (req, res) => {
       }
     }
     let r;
-    try { r = await reactChannel(fl, tool.variant); } catch (e) { r = { ok: false, code: 504, error: 'Gagal menghubungi provider.' }; }
+    try {
+      r = await reactChannel(fl, tool.variant);
+    } catch (e) {
+      r = { ok: false, code: 504, error: 'Gagal menghubungi provider.' };
+    }
     if (!r.ok) {
       if (reserved) {
-        try { await store.mutateUser(me.sub, (r0) => { if (!r0) return null; credits.refund(r0, reserved, Date.now(), fromBonus, tid); return r0; }); }
-        catch (e) { console.error('[refund]', e && e.message); }
+        try {
+          await store.mutateUser(me.sub, (r0) => {
+            if (!r0) return null;
+            credits.refund(r0, reserved, Date.now(), fromBonus, tid);
+            return r0;
+          });
+        }
+        catch (e) {
+          console.error('[refund]', e && e.message);
+        }
       }
       return fail(r.code || 400, r.error);
     }
@@ -174,7 +209,11 @@ module.exports = async (req, res) => {
     // Koin (1, sama seperti AM Generator; lihat _credits.js). Dipotong dulu, dikembalikan bila gagal.
     let price = credits.cost(tid, null), reserved = 0, fromBonus = 0, cr = null;
     if (store.ready()) {
-      try { const ov = await store.getTool(tid); const n = ov ? parseInt(ov.credit, 10) : NaN; if (Number.isFinite(n)) price = Math.max(0, Math.min(99, n)); }
+      try {
+        const ov = await store.getTool(tid);
+        const n = ov ? parseInt(ov.credit, 10) : NaN;
+        if (Number.isFinite(n)) price = Math.max(0, Math.min(99, n));
+      }
       catch (e) { /* Redis bermasalah: pakai harga bawaan */ }
     }
     if (price) {
@@ -186,12 +225,17 @@ module.exports = async (req, res) => {
             r0 = r0 || { firstSeen: Date.now(), logins: 0, email: me.email, name: me.name };
             const ci = credits.info(r0, roleOf(me.email, r0));
             if (!ci.unlimited) {
-              if (ci.left < price) { const err = new Error('NOCREDIT'); err.ci = ci; throw err; }
+              if (ci.left < price) {
+                const err = new Error('NOCREDIT');
+                err.ci = ci;
+                throw err;
+              }
               fromBonus = credits.charge(r0, price, Date.now(), tid);
             }
             return r0;
           });
-          reserved = price; cr = credits.info(rec, roleOf(me.email, rec));
+          reserved = price;
+          cr = credits.info(rec, roleOf(me.email, rec));
         } catch (e) {
           if (e && e.message === 'NOCREDIT')
             return res.status(429).json({ ok: false, error: 'Koin tidak cukup. Tool ini butuh ' + price + ' koin, saldomu ' + (e.ci && e.ci.left != null ? e.ci.left : 0) + '. Beli koin di menu Beli Koin.', need: price, credits: e.ci });
@@ -200,11 +244,23 @@ module.exports = async (req, res) => {
       }
     }
     let r;
-    try { r = await capcutPro(); } catch (e) { r = { ok: false, code: 504, error: 'Gagal menghubungi provider.' }; }
+    try {
+      r = await capcutPro();
+    } catch (e) {
+      r = { ok: false, code: 504, error: 'Gagal menghubungi provider.' };
+    }
     if (!r.ok) {
       if (reserved) {
-        try { await store.mutateUser(me.sub, (r0) => { if (!r0) return null; credits.refund(r0, reserved, Date.now(), fromBonus, tid); return r0; }); }
-        catch (e) { console.error('[refund]', e && e.message); }
+        try {
+          await store.mutateUser(me.sub, (r0) => {
+            if (!r0) return null;
+            credits.refund(r0, reserved, Date.now(), fromBonus, tid);
+            return r0;
+          });
+        }
+        catch (e) {
+          console.error('[refund]', e && e.message);
+        }
       }
       return fail(r.code || 400, r.error);
     }
@@ -242,21 +298,40 @@ module.exports = async (req, res) => {
     multi = {};
     for (const f of tool.fields) {
       const v = String(fl[f.key] === undefined || fl[f.key] === null ? '' : fl[f.key]).trim();
-      if (!v) { if (f.req) return fail(400, f.label + ' wajib diisi.'); continue; }
+      if (!v) {
+        if (f.req) return fail(400, f.label + ' wajib diisi.');
+        continue;
+      }
       if (v.length > (f.max || 2000)) return fail(400, f.label + ' terlalu panjang (maksimal ' + (f.max || 2000) + ' karakter).');
       if (f.kind === 'color' && !/^#[0-9a-fA-F]{6}$/.test(v)) return fail(400, f.label + ' harus kode hex 6 digit, contoh #ffffff.');
       if (f.kind === 'digits' && !/^\d{1,12}$/.test(v)) return fail(400, f.label + ' harus berupa angka.');
       if (f.kind === 'enum' && !(f.opts || []).includes(v)) return fail(400, f.label + ' tidak valid.');
-      if (f.kind === 'url') { try { const u = new URL(v); if (!/^https?:$/.test(u.protocol)) throw 0; } catch { return fail(400, f.label + ' harus berupa link yang diawali https://'); } }
+      if (f.kind === 'url') {
+        try {
+          const u = new URL(v);
+          if (!/^https?:$/.test(u.protocol)) throw 0;
+        } catch {
+          return fail(400, f.label + ' harus berupa link yang diawali https://');
+        }
+      }
       multi[f.key] = v;
     }
     if (!Object.keys(multi).length && !tool.allowEmpty) return fail(400, 'Isi minimal satu isian.');
-    if (typeof tool.check === 'function') { const cm = tool.check(multi); if (cm) return fail(400, cm); }
+    if (typeof tool.check === 'function') {
+      const cm = tool.check(multi);
+      if (cm) return fail(400, cm);
+    }
     input = Object.values(multi)[0] || (tool.allowEmpty ? tid : '');
   } else if (tool.type === 'number') {
     if (!/^\d{1,9}$/.test(input)) return fail(400, 'Jumlah point harus berupa angka.');
   } else {
-    try { const u = new URL(input); if (!/^https?:$/.test(u.protocol)) throw 0; if (tool.host && !tool.host.test(u.hostname)) return fail(400, tool.hostMsg || 'Link harus dari TikTok (tiktok.com, vt.tiktok.com, atau tt.site).'); } catch { return fail(400, 'Link tidak valid. Gunakan link yang diawali https://'); }
+    try {
+      const u = new URL(input);
+      if (!/^https?:$/.test(u.protocol)) throw 0;
+      if (tool.host && !tool.host.test(u.hostname)) return fail(400, tool.hostMsg || 'Link harus dari TikTok (tiktok.com, vt.tiktok.com, atau tt.site).');
+    } catch {
+      return fail(400, 'Link tidak valid. Gunakan link yang diawali https://');
+    }
     if (tool.extra) { // parameter kedua (mis. emoji reaction)
       link2 = String(body.link || '').trim();
       if (!link2 || link2.length > 20) return fail(400, 'Isi emoji reaction (maksimal 20 karakter).');
@@ -266,7 +341,11 @@ module.exports = async (req, res) => {
   // Harga: pengaturan developer (panel Tools) lebih dulu, bila tidak ada pakai harga bawaan
   let price = credits.cost(tid, custom);
   if (store.ready()) {
-    try { const ov = await store.getTool(tid); const n = ov ? parseInt(ov.credit, 10) : NaN; if (Number.isFinite(n)) price = Math.max(0, Math.min(99, n)); }
+    try {
+      const ov = await store.getTool(tid);
+      const n = ov ? parseInt(ov.credit, 10) : NaN;
+      if (Number.isFinite(n)) price = Math.max(0, Math.min(99, n));
+    }
     catch (e) { /* Redis bermasalah: pakai harga bawaan */ }
   }
   // Cache hasil tool baca-saja (hanya yang tidak berbayar): permintaan sama dalam beberapa menit tidak memanggil provider lagi
@@ -288,12 +367,17 @@ module.exports = async (req, res) => {
           r = r || { firstSeen: Date.now(), logins: 0, email: me.email, name: me.name };
           const ci = credits.info(r, roleOf(me.email, r));
           if (!ci.unlimited) {
-            if (ci.left < price) { const err = new Error('NOCREDIT'); err.ci = ci; throw err; }
+            if (ci.left < price) {
+              const err = new Error('NOCREDIT');
+              err.ci = ci;
+              throw err;
+            }
             fromBonus = credits.charge(r, price, Date.now(), tid);
           }
           return r;
         });
-        reserved = price; cr = credits.info(rec, roleOf(me.email, rec));
+        reserved = price;
+        cr = credits.info(rec, roleOf(me.email, rec));
       } catch (e) {
         if (e && e.message === 'NOCREDIT')
           return res.status(429).json({ ok: false, error: 'Koin tidak cukup. Tool ini butuh ' + price + ' koin, saldomu ' + (e.ci && e.ci.left != null ? e.ci.left : 0) + '. Beli koin di menu Beli Koin.', need: price, credits: e.ci });
@@ -303,7 +387,10 @@ module.exports = async (req, res) => {
   }
 
   // Whitelist domain api-cloud: backend mengirim Origin/Referer situs sendiri (ubah lewat CLOUDAPI_ORIGIN, kosongkan "-" untuk mematikan)
-  const acOriginHeaders = () => { const o = (process.env.CLOUDAPI_ORIGIN || 'https://maliktools.biz.id').trim().replace(/\/$/, ''); return !o || o === '-' ? {} : { Origin: o, Referer: o + '/' }; };
+  const acOriginHeaders = () => {
+    const o = (process.env.CLOUDAPI_ORIGIN || 'https://maliktools.biz.id').trim().replace(/\/$/, '');
+    return !o || o === '-' ? {} : { Origin: o, Referer: o + '/' };
+  };
   const mkHeaders = (t) => ({ ...(t.ac ? (acKey() ? { 'x-api-key': acKey() } : {}) : t.gc ? { Authorization: 'Bearer ' + cfg.gcKey } : t.base ? {} : { Authorization: 'Bearer ' + cfg.key, 'x-api-key': cfg.key }), 'User-Agent': t.ac ? (process.env.CLOUDAPI_UA || 'MalikTools/1.0 (API client)') : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36', Accept: 'application/json, text/plain, */*', ...(t.ac ? acOriginHeaders() : {}) });
 
   // Satu percobaan ke satu provider. Hasil: { ok:true, link, data } atau { ok:false, code, error, retry }.
@@ -317,8 +404,18 @@ module.exports = async (req, res) => {
       if (t.method === 'GET') {
         const u = new URL((t.base || cfg.base) + t.path);
         if (t.keyParam && !t.gc && !(t.ac && !acKey())) u.searchParams.set(t.keyParam, t.ac ? acKey() : t.nx ? nxKey() : cfg.key);
-        if (multi) { for (const k of Object.keys(multi)) { const fd = (tool.fields || []).find(x => x.key === k); const names = fd && Array.isArray(fd.as) ? fd.as : [k]; for (const n of names) u.searchParams.set(n, multi[k]); } }
-        else { u.searchParams.set(t.param, input); if (t.paramAlt && t.paramAlt !== t.param) u.searchParams.set(t.paramAlt, input); if (t.linkParam) u.searchParams.set(t.linkParam, link2); }
+        if (multi) {
+          for (const k of Object.keys(multi)) {
+            const fd = (tool.fields || []).find(x => x.key === k);
+            const names = fd && Array.isArray(fd.as) ? fd.as : [k];
+            for (const n of names) u.searchParams.set(n, multi[k]);
+          }
+        }
+        else {
+          u.searchParams.set(t.param, input);
+          if (t.paramAlt && t.paramAlt !== t.param) u.searchParams.set(t.paramAlt, input);
+          if (t.linkParam) u.searchParams.set(t.linkParam, link2);
+        }
         if (t.qs) for (const k of Object.keys(t.qs)) u.searchParams.set(k, t.qs[k]);
         r = await fetch(u, { headers, signal: ctrl.signal });
       } else {
@@ -343,7 +440,9 @@ module.exports = async (req, res) => {
                 const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' }[mime] || (mime.startsWith('video/') ? 'mp4' : 'png');
                 const put = await blob.put('uploads/hasil.' + ext, buf, { access: 'public', addRandomSuffix: true, contentType: mime });
                 return { ok: true, link: put.url, data: {} };
-              } catch (e) { return { ok: false, code: 502, error: 'Hasil terlalu besar dan gagal disimpan sementara. Coba gambar yang lebih kecil.' }; }
+              } catch (e) {
+                return { ok: false, code: 502, error: 'Hasil terlalu besar dan gagal disimpan sementara. Coba gambar yang lebih kecil.' };
+              }
             }
             return { ok: false, code: 502, error: 'Hasil terlalu besar untuk ditampilkan (maksimal sekitar 3,2 MB).' };
           }
@@ -352,8 +451,16 @@ module.exports = async (req, res) => {
         text = buf.toString('utf8'); // bukan gambar: lanjut sebagai teks/JSON
       } else text = await r.text();
       const hp = htmlProblem(r.status, text);
-      if (hp) { const ray = r.headers.get('cf-ray'); return { ok: false, code: 502, error: hp.msg + (ray && /Cloudflare/.test(hp.msg) ? ' (Ray ID: ' + ray + ')' : ''), retry: true, transient: !!hp.transient, cf: !!hp.cf }; }
-      let data; try { data = JSON.parse(text); } catch { data = { message: text.slice(0, 500) }; }
+      if (hp) {
+        const ray = r.headers.get('cf-ray');
+        return { ok: false, code: 502, error: hp.msg + (ray && /Cloudflare/.test(hp.msg) ? ' (Ray ID: ' + ray + ')' : ''), retry: true, transient: !!hp.transient, cf: !!hp.cf };
+      }
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = { message: text.slice(0, 500) };
+      }
       if (data && (data.status === false || data.success === false)) // provider membalas HTTP 200 tetapi status:false
         return { ok: false, code: 502, error: errText(data, 'Provider menolak permintaan.'), retry: true };
       if (!r.ok) return { ok: false, code: 502, error: errText(data, 'Provider menolak permintaan (' + r.status + ').'), retry: true, transient: r.status >= 500 };
@@ -361,7 +468,13 @@ module.exports = async (req, res) => {
         const rr = data && data.result && typeof data.result === 'object' ? data.result : null; // imglarger (HD Gambar): { result:{ output, outputs[] } } dan Remini: { result:{ enhanced_image } } -> link gambar hasil
         const ro = rr ? (typeof rr.url === 'string' && rr.url.trim() ? rr.url.trim() : (typeof rr.output === 'string' && rr.output.trim() ? rr.output.trim() : (Array.isArray(rr.outputs) && typeof rr.outputs[0] === 'string' ? rr.outputs[0].trim() : (typeof rr.enhanced_image === 'string' ? rr.enhanced_image.trim() : '')))) : '';
         const ru = ro ? ro : (data && typeof data.result === 'string' && /^https?:\/\//i.test(data.result.trim()) ? data.result.trim() : (data && typeof data.url === 'string' && /^https?:\/\//i.test(data.url.trim()) ? data.url.trim() : '')); // balasan { result:{ url } } (mis. Auralys V2): kirim link gambarnya
-        if (ru) { try { const uu = new URL(ru); if (uu.protocol === 'https:' || uu.protocol === 'http:') return { ok: true, link: uu.href, data: {} }; } catch {} return { ok: false, code: 502, error: 'Provider tidak mengembalikan gambar. Coba lagi.', retry: true }; }
+        if (ru) {
+          try {
+            const uu = new URL(ru);
+            if (uu.protocol === 'https:' || uu.protocol === 'http:') return { ok: true, link: uu.href, data: {} };
+          } catch { }
+          return { ok: false, code: 502, error: 'Provider tidak mengembalikan gambar. Coba lagi.', retry: true };
+        }
         const raw = data && typeof data.base64 === 'string' ? data.base64 : (data && typeof data.result === 'string' ? data.result : '');
         const b64 = raw.replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
         const dm = /^data:(image\/(?:png|jpe?g|webp|gif));base64,/i.exec(raw.trim());
@@ -522,20 +635,25 @@ module.exports = async (req, res) => {
         const rr = data && data.result && typeof data.result === 'object' && !Array.isArray(data.result) ? data.result : null;
         const target = rr && typeof rr.target === 'string' ? rr.target.trim() : '';
         let targetOk = false;
-        try { const tu = new URL(target); targetOk = tu.protocol === 'https:' && /(^|\.)whatsapp\.com$/i.test(tu.hostname) && /^\/channel\/[A-Za-z0-9]{10,40}\/\d{1,12}\/?$/.test(tu.pathname); } catch {}
+        try {
+          const tu = new URL(target);
+          targetOk = tu.protocol === 'https:' && /(^|\.)whatsapp\.com$/i.test(tu.hostname) && /^\/channel\/[A-Za-z0-9]{10,40}\/\d{1,12}\/?$/.test(tu.pathname);
+        } catch { }
         if (data && data.status !== true) return { ok: false, code: 502, error: errText(data, 'Votech menolak permintaan.'), retry: true };
         if (!rr || !targetOk) return { ok: false, code: 502, error: 'Votech tidak mengembalikan tautan postingan yang valid. Periksa link dan nomor opsi, lalu coba lagi.' };
         // Hanya teruskan field yang diperlukan. Field quota/apikey provider tidak pernah dikirim ke browser.
-        return { ok: true, link: null, data: {
-          creator: String(data.creator || '').slice(0, 80),
-          status: true,
-          time: String(data.time || '').slice(0, 30),
-          result: {
-            target,
-            option: String(rr.option === undefined ? (multi && multi.option || '') : rr.option).slice(0, 8),
-            responseTime: String(rr.responseTime || '').slice(0, 30)
+        return {
+          ok: true, link: null, data: {
+            creator: String(data.creator || '').slice(0, 80),
+            status: true,
+            time: String(data.time || '').slice(0, 30),
+            result: {
+              target,
+              option: String(rr.option === undefined ? (multi && multi.option || '') : rr.option).slice(0, 8),
+              responseTime: String(rr.responseTime || '').slice(0, 30)
+            }
           }
-        } };
+        };
       }
       if (t.shape === 'acambulk') {
         const rr = data && data.result && typeof data.result === 'object' && !Array.isArray(data.result) ? data.result : null;
@@ -545,7 +663,12 @@ module.exports = async (req, res) => {
         const accounts = rr.accounts.slice(0, 50).map((a) => {
           if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
           let login_url = safeText(a.login_url, 1000);
-          try { const u = new URL(login_url); if (u.protocol !== 'https:') login_url = ''; } catch { login_url = ''; }
+          try {
+            const u = new URL(login_url);
+            if (u.protocol !== 'https:') login_url = '';
+          } catch {
+            login_url = '';
+          }
           return {
             email: safeText(a.email, 254),
             account: safeText(a.account, 1000),
@@ -559,12 +682,14 @@ module.exports = async (req, res) => {
         }).filter(Boolean);
         const count = (v) => Number.isFinite(Number(v)) ? Math.max(0, Math.min(10000, Math.floor(Number(v)))) : 0;
         // Whitelist field akun saja; quota, apikey, dan metadata sensitif provider tidak diteruskan.
-        return { ok: true, link: null, data: {
-          creator: safeText(data.creator, 80),
-          status: true,
-          time: safeText(data.time, 30),
-          result: { requested: count(rr.requested), success: count(rr.success), accounts }
-        } };
+        return {
+          ok: true, link: null, data: {
+            creator: safeText(data.creator, 80),
+            status: true,
+            time: safeText(data.time, 30),
+            result: { requested: count(rr.requested), success: count(rr.success), accounts }
+          }
+        };
       }
       if (t.shape === 'acviuv2') {
         const rr = data && data.result && typeof data.result === 'object' && !Array.isArray(data.result) ? data.result : null;
@@ -572,10 +697,14 @@ module.exports = async (req, res) => {
         const safeText = (v, max = 240) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max) : '';
         const number = (v) => Number.isFinite(Number(v)) ? Math.max(0, Math.min(1000000, Math.floor(Number(v)))) : 0;
         // Whitelist kredensial akun yang diminta. usage/quota/apikey tidak pernah diteruskan.
-        return { ok: true, link: null, data: { status: true, result: {
-          accountNumber: number(rr.accountNumber), planDuration: safeText(rr.planDuration, 80), password: safeText(rr.password, 500),
-          packageStatus: safeText(rr.packageStatus, 180), phoneNumber: safeText(rr.phoneNumber, 40)
-        } } };
+        return {
+          ok: true, link: null, data: {
+            status: true, result: {
+              accountNumber: number(rr.accountNumber), planDuration: safeText(rr.planDuration, 80), password: safeText(rr.password, 500),
+              packageStatus: safeText(rr.packageStatus, 180), phoneNumber: safeText(rr.phoneNumber, 40)
+            }
+          }
+        };
       }
       if (t.shape === 'acmangaplus') {
         if (data && data.status === false) return { ok: false, code: 502, error: errText(data, 'Provider menolak permintaan.'), retry: true };
@@ -636,7 +765,9 @@ module.exports = async (req, res) => {
     } catch (e) {
       const to = e && e.name === 'AbortError';
       return { ok: false, code: 504, error: to ? 'Provider terlalu lama merespons.' : 'Gagal menghubungi provider.', retry: true, transient: !to };
-    } finally { clearTimeout(timer); }
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   try {
@@ -656,9 +787,17 @@ module.exports = async (req, res) => {
     const pid = (c) => c.v || (c.nx ? 'nx' : 'gc');
     if (xChain) { // jalur cadangan api-cloud (V1 -> V5 -> V3) setelah GenCipta/NexaDev; jalur yang mengirim email di langkah 1 dipakai lebih dulu di langkah 2
       chain = [...chain, ...xChain];
-      try { amvKey = 'mt:amv2:' + require('crypto').createHash('sha256').update(String(input).toLowerCase()).digest('hex').slice(0, 24); } catch (e) { amvKey = ''; }
+      try {
+        amvKey = 'mt:amv2:' + require('crypto').createHash('sha256').update(String(input).toLowerCase()).digest('hex').slice(0, 24);
+      } catch (e) {
+        amvKey = '';
+      }
       if (tid === 'am-verif' && amvKey && store.ready()) {
-        try { const [pv] = await R.run([['GET', amvKey]]); const ix = chain.findIndex((c) => pid(c) === pv); if (ix > 0) chain = [chain[ix], ...chain.filter((_, n) => n !== ix)]; } catch (e) { /* Redis bermasalah: pakai urutan bawaan */ }
+        try {
+          const [pv] = await R.run([['GET', amvKey]]);
+          const ix = chain.findIndex((c) => pid(c) === pv);
+          if (ix > 0) chain = [chain[ix], ...chain.filter((_, n) => n !== ix)];
+        } catch (e) { /* Redis bermasalah: pakai urutan bawaan */ }
       }
     }
     // Kegagalan sementara (HTTP 5xx / koneksi putus) diulang otomatis, tetapi hanya untuk tool yang aman diulang (t.retries).
@@ -678,11 +817,15 @@ module.exports = async (req, res) => {
     for (let i = 0; i < chain.length; i++) {
       const o = await run(chain[i], i === 0 ? 0 : 8000, xChain ? (i < chain.length - 1 ? 16000 : 0) : (i === 0 && altCfg && chain.length > 1 ? 32000 : 0)); // jalur pertama dibatasi 32 dtk supaya jalur cadangan masih kebagian waktu
       if (!o) break;
-      out = o; wi = i;
+      out = o;
+      wi = i;
       if (out.ok || !out.retry) break;
       if (i === 0) first = out;
     }
-    if (!out) { sMsg = 'Provider terlalu lama merespons'; return fail(504, 'Provider terlalu lama merespons.'); }
+    if (!out) {
+      sMsg = 'Provider terlalu lama merespons';
+      return fail(504, 'Provider terlalu lama merespons.');
+    }
     if (!out.ok) {
       let msg = out.error;
       if (first && first !== out) msg = (first.error + ' Jalur cadangan juga gagal: ' + out.error).slice(0, 400);
@@ -691,11 +834,18 @@ module.exports = async (req, res) => {
         if (/QUOTA_EXCEEDED|Exceeded daily quota/i.test(raw)) msg = 'Kuota harian pengiriman email dari Alight Motion sedang habis. Ini batas dari pihak Alight Motion, bukan dari akunmu, dan berlaku untuk semua email. Coba lagi nanti atau besok. Koinmu tidak terpotong.';
         else if (/^\s*\{[\s\S]*\}\s*/.test(raw) && /"(error|message|code)"/.test(raw)) msg = 'Provider mengirim balasan galat. Coba lagi sebentar lagi. Koinmu tidak terpotong.';
       }
-      if (out.retry) { sKind = 'e'; sMsg = raw.slice(0, 160); } else sKind = 'r'; // retry = gangguan di sisi provider; selain itu hanya ditolak (input salah, hasil kosong)
+      if (out.retry) {
+        sKind = 'e';
+        sMsg = raw.slice(0, 160);
+      } else sKind = 'r'; // retry = gangguan di sisi provider; selain itu hanya ditolak (input salah, hasil kosong)
       return fail(out.code, msg);
     }
     done = true;
-    if (xChain && tid === 'am-send' && amvKey && store.ready()) { try { await R.run([['SET', amvKey, pid(chain[wi]), 'EX', '1800']]); } catch (e) { /* abaikan */ } }
+    if (xChain && tid === 'am-send' && amvKey && store.ready()) {
+      try {
+        await R.run([['SET', amvKey, pid(chain[wi]), 'EX', '1800']]);
+      } catch (e) { /* abaikan */ }
+    }
     if (altCfg && chain.length > 1 && !chain[wi].ac) await amSetPref(chain[wi].nx ? 'nx' : 'gc');
     if (ckey) await tcache.set(ckey, { ok: true, link: out.link, data: out.data, tracks: out.tracks }, tool.cache);
     return res.status(200).json({ ok: true, link: out.link, data: out.data, tracks: out.tracks, credits: cr });
@@ -707,16 +857,29 @@ module.exports = async (req, res) => {
     if (!done && sKind === 'e' && !(me && isOwner(me.email))) report('tool.' + tid, sMsg || 'provider error'); // kegagalan provider langsung terpantau
     if (!(me && isOwner(me.email))) await stats.record(tid, done ? 'o' : sKind, me && me.sub, sMsg); // statistik global; tes developer tidak dihitung
     if (reserved && !done) { // provider gagal / timeout / hasil ditolak: koin yang sudah dipotong dikembalikan
-      try { await store.mutateUser(me.sub, (r) => { if (!r) return null; credits.refund(r, reserved, Date.now(), fromBonus, tid); return r; }); }
-      catch (e) { console.error('[refund]', e && e.message); }
+      try {
+        await store.mutateUser(me.sub, (r) => {
+          if (!r) return null;
+          credits.refund(r, reserved, Date.now(), fromBonus, tid);
+          return r;
+        });
+      }
+      catch (e) {
+        console.error('[refund]', e && e.message);
+      }
     }
     // foto yang diunggah dari perangkat dihapus lagi setelah diproses
     // Hanya file di folder uploads/ pada host Blob yang boleh dihapus (bukan avatar/chat/data milik orang lain)
     const cands = multi ? Object.values(multi) : (tool.type === 'url' ? [input] : []);
     for (const c of cands) {
-      let up = null; try { up = new URL(c); } catch (e) { /* bukan URL */ }
+      let up = null;
+      try {
+        up = new URL(c);
+      } catch (e) { /* bukan URL */ }
       if (blob && up && up.protocol === 'https:' && /\.public\.blob\.vercel-storage\.com$/.test(up.hostname) && /^\/uploads\/[^/]+$/.test(up.pathname)) {
-        try { await blob.del(c); } catch (e) { /* abaikan */ }
+        try {
+          await blob.del(c);
+        } catch (e) { /* abaikan */ }
       }
     }
   }

@@ -7,7 +7,9 @@ const TZ = 'Asia/Jakarta';
 const fmtDate = (ms) => {
   try {
     return new Date(ms).toLocaleString('id-ID', { timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(/\./g, ':') + ' WIB';
-  } catch (e) { return new Date(ms).toISOString(); }
+  } catch (e) {
+    return new Date(ms).toISOString();
+  }
 };
 
 // Bahan teks dari data kode: semuanya sudah berupa kalimat siap pakai

@@ -33,13 +33,20 @@ async function startSession(res, user) {
       // Satu pengguna saja, atomik (tanpa memuat seluruh daftar). Mengembalikan null = diblokir, tidak ada yang ditulis.
       const rec = await store.mutateUser(user.sub, (u) => {
         u = u || { firstSeen: Date.now(), logins: 0 };
-        if (u.banned && !owner) { banned = true; return null; }
+        if (u.banned && !owner) {
+          banned = true;
+          return null;
+        }
         Object.assign(u, { email: user.email, name: user.name, picture: user.picture, lastSeen: Date.now() });
         u.logins = (u.logins || 0) + 1;
         return u;
       });
       if (banned) return { error: 'Akun ini diblokir oleh developer.' };
-      if (rec) { role = roleOf(user.email, rec); roleUntil = roleUntilOf(user.email, rec); badge = badgeOf(rec); }
+      if (rec) {
+        role = roleOf(user.email, rec);
+        roleUntil = roleUntilOf(user.email, rec);
+        badge = badgeOf(rec);
+      }
     }
   } catch (e) { /* login tetap jalan bila penyimpanan bermasalah */ }
   res.setHeader('Set-Cookie', cookie(sign({ ...user, iat: now, exp: now + MAX_AGE }), MAX_AGE));
@@ -58,10 +65,25 @@ module.exports = async (req, res) => {
     let user = getUser(req);
     if (user) {
       user = { ...user, isOwner: isOwner(user.email), role: roleOf(user.email) };
-      try { const u = await store.getUser(user.sub); if (u && u.warning) user.warning = u.warning; if (u && !isOwner(user.email) && Date.now() - (u.lastSeen || 0) > 30 * 60e3) { // tandai aktif (paling sering tiap 30 menit), untuk statistik dan filter terakhir aktif
-        await Promise.all([store.mutateUser(user.sub, (r) => { if (!r) return null; r.lastSeen = Date.now(); return r; }).catch(() => {}), stats.active(user.sub)]);
-      }
-      if (u) { user.role = roleOf(user.email, u); user.roleUntil = roleUntilOf(user.email, u); user.badge = badgeOf(u); if (u.dname) user.name = u.dname; if (typeof u.dpic === 'string') user.picture = u.dpic; if (typeof u.dban === 'string') user.banner = u.dban; } } catch (e) { /* abaikan */ }
+      try {
+        const u = await store.getUser(user.sub);
+        if (u && u.warning) user.warning = u.warning;
+        if (u && !isOwner(user.email) && Date.now() - (u.lastSeen || 0) > 30 * 60e3) { // tandai aktif (paling sering tiap 30 menit), untuk statistik dan filter terakhir aktif
+          await Promise.all([store.mutateUser(user.sub, (r) => {
+            if (!r) return null;
+            r.lastSeen = Date.now();
+            return r;
+          }).catch(() => { }), stats.active(user.sub)]);
+        }
+        if (u) {
+          user.role = roleOf(user.email, u);
+          user.roleUntil = roleUntilOf(user.email, u);
+          user.badge = badgeOf(u);
+          if (u.dname) user.name = u.dname;
+          if (typeof u.dpic === 'string') user.picture = u.dpic;
+          if (typeof u.dban === 'string') user.banner = u.dban;
+        }
+      } catch (e) { /* abaikan */ }
     }
     return res.status(200).json({ ok: true, user, clientId, requireLogin: loginRequired(), smtp: mail.ready() });
   }
@@ -72,10 +94,19 @@ module.exports = async (req, res) => {
     if (!me) return fail(401, 'Masuk dulu.');
     if (!store.ready()) return fail(500, 'Profil butuh Upstash Redis.');
     let b = req.body;
-    if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
+    if (typeof b === 'string') {
+      try {
+        b = JSON.parse(b);
+      } catch {
+        b = {};
+      }
+    }
     b = b || {};
     try {
-      let blob = null; try { blob = require('@vercel/blob'); } catch (e) { /* opsional */ }
+      let blob = null;
+      try {
+        blob = require('@vercel/blob');
+      } catch (e) { /* opsional */ }
       let newPic; // undefined = foto tidak diubah
       if (typeof b.photo === 'string') {
         if (b.photo === '') newPic = '';
@@ -113,13 +144,26 @@ module.exports = async (req, res) => {
         old = u.dpic;
         if (newPic !== undefined) u.dpic = newPic;
         oldBan = u.dban;
-        if (newBan !== undefined) { if (newBan) u.dban = newBan; else delete u.dban; }
+        if (newBan !== undefined) {
+          if (newBan) u.dban = newBan; else delete u.dban;
+        }
         return u;
       });
-      if (newPic !== undefined && old && old !== newPic && /blob\.vercel-storage\.com\/avatar\//.test(old) && blob) { try { await blob.del(old); } catch (e) { /* abaikan */ } }
-      if (newBan !== undefined && oldBan && oldBan !== newBan && /blob\.vercel-storage\.com\/avatar\//.test(oldBan) && blob) { try { await blob.del(oldBan); } catch (e) { /* abaikan */ } }
+      if (newPic !== undefined && old && old !== newPic && /blob\.vercel-storage\.com\/avatar\//.test(old) && blob) {
+        try {
+          await blob.del(old);
+        } catch (e) { /* abaikan */ }
+      }
+      if (newBan !== undefined && oldBan && oldBan !== newBan && /blob\.vercel-storage\.com\/avatar\//.test(oldBan) && blob) {
+        try {
+          await blob.del(oldBan);
+        } catch (e) { /* abaikan */ }
+      }
       return res.status(200).json({ ok: true, name: rec.dname || me.name, picture: typeof rec.dpic === 'string' ? rec.dpic : (me.picture || ''), banner: typeof rec.dban === 'string' ? rec.dban : '' });
-    } catch (e) { console.error('[profile]', e && e.message); return fail(500, 'Gagal menyimpan profil. Coba lagi.'); }
+    } catch (e) {
+      console.error('[profile]', e && e.message);
+      return fail(500, 'Gagal menyimpan profil. Coba lagi.');
+    }
   }
 
   // Tukar kode redeem -> koin (dan role Premium / VIP bila kodenya memuat role). Wajib login; satu pengguna hanya bisa memakai satu kode sekali.
@@ -129,7 +173,13 @@ module.exports = async (req, res) => {
     if (isOwner(me.email)) return fail(400, 'Akun developer tidak perlu memakai kode.');
     if (!store.ready()) return fail(500, 'Kode redeem butuh Upstash Redis.');
     let b = req.body;
-    if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
+    if (typeof b === 'string') {
+      try {
+        b = JSON.parse(b);
+      } catch {
+        b = {};
+      }
+    }
     const code = redeem.canon(b && b.code);
     if (code.length < 4) return fail(400, 'Masukkan kode redeem dulu.');
     const ip = clientIp(req);
@@ -143,18 +193,33 @@ module.exports = async (req, res) => {
       try {
         rec = await store.mutateUser(me.sub, (r) => {
           r = r || { firstSeen: Date.now(), logins: 0, email: me.email, name: me.name };
-          if (r.banned) { refuse = 'Akun ini diblokir oleh developer.'; return null; }
+          if (r.banned) {
+            refuse = 'Akun ini diblokir oleh developer.';
+            return null;
+          }
           extended = roleActive(r) && r.role === cl.c.role;
           const why = redeem.apply(r, cl.c, Date.now(), roleActive);
-          if (why) { refuse = why; return null; }
+          if (why) {
+            refuse = why;
+            return null;
+          }
           return r;
         });
-      } catch (e) { await redeem.release(code, me.sub).catch(() => {}); throw e; }
-      if (!rec) { await redeem.release(code, me.sub).catch(() => {}); return fail(409, refuse || 'Kode tidak bisa dipakai.'); }
+      } catch (e) {
+        await redeem.release(code, me.sub).catch(() => { });
+        throw e;
+      }
+      if (!rec) {
+        await redeem.release(code, me.sub).catch(() => { });
+        return fail(409, refuse || 'Kode tidak bisa dipakai.');
+      }
       const role = roleOf(me.email, rec);
       await alog.add({ by: 'redeem', act: 'redeem', sub: me.sub, email: me.email, name: rec.dname || rec.name || me.name, detail: redeem.pretty(code) + ' -> ' + redeem.describe(cl.c, extended) });
       return res.status(200).json({ ok: true, role, roleUntil: roleUntilOf(me.email, rec), credit: credits.info(rec, role), message: 'Kode berhasil dipakai. ' + redeem.describe(cl.c, extended) + '.' });
-    } catch (e) { console.error('[redeem]', e && e.message); return fail(500, 'Gagal memakai kode, coba lagi sebentar lagi.'); }
+    } catch (e) {
+      console.error('[redeem]', e && e.message);
+      return fail(500, 'Gagal memakai kode, coba lagi sebentar lagi.');
+    }
   }
 
   if (action === 'logout' && req.method === 'POST') {
@@ -169,7 +234,13 @@ module.exports = async (req, res) => {
     if (await rate.limited('auth', ip, 10, 60)) return fail(429, 'Terlalu banyak percobaan. Coba lagi sebentar lagi.');
 
     let body = req.body;
-    if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        body = {};
+      }
+    }
     const credential = body && body.credential;
     if (typeof credential !== 'string' || credential.length < 20 || credential.length > 4096) return fail(400, 'Token Google tidak ada.');
 
@@ -178,7 +249,9 @@ module.exports = async (req, res) => {
       const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
       info = await r.json();
       if (!r.ok) throw new Error('ditolak');
-    } catch { return fail(401, 'Token Google tidak valid.'); }
+    } catch {
+      return fail(401, 'Token Google tidak valid.');
+    }
 
     const now = Math.floor(Date.now() / 1000);
     const issOk = info.iss === 'accounts.google.com' || info.iss === 'https://accounts.google.com';
@@ -202,7 +275,13 @@ module.exports = async (req, res) => {
     const ip = clientIp(req);
     if (await rate.limited('auth', ip, 10, 60)) return fail(429, 'Terlalu banyak percobaan. Coba lagi sebentar lagi.');
     let b = req.body;
-    if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
+    if (typeof b === 'string') {
+      try {
+        b = JSON.parse(b);
+      } catch {
+        b = {};
+      }
+    }
     b = b || {};
     const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
     const needMail = () => (mail.ready() ? null : fail(503, 'Pengiriman email (SMTP) belum diatur di server.'));
@@ -218,7 +297,8 @@ module.exports = async (req, res) => {
 
     try {
       if (action === 'register') {
-        const no = needMail(); if (no) return no;
+        const no = needMail();
+        if (no) return no;
         const username = str(b.username, 40).toLowerCase(), email = str(b.email, 120).toLowerCase(), password = String(b.password || '');
         if (!USER_RE.test(username)) return fail(400, 'Username 3-20 karakter: huruf kecil, angka, atau garis bawah.');
         if (!EMAIL_RE.test(email)) return fail(400, 'Format email tidak valid.');
@@ -229,27 +309,40 @@ module.exports = async (req, res) => {
         if (await rate.cooling('reg', email, 60000)) return fail(429, 'Tunggu 1 menit sebelum meminta kode lagi.');
         // pesan username secara atomik: dua orang yang mendaftar bersamaan tidak bisa memegang username yang sama
         const [got] = await R.run([['SET', resv(username), email, 'NX', 'PX', CODE_TTL]]);
-        if (got !== 'OK') { const [who] = await R.run([['GET', resv(username)]]); if (who !== email) return fail(409, 'Username sedang dipakai pendaftar lain.'); }
+        if (got !== 'OK') {
+          const [who] = await R.run([['GET', resv(username)]]);
+          if (who !== email) return fail(409, 'Username sedang dipakai pendaftar lain.');
+        }
         const old = await store.accGet('pending', email);
         if (old && old.username !== username) await R.run([['DEL', resv(old.username)]]);
         const code = newCode(), salt = crypto.randomBytes(16).toString('hex');
         const rec = { username, email, salt, hash: hashPw(password, salt), codeHash: sha(code + email), exp: Date.now() + CODE_TTL, sentAt: Date.now() };
-        try { await mail.sendCode(email, code, 'verify'); }
-        catch (e) { await R.run([['DEL', resv(username)], ['DEL', 'mt:cd:reg:' + email]]).catch(() => {}); return fail(502, 'Gagal mengirim email. Periksa pengaturan SMTP atau alamat email.'); }
+        try {
+          await mail.sendCode(email, code, 'verify');
+        }
+        catch (e) {
+          await R.run([['DEL', resv(username)], ['DEL', 'mt:cd:reg:' + email]]).catch(() => { });
+          return fail(502, 'Gagal mengirim email. Periksa pengaturan SMTP atau alamat email.');
+        }
         await store.accMutate('pending', email, () => rec);
         await rate.clear('ver', email);
         return res.status(200).json({ ok: true, email });
       }
 
       if (action === 'resend') {
-        const no = needMail(); if (no) return no;
+        const no = needMail();
+        if (no) return no;
         const email = str(b.email, 120).toLowerCase(), p = await store.accGet('pending', email);
         if (!p) return fail(404, 'Pendaftaran tidak ditemukan. Daftar ulang.');
         if (await rate.cooling('reg', email, 60000)) return fail(429, 'Tunggu 1 menit sebelum meminta kode lagi.');
         const code = newCode();
-        try { await mail.sendCode(email, code, 'verify'); } catch (e) { return fail(502, 'Gagal mengirim email.'); }
+        try {
+          await mail.sendCode(email, code, 'verify');
+        } catch (e) {
+          return fail(502, 'Gagal mengirim email.');
+        }
         await store.accMutate('pending', email, (r) => (r ? Object.assign(r, { codeHash: sha(code + email), exp: Date.now() + CODE_TTL, sentAt: Date.now() }) : null));
-        await R.run([['PEXPIRE', resv(p.username), CODE_TTL]]).catch(() => {});
+        await R.run([['PEXPIRE', resv(p.username), CODE_TTL]]).catch(() => { });
         await rate.clear('ver', email);
         return res.status(200).json({ ok: true });
       }
@@ -259,15 +352,26 @@ module.exports = async (req, res) => {
         if (!p || p.exp < Date.now()) return fail(400, 'Kode kedaluwarsa. Minta kode baru.');
         // INCR dulu, baru bandingkan: setiap tebakan (termasuk yang paralel) dihitung atomik sebelum kodenya diperiksa
         const n = await rate.hit('ver', email, TRY_TTL);
-        if (n > MAX_TRIES) { await store.accDel('pending', email); await R.run([['DEL', resv(p.username)]]).catch(() => {}); return fail(429, 'Terlalu banyak salah. Daftar ulang.'); }
+        if (n > MAX_TRIES) {
+          await store.accDel('pending', email);
+          await R.run([['DEL', resv(p.username)]]).catch(() => { });
+          return fail(429, 'Terlalu banyak salah. Daftar ulang.');
+        }
         if (sha(code + email) !== p.codeHash) return fail(400, 'Kode salah.');
         // klaim email dulu (HSETNX), lalu username (HSETNX): keduanya atomik, jadi tidak ada akun ganda
         const [em] = await R.run([['HSETNX', 'mt:acc:email', email, p.username]]);
-        if (em !== 1) { await store.accDel('pending', email); return fail(409, 'Akun sudah ada. Silakan masuk.'); }
+        if (em !== 1) {
+          await store.accDel('pending', email);
+          return fail(409, 'Akun sudah ada. Silakan masuk.');
+        }
         const u = { username: p.username, email, salt: p.salt, hash: p.hash, created: Date.now() };
-        if (!(await store.accCreate('users', u.username, u))) { await store.accUnindexEmail(email); await store.accDel('pending', email); return fail(409, 'Username sudah dipakai. Daftar ulang dengan username lain.'); }
+        if (!(await store.accCreate('users', u.username, u))) {
+          await store.accUnindexEmail(email);
+          await store.accDel('pending', email);
+          return fail(409, 'Username sudah dipakai. Daftar ulang dengan username lain.');
+        }
         await store.accDel('pending', email);
-        await Promise.all([rate.clear('ver', email), R.run([['DEL', resv(u.username)]]).catch(() => {})]);
+        await Promise.all([rate.clear('ver', email), R.run([['DEL', resv(u.username)]]).catch(() => { })]);
         return sessionFor(u);
       }
 
@@ -284,12 +388,21 @@ module.exports = async (req, res) => {
       }
 
       if (action === 'forgot') {
-        const no = needMail(); if (no) return no;
+        const no = needMail();
+        if (no) return no;
         const email = str(b.email, 120).toLowerCase(), u = EMAIL_RE.test(email) && await store.accByEmail(email);
         if (u && !(await rate.cooling('forgot', email, 60000))) { // respons sama agar email tidak bisa ditebak
           const code = newCode(), reset = { codeHash: sha(code + email), exp: Date.now() + CODE_TTL, sentAt: Date.now() };
-          try { await mail.sendCode(email, code, 'reset'); } catch (e) { return fail(502, 'Gagal mengirim email.'); }
-          await store.accMutate('users', u.username, (r) => { if (!r) return null; r.reset = reset; return r; });
+          try {
+            await mail.sendCode(email, code, 'reset');
+          } catch (e) {
+            return fail(502, 'Gagal mengirim email.');
+          }
+          await store.accMutate('users', u.username, (r) => {
+            if (!r) return null;
+            r.reset = reset;
+            return r;
+          });
           await rate.clear('rst', email);
         }
         return res.status(200).json({ ok: true });
@@ -301,13 +414,22 @@ module.exports = async (req, res) => {
         if (password.length < 8 || password.length > 72) return fail(400, 'Kata sandi baru 8-72 karakter.');
         if (!r || r.exp < Date.now()) return fail(400, 'Kode salah atau kedaluwarsa.');
         const n = await rate.hit('rst', email, TRY_TTL);
-        if (n > MAX_TRIES) { await store.accMutate('users', u.username, (x) => { if (x) delete x.reset; return x; }); return fail(429, 'Terlalu banyak salah. Minta kode baru.'); }
+        if (n > MAX_TRIES) {
+          await store.accMutate('users', u.username, (x) => {
+            if (x) delete x.reset;
+            return x;
+          });
+          return fail(429, 'Terlalu banyak salah. Minta kode baru.');
+        }
         if (sha(code + email) !== r.codeHash) return fail(400, 'Kode salah atau kedaluwarsa.');
         const salt = crypto.randomBytes(16).toString('hex'), hash = hashPw(password, salt);
         // kode sekali pakai: hanya berhasil bila permintaan reset yang sama masih tersimpan
         const rec = await store.accMutate('users', u.username, (x) => {
           if (!x || !x.reset || x.reset.codeHash !== r.codeHash) return null;
-          x.salt = salt; x.hash = hash; delete x.reset; return x;
+          x.salt = salt;
+          x.hash = hash;
+          delete x.reset;
+          return x;
         });
         if (!rec) return fail(400, 'Kode salah atau kedaluwarsa.');
         await Promise.all([rate.clear('rst', email), rate.clear('lf', u.username)]);
@@ -323,7 +445,8 @@ module.exports = async (req, res) => {
 
         if (action === 'email' || action === 'emailconfirm') {
           if (!isPw) return fail(400, 'Email akun Google diatur lewat Google.');
-          const no = needMail(); if (no) return no;
+          const no = needMail();
+          if (no) return no;
           const u = await store.accGet('users', uname);
           if (!u) return fail(404, 'Akun tidak ditemukan.');
           if (action === 'email') {
@@ -335,21 +458,47 @@ module.exports = async (req, res) => {
             if (!checkPw(String(b.password || '').slice(0, 200), u.salt, u.hash)) return fail(401, 'Kata sandi salah.');
             if (await rate.cooling('chg', uname, 60000)) return fail(429, 'Tunggu 1 menit sebelum meminta kode lagi.');
             const code = newCode(), change = { email, codeHash: sha(code + email), exp: Date.now() + CODE_TTL };
-            try { await mail.sendCode(email, code, 'verify'); } catch (e) { return fail(502, 'Gagal mengirim email.'); }
-            await store.accMutate('users', uname, (r) => { if (!r) return null; r.change = change; return r; });
+            try {
+              await mail.sendCode(email, code, 'verify');
+            } catch (e) {
+              return fail(502, 'Gagal mengirim email.');
+            }
+            await store.accMutate('users', uname, (r) => {
+              if (!r) return null;
+              r.change = change;
+              return r;
+            });
             await rate.clear('chgtry', uname);
             return res.status(200).json({ ok: true, email });
           }
           const ch = u.change, code = str(b.code, 10);
           if (!ch || ch.exp < Date.now()) return fail(400, 'Kode kedaluwarsa. Minta kode baru.');
-          if (await rate.hit('chgtry', uname, TRY_TTL) > MAX_TRIES) { await store.accMutate('users', uname, (r) => { if (r) delete r.change; return r; }); return fail(429, 'Terlalu banyak salah. Ulangi dari awal.'); }
+          if (await rate.hit('chgtry', uname, TRY_TTL) > MAX_TRIES) {
+            await store.accMutate('users', uname, (r) => {
+              if (r) delete r.change;
+              return r;
+            });
+            return fail(429, 'Terlalu banyak salah. Ulangi dari awal.');
+          }
           if (sha(code + ch.email) !== ch.codeHash) return fail(400, 'Kode salah.');
           const [claimed] = await R.run([['HSETNX', 'mt:acc:email', ch.email, uname]]);
           if (claimed !== 1) return fail(409, 'Email itu sudah dipakai akun lain.');
-          const rec = await store.accMutate('users', uname, (r) => { if (!r || !r.change || r.change.codeHash !== ch.codeHash) return null; r.email = ch.email; delete r.change; return r; });
-          if (!rec) { await store.accUnindexEmail(ch.email); return fail(400, 'Kode kedaluwarsa. Minta kode baru.'); }
+          const rec = await store.accMutate('users', uname, (r) => {
+            if (!r || !r.change || r.change.codeHash !== ch.codeHash) return null;
+            r.email = ch.email;
+            delete r.change;
+            return r;
+          });
+          if (!rec) {
+            await store.accUnindexEmail(ch.email);
+            return fail(400, 'Kode kedaluwarsa. Minta kode baru.');
+          }
           await store.accUnindexEmail(u.email);
-          await store.mutateUser(me.sub, (r) => { if (!r) return null; r.email = ch.email; return r; }).catch(() => {});
+          await store.mutateUser(me.sub, (r) => {
+            if (!r) return null;
+            r.email = ch.email;
+            return r;
+          }).catch(() => { });
           return sessionFor(rec); // sesi baru memakai email baru
         }
 
@@ -361,16 +510,32 @@ module.exports = async (req, res) => {
         } else if (str(b.confirm, 10).toUpperCase() !== 'HAPUS') return fail(400, 'Ketik HAPUS untuk mengonfirmasi.');
         if (await rate.limited('del', me.sub, 5, 600)) return fail(429, 'Terlalu banyak percobaan. Coba lagi nanti.');
         let pic = '';
-        try { const rec = await store.getUser(me.sub); pic = rec && typeof rec.dpic === 'string' ? rec.dpic : ''; } catch (e) { /* abaikan */ }
-        if (isPw) { const u = await store.accGet('users', uname); await store.accDeleteAll(uname, u && u.email); }
+        try {
+          const rec = await store.getUser(me.sub);
+          pic = rec && typeof rec.dpic === 'string' ? rec.dpic : '';
+        } catch (e) { /* abaikan */ }
+        if (isPw) {
+          const u = await store.accGet('users', uname);
+          await store.accDeleteAll(uname, u && u.email);
+        }
         await R.run([['HDEL', 'mt:state:users', me.sub], ['DEL', 'mt:try:lf:' + uname]]);
-        try { await require('./_push').purgeUser(me.sub); } catch (e) { /* abaikan */ }
-        if (/blob\.vercel-storage\.com\/avatar\//.test(pic)) { try { require('@vercel/blob').del(pic); } catch (e) { /* abaikan */ } }
+        try {
+          await require('./_push').purgeUser(me.sub);
+        } catch (e) { /* abaikan */ }
+        if (/blob\.vercel-storage\.com\/avatar\//.test(pic)) {
+          try {
+            require('@vercel/blob').del(pic);
+          } catch (e) { /* abaikan */ }
+        }
         await alog.add({ by: 'self', act: 'delete', sub: me.sub, email: me.email, name: me.name, detail: 'hapus akun sendiri' });
         res.setHeader('Set-Cookie', cookie('', 0));
         return res.status(200).json({ ok: true });
       }
-    } catch (e) { console.error('[auth]', e && e.message); report('auth.' + action, e); return fail(500, 'Terjadi kesalahan server. Coba lagi.'); }
+    } catch (e) {
+      console.error('[auth]', e && e.message);
+      report('auth.' + action, e);
+      return fail(500, 'Terjadi kesalahan server. Coba lagi.');
+    }
   }
 
   return fail(action ? 405 : 404, 'Aksi tidak dikenal.');

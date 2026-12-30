@@ -19,14 +19,27 @@ module.exports = async (req, res) => {
         const dr = await fetch(SB_URL + '/storage/v1/object/' + encodeURIComponent(SB_BUCKET), { method: 'DELETE', headers: h, body: JSON.stringify({ prefixes: names.slice(i, i + 100) }) });
         if (dr.ok) sbDeleted += Math.min(100, names.length - i);
       }
-    } catch (e) { console.error('[cleanup] supabase', e && e.message); }
+    } catch (e) {
+      console.error('[cleanup] supabase', e && e.message);
+    }
   }
-  let blob; try { blob = require('@vercel/blob'); } catch (e) { return res.status(sbDeleted ? 200 : 500).json({ ok: !!sbDeleted, deleted: sbDeleted }); }
+  let blob;
+  try {
+    blob = require('@vercel/blob');
+  } catch (e) {
+    return res.status(sbDeleted ? 200 : 500).json({ ok: !!sbDeleted, deleted: sbDeleted });
+  }
   if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(200).json({ ok: true, deleted: sbDeleted });
   let bk = null; // cadangan harian data Redis (api/_backup.js); gagal tidak boleh mengganggu pembersihan
-  try { bk = await require('./_backup').run(blob); } catch (e) { bk = { ok: false }; console.error('[backup]', e && e.message); }
   try {
-    const old = []; let cursor;
+    bk = await require('./_backup').run(blob);
+  } catch (e) {
+    bk = { ok: false };
+    console.error('[backup]', e && e.message);
+  }
+  try {
+    const old = [];
+    let cursor;
     for (const prefix of ['uploads/', 'bc/', 'status/']) {
       const age = prefix === 'status/' ? AGE_STATUS : AGE;
       cursor = undefined;
@@ -38,5 +51,8 @@ module.exports = async (req, res) => {
     }
     for (let i = 0; i < old.length; i += 100) await blob.del(old.slice(i, i + 100));
     return res.status(200).json({ ok: true, deleted: old.length + sbDeleted, backup: bk });
-  } catch (e) { console.error('[cleanup]', e && e.message); return res.status(500).json({ ok: false }); }
+  } catch (e) {
+    console.error('[cleanup]', e && e.message);
+    return res.status(500).json({ ok: false });
+  }
 };

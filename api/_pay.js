@@ -31,11 +31,16 @@ async function mp(method, path, params, ms = 12000) {
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
   try {
     const r = await fetch(base() + path + '?' + qs, { method, headers: { accept: 'application/json' }, signal: ctrl.signal, cache: 'no-store' });
-    let j = {}; try { j = await r.json(); } catch (e) { /* bukan JSON */ }
+    let j = {};
+    try {
+      j = await r.json();
+    } catch (e) { /* bukan JSON */ }
     return { ok: r.ok, code: r.status, j };
   } catch (e) {
     return { ok: false, code: 502, error: e && e.name === 'AbortError' ? 'Meldapay tidak menjawab (timeout).' : 'Meldapay tidak terjangkau.' };
-  } finally { clearTimeout(t); }
+  } finally {
+    clearTimeout(t);
+  }
 }
 // Meldapay kadang lambat: beri waktu 15 detik, dan ulangi sekali bila tidak menjawab (timeout atau koneksi putus). Balasan error dari Meldapay sendiri tidak diulang.
 const createInvoice = async (amount) => {
@@ -59,11 +64,25 @@ async function rawBody(req) {
   if (typeof req.rawBody === 'string' || Buffer.isBuffer(req.rawBody)) return Buffer.from(req.rawBody);
   if (typeof req.on === 'function' && req.readable && !req.readableEnded && !req.complete) {
     try {
-      const chunks = []; let n = 0;
+      const chunks = [];
+      let n = 0;
       await new Promise((ok, no) => {
         const t = setTimeout(() => no(new Error('timeout baca body')), 3000);
-        req.on('data', (c) => { n += c.length; if (n > 65536) { clearTimeout(t); no(new Error('body terlalu besar')); } else chunks.push(c); });
-        req.on('end', () => { clearTimeout(t); ok(); }); req.on('error', (e) => { clearTimeout(t); no(e); });
+        req.on('data', (c) => {
+          n += c.length;
+          if (n > 65536) {
+            clearTimeout(t);
+            no(new Error('body terlalu besar'));
+          } else chunks.push(c);
+        });
+        req.on('end', () => {
+          clearTimeout(t);
+          ok();
+        });
+        req.on('error', (e) => {
+          clearTimeout(t);
+          no(e);
+        });
       });
       if (chunks.length) return Buffer.concat(chunks);
     } catch (e) { /* jatuh ke cadangan */ }
@@ -79,7 +98,11 @@ const CAS = "local c=redis.call('HGET',KEYS[1],ARGV[1]); if (c or '')==ARGV[2] t
 async function getOrder(id) {
   if (!ID_RE.test(String(id || ''))) return null;
   const [raw] = await R.run([['HGET', OKEY, id]]);
-  try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
 }
 // fn(order) -> order baru, atau null = jangan tulis. Compare-and-set, diulang bila bentrok. Mengembalikan order tersimpan (atau null).
 async function mutateOrder(id, fn, tries = 10) {
@@ -104,7 +127,13 @@ async function ordersOf(sub) {
   const [ids] = await R.run([['LRANGE', ULIST(sub), 0, 9]]);
   if (!ids || !ids.length) return [];
   const [arr] = await R.run([['HMGET', OKEY, ...ids]]);
-  return (arr || []).map((x) => { try { return x ? JSON.parse(x) : null; } catch (e) { return null; } }).filter(Boolean);
+  return (arr || []).map((x) => {
+    try {
+      return x ? JSON.parse(x) : null;
+    } catch (e) {
+      return null;
+    }
+  }).filter(Boolean);
 }
 // Data yang boleh dilihat pengguna.
 const view = (o) => ({ id: o.id, status: o.status, plan: o.plan, amount: o.amount, fee: o.fee, total: o.total, qris: o.qris, link: o.link, expiredAt: o.expiredAt, ts: o.ts, note: o.status === 'refused' ? 'Pembayaran diterima tetapi koin belum bisa ditambahkan otomatis. Hubungi developer dengan menyebut ID tagihan ini.' : undefined });
@@ -117,7 +146,14 @@ function applyPlan(rec, plan, now = Date.now()) {
   // Premium tidak dijual: diberikan developer lewat kode redeem gratis. Premium dinaikkan jadi VIP; VIP yang sudah permanen tetap permanen.
   if (plan.coins > 0) return redeem.apply(rec, { role: 'vip', days: VIP_DAYS, coins: plan.coins, why: 'beli' }, now, roleActive);
   // Pesanan lama (sebelum sistem koin): terapkan sebagai role seperti dulu.
-  if (plan.role === 'owner') { rec.role = 'owner'; delete rec.roleUntil; delete rec.crMax; delete rec.cr; delete rec.crBonus; return null; }
+  if (plan.role === 'owner') {
+    rec.role = 'owner';
+    delete rec.roleUntil;
+    delete rec.crMax;
+    delete rec.cr;
+    delete rec.crBonus;
+    return null;
+  }
   if (plan.role === 'premium' || plan.role === 'vip') return redeem.apply(rec, { role: plan.role, days: plan.days }, now, roleActive);
   return 'Paket tidak dikenal.';
 }
@@ -128,8 +164,14 @@ async function fulfill(id, alog) {
   const now = Date.now();
   let won = false;
   const o = await mutateOrder(id, (x) => {
-    if (x.status === 'pending') { won = true; return { ...x, status: 'paid', paidAt: now, lease: now }; }
-    if (x.status === 'paid' && now - (x.lease || x.paidAt || 0) > LEASE_MS) { won = true; return { ...x, lease: now }; } // penerap sebelumnya mati di tengah jalan: ambil alih
+    if (x.status === 'pending') {
+      won = true;
+      return { ...x, status: 'paid', paidAt: now, lease: now };
+    }
+    if (x.status === 'paid' && now - (x.lease || x.paidAt || 0) > LEASE_MS) {
+      won = true;
+      return { ...x, lease: now };
+    } // penerap sebelumnya mati di tengah jalan: ambil alih
     return null;
   });
   if (!won) return o || await getOrder(id);
@@ -138,17 +180,26 @@ async function fulfill(id, alog) {
     await store.mutateUser(o.sub, (r) => {
       r = r || { firstSeen: now, logins: 0, email: o.email, name: o.name };
       r.po = Array.isArray(r.po) ? r.po : [];
-      if (r.po.includes(o.id)) { state = 'dup'; return null; } // sudah pernah diterapkan (idempoten)
+      if (r.po.includes(o.id)) {
+        state = 'dup';
+        return null;
+      } // sudah pernah diterapkan (idempoten)
       why = applyPlan(r, o.plan, now);
-      if (why) { state = 'refused'; return null; }
-      r.po.push(o.id); if (r.po.length > 20) r.po = r.po.slice(-20);
+      if (why) {
+        state = 'refused';
+        return null;
+      }
+      r.po.push(o.id);
+      if (r.po.length > 20) r.po = r.po.slice(-20);
       return r;
     });
-  } catch (e) { throw e; } // tetap 'paid' + lease: percobaan berikutnya mengambil alih setelah LEASE_MS
+  } catch (e) {
+    throw e;
+  } // tetap 'paid' + lease: percobaan berikutnya mengambil alih setelah LEASE_MS
   const final = await mutateOrder(id, (x) => ({ ...x, status: state === 'refused' ? 'refused' : 'done', doneAt: Date.now(), why: why || undefined }));
   const d = planLabel(o.plan);
   if (alog) await alog.add({ by: 'meldapay', act: 'bayar', sub: o.sub, email: o.email, name: o.name, detail: state === 'refused' ? 'DIBAYAR TAPI GAGAL DITERAPKAN (' + why + ') ' + d + ', Rp' + o.total + ', invoice ' + o.id : d + ', Rp' + o.total + ' (paket ' + o.plan.id + '), invoice ' + o.id + (state === 'dup' ? ' (sudah diterapkan sebelumnya)' : '') });
-  if (state !== 'refused') await R.run([['INCR', 'mt:chat:ver']]).catch(() => {}); // Global Chat memuat ulang badge/role baru
+  if (state !== 'refused') await R.run([['INCR', 'mt:chat:ver']]).catch(() => { }); // Global Chat memuat ulang badge/role baru
   return final;
 }
 
@@ -161,13 +212,22 @@ async function sync(id, alog, opts = {}) {
   if (o.status === 'paid') return fulfill(id, alog); // sudah dibayar, tinggal diterapkan (atau diambil alih)
   const t = lastCheck.get(id) || 0;
   if (!opts.force && Date.now() - t < 2500) return o; // jangan membanjiri Meldapay saat polling
-  lastCheck.set(id, Date.now()); if (lastCheck.size > 500) lastCheck.clear();
+  lastCheck.set(id, Date.now());
+  if (lastCheck.size > 500) lastCheck.clear();
   const r = await invoiceStatus(id, opts.timeout);
-  if (!r.ok) { const e = new Error(r.error || ('Meldapay membalas ' + r.code)); e.soft = true; throw e; }
+  if (!r.ok) {
+    const e = new Error(r.error || ('Meldapay membalas ' + r.code));
+    e.soft = true;
+    throw e;
+  }
   const st = String(r.j && r.j.status || '').toLowerCase();
   if (st === 'paid') {
     const amt = Number(r.j.amount);
-    if (Number.isFinite(amt) && amt !== o.amount) { const e = new Error('nominal tagihan tidak cocok (' + amt + ' vs ' + o.amount + ')'); e.mismatch = true; throw e; }
+    if (Number.isFinite(amt) && amt !== o.amount) {
+      const e = new Error('nominal tagihan tidak cocok (' + amt + ' vs ' + o.amount + ')');
+      e.mismatch = true;
+      throw e;
+    }
     return fulfill(id, alog);
   }
   if (st === 'expired' || st === 'cancelled') return (await mutateOrder(id, (x) => (x.status === 'pending' ? { ...x, status: st } : null))) || await getOrder(id);

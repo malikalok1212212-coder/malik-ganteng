@@ -16,7 +16,8 @@ function cleanPlans(a) {
     if (!(coins >= 1 && coins <= 1000000 && price >= 0 && price <= 1e8)) continue;
     let id = String(p.id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 20) || ('p' + out.length);
     while (seen.has(id)) id += 'x';
-    seen.add(id); out.push({ id, coins, price });
+    seen.add(id);
+    out.push({ id, coins, price });
     if (out.length >= MAX_PLANS) break;
   }
   return out;

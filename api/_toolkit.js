@@ -9,7 +9,9 @@ const R = require('./_redis');
 const stats = require('./_stats');
 const tcache = require('./_tcache');
 let blob = null;
-try { blob = require('@vercel/blob'); } catch (e) { /* opsional */ }
+try {
+  blob = require('@vercel/blob');
+} catch (e) { /* opsional */ }
 
 const rate = require('./_rate');
 const { report } = require('./_err');
@@ -43,10 +45,19 @@ function sniffImage(b) {
 }
 const PREFER = ['result', 'output', 'image', 'url', 'link'];
 function findLink(v, skip) {
-  if (typeof v === 'string') { const m = v.match(/https?:\/\/[^\s"'<>]+/); return m && m[0] !== skip ? m[0] : null; }
+  if (typeof v === 'string') {
+    const m = v.match(/https?:\/\/[^\s"'<>]+/);
+    return m && m[0] !== skip ? m[0] : null;
+  }
   if (v && typeof v === 'object') {
-    for (const k of PREFER) if (k in v) { const f = findLink(v[k], skip); if (f) return f; }
-    for (const k of Object.keys(v)) { const f = findLink(v[k], skip); if (f) return f; }
+    for (const k of PREFER) if (k in v) {
+      const f = findLink(v[k], skip);
+      if (f) return f;
+    }
+    for (const k of Object.keys(v)) {
+      const f = findLink(v[k], skip);
+      if (f) return f;
+    }
   }
   return null;
 }
@@ -71,18 +82,32 @@ function tiktok(raw) {
   for (const c of [r.images, photoType ? r.download : null, r.photos, r.pictures, r.slides, r.slideshow, r.image_post && r.image_post.images, r.media && r.media.images]) {
     if (!c) continue;
     const urls = (Array.isArray(c) ? c : [c]).map(pickUrl).filter((u) => isHttp(u) && !VID_EXT.test(u));
-    if (urls.length) { imgs = [...new Set(urls)]; break; }
+    if (urls.length) {
+      imgs = [...new Set(urls)];
+      break;
+    }
   }
   let video = null;
   const vlist = [r.no_watermark, r.video, r.play, r.nowm, r.nwm, r.hd, r.download_url, r.video_data && r.video_data.nwm, typeof r.media === 'string' ? r.media : null, r.url, r.with_watermark];
-  for (const v of vlist) { const u = pickUrl(v); if (isHttp(u) && !IMG_EXT.test(u)) { video = u; break; } }
+  for (const v of vlist) {
+    const u = pickUrl(v);
+    if (isHttp(u) && !IMG_EXT.test(u)) {
+      video = u;
+      break;
+    }
+  }
   const mu = pickUrl(r.music) || pickUrl(r.audio) || (r.music_info && (pickUrl(r.music_info.play) || pickUrl(r.music_info.url)));
   const photo = photoType ? imgs.length > 0 : (/video/.test(type) ? false : (imgs.length && video ? imgs.length > 1 : imgs.length > 0));
   if (!photo && !video) return null;
   const a = r.author;
   const author = (a && (a.nickname || a.username || a.name)) || (typeof a === 'string' ? a : '') || r.nickname || '';
   const data = { judul: String(r.title || r.desc || r.caption || r.description || '').slice(0, 300), penulis: String(author || '').slice(0, 80), jenis: photo ? 'Foto slide' : 'Video' };
-  if (photo) { data.jumlah_foto = imgs.length; imgs.slice(0, 20).forEach((u, i) => { data['foto_' + (i + 1)] = u; }); }
+  if (photo) {
+    data.jumlah_foto = imgs.length;
+    imgs.slice(0, 20).forEach((u, i) => {
+      data['foto_' + (i + 1)] = u;
+    });
+  }
   else data.video = video;
   if (isHttp(mu)) data.musik = mu;
   return { link: photo ? imgs[0] : video, data };
@@ -101,11 +126,19 @@ function deepMedia(raw) {
       const k = String(key || '');
       if (BADK.test(k)) return;
       if (/^https?:\/\/([^/]+\.)?instagram\.com\/(p|reel|reels|tv|stories)\//i.test(v)) return; // alamat halaman, bukan file
-      if (EXT.test(v) || KEY.test(k)) { seen.add(v); out.push({ u: v, k }); }
+      if (EXT.test(v) || KEY.test(k)) {
+        seen.add(v);
+        out.push({ u: v, k });
+      }
       return;
     }
-    if (Array.isArray(v)) { for (const x of v.slice(0, 40)) walk(x, key, depth + 1); return; }
-    if (v && typeof v === 'object') { for (const k of Object.keys(v).slice(0, 60)) walk(v[k], k, depth + 1); }
+    if (Array.isArray(v)) {
+      for (const x of v.slice(0, 40)) walk(x, key, depth + 1);
+      return;
+    }
+    if (v && typeof v === 'object') {
+      for (const k of Object.keys(v).slice(0, 60)) walk(v[k], k, depth + 1);
+    }
   };
   walk(raw, '', 0);
   const hasVid = out.some((o) => /\.(mp4|m4v|mov|webm)(\?|#|$)/i.test(o.u) || /video/i.test(o.k));
@@ -140,11 +173,17 @@ function gcInstagram(raw) {
   const m = d && typeof d === 'object' && d.media && typeof d.media === 'object' ? d.media : null;
   if (!m) return null;
   const md = d.metadata && typeof d.metadata === 'object' ? d.metadata : {}, au = d.author && typeof d.author === 'object' ? d.author : {};
-  const area = (o) => { const x = /(\d+)\s*x\s*(\d+)/.exec(String((o && (o.resolution || '')) || (o && o.width && o.height ? o.width + 'x' + o.height : ''))); return x ? +x[1] * +x[2] : 0; };
+  const area = (o) => {
+    const x = /(\d+)\s*x\s*(\d+)/.exec(String((o && (o.resolution || '')) || (o && o.width && o.height ? o.width + 'x' + o.height : '')));
+    return x ? +x[1] * +x[2] : 0;
+  };
   const vids = (Array.isArray(m.videos) ? m.videos : []).filter((v) => v && isHttp(pickUrl(v))).sort((a, b) => area(b) - area(a));
   let imgs = [];
   for (const k of ['images', 'photos', 'pictures', 'slides', 'items']) {
-    if (Array.isArray(m[k]) && m[k].length) { imgs = m[k].map((x) => pickUrl(x)).filter(isHttp); if (imgs.length) break; }
+    if (Array.isArray(m[k]) && m[k].length) {
+      imgs = m[k].map((x) => pickUrl(x)).filter(isHttp);
+      if (imgs.length) break;
+    }
   }
   if (!vids.length && !imgs.length) { // post foto tunggal: pakai thumbnail beresolusi terbesar
     const th = (Array.isArray(m.thumbnails) ? m.thumbnails : []).filter((x) => x && isHttp(pickUrl(x))).sort((a, b) => area(b) - area(a));
@@ -154,12 +193,17 @@ function gcInstagram(raw) {
   if (!vids.length && !imgs.length) return null;
   const data = {};
   if (md.caption) data.judul = String(md.caption).trim().slice(0, 300);
-  const pen = au.username || au.fullName; if (pen) data.penulis = String(pen).slice(0, 80);
+  const pen = au.username || au.fullName;
+  if (pen) data.penulis = String(pen).slice(0, 80);
   data.jenis = vids.length ? 'Video' : (imgs.length > 1 ? 'Foto carousel' : 'Foto');
   if (vids.length) {
     if (vids[0].resolution) data.resolusi = String(vids[0].resolution).slice(0, 20);
-    vids.slice(0, 10).forEach((v, i) => { data[i ? 'video_' + (i + 1) : 'video'] = pickUrl(v); });
-  } else imgs.slice(0, 20).forEach((u, i) => { data['foto_' + (i + 1)] = u; });
+    vids.slice(0, 10).forEach((v, i) => {
+      data[i ? 'video_' + (i + 1) : 'video'] = pickUrl(v);
+    });
+  } else imgs.slice(0, 20).forEach((u, i) => {
+    data['foto_' + (i + 1)] = u;
+  });
   return { link: vids.length ? pickUrl(vids[0]) : imgs[0], data };
 }
 
@@ -169,7 +213,8 @@ function gcGcStart(raw) {
   if (!d || typeof d.link !== 'string' || !/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(d.link) || !d.code) return null;
   const data = { kode: String(d.code).slice(0, 80) };
   if (d.phoneNumber) data.nomor = String(d.phoneNumber).slice(0, 20);
-  const ex = Number(d.expiresIn); if (Number.isFinite(ex) && ex > 0) data.berlaku_detik = Math.min(ex, 86400);
+  const ex = Number(d.expiresIn);
+  if (Number.isFinite(ex) && ex > 0) data.berlaku_detik = Math.min(ex, 86400);
   if (d.flowId) data.flow_id = String(d.flowId).slice(0, 80);
   return { link: d.link.slice(0, 2000), data };
 }
@@ -182,7 +227,11 @@ function aio(raw) {
   const root = Array.isArray(r) ? { ...(raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}), medias: r } : r;
   let list = null;
   for (const k of ['download_links', 'medias', 'media', 'links', 'downloads', 'download', 'formats', 'urls', 'items', 'result', 'data']) {
-    const c = root[k]; if (Array.isArray(c) && c.length) { list = c; break; }
+    const c = root[k];
+    if (Array.isArray(c) && c.length) {
+      list = c;
+      break;
+    }
   }
   const found = [];
   const kindOf = (u, hint) => {
@@ -194,7 +243,8 @@ function aio(raw) {
   };
   if (list) {
     for (const it of list) {
-      const u = pickUrl(it); if (!isHttp(u)) continue;
+      const u = pickUrl(it);
+      if (!isHttp(u)) continue;
       const o = (it && typeof it === 'object') ? it : {};
       const hint = [o.type, o.mime, o.mimeType, o.extension, o.ext, o.format, o.kind].filter(Boolean).join(' ');
       found.push({ u, kind: kindOf(u, hint), label: String(o.quality || o.resolution || o.label || o.format || o.ext || o.extension || (/\bHD\b/.test(String(o.type || '')) ? 'HD' : '')).slice(0, 20) });
@@ -203,7 +253,8 @@ function aio(raw) {
     for (const [k, kind] of [['video', 'video'], ['no_watermark', 'video'], ['nowm', 'video'], ['hd', 'video'], ['sd', 'video'], ['url', null], ['download_url', null], ['audio', 'audio'], ['music', 'audio'], ['mp3', 'audio'], ['download', null], ['link', null], ['image', 'foto'], ['images', 'foto'], ['photos', 'foto']]) {
       const v = root[k];
       for (const it of (Array.isArray(v) ? v : [v])) {
-        const u = pickUrl(it); if (!isHttp(u)) continue;
+        const u = pickUrl(it);
+        if (!isHttp(u)) continue;
         found.push({ u, kind: kind || kindOf(u, ''), label: (k === 'hd' || k === 'sd') ? k.toUpperCase() : '' });
       }
     }
@@ -214,7 +265,12 @@ function aio(raw) {
     if (!found.length) console.error('[aio] balasan tidak dikenal, kunci:', Object.keys(r).slice(0, 15).join(','));
   }
   const seen = new Set(), items = [];
-  for (const f of found) { if (!seen.has(f.u)) { seen.add(f.u); items.push(f); } }
+  for (const f of found) {
+    if (!seen.has(f.u)) {
+      seen.add(f.u);
+      items.push(f);
+    }
+  }
   if (!items.length) return null;
   const a = root.author;
   const data = { judul: String(root.title || root.desc || root.caption || root.description || root.name || '').slice(0, 300) };
@@ -241,19 +297,31 @@ function gcTiktok(raw) {
   const order = ['nowatermark_hd', 'nowatermark', 'watermark'];
   const vids = {}, imgs = [];
   for (const it of list) {
-    const u = it && it.url; if (!isHttp(u)) continue;
+    const u = it && it.url;
+    if (!isHttp(u)) continue;
     const ty = String(it.type || '').toLowerCase();
-    if (names[ty]) { if (!vids[ty]) vids[ty] = u; }
+    if (names[ty]) {
+      if (!vids[ty]) vids[ty] = u;
+    }
     else if (IMG_EXT.test(u) || /image|photo|slide/.test(ty)) imgs.push(u);
   }
   const a = raw.author || {};
   const data = { judul: String(raw.title || '').slice(0, 300) };
-  const pen = a.nickname || a.fullname || a.username || ''; if (pen) data.penulis = String(pen).slice(0, 80);
+  const pen = a.nickname || a.fullname || a.username || '';
+  if (pen) data.penulis = String(pen).slice(0, 80);
   if (raw.duration) data.durasi = String(raw.duration).slice(0, 30);
   const seen = new Set();
-  for (const ty of order) { if (vids[ty] && !seen.has(vids[ty])) { seen.add(vids[ty]); data[names[ty]] = vids[ty]; } }
-  [...new Set(imgs)].slice(0, 20).forEach((u, i) => { data['foto_' + (i + 1)] = u; });
-  const mu = raw.music_info && raw.music_info.url; if (isHttp(mu)) data.audio = mu;
+  for (const ty of order) {
+    if (vids[ty] && !seen.has(vids[ty])) {
+      seen.add(vids[ty]);
+      data[names[ty]] = vids[ty];
+    }
+  }
+  [...new Set(imgs)].slice(0, 20).forEach((u, i) => {
+    data['foto_' + (i + 1)] = u;
+  });
+  const mu = raw.music_info && raw.music_info.url;
+  if (isHttp(mu)) data.audio = mu;
   if (!data.judul) delete data.judul;
   const link = vids.nowatermark_hd || vids.nowatermark || vids.watermark || imgs[0] || null;
   return link ? { link, data } : null;
@@ -269,16 +337,25 @@ function nxTiktok(raw) {
   if (isHttp(raw.thumbnail) && String(raw.thumbnail).length < 1500) data.thumbnail = raw.thumbnail;
   const got = {};
   for (const it of list) {
-    const u = it && it.url; if (!isHttp(u) || String(u).length > 2500) continue;
+    const u = it && it.url;
+    if (!isHttp(u) || String(u).length > 2500) continue;
     const ty = String(it.type || '').toLowerCase();
     let k = '';
     if (/mp3|audio|music/.test(ty)) k = 'audio';
-    else if (/image|foto|photo|slide/.test(ty) || IMG_EXT.test(u)) { imgs.push(u); continue; }
+    else if (/image|foto|photo|slide/.test(ty) || IMG_EXT.test(u)) {
+      imgs.push(u);
+      continue;
+    }
     else if (/\bhd\b/.test(ty)) k = 'video_HD';
     else if (/mp4|video/.test(ty)) k = 'video';
-    if (k && !got[k]) { got[k] = true; data[k] = u; }
+    if (k && !got[k]) {
+      got[k] = true;
+      data[k] = u;
+    }
   }
-  [...new Set(imgs)].slice(0, 20).forEach((u, i) => { data['foto_' + (i + 1)] = u; });
+  [...new Set(imgs)].slice(0, 20).forEach((u, i) => {
+    data['foto_' + (i + 1)] = u;
+  });
   const link = data.video_HD || data.video || data.audio || data.foto_1 || null;
   return link ? { link, data } : null;
 }
@@ -294,8 +371,14 @@ function nxAutotrace(raw) {
 function nxAmPreset(raw) {
   if (!raw || typeof raw !== 'object' || raw.ok !== true) return null;
   const sv = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '';
-  const hu = (v) => { const u = typeof v === 'string' ? v.trim() : ''; return /^https:\/\//i.test(u) && u.length <= 2500 ? u : ''; };
-  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0; };
+  const hu = (v) => {
+    const u = typeof v === 'string' ? v.trim() : '';
+    return /^https:\/\//i.test(u) && u.length <= 2500 ? u : '';
+  };
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  };
   const preset = [], seen = new Set();
   for (const p of (Array.isArray(raw.presets) ? raw.presets : []).slice(0, 60)) {
     if (!p || typeof p !== 'object') continue;
@@ -307,11 +390,14 @@ function nxAmPreset(raw) {
   }
   if (!preset.length) return null;
   // Urutan: dari kreator dulu, lalu yang disematkan; sisanya tetap sesuai urutan provider
-  preset.map((p, i) => [p, i]).sort((x, y) => (+y[0].kreator - +x[0].kreator) || (+y[0].pin - +x[0].pin) || (x[1] - y[1])).forEach((x, i) => { preset[i] = x[0]; });
+  preset.map((p, i) => [p, i]).sort((x, y) => (+y[0].kreator - +x[0].kreator) || (+y[0].pin - +x[0].pin) || (x[1] - y[1])).forEach((x, i) => {
+    preset[i] = x[0];
+  });
   const a = raw.author && typeof raw.author === 'object' ? raw.author : {};
   const v = raw.video && typeof raw.video === 'object' ? raw.video : {};
   const sc = raw.scanned && typeof raw.scanned === 'object' ? raw.scanned : {};
-  const jenis = {}; for (const p of preset) jenis[p.jenis] = (jenis[p.jenis] || 0) + 1;
+  const jenis = {};
+  for (const p of preset) jenis[p.jenis] = (jenis[p.jenis] || 0) + 1;
   const data = {
     penulis: { username: sv(a.username, 60), nama: sv(a.nickname, 80), avatar: hu(a.avatar), bio: sv(a.bio, 200) },
     video: { judul: sv(v.description, 300), cover: hu(v.cover), tayang: num(v.views), suka: num(v.likes), komentar: num(v.comments), link: hu(v.url) },
@@ -324,11 +410,15 @@ function nxAmPreset(raw) {
 function nxKomik(raw, q) {
   if (!raw || typeof raw !== 'object' || raw.success === false) return null;
   const sv = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '';
-  const hu = (v) => { const u = typeof v === 'string' ? v.trim() : ''; return /^https:\/\//i.test(u) && u.length <= 2500 ? u : ''; };
+  const hu = (v) => {
+    const u = typeof v === 'string' ? v.trim() : '';
+    return /^https:\/\//i.test(u) && u.length <= 2500 ? u : '';
+  };
   const hasil = [];
   for (const r of (Array.isArray(raw.results) ? raw.results : []).slice(0, 40)) {
     if (!r || typeof r !== 'object') continue;
-    const link = hu(r.link); if (!link) continue;
+    const link = hu(r.link);
+    if (!link) continue;
     const judul = sv(r.title, 200).replace(/^Komik\s+/i, '') || sv(r.slug, 100);
     if (!judul) continue;
     const rt = parseFloat(r.rating);
@@ -344,11 +434,15 @@ function gcAnime(raw, q) {
   const d = raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data) ? raw.data : raw;
   if (d.success === false) return null;
   const sv = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '';
-  const hu = (v) => { const u = typeof v === 'string' ? v.trim() : ''; return /^https:\/\//i.test(u) && u.length <= 2500 ? u : ''; };
+  const hu = (v) => {
+    const u = typeof v === 'string' ? v.trim() : '';
+    return /^https:\/\//i.test(u) && u.length <= 2500 ? u : '';
+  };
   const hasil = [];
   for (const r of (Array.isArray(d.results) ? d.results : []).slice(0, 40)) {
     if (!r || typeof r !== 'object') continue;
-    const link = hu(r.link); if (!link) continue;
+    const link = hu(r.link);
+    if (!link) continue;
     const judul = sv(r.title, 200).replace(/\s+Subtitle\s+Indonesia$/i, '') || sv(r.slug, 100);
     if (!judul) continue;
     const rt = parseFloat(r.rating);
@@ -365,13 +459,23 @@ function gcAnimeOngoing(raw, q, done) {
   const d = raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data) ? raw.data : raw;
   if (d.success === false) return null;
   const sv = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '';
-  const hu = (v) => { const u = typeof v === 'string' ? v.trim() : ''; return /^https:\/\//i.test(u) && u.length <= 2500 ? u : ''; };
+  const hu = (v) => {
+    const u = typeof v === 'string' ? v.trim() : '';
+    return /^https:\/\//i.test(u) && u.length <= 2500 ? u : '';
+  };
   const arr = [d.anime, d.results, d.list, d.items, Array.isArray(d) ? d : null, Array.isArray(raw.data) ? raw.data : null].find((x) => Array.isArray(x)) || [];
-  const first = (r, ks) => { for (const k of ks) { const v = sv(r[k], 80); if (v) return v; } return ''; };
+  const first = (r, ks) => {
+    for (const k of ks) {
+      const v = sv(r[k], 80);
+      if (v) return v;
+    }
+    return '';
+  };
   const hasil = [];
   for (const r of arr.slice(0, 60)) {
     if (!r || typeof r !== 'object') continue;
-    const link = hu(r.link || r.url); if (!link) continue;
+    const link = hu(r.link || r.url);
+    if (!link) continue;
     const judul = sv(r.title || r.name, 200).replace(/\s+Subtitle\s+Indonesia$/i, '') || sv(r.slug, 100);
     if (!judul) continue;
     const it = { judul, link, poster: hu(r.poster || r.thumbnail || r.image || r.cover).replace(/^.*noimage.*$/i, ''), episode: first(r, ['current_episode', 'total_episode', 'total_episodes', 'episodes', 'episode']).slice(0, 40) };
@@ -393,13 +497,37 @@ function gcAnimeEpisode(raw, q) {
   const d = raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data) ? raw.data : raw;
   if (d.success === false) return null;
   const sv = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '';
-  const hu = (v) => { const u = typeof v === 'string' ? v.trim() : ''; return /^https:\/\//i.test(u) && u.length <= 2500 ? u : ''; };
-  const first = (r, ks, n) => { if (!r || typeof r !== 'object') return ''; for (const k of ks) { const v = sv(r[k], n); if (v) return v; } return ''; };
-  const firstUrl = (r, ks) => { if (!r || typeof r !== 'object') return ''; for (const k of ks) { const v = hu(r[k]); if (v) return v; } return ''; };
+  const hu = (v) => {
+    const u = typeof v === 'string' ? v.trim() : '';
+    return /^https:\/\//i.test(u) && u.length <= 2500 ? u : '';
+  };
+  const first = (r, ks, n) => {
+    if (!r || typeof r !== 'object') return '';
+    for (const k of ks) {
+      const v = sv(r[k], n);
+      if (v) return v;
+    }
+    return '';
+  };
+  const firstUrl = (r, ks) => {
+    if (!r || typeof r !== 'object') return '';
+    for (const k of ks) {
+      const v = hu(r[k]);
+      if (v) return v;
+    }
+    return '';
+  };
   const slugOf = (v) => {
     const s = typeof v === 'string' ? v.trim() : '';
     if (!s) return '';
-    if (/^https?:\/\//i.test(s)) { try { const p = new URL(s).pathname.split('/').filter(Boolean); return p.length ? sv(p[p.length - 1], 160).replace(/[^a-z0-9_-]/gi, '') : ''; } catch (e) { return ''; } }
+    if (/^https?:\/\//i.test(s)) {
+      try {
+        const p = new URL(s).pathname.split('/').filter(Boolean);
+        return p.length ? sv(p[p.length - 1], 160).replace(/[^a-z0-9_-]/gi, '') : '';
+      } catch (e) {
+        return '';
+      }
+    }
     return /^[a-z0-9][a-z0-9_-]{2,160}$/i.test(s) ? s : '';
   };
   const UK = ['url', 'link', 'embed', 'embed_url', 'embedUrl', 'iframe', 'src', 'stream', 'stream_url', 'href'];
@@ -412,10 +540,18 @@ function gcAnimeEpisode(raw, q) {
   }
   const linkOf = (l) => typeof l === 'string' ? { nama: '', url: hu(l) } : { nama: first(l, ['host', 'server', 'name', 'label', 'provider', 'title'], 40), url: firstUrl(l, UK) };
   const groups = new Map();
-  const put = (key, l) => { if (!l.url) return; const g = groups.get(key) || []; if (g.length < 20) g.push(l); groups.set(key, g); };
+  const put = (key, l) => {
+    if (!l.url) return;
+    const g = groups.get(key) || [];
+    if (g.length < 20) g.push(l);
+    groups.set(key, g);
+  };
   for (const r of arr(d.downloads).slice(0, 60)) {
     if (!r) continue;
-    if (typeof r === 'string') { put('Unduhan', linkOf(r)); continue; }
+    if (typeof r === 'string') {
+      put('Unduhan', linkOf(r));
+      continue;
+    }
     if (typeof r !== 'object') continue;
     const key = first(r, ['quality', 'resolution', 'format', 'title', 'name', 'label'], 60) || 'Unduhan';
     const inner = [r.links, r.servers, r.urls, r.items, r.downloads, r.mirrors].find(Array.isArray);
@@ -450,13 +586,22 @@ function acMangaPlus(raw, lang) {
   const r = raw && typeof raw === 'object' && raw.status !== false && raw.result && typeof raw.result === 'object' ? raw.result : null;
   if (!r) return null;
   const sv = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '';
-  const hu = (v) => { const u = typeof v === 'string' ? v.trim() : ''; return /^https:\/\//i.test(u) && u.length <= 2500 ? u : ''; };
+  const hu = (v) => {
+    const u = typeof v === 'string' ? v.trim() : '';
+    return /^https:\/\//i.test(u) && u.length <= 2500 ? u : '';
+  };
   const txt = (v, n) => {
     if (typeof v === 'string' || typeof v === 'number') return sv(v, n);
-    if (v && typeof v === 'object') for (const x of Object.values(v)) { const t = Array.isArray(x) ? x.find((y) => typeof y === 'string') : (typeof x === 'string' ? x : ''); if (t) return sv(t, n); }
+    if (v && typeof v === 'object') for (const x of Object.values(v)) {
+      const t = Array.isArray(x) ? x.find((y) => typeof y === 'string') : (typeof x === 'string' ? x : '');
+      if (t) return sv(t, n);
+    }
     return '';
   };
-  const id = (v) => { const x = String(v === undefined || v === null ? '' : v); return /^\d{1,9}$/.test(x) ? x : ''; };
+  const id = (v) => {
+    const x = String(v === undefined || v === null ? '' : v);
+    return /^\d{1,9}$/.test(x) ? x : '';
+  };
   const arr = (v) => (Array.isArray(v) ? v : []);
   const ranking = [], byId = new Map();
   for (const x of arr(r.ranking).slice(0, 150)) {
@@ -464,7 +609,8 @@ function acMangaPlus(raw, lang) {
     const tid = id(x.title_id), judul = txt(x.title, 120);
     if (!tid || !judul) continue;
     const it = { id: tid, judul, penulis: txt(x.author, 80), poster: hu(x.thumbnail), url: 'https://mangaplus.shueisha.co.jp/titles/' + tid };
-    ranking.push(it); if (!byId.has(tid)) byId.set(tid, it);
+    ranking.push(it);
+    if (!byId.has(tid)) byId.set(tid, it);
   }
   const bab = (list) => {
     const out = [];
@@ -509,9 +655,26 @@ function gcDailymotion(raw) {
 function gcSoundcloud(raw, input) {
   if (!raw || typeof raw !== 'object') return null;
   const d = raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data) ? raw.data : raw;
-  const host = (u) => { try { return new URL(String(u)).hostname; } catch (e) { return ''; } };
+  const host = (u) => {
+    try {
+      return new URL(String(u)).hostname;
+    } catch (e) {
+      return '';
+    }
+  };
   // Halaman lagu di soundcloud.com (m.soundcloud.com dinormalkan). Tautan pendek on.soundcloud.com tidak bisa dipakai untuk pemutar.
-  const page = (u) => { try { const x = new URL(String(u)); if (!/(^|\.)soundcloud\.com$/i.test(x.hostname) || /^on\./i.test(x.hostname)) return ''; x.hostname = 'soundcloud.com'; x.search = ''; x.hash = ''; return x.toString(); } catch (e) { return ''; } };
+  const page = (u) => {
+    try {
+      const x = new URL(String(u));
+      if (!/(^|\.)soundcloud\.com$/i.test(x.hostname) || /^on\./i.test(x.hostname)) return '';
+      x.hostname = 'soundcloud.com';
+      x.search = '';
+      x.hash = '';
+      return x.toString();
+    } catch (e) {
+      return '';
+    }
+  };
   const embed = page(d.source_url) || page(input);
   // Hanya file audio asli yang dianggap unduhan. "Listen in app" dan halaman soundloadmate.com bukan file.
   const audio = (Array.isArray(d.downloads) ? d.downloads : []).map((q) => q && q.link)
@@ -604,26 +767,43 @@ function acAm(raw, email, verify) {
   if (verify) {
     const nama = sv(o.displayName || o.name, 80), paket = sv(o.planName || o.plan, 80), jenis = sv(o.subscriptionType, 80);
     const st = sv(o.membershipStatus || o.status, 40), tgl = sv(o.validUntil || o.expiredAt || o.expires || o.expired, 40);
-    if (nama) data.nama = nama; if (paket) data.paket = paket; if (jenis) data.jenis = jenis; if (st) data.status_premium = st; if (tgl) data.berlaku_hingga = tgl;
+    if (nama) data.nama = nama;
+    if (paket) data.paket = paket;
+    if (jenis) data.jenis = jenis;
+    if (st) data.status_premium = st;
+    if (tgl) data.berlaku_hingga = tgl;
   }
   return { link: null, data };
 }
 // Urutan jalur AM: yang terakhir berhasil dipakai lebih dulu, jadi bila GenCipta error otomatis pindah ke NexaDev dan sebaliknya.
 // AM_PROVIDER=gencipta atau nexadev mengunci jalur pertama (bawaan: auto). Disimpan di Redis (mt:prov:am) agar sama di semua instance.
 let amMem = { v: '', at: 0 };
-const amPin = () => { const p = String(process.env.AM_PROVIDER || '').toLowerCase(); return p === 'gencipta' ? 'gc' : p === 'nexadev' ? 'nx' : ''; };
+const amPin = () => {
+  const p = String(process.env.AM_PROVIDER || '').toLowerCase();
+  return p === 'gencipta' ? 'gc' : p === 'nexadev' ? 'nx' : '';
+};
 async function amPref() {
-  const pin = amPin(); if (pin) return pin;
+  const pin = amPin();
+  if (pin) return pin;
   if (amMem.at && Date.now() - amMem.at < 20000) return amMem.v;
   let v = '';
-  if (store.ready()) { try { const [x] = await R.run([['GET', 'mt:prov:am']]); v = x === 'nx' ? 'nx' : x === 'gc' ? 'gc' : ''; } catch (e) { /* Redis bermasalah: pakai urutan bawaan */ } }
+  if (store.ready()) {
+    try {
+      const [x] = await R.run([['GET', 'mt:prov:am']]);
+      v = x === 'nx' ? 'nx' : x === 'gc' ? 'gc' : '';
+    } catch (e) { /* Redis bermasalah: pakai urutan bawaan */ }
+  }
   amMem = { v, at: Date.now() };
   return v;
 }
 async function amSetPref(v) {
   if (amPin() || (amMem.at && Date.now() - amMem.at < 20000 && amMem.v === v)) return;
   amMem = { v, at: Date.now() };
-  if (store.ready()) { try { await R.run([['SET', 'mt:prov:am', v]]); } catch (e) { /* abaikan */ } }
+  if (store.ready()) {
+    try {
+      await R.run([['SET', 'mt:prov:am', v]]);
+    } catch (e) { /* abaikan */ }
+  }
 }
 
 // ---- Image to Prompt (GenCipta /api/tools/image-to-prompt) ----
@@ -640,8 +820,18 @@ function presetXml(raw) {
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
   if (!r) return null;
   const sv = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n) : '';
-  const https = (u) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, 1500) : ''; } catch { return ''; } };
-  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0; };
+  const https = (u) => {
+    try {
+      const x = new URL(String(u || '').trim());
+      return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, 1500) : '';
+    } catch {
+      return '';
+    }
+  };
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  };
   const kind = (mime, name) => {
     const m = String(mime || '').toLowerCase(), n = String(name || '').toLowerCase();
     if (/^audio\//.test(m) || /\.(mp3|m4a|aac|ogg|wav|opus|flac)$/.test(n)) return 'audio';
@@ -668,8 +858,14 @@ function templateViral(raw) {
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
   if (!r || !Array.isArray(r.items)) return null;
   const sv = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n) : '';
-  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
-  const id = (v) => { const x = sv(v, 20); return /^\d{1,12}$/.test(x) ? x : ''; };
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+  };
+  const id = (v) => {
+    const x = sv(v, 20);
+    return /^\d{1,12}$/.test(x) ? x : '';
+  };
   const items = [];
   for (const it of r.items.slice(0, 60)) {
     if (!it || typeof it !== 'object' || !id(it.id)) continue;
@@ -685,18 +881,28 @@ function amFind(raw) {
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
   if (!r || (!r.video && !r.author && !r.videoId)) return null;
   const sv = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '';
-  const hu = (v) => { const u = typeof v === 'string' ? v.trim() : ''; return /^https:\/\//i.test(u) && u.length <= 2500 ? u : ''; };
-  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0; };
+  const hu = (v) => {
+    const u = typeof v === 'string' ? v.trim() : '';
+    return /^https:\/\//i.test(u) && u.length <= 2500 ? u : '';
+  };
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  };
   const v = r.video && typeof r.video === 'object' ? r.video : {}, a = r.author && typeof r.author === 'object' ? r.author : {}, sc = r.scanned && typeof r.scanned === 'object' ? r.scanned : {};
   const kind = (t) => /5\s?mb/i.test(t) ? '5mb' : /xml/i.test(t) ? 'xml' : 'link';
   const preset = [], seen = new Set();
   const add = (url, teks, from, extra) => {
-    url = hu(url); if (!url || seen.has(url) || preset.length >= 60) return;
+    url = hu(url);
+    if (!url || seen.has(url) || preset.length >= 60) return;
     seen.add(url);
     preset.push(Object.assign({ jenis: kind((teks || '') + ' ' + url), url, unduh: url, pengirim: '', detail: sv(teks, 300), sumber: from || 'comment', kreator: false, pin: false }, extra || {}));
   };
   for (const it of (Array.isArray(r.presets) ? r.presets : []).slice(0, 60)) {
-    if (typeof it === 'string') { for (const m of it.match(/https:\/\/[^\s<>"')]+/g) || []) add(m, it); continue; }
+    if (typeof it === 'string') {
+      for (const m of it.match(/https:\/\/[^\s<>"')]+/g) || []) add(m, it);
+      continue;
+    }
     if (!it || typeof it !== 'object') continue;
     const teks = [it.title, it.name, it.text, it.comment, it.detail].find((x) => typeof x === 'string' && x.trim()) || '';
     const extra = { pengirim: sv(it.commenter || it.user || it.username || it.author, 60), kreator: !!(it.byAuthor || it.isAuthor), pin: !!(it.pinned || it.pin) };
@@ -705,9 +911,13 @@ function amFind(raw) {
     if (urls.length) urls.forEach((u) => add(u, teks, from, extra));
     else for (const m of String(teks).match(/https:\/\/[^\s<>"')]+/g) || []) add(m, teks, from, extra);
   }
-  const bl = hu(a.bioLink); if (bl && /alightcreative|alight\.link|alightmotion/i.test(bl)) add(bl, a.bio, 'bio', { kreator: true });
-  preset.map((p, i) => [p, i]).sort((x, y) => (+y[0].kreator - +x[0].kreator) || (+y[0].pin - +x[0].pin) || (x[1] - y[1])).forEach((x, i) => { preset[i] = x[0]; });
-  const jenis = {}; for (const p of preset) jenis[p.jenis] = (jenis[p.jenis] || 0) + 1;
+  const bl = hu(a.bioLink);
+  if (bl && /alightcreative|alight\.link|alightmotion/i.test(bl)) add(bl, a.bio, 'bio', { kreator: true });
+  preset.map((p, i) => [p, i]).sort((x, y) => (+y[0].kreator - +x[0].kreator) || (+y[0].pin - +x[0].pin) || (x[1] - y[1])).forEach((x, i) => {
+    preset[i] = x[0];
+  });
+  const jenis = {};
+  for (const p of preset) jenis[p.jenis] = (jenis[p.jenis] || 0) + 1;
   const data = {
     penulis: { username: sv(a.uniqueId || a.username, 60), nama: sv(a.nickname, 80), avatar: hu(a.avatar), bio: sv(a.bio, 200), link_bio: hu(a.bioLink) },
     video: { id: sv(r.videoId, 30), judul: sv(v.description, 300), cover: hu(v.cover), tayang: num(v.views || v.playCount), suka: num(v.likes || v.diggCount), komentar: num(v.comments || v.commentCount), link: hu(v.url) },
@@ -720,9 +930,11 @@ function acMlStalk(raw) {
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
   if (!r || !/^\d{3,20}$/.test(String(r.userId || '')) || !/^\d{1,8}$/.test(String(r.zoneId || ''))) return null;
   const clean = (v, max) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
-  const name = clean(r.nickname, 60); if (!name) return null;
+  const name = clean(r.nickname, 60);
+  if (!name) return null;
   const d = { uid: String(r.userId), zone: String(r.zoneId), name };
-  const rg = clean(r.region, 40); if (rg) d.region = rg;
+  const rg = clean(r.region, 40);
+  if (rg) d.region = rg;
   return d;
 }
 function acIgStalk(raw) {
@@ -730,19 +942,37 @@ function acIgStalk(raw) {
   const R = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
   const r = R && R.profile && typeof R.profile === 'object' ? R.profile : null;
   if (!r || !r.username) return null;
-  const https = (u) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, 1500) : ''; } catch { return ''; } };
-  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n) : null; };
+  const https = (u) => {
+    try {
+      const x = new URL(String(u || '').trim());
+      return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, 1500) : '';
+    } catch {
+      return '';
+    }
+  };
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
+  };
   const clean = (v, max) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
   const un = clean(r.username, 40).replace(/[^\w.]/g, '');
   if (!un) return null;
   const d = { username: un, name: clean(r.fullName, 80) || un, pl: 'Postingan', profileUrl: 'https://www.instagram.com/' + un + '/' };
-  const ph = https(r.avatar); if (ph) d.photo = ph;
-  const bio = clean(r.bio, 300); if (bio) d.bio = bio;
-  d.verified = r.verified === true; d.private = r.isPrivate === true;
-  for (const [k, v] of [['followers', r.followers], ['following', r.following], ['posts', r.posts]]) { const n = num(v); if (n !== null) d[k] = n; }
+  const ph = https(r.avatar);
+  if (ph) d.photo = ph;
+  const bio = clean(r.bio, 300);
+  if (bio) d.bio = bio;
+  d.verified = r.verified === true;
+  d.private = r.isPrivate === true;
+  for (const [k, v] of [['followers', r.followers], ['following', r.following], ['posts', r.posts]]) {
+    const n = num(v);
+    if (n !== null) d[k] = n;
+  }
   const info = [];
-  const eu = https(r.externalUrl); if (eu) info.push(['Link bio', eu]);
-  const sc = num(R.storyCount); if (sc !== null) info.push(['Story aktif', sc ? sc + ' story' : 'Tidak ada']);
+  const eu = https(r.externalUrl);
+  if (eu) info.push(['Link bio', eu]);
+  const sc = num(R.storyCount);
+  if (sc !== null) info.push(['Story aktif', sc ? sc + ' story' : 'Tidak ada']);
   if (info.length) d.info = info;
   return d;
 }
@@ -750,25 +980,51 @@ function acFfStalk(raw) {
   // api-cloud /stalk/freefire: lihat contoh balasan di api/_config.js. Hanya field profil publik yang diteruskan; quota/apikey dan id internal dibuang.
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
   if (!r || !/^\d{3,20}$/.test(String(r.uid || ''))) return null;
-  const https = (u) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, 900) : ''; } catch { return ''; } };
-  const num = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.round(n) : null; };
+  const https = (u) => {
+    try {
+      const x = new URL(String(u || '').trim());
+      return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, 900) : '';
+    } catch {
+      return '';
+    }
+  };
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.round(n) : null;
+  };
   const clean = (v, max) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
   const obj = (v) => v && typeof v === 'object' ? v : {};
   const d = { uid: String(r.uid), name: clean(r.nickname, 60) || String(r.uid) };
-  const rg = clean(r.region, 8).replace(/[^A-Za-z]/g, '').toUpperCase(); if (rg) d.region = rg;
-  const ph = https(r.avatarUrl) || https(obj(r.character).icon); if (ph) d.photo = ph;
-  const sig = clean(obj(r.social).signature, 200); if (sig) d.bio = sig;
-  for (const [k, v] of [['level', r.level], ['rank', r.rank], ['rankingPoints', r.rankingPoints], ['csRank', r.csRank], ['liked', r.liked], ['primeLevel', r.primeLevel]]) { const n = num(v); if (n !== null) d[k] = n; }
-  const ban = obj(r.ban); if (typeof ban.isBanned === 'boolean') d.banned = ban.isBanned;
+  const rg = clean(r.region, 8).replace(/[^A-Za-z]/g, '').toUpperCase();
+  if (rg) d.region = rg;
+  const ph = https(r.avatarUrl) || https(obj(r.character).icon);
+  if (ph) d.photo = ph;
+  const sig = clean(obj(r.social).signature, 200);
+  if (sig) d.bio = sig;
+  for (const [k, v] of [['level', r.level], ['rank', r.rank], ['rankingPoints', r.rankingPoints], ['csRank', r.csRank], ['liked', r.liked], ['primeLevel', r.primeLevel]]) {
+    const n = num(v);
+    if (n !== null) d[k] = n;
+  }
+  const ban = obj(r.ban);
+  if (typeof ban.isBanned === 'boolean') d.banned = ban.isBanned;
   const info = [];
-  const add = (l, v) => { const t = clean(v, 120); if (t) info.push([l, t]); };
+  const add = (l, v) => {
+    const t = clean(v, 120);
+    if (t) info.push([l, t]);
+  };
   const g = obj(r.guild);
   if (g.guildName) add('Guild', clean(g.guildName, 40) + (num(g.guildLevel) !== null ? ' (Lv ' + num(g.guildLevel) + ')' : '') + (num(g.memberNum) !== null && num(g.capacity) !== null ? ', ' + num(g.memberNum) + '/' + num(g.capacity) + ' anggota' : ''));
-  const cs = num(obj(r.credit).creditScore); if (cs !== null) add('Skor kredit', cs);
-  const ch = clean(obj(r.character).name, 40); if (ch) add('Karakter', ch);
-  const pet = obj(r.pet); if (pet.name || pet.speciesName) add('Pet', [clean(pet.name, 30), pet.speciesName ? '(' + clean(pet.speciesName, 30) + ')' : '', num(pet.level) !== null ? 'Lv ' + num(pet.level) : ''].filter(Boolean).join(' '));
+  const cs = num(obj(r.credit).creditScore);
+  if (cs !== null) add('Skor kredit', cs);
+  const ch = clean(obj(r.character).name, 40);
+  if (ch) add('Karakter', ch);
+  const pet = obj(r.pet);
+  if (pet.name || pet.speciesName) add('Pet', [clean(pet.name, 30), pet.speciesName ? '(' + clean(pet.speciesName, 30) + ')' : '', num(pet.level) !== null ? 'Lv ' + num(pet.level) : ''].filter(Boolean).join(' '));
   if (ban.status) add('Status ban', clean(ban.status, 40) === 'NOT BANNED' ? 'Tidak diblokir' : clean(ban.status, 40));
-  for (const [l, v] of [['Akun dibuat', r.createdAt], ['Terakhir login', r.lastLoginAt]]) { const dt = v ? new Date(v) : null; if (dt && !isNaN(dt) && dt.getTime() > 0) add(l, dt.toISOString().slice(0, 10)); }
+  for (const [l, v] of [['Akun dibuat', r.createdAt], ['Terakhir login', r.lastLoginAt]]) {
+    const dt = v ? new Date(v) : null;
+    if (dt && !isNaN(dt) && dt.getTime() > 0) add(l, dt.toISOString().slice(0, 10));
+  }
   if (info.length) d.info = info;
   return d;
 }
@@ -776,31 +1032,65 @@ function acTiktokStalk(raw) {
   // api-cloud /stalk/tiktok: lihat contoh balasan di api/_config.js. Hanya field profil publik yang diteruskan; quota/apikey, secUid, dan field lain dibuang.
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
   if (!r || !r.username) return null;
-  const https = (u, host) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password && (!host || host.test(x.hostname)) ? x.href.slice(0, 900) : ''; } catch { return ''; } };
-  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n) : null; };
+  const https = (u, host) => {
+    try {
+      const x = new URL(String(u || '').trim());
+      return x.protocol === 'https:' && !x.username && !x.password && (!host || host.test(x.hostname)) ? x.href.slice(0, 900) : '';
+    } catch {
+      return '';
+    }
+  };
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
+  };
   const clean = (v, max) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
   const st = r.stats && typeof r.stats === 'object' ? r.stats : {};
   const d = { username: clean(r.username, 40).replace(/[^\w.]/g, ''), name: clean(r.nickname, 80) || clean(r.username, 40) };
-  const ph = https(r.avatarLarger) || https(r.avatar); if (ph) d.photo = ph;
-  const bio = clean(r.bio, 300); if (bio) d.bio = bio;
-  d.verified = r.verified === true; d.private = r.isPrivate === true; d.live = r.isLive === true;
+  const ph = https(r.avatarLarger) || https(r.avatar);
+  if (ph) d.photo = ph;
+  const bio = clean(r.bio, 300);
+  if (bio) d.bio = bio;
+  d.verified = r.verified === true;
+  d.private = r.isPrivate === true;
+  d.live = r.isLive === true;
   const f = { followers: st.followers, following: st.following, likes: st.likes, posts: st.videos, friends: st.friends };
-  for (const k of Object.keys(f)) { const n = num(f[k]); if (n !== null) d[k] = n; }
+  for (const k of Object.keys(f)) {
+    const n = num(f[k]);
+    if (n !== null) d[k] = n;
+  }
   const info = [];
-  const id = clean(r.id, 30); if (/^\d{5,25}$/.test(id)) info.push(['ID akun', id]);
-  const dt = r.createdAt ? new Date(r.createdAt) : null; if (dt && !isNaN(dt)) info.push(['Akun dibuat', dt.toISOString().slice(0, 10)]);
+  const id = clean(r.id, 30);
+  if (/^\d{5,25}$/.test(id)) info.push(['ID akun', id]);
+  const dt = r.createdAt ? new Date(r.createdAt) : null;
+  if (dt && !isNaN(dt)) info.push(['Akun dibuat', dt.toISOString().slice(0, 10)]);
   if (r.isSeller === true) info.push(['Penjual', 'Ya']);
   if (r.isOrganization === true) info.push(['Organisasi', 'Ya']);
-  const bl = https(r.bioLink && typeof r.bioLink === 'object' ? r.bioLink.link : r.bioLink); if (bl) info.push(['Link bio', bl]);
+  const bl = https(r.bioLink && typeof r.bioLink === 'object' ? r.bioLink.link : r.bioLink);
+  if (bl) info.push(['Link bio', bl]);
   const se = r.settings && typeof r.settings === 'object' ? r.settings : null;
-  if (se) { const yn = (v) => v === true ? 'Boleh' : v === false ? 'Tidak' : ''; [['Unduh video', se.download], ['Duet', se.duet], ['Stitch', se.stitch]].forEach(([l, v]) => { if (yn(v)) info.push([l, yn(v)]); }); }
+  if (se) {
+    const yn = (v) => v === true ? 'Boleh' : v === false ? 'Tidak' : '';
+    [['Unduh video', se.download], ['Duet', se.duet], ['Stitch', se.stitch]].forEach(([l, v]) => {
+      if (yn(v)) info.push([l, yn(v)]);
+    });
+  }
   if (info.length) d.info = info;
   const lv = r.latestVideo && typeof r.latestVideo === 'object' ? r.latestVideo : null;
   if (lv) {
     const url = https(lv.url, /(^|\.)tiktok\.com$/i);
-    const v = {}; const t = clean(lv.title, 200); if (t) v.title = t;
-    ['plays', 'likes', 'comments', 'shares', 'duration'].forEach((k) => { const n = num(lv[k]); if (n !== null) v[k] = n; });
-    const ct = Number(lv.createTime); if (Number.isFinite(ct) && ct > 0) { const cd = new Date(ct * 1000); if (!isNaN(cd)) v.date = cd.toISOString().slice(0, 10); }
+    const v = {};
+    const t = clean(lv.title, 200);
+    if (t) v.title = t;
+    ['plays', 'likes', 'comments', 'shares', 'duration'].forEach((k) => {
+      const n = num(lv[k]);
+      if (n !== null) v[k] = n;
+    });
+    const ct = Number(lv.createTime);
+    if (Number.isFinite(ct) && ct > 0) {
+      const cd = new Date(ct * 1000);
+      if (!isNaN(cd)) v.date = cd.toISOString().slice(0, 10);
+    }
     if (url) v.url = url;
     if (Object.keys(v).length) d.latest = v;
   }
@@ -810,24 +1100,40 @@ function acPinterest(raw) {
   // api-cloud /downloader/pinterest?url=: { status, result:{ media:[{ url, type:'image'|'video', width, height, description }], title, description, creator_username, reaction_counts:{ likes, comments }, created_at, tags[] }, quota }.
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
   if (!r || !Array.isArray(r.media)) return null;
-  const https = (u) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, 700) : ''; } catch { return ''; } };
+  const https = (u) => {
+    try {
+      const x = new URL(String(u || '').trim());
+      return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, 700) : '';
+    } catch {
+      return '';
+    }
+  };
   const items = r.media.filter((m) => m && typeof m === 'object').map((m) => ({ u: https(m.url), t: String(m.type || '').toLowerCase(), w: Number(m.width), h: Number(m.height) })).filter((m) => m.u);
   const vids = items.filter((m) => m.t === 'video' || /\.(mp4|m3u8|webm|mov)(\?|#|$)/i.test(m.u)), imgs = items.filter((m) => !vids.includes(m));
   if (!vids.length && !imgs.length) return null;
   const data = {};
   const judul = [r.title, r.description].map((x) => String(x || '').replace(/\s+/g, ' ').trim()).find((x) => x);
   if (judul) data.judul = judul.slice(0, 300);
-  const pen = String(r.creator_username || '').replace(/[^\w.\-]/g, '').slice(0, 60); if (pen) data.penulis = pen;
+  const pen = String(r.creator_username || '').replace(/[^\w.\-]/g, '').slice(0, 60);
+  if (pen) data.penulis = pen;
   data.jenis = vids.length ? 'Video' : (imgs.length > 1 ? 'Foto carousel' : 'Foto');
   const first = vids[0] || imgs[0];
   if (first.w > 0 && first.h > 0 && first.w < 20000 && first.h < 20000) data.resolusi = Math.round(first.w) + 'x' + Math.round(first.h);
   const rc = r.reaction_counts && typeof r.reaction_counts === 'object' ? r.reaction_counts : {};
   if (Number(rc.likes) > 0) data.suka = String(Math.round(Number(rc.likes)));
   if (Number(rc.comments) > 0) data.komentar = String(Math.round(Number(rc.comments)));
-  const dt = r.created_at ? new Date(r.created_at) : null; if (dt && !isNaN(dt)) data.dibuat = dt.toISOString().slice(0, 10);
-  if (Array.isArray(r.tags) && r.tags.length) { const tg = r.tags.map((x) => String(x && x.name || x || '').trim()).filter(Boolean).slice(0, 10).join(', '); if (tg) data.tag = tg.slice(0, 200); }
-  if (vids.length) vids.slice(0, 5).forEach((v, i) => { data[i ? 'video_' + (i + 1) : 'video'] = v.u; });
-  else imgs.slice(0, 20).forEach((v, i) => { data['foto_' + (i + 1)] = v.u; });
+  const dt = r.created_at ? new Date(r.created_at) : null;
+  if (dt && !isNaN(dt)) data.dibuat = dt.toISOString().slice(0, 10);
+  if (Array.isArray(r.tags) && r.tags.length) {
+    const tg = r.tags.map((x) => String(x && x.name || x || '').trim()).filter(Boolean).slice(0, 10).join(', ');
+    if (tg) data.tag = tg.slice(0, 200);
+  }
+  if (vids.length) vids.slice(0, 5).forEach((v, i) => {
+    data[i ? 'video_' + (i + 1) : 'video'] = v.u;
+  });
+  else imgs.slice(0, 20).forEach((v, i) => {
+    data['foto_' + (i + 1)] = v.u;
+  });
   return { link: first.u, data };
 }
 function amCari(raw) {
@@ -835,9 +1141,25 @@ function amCari(raw) {
   // Link preset diambil dari komentar/bio pihak lain, jadi disaring: 5mb hanya alightcreative.com, xml hanya Google Drive/Docs (domain tiruan, mis. berisi emoji, dibuang).
   const r = raw && typeof raw === 'object' && raw.result && typeof raw.result === 'object' ? raw.result : null;
   if (!r || !Array.isArray(r.videos)) return null;
-  const https = (u, max) => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, max || 600) : ''; } catch { return ''; } };
-  const host = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } };
-  const okHost = (jenis, u) => { const h = host(u); return jenis === '5mb' ? (h === 'alightcreative.com' || h.endsWith('.alightcreative.com')) : (h === 'drive.google.com' || h === 'docs.google.com'); };
+  const https = (u, max) => {
+    try {
+      const x = new URL(String(u || '').trim());
+      return x.protocol === 'https:' && !x.username && !x.password ? x.href.slice(0, max || 600) : '';
+    } catch {
+      return '';
+    }
+  };
+  const host = (u) => {
+    try {
+      return new URL(u).hostname.toLowerCase();
+    } catch {
+      return '';
+    }
+  };
+  const okHost = (jenis, u) => {
+    const h = host(u);
+    return jenis === '5mb' ? (h === 'alightcreative.com' || h.endsWith('.alightcreative.com')) : (h === 'drive.google.com' || h === 'docs.google.com');
+  };
   // Pratinjau: hanya pemutar tersemat resmi (TikTok embed v2, YouTube nocookie) yang dibuat dari link video. Field 'download' milik provider sengaja tidak diteruskan ke browser.
   const embedOf = (u) => {
     const t = /^https:\/\/(?:www\.|m\.)?tiktok\.com\/@[^/?#]+\/video\/(\d{8,25})(?:[/?#]|$)/i.exec(u);
@@ -854,7 +1176,10 @@ function amCari(raw) {
     for (const p of Array.isArray(v.presets) ? v.presets.slice(0, 12) : []) {
       const jenis = String(p && p.type || '').toLowerCase() === 'xml' ? 'xml' : (String(p && p.type || '').toLowerCase() === '5mb' ? '5mb' : '');
       const u = p ? https(p.url, 500) : '';
-      if (!jenis || !u || !okHost(jenis, u)) { dropped++; continue; }
+      if (!jenis || !u || !okHost(jenis, u)) {
+        dropped++;
+        continue;
+      }
       if (!preset.some((x) => x.url === u)) preset.push({ jenis, url: u });
     }
     const judul = String(v.title || '').replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -882,7 +1207,13 @@ function reminiVideo(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw.result && typeof raw.result === 'object' ? raw.result : {};
   const KEYS = ['video', 'video_url', 'url', 'output', 'output_url', 'result_url', 'download', 'download_url', 'enhanced_video', 'enhanced_url', 'file', 'link'];
-  const pick = (o) => { for (const k of KEYS) { const v = o[k]; if (typeof v === 'string' && /^https?:\/\//i.test(v.trim())) return v.trim(); } return ''; };
+  const pick = (o) => {
+    for (const k of KEYS) {
+      const v = o[k];
+      if (typeof v === 'string' && /^https?:\/\//i.test(v.trim())) return v.trim();
+    }
+    return '';
+  };
   const hasil = pick(r) || pick(raw) || (typeof raw.result === 'string' && /^https?:\/\//i.test(raw.result.trim()) ? raw.result.trim() : '');
   const st = String(raw.state || r.state || '').toLowerCase().replace(/[^a-z_ -]/g, '').slice(0, 30);
   const job = String(raw.job_id || r.job_id || raw.job || r.job || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
@@ -891,7 +1222,12 @@ function reminiVideo(raw) {
   const failed = !hasil && /^(fail|error|gagal|cancel|expire)/.test(st);
   const data = { state: hasil ? 'done' : (st || 'processing') };
   if (job) data.job = job;
-  if (hasil) { try { const u = new URL(hasil); if (u.protocol === 'https:' || u.protocol === 'http:') data.hasil = u.href.slice(0, 600); } catch {} }
+  if (hasil) {
+    try {
+      const u = new URL(hasil);
+      if (u.protocol === 'https:' || u.protocol === 'http:') data.hasil = u.href.slice(0, 600);
+    } catch { }
+  }
   if (msg) data.info = msg.trim().slice(0, 300);
   if (typeof raw.note === 'string' && raw.note.trim()) data.catatan = raw.note.trim().slice(0, 300);
   return { link: null, data, failed: failed || (hasil && !data.hasil) };
@@ -901,18 +1237,40 @@ function gcOpenGraph(raw) {
   const r = raw.hybridGraph || raw.openGraph || raw.htmlInferred ? raw : (raw.result && typeof raw.result === 'object' ? raw.result : (raw.data && typeof raw.data === 'object' ? raw.data : raw));
   const srcs = [r.hybridGraph, r.openGraph, r.htmlInferred].filter((x) => x && typeof x === 'object');
   if (!srcs.length) return null;
-  const pick = (k) => { for (const o of srcs) { const v = o[k]; if (typeof v === 'string' && v.trim()) return v.trim(); } return ''; };
-  const imgOf = () => { for (const o of srcs) { const v = o.image; if (typeof v === 'string' && isHttp(v)) return v; if (v && typeof v === 'object' && isHttp(v.url)) return v.url; } return ''; };
+  const pick = (k) => {
+    for (const o of srcs) {
+      const v = o[k];
+      if (typeof v === 'string' && v.trim()) return v.trim();
+    }
+    return '';
+  };
+  const imgOf = () => {
+    for (const o of srcs) {
+      const v = o.image;
+      if (typeof v === 'string' && isHttp(v)) return v;
+      if (v && typeof v === 'object' && isHttp(v.url)) return v.url;
+    }
+    return '';
+  };
   const data = {};
-  const title = pick('title'); if (title) data.judul = title.slice(0, 300);
-  const desc = pick('description'); if (desc) data.deskripsi = desc.slice(0, 600);
-  const site = pick('site_name'); if (site) data.sumber = site.slice(0, 100);
-  const type = pick('type'); if (type) data.jenis = type.slice(0, 30);
-  const loc = pick('locale'); if (loc) data.bahasa = loc.slice(0, 20);
-  const img = imgOf(); if (img) data.image = img;
-  const w = pick('imageWidth'), h = pick('imageHeight'); if (w && h) data.ukuran_gambar = (w + ' x ' + h).slice(0, 20);
-  const u = pick('url') || (typeof r.url === 'string' ? r.url : ''); if (isHttp(u)) data.url = u;
-  const fav = pick('favicon'); if (isHttp(fav)) data.favicon = fav;
+  const title = pick('title');
+  if (title) data.judul = title.slice(0, 300);
+  const desc = pick('description');
+  if (desc) data.deskripsi = desc.slice(0, 600);
+  const site = pick('site_name');
+  if (site) data.sumber = site.slice(0, 100);
+  const type = pick('type');
+  if (type) data.jenis = type.slice(0, 30);
+  const loc = pick('locale');
+  if (loc) data.bahasa = loc.slice(0, 20);
+  const img = imgOf();
+  if (img) data.image = img;
+  const w = pick('imageWidth'), h = pick('imageHeight');
+  if (w && h) data.ukuran_gambar = (w + ' x ' + h).slice(0, 20);
+  const u = pick('url') || (typeof r.url === 'string' ? r.url : '');
+  if (isHttp(u)) data.url = u;
+  const fav = pick('favicon');
+  if (isHttp(fav)) data.favicon = fav;
   return Object.keys(data).length ? { link: null, data } : null;
 }
 
@@ -934,7 +1292,10 @@ function gcAmData(raw, inputUrl) {
   const data = {};
   if (i.title) data.judul = String(i.title).trim().slice(0, 200);
   const m = String(inputUrl || '').match(/\/share\/u\/([^/?#]+)\/p\/([^/?#]+)/);
-  if (m) { data.uid = m[1].slice(0, 80); data.pid = m[2].slice(0, 80); }
+  if (m) {
+    data.uid = m[1].slice(0, 80);
+    data.pid = m[2].slice(0, 80);
+  }
   if (Number(i.size)) data.ukuran = (Number(i.size) / 1048576).toFixed(2).replace('.', ',') + ' MB';
   if (i.amVersionString) data.versi_am = String(i.amVersionString).slice(0, 40);
   if (i.amPlatform) data.platform = String(i.amPlatform).slice(0, 20);
@@ -946,7 +1307,8 @@ function gcAmData(raw, inputUrl) {
   if (Array.isArray(i.projects) && i.projects.length) data.jumlah_proyek = String(i.projects.length);
   if (d.download) data.unduh_diizinkan = String(d.download).slice(0, 30);
   if (Number(d.freeUserMaxDownloadSize)) data.batas_unduh_gratis = (Number(d.freeUserMaxDownloadSize) / 1048576).toFixed(1).replace('.', ',') + ' MB';
-  const th = i.largeThumbUrl || i.medThumbUrl || i.smallThumbUrl; if (isHttp(th)) data.thumbnail = th;
+  const th = i.largeThumbUrl || i.medThumbUrl || i.smallThumbUrl;
+  if (isHttp(th)) data.thumbnail = th;
   return Object.keys(data).length ? { link: null, data } : null;
 }
 
@@ -959,7 +1321,8 @@ function gcYoutube(raw) {
   const h = (x) => Number(x.height) || 0, size = (x) => Number(x.filesize) || 0;
   const mb = (x) => (size(x) ? ' ' + (size(x) / 1048576).toFixed(1) + 'MB' : '');
   const data = { judul: String(m.title || '').slice(0, 300) };
-  const pen = m.uploader || m.channel; if (pen) data.penulis = String(pen).slice(0, 80);
+  const pen = m.uploader || m.channel;
+  if (pen) data.penulis = String(pen).slice(0, 80);
   if (m.duration_string) data.durasi = String(m.duration_string).slice(0, 12);
   if (m.view_count) data.dilihat = Number(m.view_count).toLocaleString('id-ID');
   const th = (Array.isArray(m.thumbnails) ? m.thumbnails : []).filter((t) => t && isHttp(t.url) && /\.jpe?g(\?|$)/i.test(t.url)).sort((a, b) => (b.preference || 0) - (a.preference || 0))[0];
@@ -967,7 +1330,13 @@ function gcYoutube(raw) {
   // video + suara (siap putar)
   const prog = direct(f.progressive).sort((a, b) => h(b) - h(a));
   const seen = new Set();
-  for (const x of prog) { const k = 'video_' + (h(x) || 'sd') + 'p'; if (!seen.has(k)) { seen.add(k); data[k + mb(x).replace(' ', '_')] = x.url; } }
+  for (const x of prog) {
+    const k = 'video_' + (h(x) || 'sd') + 'p';
+    if (!seen.has(k)) {
+      seen.add(k);
+      data[k + mb(x).replace(' ', '_')] = x.url;
+    }
+  }
   // audio saja: m4a terbaik, lalu webm terbaik
   const aud = direct(f.audio_only).sort((a, b) => (Number(b.abr || b.tbr) || 0) - (Number(a.abr || a.tbr) || 0));
   const m4a = aud.find((x) => x.ext === 'm4a'), web = aud.find((x) => x.ext !== 'm4a');
@@ -976,7 +1345,13 @@ function gcYoutube(raw) {
   // video tanpa suara (resolusi tinggi, mp4 saja), maksimal 3 resolusi teratas
   const vo = direct(f.video_only).filter((x) => x.ext === 'mp4').sort((a, b) => h(b) - h(a) || size(b) - size(a));
   const vs = new Set();
-  for (const x of vo) { const k = 'video_' + h(x) + 'p_senyap'; if (h(x) && !vs.has(k) && vs.size < 3) { vs.add(k); data[k + mb(x).replace(' ', '_')] = x.url; } }
+  for (const x of vo) {
+    const k = 'video_' + h(x) + 'p_senyap';
+    if (h(x) && !vs.has(k) && vs.size < 3) {
+      vs.add(k);
+      data[k + mb(x).replace(' ', '_')] = x.url;
+    }
+  }
   if (!data.judul) delete data.judul;
   const first = prog.find((x) => x.url) || aud[0] || vo[0];
   const link = first ? first.url : null;
@@ -992,9 +1367,11 @@ function fileInfo(raw) {
   if (!url && !name) return null;
   const data = {};
   if (name) data.nama_file = String(name).slice(0, 300);
-  const size = r.fileSize || r.size; if (size) data.ukuran = String(size).slice(0, 30);
+  const size = r.fileSize || r.size;
+  if (size) data.ukuran = String(size).slice(0, 30);
   if (r.mime || r.mimetype) data.tipe = String(r.mime || r.mimetype).slice(0, 80);
-  const ext = r.fileExtension || r.extension || r.ext; if (ext) data.ekstensi = String(ext).slice(0, 20);
+  const ext = r.fileExtension || r.extension || r.ext;
+  if (ext) data.ekstensi = String(ext).slice(0, 20);
   if (r.isPasswordProtected === true) data.catatan = 'File dilindungi kata sandi, unduhan mungkin gagal.';
   if (url) data.unduh = url;
   return { link: url, data };
@@ -1004,8 +1381,14 @@ function fileInfo(raw) {
 function findDataImage(v, depth) {
   if (typeof v === 'string') return /^data:image\/(jpe?g|png|webp|gif);base64,/i.test(v) ? v : null;
   if (!v || typeof v !== 'object' || (depth || 0) > 3) return null;
-  for (const k of PREFER) if (k in v) { const f = findDataImage(v[k], (depth || 0) + 1); if (f) return f; }
-  for (const k of Object.keys(v)) { const f = findDataImage(v[k], (depth || 0) + 1); if (f) return f; }
+  for (const k of PREFER) if (k in v) {
+    const f = findDataImage(v[k], (depth || 0) + 1);
+    if (f) return f;
+  }
+  for (const k of Object.keys(v)) {
+    const f = findDataImage(v[k], (depth || 0) + 1);
+    if (f) return f;
+  }
   return null;
 }
 function stripDataImage(v, img, depth) {
@@ -1037,15 +1420,27 @@ const SC_BL = new scNet.BlockList();
 function scPrivate(addr, fam) {
   const m = String(addr).match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
   if (m) return SC_BL.check(m[1], 'ipv4');
-  try { return SC_BL.check(addr, Number(fam) === 6 ? 'ipv6' : 'ipv4'); } catch (e) { return true; }
+  try {
+    return SC_BL.check(addr, Number(fam) === 6 ? 'ipv6' : 'ipv4');
+  } catch (e) {
+    return true;
+  }
 }
-function scClean(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n || 120); }
-function scPortOk(u) { return !u.port || u.port === '80' || u.port === '443'; }
+function scClean(v, n) {
+  return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n || 120);
+}
+function scPortOk(u) {
+  return !u.port || u.port === '80' || u.port === '443';
+}
 async function scHop(u) {
   const host = u.hostname.replace(/^\[|\]$/g, '');
   const lit = scNet.isIP(host);
   const addrs = lit ? [{ address: host, family: lit }] : await scDns.lookup(host, { all: true });
-  if (!addrs.length || addrs.some((x) => scPrivate(x.address, x.family))) { const e = new Error('blocked'); e.code = 'EBLOCKED'; throw e; }
+  if (!addrs.length || addrs.some((x) => scPrivate(x.address, x.family))) {
+    const e = new Error('blocked');
+    e.code = 'EBLOCKED';
+    throw e;
+  }
   const a = addrs[0], isHttps = u.protocol === 'https:', mod = isHttps ? scHttps : scHttp;
   return new Promise((resolve, reject) => {
     const t0 = Date.now();
@@ -1056,7 +1451,14 @@ async function scHop(u) {
     }, (r) => {
       const ms = Date.now() - t0, sk = r.socket;
       let cert = null, authorized = null, authErr = null, proto = null;
-      if (isHttps && sk && sk.getPeerCertificate) { try { cert = sk.getPeerCertificate(); authorized = sk.authorized; authErr = sk.authorizationError; proto = sk.getProtocol(); } catch (e) { /* abaikan */ } }
+      if (isHttps && sk && sk.getPeerCertificate) {
+        try {
+          cert = sk.getPeerCertificate();
+          authorized = sk.authorized;
+          authErr = sk.authorizationError;
+          proto = sk.getProtocol();
+        } catch (e) { /* abaikan */ }
+      }
       r.destroy();
       resolve({ status: r.statusCode, headers: r.headers || {}, ms, ip: a.address, cert, authorized, authErr, proto, https: isHttps });
     });
@@ -1076,18 +1478,31 @@ function scReason(e) {
 async function siteCheck(input) {
   let u;
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(input) && !/^https?:\/\//i.test(input)) return { ok: false, code: 400, error: 'Link situs harus diawali http:// atau https://.' };
-  try { u = new URL(/^https?:\/\//i.test(input) ? input : 'https://' + input); } catch (e) { return { ok: false, code: 400, error: 'Link situs tidak valid.' }; }
+  try {
+    u = new URL(/^https?:\/\//i.test(input) ? input : 'https://' + input);
+  } catch (e) {
+    return { ok: false, code: 400, error: 'Link situs tidak valid.' };
+  }
   if (!/^https?:$/.test(u.protocol) || u.username || u.password) return { ok: false, code: 400, error: 'Link situs tidak valid.' };
   if (!scPortOk(u)) return { ok: false, code: 400, error: 'Hanya port web standar (80 dan 443) yang bisa diperiksa.' };
-  const t0 = Date.now(); let hops = 0, last = null, cur = u, first = null;
+  const t0 = Date.now();
+  let hops = 0, last = null, cur = u, first = null;
   try {
-    for (;;) {
-      const r = await scHop(cur); if (!first) first = r; last = r;
+    for (; ;) {
+      const r = await scHop(cur);
+      if (!first) first = r;
+      last = r;
       const loc = r.status >= 300 && r.status < 400 && r.headers.location;
       if (!loc || hops >= 5 || Date.now() - t0 > 20000) break;
-      let nx; try { nx = new URL(loc, cur); } catch (e) { break; }
+      let nx;
+      try {
+        nx = new URL(loc, cur);
+      } catch (e) {
+        break;
+      }
       if (!/^https?:$/.test(nx.protocol) || !scPortOk(nx)) break;
-      cur = nx; hops++;
+      cur = nx;
+      hops++;
     }
   } catch (e) {
     if (e && e.code === 'EBLOCKED') return { ok: false, code: 400, error: 'Alamat ini tidak bisa diperiksa (alamat internal atau pribadi).' };
@@ -1105,8 +1520,12 @@ async function siteCheck(input) {
   if (last.https && last.cert && last.cert.valid_to) {
     d.ssl = last.authorized ? 'Valid' : 'Tidak valid' + (last.authErr ? ' (' + scClean(last.authErr.message || last.authErr, 60) + ')' : '');
     const dt = Date.parse(last.cert.valid_to);
-    if (Number.isFinite(dt)) { d.ssl_berlaku_hingga = new Date(dt).toISOString().slice(0, 10); d.ssl_sisa_hari = String(Math.floor((dt - Date.now()) / 864e5)) + ' hari'; }
-    const iss = last.cert.issuer && (last.cert.issuer.O || last.cert.issuer.CN); if (iss) d.ssl_penerbit = scClean(iss, 60);
+    if (Number.isFinite(dt)) {
+      d.ssl_berlaku_hingga = new Date(dt).toISOString().slice(0, 10);
+      d.ssl_sisa_hari = String(Math.floor((dt - Date.now()) / 864e5)) + ' hari';
+    }
+    const iss = last.cert.issuer && (last.cert.issuer.O || last.cert.issuer.CN);
+    if (iss) d.ssl_penerbit = scClean(iss, 60);
     if (last.proto) d.protokol_tls = scClean(last.proto, 20);
   } else if (!last.https) d.ssl = 'Tidak memakai HTTPS';
   return { ok: true, data: d };
@@ -1139,10 +1558,16 @@ async function reactChannelCloud(f, variant) {
   try {
     const r = await fetch(u, { signal: ac.signal, headers });
     const t = await r.text();
-    try { j = JSON.parse(t); } catch { return { ok: false, code: 502, error: 'Provider mengirim balasan yang tidak bisa dibaca. Coba lagi nanti.' }; }
+    try {
+      j = JSON.parse(t);
+    } catch {
+      return { ok: false, code: 502, error: 'Provider mengirim balasan yang tidak bisa dibaca. Coba lagi nanti.' };
+    }
   } catch (e) {
     return { ok: false, code: 504, error: 'Provider tidak merespons. Coba lagi sebentar lagi.' };
-  } finally { clearTimeout(tm); }
+  } finally {
+    clearTimeout(tm);
+  }
   const res = j && j.result;
   if (!j || j.status !== true || !res || typeof res !== 'object') {
     const msg = String((j && (j.error || j.message)) || (res && res.message) || '');
@@ -1172,10 +1597,16 @@ async function reactChannel(f, variant) {
   try {
     const r = await fetch(base + '/api/rch?key=' + encodeURIComponent(key) + '&url=' + encodeURIComponent(url) + '&reaction=' + encodeURIComponent(reaction), { signal: ac.signal, headers: { Accept: 'application/json' } });
     const t = await r.text();
-    try { j = JSON.parse(t); } catch { return { ok: false, code: 502, error: 'Provider mengirim balasan yang tidak bisa dibaca. Coba lagi nanti.' }; }
+    try {
+      j = JSON.parse(t);
+    } catch {
+      return { ok: false, code: 502, error: 'Provider mengirim balasan yang tidak bisa dibaca. Coba lagi nanti.' };
+    }
   } catch (e) {
     return { ok: false, code: 504, error: 'Provider tidak merespons. Coba lagi sebentar lagi.' };
-  } finally { clearTimeout(tm); }
+  } finally {
+    clearTimeout(tm);
+  }
   const res = j && j.result;
   if (!res || res.success !== true) {
     const msg = String((res && res.message) || (j && (j.message || j.error)) || '');
@@ -1200,10 +1631,16 @@ async function capcutPro() {
   try {
     const r = await fetch(u, { signal: ac.signal, headers: { Accept: 'application/json' } });
     const t = await r.text();
-    try { j = JSON.parse(t); } catch { return { ok: false, code: 502, error: 'Provider mengirim balasan yang tidak bisa dibaca. Coba lagi nanti.' }; }
+    try {
+      j = JSON.parse(t);
+    } catch {
+      return { ok: false, code: 502, error: 'Provider mengirim balasan yang tidak bisa dibaca. Coba lagi nanti.' };
+    }
   } catch (e) {
     return { ok: false, code: 504, error: 'Provider tidak merespons. Coba lagi sebentar lagi.' };
-  } finally { clearTimeout(tm); }
+  } finally {
+    clearTimeout(tm);
+  }
   const acc = j && j.result && j.result.account;
   if (!j || j.status !== true || !acc || typeof acc !== 'object') {
     const msg = String((j && (j.error || j.message)) || '');
@@ -1238,8 +1675,14 @@ function adHost(u) {
 }
 function parseAnimePage(html, base) {
   const txt = (h, n) => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim().slice(0, n);
-  const meta = (k) => { const m = html.match(new RegExp('<meta[^>]+(?:property|name)=["\']' + k + '["\'][^>]*content=["\']([^"\']*)["\']', 'i')) || html.match(new RegExp('<meta[^>]+content=["\']([^"\']*)["\'][^>]+(?:property|name)=["\']' + k + '["\']', 'i')); return m ? m[1] : ''; };
-  const hu = (v) => { const u = String(v || '').trim(); return /^https:\/\//i.test(u) && u.length <= 2500 ? u : ''; };
+  const meta = (k) => {
+    const m = html.match(new RegExp('<meta[^>]+(?:property|name)=["\']' + k + '["\'][^>]*content=["\']([^"\']*)["\']', 'i')) || html.match(new RegExp('<meta[^>]+content=["\']([^"\']*)["\'][^>]+(?:property|name)=["\']' + k + '["\']', 'i'));
+    return m ? m[1] : '';
+  };
+  const hu = (v) => {
+    const u = String(v || '').trim();
+    return /^https:\/\//i.test(u) && u.length <= 2500 ? u : '';
+  };
   const clean = (t) => t.replace(/\s*\|\s*Otaku\s*Desu.*$/i, '').replace(/\s+(Subtitle\s+Indonesia|Sub\s+Indo)\s*$/i, '').trim();
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   const judul = clean(txt(h1 ? h1[1] : (meta('og:title') || (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || ''), 200));
@@ -1247,7 +1690,9 @@ function parseAnimePage(html, base) {
   const re = /<a\b[^>]*?href=["'](https:\/\/[^"']*?\/episode\/([a-z0-9][a-z0-9_-]{2,160})\/?)["'][^>]*>([\s\S]*?)<\/a>/gi;
   let m;
   while ((m = re.exec(html)) && episode.length < 600) {
-    const slug = m[2].toLowerCase(); if (seen.has(slug)) continue; seen.add(slug);
+    const slug = m[2].toLowerCase();
+    if (seen.has(slug)) continue;
+    seen.add(slug);
     const label = clean(txt(m[3], 200)) || slug;
     const no = (label.match(/episode\s*(\d+(?:\.\d+)?)/i) || slug.match(/episode-(\d+)/i) || [])[1];
     episode.push({ slug, judul: label.slice(0, 120), no: no ? Number(no) : 0 });
@@ -1259,14 +1704,25 @@ function parseAnimePage(html, base) {
   return episode.length ? data : null;
 }
 async function animeDetail(input) {
-  let u; try { u = new URL(input); } catch (e) { return { ok: false, code: 400, error: 'Link anime tidak valid.' }; }
+  let u;
+  try {
+    u = new URL(input);
+  } catch (e) {
+    return { ok: false, code: 400, error: 'Link anime tidak valid.' };
+  }
   if (!adHost(u)) return { ok: false, code: 400, error: 'Link anime harus dari Otakudesu (https).' };
   const key = u.origin + u.pathname.replace(/\/+$/, '');
-  const hit = adCache.get(key); if (hit && Date.now() - hit.at < 10 * 60 * 1000) return { ok: true, data: hit.data };
+  const hit = adCache.get(key);
+  if (hit && Date.now() - hit.at < 10 * 60 * 1000) return { ok: true, data: hit.data };
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
   try {
     const r = await fetch(u.href, { signal: ac.signal, redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (compatible; MalikTools/1.0)', accept: 'text/html' } });
-    let fin; try { fin = new URL(r.url || u.href); } catch (e) { fin = u; }
+    let fin;
+    try {
+      fin = new URL(r.url || u.href);
+    } catch (e) {
+      fin = u;
+    }
     if (!adHost(fin)) return { ok: false, code: 502, error: 'Situs sumber mengalihkan ke alamat lain, jadi tidak dibaca.' };
     if (!r.ok) return { ok: false, code: 502, error: 'Halaman anime tidak bisa dibuka (HTTP ' + r.status + ').' };
     const html = (await r.text()).slice(0, 2000000);
@@ -1277,7 +1733,9 @@ async function animeDetail(input) {
     return { ok: true, data };
   } catch (e) {
     return { ok: false, code: 504, error: 'Situs sumber tidak merespons. Coba lagi sebentar lagi.' };
-  } finally { clearTimeout(tm); }
+  } finally {
+    clearTimeout(tm);
+  }
 }
 
 

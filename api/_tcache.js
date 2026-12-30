@@ -10,7 +10,10 @@ const keyOf = (tool, input) => 'mt:tc:' + String(tool).replace(/[^a-z0-9_-]/gi, 
 
 async function get(key) {
   const m = mem.get(key);
-  if (m) { if (m.exp > Date.now()) return m.val; mem.delete(key); }
+  if (m) {
+    if (m.exp > Date.now()) return m.val;
+    mem.delete(key);
+  }
   if (!R.configured()) return null;
   try {
     const [raw] = await R.run([['GET', key]]);
@@ -18,16 +21,25 @@ async function get(key) {
     const val = JSON.parse(raw);
     mem.set(key, { exp: Date.now() + 60e3, val }); // salinan memori singkat saja, Redis tetap sumber utama
     return val;
-  } catch (e) { return null; }
+  } catch (e) {
+    return null;
+  }
 }
 
 async function set(key, val, ttl) {
-  let raw; try { raw = JSON.stringify(val); } catch (e) { return; }
+  let raw;
+  try {
+    raw = JSON.stringify(val);
+  } catch (e) {
+    return;
+  }
   if (!raw || raw.length > MAX_BYTES) return;
   if (mem.size >= MAX_MEM) mem.delete(mem.keys().next().value);
   mem.set(key, { exp: Date.now() + Math.min(ttl, 60) * 1000, val });
   if (!R.configured()) return;
-  try { await R.run([['SET', key, raw, 'EX', Math.max(30, ttl | 0)]]); } catch (e) { /* abaikan */ }
+  try {
+    await R.run([['SET', key, raw, 'EX', Math.max(30, ttl | 0)]]);
+  } catch (e) { /* abaikan */ }
 }
 
 const clear = () => mem.clear();

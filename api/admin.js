@@ -14,7 +14,9 @@ const rmsg = require('./_redeem_msg');
 const fs = require('fs');
 const path = require('path');
 let blob = null;
-try { blob = require('@vercel/blob'); } catch (e) { /* opsional */ }
+try {
+  blob = require('@vercel/blob');
+} catch (e) { /* opsional */ }
 
 // Poster pengumuman: gambar data-URI dari browser (sudah dikecilkan) disimpan di Vercel Blob folder poster/
 function sniff(b) {
@@ -67,7 +69,10 @@ async function announceCode(me, spec, code, an, img) {
   const delayMs = Number.isFinite(dsec) && dsec > 0 ? Math.min(60, Math.max(3, dsec)) * 1000 : 0;
   const key = 'code:' + code + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 6);
   const r = await bc.send({ text, image, channel: ch, mode: gr ? 'all' : 'none', pick: [], exclude: [], delayMs }, key);
-  if (!r.ok) { if (image) await dropBc(image); return { ok: false, error: r.error }; }
+  if (!r.ok) {
+    if (image) await dropBc(image);
+    return { ok: false, error: r.error };
+  }
   const d = r.data || {};
   await alog.add({ by: me.email, act: 'broadcast', detail: 'Kode ' + pretty + ' diumumkan' + (image ? ' + poster' : '') + ' · ' + [ch ? 'saluran' : '', gr ? 'semua grup (' + (d.total || 0) + ')' : ''].filter(Boolean).join(' + ') });
   return { ok: true, id: d.id || '', total: d.total || 0, channel: !!d.channel };
@@ -90,10 +95,16 @@ const { DEFAULT_PLANS, MAX_PLANS, cleanPlans, plansOf } = require('./_plans');
 // Tool yang dinonaktifkan sementara oleh developer: daftar id tool server. Disimpan di data tool dengan kunci khusus __off.
 // Tool yang berjalan penuh di browser tidak ada di cfg.tools, tetapi tetap boleh dinonaktifkan developer.
 const TOOL_ID = /^[a-z0-9][a-z0-9-]{1,39}$/;
-const offOf = (m) => { const e = m && m.__off; return e && Array.isArray(e.list) ? e.list.filter((id) => TOOL_ID.test(id)) : []; };
+const offOf = (m) => {
+  const e = m && m.__off;
+  return e && Array.isArray(e.list) ? e.list.filter((id) => TOOL_ID.test(id)) : [];
+};
 
 // Nama tool yang diganti developer: { id: nama }, disimpan dengan kunci khusus __names.
-const namesOf = (m) => { const e = m && m.__names; return e && e.map && typeof e.map === 'object' ? e.map : {}; };
+const namesOf = (m) => {
+  const e = m && m.__names;
+  return e && e.map && typeof e.map === 'object' ? e.map : {};
+};
 
 // Pengumuman terjadwal: from (mulai tampil), until (kedaluwarsa otomatis), roles (kosong = semua). Developer selalu melihatnya.
 function annVisible(a, role, now = Date.now()) {
@@ -119,7 +130,9 @@ function adminPage(req, res) {
     res.status(404);
     return res.end('Not Found');
   }
-  try { if (!pageCache) pageCache = fs.readFileSync(path.join(__dirname, '..', 'private', 'admin.html')); } catch (e) {
+  try {
+    if (!pageCache) pageCache = fs.readFileSync(path.join(__dirname, '..', 'private', 'admin.html'));
+  } catch (e) {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.status(404);
     return res.end('Not Found');
@@ -138,7 +151,13 @@ module.exports = async (req, res) => {
   const fail = (code, error) => res.status(code).json({ ok: false, error });
   const action = String((req.query && req.query.action) || '');
   let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      body = {};
+    }
+  }
   body = body || {};
   const me = getUser(req);
 
@@ -151,7 +170,11 @@ module.exports = async (req, res) => {
       let ann = st ? st.announce : null;
       if (ann && Array.isArray(ann.roles) && ann.roles.length) { // pengumuman khusus role: cek role pembaca
         let role = 'member';
-        if (me) { try { role = roleOf(me.email, await store.getUser(me.sub)); } catch (e) { /* anggap member */ } } else role = '';
+        if (me) {
+          try {
+            role = roleOf(me.email, await store.getUser(me.sub));
+          } catch (e) { /* anggap member */ }
+        } else role = '';
         ann = annVisible(ann, role);
       } else ann = annVisible(ann, 'member');
       return res.status(200).json({ ok: true, tools: [], server: Object.keys(cfg.tools), prices: pricesOf(st && st.tools), plans: plansOf(st && st.tools), off: offOf(st && st.tools), names: namesOf(st && st.tools), announce: ann, pay: !!process.env.MELDAPAY_APIKEY });
@@ -160,7 +183,11 @@ module.exports = async (req, res) => {
     // Pengguna: tandai peringatan sudah dibaca
     if (action === 'ack' && req.method === 'POST') {
       if (!me) return fail(403, 'Belum masuk.');
-      if (store.ready()) await store.mutateUser(me.sub, (r) => { if (!r || !r.warning) return null; delete r.warning; return r; }); // satu pengguna, tanpa memuat semua
+      if (store.ready()) await store.mutateUser(me.sub, (r) => {
+        if (!r || !r.warning) return null;
+        delete r.warning;
+        return r;
+      }); // satu pengguna, tanpa memuat semua
       return res.status(200).json({ ok: true });
     }
 
@@ -172,15 +199,28 @@ module.exports = async (req, res) => {
       const has = (k) => typeof raw(k) === 'string' && raw(k).trim() !== '';
       const dirty = (k) => has(k) && (raw(k) !== raw(k).trim() || /^["'].*["']$/.test(raw(k).trim()));
       const row = (group, k, label, need, extra) => {
-        const set = has(k); let state = set ? 'ok' : (need ? 'bad' : 'off'), note = '';
-        if (set && dirty(k)) { state = 'warn'; note = 'Ada spasi atau tanda kutip di awal/akhir nilai. Hapus lalu simpan ulang.'; }
-        if (set && extra) { const m = extra(String(raw(k)).trim()); if (m) { state = 'warn'; note = m; } }
+        const set = has(k);
+        let state = set ? 'ok' : (need ? 'bad' : 'off'), note = '';
+        if (set && dirty(k)) {
+          state = 'warn';
+          note = 'Ada spasi atau tanda kutip di awal/akhir nilai. Hapus lalu simpan ulang.';
+        }
+        if (set && extra) {
+          const m = extra(String(raw(k)).trim());
+          if (m) {
+            state = 'warn';
+            note = m;
+          }
+        }
         if (!set && need) note = 'Wajib diisi. Tambahkan di Vercel > Settings > Environment Variables, centang Production, lalu Redeploy.';
         if (!set && !need) note = 'Opsional. Fitur terkait belum aktif.';
         return { group, k, label, state, note };
       };
       // Redis boleh memakai nama UPSTASH_* atau KV_* (integrasi Vercel); api/_redis.js membaca keduanya, jadi pengecekan ini juga.
-      const rowAlt = (group, k, alt, label, need) => { const use = has(k) || !has(alt) ? k : alt; return row(group, use, label, need); };
+      const rowAlt = (group, k, alt, label, need) => {
+        const use = has(k) || !has(alt) ? k : alt;
+        return row(group, use, label, need);
+      };
       const items = [
         row('Login', 'GOOGLE_CLIENT_ID', 'Login Google', true, (v) => (/\.apps\.googleusercontent\.com$/.test(v) ? '' : 'Formatnya tidak biasa. Client ID Google berakhiran .apps.googleusercontent.com')),
         row('Login', 'SESSION_SECRET', 'Kunci sesi', true, (v) => (v.length >= 32 ? '' : 'Terlalu pendek, minimal 32 karakter.')),
@@ -198,7 +238,12 @@ module.exports = async (req, res) => {
       let redis = { state: 'off', note: 'Belum diatur.' };
       if (R.configured()) {
         const t0 = Date.now();
-        try { await R.run([['PING']]); redis = { state: 'ok', note: 'Terhubung (' + (Date.now() - t0) + ' ms).' }; } catch (e) { redis = { state: 'bad', note: 'Variabel ada, tetapi Redis tidak merespons. Cek URL dan token.' }; }
+        try {
+          await R.run([['PING']]);
+          redis = { state: 'ok', note: 'Terhubung (' + (Date.now() - t0) + ' ms).' };
+        } catch (e) {
+          redis = { state: 'bad', note: 'Variabel ada, tetapi Redis tidak merespons. Cek URL dan token.' };
+        }
       }
       const bad = items.filter((x) => x.state === 'bad').length, warn = items.filter((x) => x.state === 'warn').length;
       return res.status(200).json({ ok: true, now: Date.now(), env: process.env.VERCEL_ENV || 'lokal', region: process.env.VERCEL_REGION || '', node: process.version, items, redis, bad, warn });
@@ -276,16 +321,24 @@ module.exports = async (req, res) => {
           ['PFCOUNT', 'mt:pres:uv:' + day], ['GET', 'mt:pres:op:' + day], ['ZSCORE', PK, day], ['LRANGE', FK, 0, 9]
         ]);
         const ids = [], seen = {};
-        for (let i = 0; i + 1 < (flat || []).length; i += 2) { ids.push(flat[i]); seen[flat[i]] = Number(flat[i + 1]) || now; }
+        for (let i = 0; i + 1 < (flat || []).length; i += 2) {
+          ids.push(flat[i]);
+          seen[flat[i]] = Number(flat[i + 1]) || now;
+        }
         let tools = [], members = [];
         if (ids.length) {
           const [hs, ss] = await R.run([['HMGET', HK, ...ids], ['HMGET', SK, ...ids]]);
           const cnt = {}, subs = {};
-          (hs || []).forEach((t) => { if (t && /^[a-z0-9-]{1,40}$/.test(t)) cnt[t] = (cnt[t] || 0) + 1; });
+          (hs || []).forEach((t) => {
+            if (t && /^[a-z0-9-]{1,40}$/.test(t)) cnt[t] = (cnt[t] || 0) + 1;
+          });
           tools = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6);
-          ids.forEach((id, i) => { const sub = ss && ss[i]; if (!sub) return; // satu akun bisa punya banyak tab: ambil denyut terbaru dan tool-nya
+          ids.forEach((id, i) => {
+            const sub = ss && ss[i];
+            if (!sub) return; // satu akun bisa punya banyak tab: ambil denyut terbaru dan tool-nya
             const t = hs && hs[i] && /^[a-z0-9-]{1,40}$/.test(hs[i]) ? hs[i] : '', at = seen[id];
-            if (!subs[sub] || at > subs[sub].at) subs[sub] = { at, tool: t || (subs[sub] && subs[sub].tool) || '', tabs: (subs[sub] ? subs[sub].tabs : 0) + 1 }; else subs[sub].tabs++; });
+            if (!subs[sub] || at > subs[sub].at) subs[sub] = { at, tool: t || (subs[sub] && subs[sub].tool) || '', tabs: (subs[sub] ? subs[sub].tabs : 0) + 1 }; else subs[sub].tabs++;
+          });
           const recs = await store.getUsers(Object.keys(subs));
           members = Object.keys(subs).map((sub) => {
             const rec = recs[sub] || {}, email = rec.email || '', pic = typeof rec.dpic === 'string' && rec.dpic ? rec.dpic : (rec.picture || '');
@@ -294,9 +347,15 @@ module.exports = async (req, res) => {
         }
         const feed = (feedRaw || []).map((x) => String(x).split('|')).map((x) => [x[0], Math.max(0, Math.round((now - Number(x[1])) / 1000)), Number(x[1]) || 0]).filter((x) => /^[a-z0-9-]{1,40}$/.test(x[0]) && x[1] < 1800).slice(0, 8); // [tool, detik lalu, waktu mentah]
         const on = Number(online) || 0, out = { ok: true, now, dayStart: stats.dayStart(now), online: on, members, guests: Math.max(0, on - members.length), uv: Math.max(Number(uv) || 0, on), opens: Number(opens) || 0, peak: Math.max(Number(peak) || 0, on), tools, feed };
-        if (!lite) { const sm = await stats.summary(7); out.days = sm.days; out.last = sm.last; }
+        if (!lite) {
+          const sm = await stats.summary(7);
+          out.days = sm.days;
+          out.last = sm.last;
+        }
         return res.status(200).json(out);
-      } catch (e) { return fail(500, 'Data real-time belum bisa dibaca.'); }
+      } catch (e) {
+        return fail(500, 'Data real-time belum bisa dibaca.');
+      }
     }
 
     const st = await store.load();
@@ -308,29 +367,57 @@ module.exports = async (req, res) => {
         const role = roleOf(u.email, u), o = { sub, ...u, owner: isOwner(u.email), role, roleUntil: roleUntilOf(u.email, u) };
         if (!o.owner && ['premium', 'vip'].includes(u.role) && u.roleUntil && u.roleUntil <= now) o.lapsed = { role: u.role, at: u.roleUntil }; // role sudah habis (otomatis jadi member)
         o.credit = credits.info(u, role);
-        delete o.cl; delete o.cr; delete o.crBonus; delete o.crMax; delete o.coin; delete o.fd; delete o.fr; delete o.picture; delete o.dpic; // hemat ukuran; saldo koin sudah ada di o.credit
+        delete o.cl;
+        delete o.cr;
+        delete o.crBonus;
+        delete o.crMax;
+        delete o.coin;
+        delete o.fd;
+        delete o.fr;
+        delete o.picture;
+        delete o.dpic; // hemat ukuran; saldo koin sudah ada di o.credit
         return o;
       }).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
       return res.status(200).json({ ok: true, store: true, now, dayStart: stats.dayStart(now), users, tools: [], prices: pricesOf(st.tools), plans: plansOf(st.tools), off: offOf(st.tools), names: namesOf(st.tools), announce: st.announce, annState: annState(st.announce, now) });
     }
     if (action === 'stats' && req.method === 'GET') { // statistik global 7 hari
-      try { return res.status(200).json({ ok: true, now: Date.now(), dayStart: stats.dayStart(), ...(await stats.summary(7)) }); }
-      catch (e) { return fail(500, 'Statistik belum bisa dibaca. Pastikan Upstash Redis aktif.'); }
+      try {
+        return res.status(200).json({ ok: true, now: Date.now(), dayStart: stats.dayStart(), ...(await stats.summary(7)) });
+      }
+      catch (e) {
+        console.error('[admin.stats]', e && e.message);
+        return fail(500, 'Statistik belum bisa dibaca: ' + String((e && e.message) || 'penyebab tidak diketahui').slice(0, 200));
+      }
     }
     if (action === 'reports' && req.method === 'GET') { // laporan pesan Global Chat dari pengguna
       try {
         const [flat] = await R.run([['HGETALL', 'mt:chat:reports']]);
-        const list = []; for (let j = 0; j < (flat || []).length; j += 2) { try { list.push(JSON.parse(flat[j + 1])); } catch (e) { /* lewati */ } }
+        const list = [];
+        for (let j = 0; j < (flat || []).length; j += 2) {
+          try {
+            list.push(JSON.parse(flat[j + 1]));
+          } catch (e) { /* lewati */ }
+        }
         return res.status(200).json({ ok: true, reports: list.sort((x, y) => y.ts - x.ts).slice(0, 200) });
-      } catch (e) { return fail(500, 'Laporan belum bisa dibaca.'); }
+      } catch (e) {
+        return fail(500, 'Laporan belum bisa dibaca.');
+      }
     }
     if (action === 'errors' && req.method === 'GET') { // error server terakhir (provider gagal, kesalahan API)
-      try { return res.status(200).json({ ok: true, errors: await errlog.list(200), now: Date.now() }); }
-      catch (e) { return fail(500, 'Catatan error belum bisa dibaca.'); }
+      try {
+        return res.status(200).json({ ok: true, errors: await errlog.list(200), now: Date.now() });
+      }
+      catch (e) {
+        return fail(500, 'Catatan error belum bisa dibaca.');
+      }
     }
     if (action === 'log' && req.method === 'GET') { // catatan aktivitas, opsional per pengguna (?sub=)
-      try { return res.status(200).json({ ok: true, log: await alog.list(String((req.query && req.query.sub) || ''), 300) }); }
-      catch (e) { return fail(500, 'Catatan aktivitas belum bisa dibaca.'); }
+      try {
+        return res.status(200).json({ ok: true, log: await alog.list(String((req.query && req.query.sub) || ''), 300) });
+      }
+      catch (e) {
+        return fail(500, 'Catatan aktivitas belum bisa dibaca.');
+      }
     }
     // Broadcast ke bot WhatsApp (saluran + grup): daftar grup dan progres. Hanya developer (sudah dicek di atas).
     if (action === 'bcgroups' && req.method === 'GET') {
@@ -349,11 +436,17 @@ module.exports = async (req, res) => {
 
     if (action === 'dismissreport') { // tutup laporan (setelah pesannya dihapus / dianggap aman); id satu laporan atau msg = semua laporan pesan itu
       const [flat] = await R.run([['HGETALL', 'mt:chat:reports']]);
-      const del = []; for (let j = 0; j < (flat || []).length; j += 2) { if (flat[j] === String(body.id || '') || (body.msg && flat[j].split(':')[0] === String(body.msg))) del.push(flat[j]); }
+      const del = [];
+      for (let j = 0; j < (flat || []).length; j += 2) {
+        if (flat[j] === String(body.id || '') || (body.msg && flat[j].split(':')[0] === String(body.msg))) del.push(flat[j]);
+      }
       if (del.length) await R.run([['HDEL', 'mt:chat:reports', ...del]]);
       return res.status(200).json({ ok: true, closed: del.length });
     }
-    if (action === 'clearerrors') { await errlog.clear(); return res.status(200).json({ ok: true }); }
+    if (action === 'clearerrors') {
+      await errlog.clear();
+      return res.status(200).json({ ok: true });
+    }
 
     const logIt = (act, u, sub, detail) => alog.add({ by: me.email, act, sub, email: u && u.email, name: u && (u.dname || u.name), detail });
 
@@ -378,13 +471,30 @@ module.exports = async (req, res) => {
         await logIt('credit', u, body.sub, (mode === 'add' ? '+' + n + ' koin' : mode === 'sub' ? '-' + n + ' koin' : 'Saldo koin diatur ke ' + n) + ' (sebelumnya ' + before + ')' + (body.note ? ' (' + clip(body.note, 80) + ')' : ''));
         return res.status(200).json({ ok: true, credit: credits.info(rec, roleOf(u.email, rec)) });
       }
-      if (op === 'warn') { const t = clip(body.text, 300); if (!t) return fail(400, 'Isi peringatan dulu.'); u.warning = t; u.warnedAt = Date.now(); detail = t; }
+      if (op === 'warn') {
+        const t = clip(body.text, 300);
+        if (!t) return fail(400, 'Isi peringatan dulu.');
+        u.warning = t;
+        u.warnedAt = Date.now();
+        detail = t;
+      }
       else if (op === 'unwarn') delete u.warning;
       else if (op === 'role') {
         if (!ASSIGN_ROLES.includes(body.role)) return fail(400, 'Role tidak dikenal.');
         const was = roleOf(u.email, u);
-        if (body.role === 'member') { delete u.role; delete u.roleUntil; detail = 'Role dicabut (sebelumnya ' + was.toUpperCase() + ')'; }
-        else if (body.role === 'owner') { u.role = 'owner'; delete u.roleUntil; delete u.crMax; delete u.cr; delete u.crBonus; detail = 'OWNER (permanen, koin tak terbatas)' + (was !== 'member' ? '; sebelumnya ' + was.toUpperCase() : ''); } // owner: tanpa durasi
+        if (body.role === 'member') {
+          delete u.role;
+          delete u.roleUntil;
+          detail = 'Role dicabut (sebelumnya ' + was.toUpperCase() + ')';
+        }
+        else if (body.role === 'owner') {
+          u.role = 'owner';
+          delete u.roleUntil;
+          delete u.crMax;
+          delete u.cr;
+          delete u.crBonus;
+          detail = 'OWNER (permanen, koin tak terbatas)' + (was !== 'member' ? '; sebelumnya ' + was.toUpperCase() : '');
+        } // owner: tanpa durasi
         else {
           // days: jumlah hari masa aktif (1-3650), 0 = permanen. Tanpa days = 7 hari. Memberi ulang role = hitung dari sekarang. Role kini hanya badge (tidak memberi koin).
           const days = body.days === undefined ? 7 : Math.floor(Number(body.days));
@@ -396,20 +506,28 @@ module.exports = async (req, res) => {
       }
       else if (op === 'badge') { // badge kustom di samping role: teks maks. 14 karakter + warna dari daftar. Teks kosong = hapus badge.
         const t = clip(String(body.text == null ? '' : body.text).replace(/[\u0000-\u001f<>]/g, ''), 14);
-        if (!t) { if (!u.badge) return fail(400, 'Pengguna ini belum punya badge kustom.'); delete u.badge; detail = 'Badge kustom dihapus'; }
+        if (!t) {
+          if (!u.badge) return fail(400, 'Pengguna ini belum punya badge kustom.');
+          delete u.badge;
+          detail = 'Badge kustom dihapus';
+        }
         else {
           const c = String(body.color || '').toLowerCase();
           if (!BADGE_COLORS.includes(c)) return fail(400, 'Warna badge tidak dikenal.');
-          u.badge = { t, c }; detail = 'Badge kustom "' + t + '" ' + c;
+          u.badge = { t, c };
+          detail = 'Badge kustom "' + t + '" ' + c;
         }
       }
       else if (op === 'ban') u.banned = true;
       else if (op === 'unban') delete u.banned;
-      else if (op === 'remove') { if (u.banned) return fail(400, 'Pengguna ini sedang diblokir. Menghapusnya akan menghilangkan blokir, jadi buka blokir dulu bila memang ingin menghapus.'); delete st.users[body.sub]; }
+      else if (op === 'remove') {
+        if (u.banned) return fail(400, 'Pengguna ini sedang diblokir. Menghapusnya akan menghilangkan blokir, jadi buka blokir dulu bila memang ingin menghapus.');
+        delete st.users[body.sub];
+      }
       else return fail(400, 'Aksi tidak dikenal.');
       await store.save(st);
       await logIt(op, u, body.sub, detail);
-      if (op === 'role' || op === 'badge') await R.run([['INCR', 'mt:chat:ver']]).catch(() => {}); // chat Global Chat memuat ulang supaya badge/role baru langsung tampil
+      if (op === 'role' || op === 'badge') await R.run([['INCR', 'mt:chat:ver']]).catch(() => { }); // chat Global Chat memuat ulang supaya badge/role baru langsung tampil
       return res.status(200).json({ ok: true });
     }
 
@@ -417,7 +535,9 @@ module.exports = async (req, res) => {
       const ids = Array.isArray(body.tools) ? body.tools.map(String) : [];
       if (!ids.length || ids.length > 4 || ids.some((id) => !TOOL_ID.test(id))) return fail(400, 'Tool tidak dikenal.');
       const set = new Set(offOf(st.tools));
-      for (const id of ids) { if (body.off) set.add(id); else set.delete(id); }
+      for (const id of ids) {
+        if (body.off) set.add(id); else set.delete(id);
+      }
       st.tools.__off = { id: '__off', list: [...set] };
       await store.save(st);
       await logIt(body.off ? 'tool-off' : 'tool-on', null, undefined, ids.join(', '));
@@ -487,7 +607,10 @@ module.exports = async (req, res) => {
       }
       const key = 'bc:' + me.sub + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 8);
       const r = await bc.send({ text, image, channel: wantCh, mode, pick, exclude, delayMs }, key);
-      if (!r.ok) { if (image) await dropBc(image); return fail(r.code === 409 ? 409 : 502, r.error); }
+      if (!r.ok) {
+        if (image) await dropBc(image);
+        return fail(r.code === 409 ? 409 : 502, r.error);
+      }
       const d = r.data || {};
       await logIt('broadcast', null, undefined, (text || '[gambar]').slice(0, 60) + ' · ' + [wantCh ? 'saluran' : '', mode === 'all' ? 'semua grup (' + (d.total || 0) + ')' : mode === 'pick' ? pick.length + ' grup dipilih' : ''].filter(Boolean).join(' + ') + (exclude.length ? ' · ' + exclude.length + ' dikecualikan' : ''));
       return res.status(200).json({ ok: true, id: d.id || '', total: d.total || 0, channel: !!d.channel, delayMs: d.delayMs || 0, duplicate: !!d.duplicate });
@@ -532,6 +655,8 @@ module.exports = async (req, res) => {
     return fail(action ? 405 : 404, 'Aksi tidak dikenal.');
   } catch (e) {
     errlog.report('admin', e);
-    return fail(500, 'Penyimpanan bermasalah, coba lagi.');
+    // Penyebab asli hanya untuk developer; pengunjung biasa tetap menerima pesan umum.
+    if (!me || !isOwner(me.email)) return fail(500, 'Penyimpanan bermasalah, coba lagi.');
+    return fail(500, 'Penyimpanan bermasalah: ' + String((e && e.message) || 'penyebab tidak diketahui').slice(0, 200));
   }
 };

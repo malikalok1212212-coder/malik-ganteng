@@ -13,8 +13,14 @@ const R = require('./_redis');
 const P = require('./_prof');
 const rate = require('./_rate');
 const { clean } = require('./_filter');
-let blob = null; try { blob = require('@vercel/blob'); } catch (e) { /* opsional */ }
-let bclient = null; try { bclient = require('@vercel/blob/client'); } catch (e) { /* opsional */ }
+let blob = null;
+try {
+  blob = require('@vercel/blob');
+} catch (e) { /* opsional */ }
+let bclient = null;
+try {
+  bclient = require('@vercel/blob/client');
+} catch (e) { /* opsional */ }
 
 const TTL = 24 * 3600e3, MAX_ACTIVE = 30, BGS = 8, MAX_IMG = 2.5 * 1024 * 1024, MAX_VID = 4.2 * 1024 * 1024, MAX_BODY = 4.4 * 1024 * 1024;
 // Unggahan besar langsung dari browser ke Vercel Blob (tanpa lewat fungsi, jadi tidak kena batas body 4,5 MB). Batas bisa diubah lewat env STATUS_MAX_MB.
@@ -31,7 +37,10 @@ function sniff(b) {
   if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { ext: 'jpg', mime: 'image/jpeg', k: 'i' };
   if (b.length > 12 && b.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return { ext: 'png', mime: 'image/png', k: 'i' };
   if (b.length > 12 && b.slice(0, 4).toString() === 'RIFF' && b.slice(8, 12).toString() === 'WEBP') return { ext: 'webp', mime: 'image/webp', k: 'i' };
-  if (b.length > 12 && b.toString('ascii', 4, 8) === 'ftyp') { const br = b.toString('ascii', 8, 12); if (/^[ -~]{4}$/.test(br)) return br.startsWith('qt') ? { ext: 'mov', mime: 'video/quicktime', k: 'v' } : { ext: 'mp4', mime: 'video/mp4', k: 'v' }; }
+  if (b.length > 12 && b.toString('ascii', 4, 8) === 'ftyp') {
+    const br = b.toString('ascii', 8, 12);
+    if (/^[ -~]{4}$/.test(br)) return br.startsWith('qt') ? { ext: 'mov', mime: 'video/quicktime', k: 'v' } : { ext: 'mp4', mime: 'video/mp4', k: 'v' };
+  }
   if (b.length > 12 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return { ext: 'webm', mime: 'video/webm', k: 'v' };
   return null;
 }
@@ -42,9 +51,13 @@ async function drop(items) {
   if (!items.length) return;
   const cmds = [];
   for (const it of items) cmds.push(['HDEL', D, it.id], ['DEL', vk(it.id)], ['DEL', rk(it.id)], ['ZREM', uk(it.sub), it.id]);
-  await R.run(cmds).catch(() => {});
+  await R.run(cmds).catch(() => { });
   const urls = items.map((i) => i.u).filter(blobUrl);
-  if (urls.length && blob && process.env.BLOB_READ_WRITE_TOKEN) { try { await blob.del(urls); } catch (e) { /* abaikan */ } }
+  if (urls.length && blob && process.env.BLOB_READ_WRITE_TOKEN) {
+    try {
+      await blob.del(urls);
+    } catch (e) { /* abaikan */ }
+  }
 }
 const view = (it) => ({ id: it.id, ts: it.ts, exp: it.ts + TTL, k: it.k, t: it.t, bg: it.bg, u: it.u, cap: it.cap });
 
@@ -56,12 +69,27 @@ async function feed(ctx) {
   const subs = [...new Set([...(feedList || []).reverse().filter((x) => !hidden.has(x)), me.sub])];
   const lists = await R.run(subs.map((s) => ['ZRANGE', uk(s), -MAX_ACTIVE - 5, -1, 'WITHSCORES']));
   const ids = [], map = {}, dead = [];
-  subs.forEach((s, i) => { const f = lists[i] || []; map[s] = []; for (let j = 0; j < f.length; j += 2) { const ts = num(f[j + 1]); if (ts > cut) { map[s].push(f[j]); ids.push(f[j]); } else dead.push(f[j]); } });
+  subs.forEach((s, i) => {
+    const f = lists[i] || [];
+    map[s] = [];
+    for (let j = 0; j < f.length; j += 2) {
+      const ts = num(f[j + 1]);
+      if (ts > cut) {
+        map[s].push(f[j]);
+        ids.push(f[j]);
+      } else dead.push(f[j]);
+    }
+  });
   const [raws] = ids.length ? await R.run([['HMGET', D, ...ids]]) : [[]];
-  const items = {}; ids.forEach((id, i) => { const it = P.parse(raws && raws[i]); if (it) items[id] = it; });
+  const items = {};
+  ids.forEach((id, i) => {
+    const it = P.parse(raws && raws[i]);
+    if (it) items[id] = it;
+  });
   if (dead.length) { // sisa yang kedaluwarsa: ambil datanya untuk membersihkan file, lalu buang
-    const [dr] = await R.run([['HMGET', D, ...dead.slice(0, 50)]]); const gone = (dr || []).map(P.parse).filter(Boolean);
-    if (gone.length) drop(gone).catch(() => {});
+    const [dr] = await R.run([['HMGET', D, ...dead.slice(0, 50)]]);
+    const gone = (dr || []).map(P.parse).filter(Boolean);
+    if (gone.length) drop(gone).catch(() => { });
   }
   const pr = await P.many(subs, now);
   const mineIds = map[me.sub].filter((id) => items[id]);
@@ -70,7 +98,8 @@ async function feed(ctx) {
   const users = [];
   for (const s of subs) {
     if (s === me.sub) continue;
-    const p = pr[s]; if (!p || p.banned) continue;
+    const p = pr[s];
+    if (!p || p.banned) continue;
     const its = map[s].filter((id) => items[id]).map((id) => ({ ...view(items[id]), seen: seen.has(id) }));
     if (!its.length) continue;
     users.push({ ...P.pub(p), items: its, unseen: its.filter((x) => !x.seen).length, latest: its[its.length - 1].ts });
@@ -88,7 +117,10 @@ async function post(ctx) {
 
 async function save(ctx, part, make, cleanup) {
   const { me, now } = ctx;
-  const bail = async (c, e) => { if (cleanup) await cleanup().catch(() => {}); return ctx.fail(c, e); };
+  const bail = async (c, e) => {
+    if (cleanup) await cleanup().catch(() => { });
+    return ctx.fail(c, e);
+  };
   if (await rate.cooling('stp', me.sub, 4000)) return bail(429, 'Pelan-pelan, tunggu beberapa detik sebelum posting lagi.');
   if (await rate.limited('stday', me.sub, 30, 86400)) return bail(429, 'Batas posting status hari ini tercapai.');
   const cut = now - TTL;
@@ -100,7 +132,10 @@ async function save(ctx, part, make, cleanup) {
   await R.run([['HSET', D, id, JSON.stringify(it)], ['ZADD', uk(me.sub), now, id], ['ZADD', FEED, now, me.sub], ['EXPIRE', uk(me.sub), 172800]]);
   // bersihkan milik sendiri yang sudah kedaluwarsa (sekalian dengan posting)
   const [old] = await R.run([['ZRANGEBYSCORE', uk(me.sub), 0, cut]]);
-  if (old && old.length) { const [raw] = await R.run([['HMGET', D, ...old.slice(0, 50)]]); drop((raw || []).map(P.parse).filter(Boolean)).catch(() => {}); }
+  if (old && old.length) {
+    const [raw] = await R.run([['HMGET', D, ...old.slice(0, 50)]]);
+    drop((raw || []).map(P.parse).filter(Boolean)).catch(() => { });
+  }
   return ctx.ok({ item: view(it) });
 }
 
@@ -109,13 +144,21 @@ async function media(ctx) {
   const { req } = ctx;
   if (!blob || !process.env.BLOB_READ_WRITE_TOKEN) return ctx.fail(500, 'Status foto/video butuh Vercel Blob.');
   if (Number(req.headers['content-length'] || 0) > MAX_BODY) return ctx.fail(413, 'Ukuran file terlalu besar (maksimal foto 2,5 MB, video 4 MB).');
-  const chunks = []; let size = 0;
-  for await (const c of req) { size += c.length; if (size > MAX_BODY) return ctx.fail(413, 'Ukuran file terlalu besar (maksimal foto 2,5 MB, video 4 MB).'); chunks.push(c); }
+  const chunks = [];
+  let size = 0;
+  for await (const c of req) {
+    size += c.length;
+    if (size > MAX_BODY) return ctx.fail(413, 'Ukuran file terlalu besar (maksimal foto 2,5 MB, video 4 MB).');
+    chunks.push(c);
+  }
   const buf = Buffer.concat(chunks), type = sniff(buf);
   if (!type) return ctx.fail(415, 'Format tidak didukung. Gunakan JPG, PNG, WebP, atau video MP4, MOV, WebM.');
   if (type.k === 'i' && buf.length > MAX_IMG) return ctx.fail(413, 'Foto terlalu besar (maksimal 2,5 MB).');
   if (type.k === 'v' && buf.length > MAX_VID) return ctx.fail(413, 'Video terlalu besar (maksimal 4 MB).');
-  let cap = ''; try { cap = clean(P.clip(decodeURIComponent(String(req.headers['x-caption'] || '')), 150)).trim(); } catch (e) { /* abaikan */ }
+  let cap = '';
+  try {
+    cap = clean(P.clip(decodeURIComponent(String(req.headers['x-caption'] || '')), 150)).trim();
+  } catch (e) { /* abaikan */ }
   return save(ctx, null, async () => {
     const up = await blob.put('status/' + (type.k === 'v' ? 'video.' : 'foto.') + type.ext, buf, { access: 'public', addRandomSuffix: true, contentType: type.mime });
     return { k: type.k, u: up.url, cap, mime: type.mime };
@@ -136,7 +179,7 @@ async function token(ctx) {
     request: req,
     body: { type: 'blob.generate-client-token', payload: { pathname, callbackUrl: 'https://' + host + '/api/social?a=sdone', clientPayload: null, multipart: false } },
     onBeforeGenerateToken: async () => ({ allowedContentTypes: [type], maximumSizeInBytes: size, addRandomSuffix: false, validUntil: Date.now() + 15 * 60e3 }),
-    onUploadCompleted: async () => {}
+    onUploadCompleted: async () => { }
   });
   if (!out || !out.clientToken) return ctx.fail(500, 'Gagal menyiapkan unggahan.');
   return ctx.ok({ clientToken: out.clientToken, pathname, max: MAX_BIG });
@@ -150,10 +193,22 @@ async function finish(ctx) {
   if (!blob || !process.env.BLOB_READ_WRITE_TOKEN) return ctx.fail(500, 'Status foto/video butuh Vercel Blob.');
   const del = () => blob.del(url);
   let info, head;
-  try { info = await blob.head(url); const r = await fetch(url, { headers: { Range: 'bytes=0-63' } }); head = Buffer.from(await r.arrayBuffer()).slice(0, 64); } catch (e) { return ctx.fail(400, 'File belum selesai diunggah. Coba lagi.'); }
+  try {
+    info = await blob.head(url);
+    const r = await fetch(url, { headers: { Range: 'bytes=0-63' } });
+    head = Buffer.from(await r.arrayBuffer()).slice(0, 64);
+  } catch (e) {
+    return ctx.fail(400, 'File belum selesai diunggah. Coba lagi.');
+  }
   const type = sniff(head);
-  if (!type || (m[2] === 'video') !== (type.k === 'v')) { await del().catch(() => {}); return ctx.fail(415, 'Isi file tidak cocok dengan format yang didukung.'); }
-  if (!info || Number(info.size) > MAX_BIG || Number(info.size) <= 0) { await del().catch(() => {}); return ctx.fail(413, 'File terlalu besar (maksimal ' + Math.round(MAX_BIG / 1048576) + ' MB).'); }
+  if (!type || (m[2] === 'video') !== (type.k === 'v')) {
+    await del().catch(() => { });
+    return ctx.fail(415, 'Isi file tidak cocok dengan format yang didukung.');
+  }
+  if (!info || Number(info.size) > MAX_BIG || Number(info.size) <= 0) {
+    await del().catch(() => { });
+    return ctx.fail(413, 'File terlalu besar (maksimal ' + Math.round(MAX_BIG / 1048576) + ' MB).');
+  }
   const [fresh] = await R.run([['SET', 'mt:st:used:' + crypto.createHash('sha256').update(url).digest('hex').slice(0, 32), '1', 'NX', 'EX', 172800]]);
   if (fresh !== 'OK') return ctx.fail(409, 'File ini sudah dipakai untuk status.');
   const cap = clean(P.clip(b.cap, 150)).trim();
@@ -178,9 +233,13 @@ async function viewers(ctx) {
   if (!it || it.ts <= now - TTL) return ctx.fail(404, 'Status sudah tidak ada.');
   if (it.sub !== me.sub) return ctx.fail(403, 'Hanya pemilik status yang bisa melihat daftar viewers.');
   const [r, rxAll] = await R.run([['ZRANGE', vk(id), -200, -1, 'WITHSCORES'], ['HGETALL', rk(id)]]);
-  const emo = {}; for (let i = 0; i < (rxAll || []).length; i += 2) if (REACTS.includes(rxAll[i + 1])) emo[rxAll[i]] = rxAll[i + 1];
+  const emo = {};
+  for (let i = 0; i < (rxAll || []).length; i += 2) if (REACTS.includes(rxAll[i + 1])) emo[rxAll[i]] = rxAll[i + 1];
   const flat = r || [], subs = [], ts = {};
-  for (let i = 0; i < flat.length; i += 2) { subs.push(flat[i]); ts[flat[i]] = num(flat[i + 1]); }
+  for (let i = 0; i < flat.length; i += 2) {
+    subs.push(flat[i]);
+    ts[flat[i]] = num(flat[i + 1]);
+  }
   const pr = await P.many(subs, now);
   const list = subs.filter((s) => pr[s]).map((s) => ({ ...P.pub(pr[s]), ts: ts[s], rx: emo[s] || undefined })).sort((a, b) => b.ts - a.ts);
   const [n] = await R.run([['ZCARD', vk(id)]]);

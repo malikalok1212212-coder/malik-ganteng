@@ -10,7 +10,11 @@ const cookie = 'mt_session=' + encodeURIComponent(sign({ sub: 'u1', email: 'rina
 async function withFetch(fn, run) {
   const real = global.fetch;
   global.fetch = async (u, o) => fn(String(u)) || real(u, o);
-  try { return await run(); } finally { global.fetch = real; }
+  try {
+    return await run();
+  } finally {
+    global.fetch = real;
+  }
 }
 
 for (const [id, fields] of [['brat-v1', { text: 'halo' }], ['bratvid', { text: 'halo' }]]) {

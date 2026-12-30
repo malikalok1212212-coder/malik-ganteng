@@ -1,3 +1,20 @@
+## v56: perbaikan tampilan
+- Pemandu hanya menyapa di beranda dan menutup sendiri.
+- Feedback: Tool terkait default "Pilih tool".
+- Desktop: tab kategori membungkus ke baris baru.
+- Changelog di website diperbarui.
+
+## v55: kode dirapikan
+- Format api/, tests/, dan scripts/ dirapikan (hanya spasi dan baris, tanpa mengubah perilaku). public/ tidak diubah.
+
+## v54: error penyimpanan lebih jelas
+- Pembacaan Redis yang gagal sesaat diulang sekali.
+- Panel developer menampilkan penyebab asli error penyimpanan.
+
+## v47: perbaikan tab Statistik
+- Satu perintah Redis yang gagal tidak lagi menjatuhkan seluruh statistik; koneksi putus diulang sekali.
+- Bila tetap gagal, penyebab asli dari Redis ditampilkan.
+
 ## 26 Desember 2026
 
 - Perbaikan status provider: tiap tool dinilai dari providernya sendiri (GenCipta, NexaDev, api-cloud).

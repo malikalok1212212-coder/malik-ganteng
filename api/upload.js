@@ -1,7 +1,10 @@
 const { guard, clientIp, accessOk } = require('./_http');
 const { put } = require('@vercel/blob');
 const crypto = require('crypto');
-let bclient = null; try { bclient = require('@vercel/blob/client'); } catch (e) { /* SDK client tidak tersedia */ }
+let bclient = null;
+try {
+  bclient = require('@vercel/blob/client');
+} catch (e) { /* SDK client tidak tersedia */ }
 const { getUser, loginRequired, isOwner } = require('./_auth');
 const store = require('./_store');
 const rate = require('./_rate');
@@ -79,7 +82,9 @@ module.exports = async (req, res) => {
           return res.status(200).json({ ok: true, provider: 'supabase', uploadUrl: base + 'upload/sign/' + encodeURIComponent(SB_BUCKET) + '/' + name + '?token=' + tk[1], publicUrl: base + 'public/' + encodeURIComponent(SB_BUCKET) + '/' + name, max: MAX_BIG });
         }
         console.error('[upload] supabase sign gagal', r.status, JSON.stringify(j).slice(0, 200));
-      } catch (e) { console.error('[upload] supabase', e && e.message); }
+      } catch (e) {
+        console.error('[upload] supabase', e && e.message);
+      }
       if (!process.env.BLOB_READ_WRITE_TOKEN) return fail(500, 'Supabase belum bisa dipakai. Cek env dan nama bucket (harus ada dan public).');
     }
     if (!bclient) return fail(500, 'Unggahan besar belum tersedia di server ini.');
@@ -90,16 +95,19 @@ module.exports = async (req, res) => {
         request: req,
         body: { type: 'blob.generate-client-token', payload: { pathname, callbackUrl: 'https://' + host + '/api/upload', clientPayload: null, multipart: true } },
         onBeforeGenerateToken: async () => ({ allowedContentTypes: [type], maximumSizeInBytes: size, addRandomSuffix: false, validUntil: Date.now() + 15 * 60e3 }),
-        onUploadCompleted: async () => {}
+        onUploadCompleted: async () => { }
       });
       if (!out || !out.clientToken) return fail(500, 'Gagal menyiapkan unggahan.');
       return res.status(200).json({ ok: true, clientToken: out.clientToken, pathname, max: MAX_BIG });
-    } catch (e) { return fail(500, 'Gagal menyiapkan unggahan.'); }
+    } catch (e) {
+      return fail(500, 'Gagal menyiapkan unggahan.');
+    }
   }
   if (Number(req.headers['content-length'] || 0) > MAX) return fail(413, 'Ukuran file terlalu besar.');
 
   try {
-    const chunks = []; let size = 0;
+    const chunks = [];
+    let size = 0;
     for await (const c of req) {
       size += c.length;
       if (size > MAX) return fail(413, 'Ukuran file terlalu besar.');
@@ -110,7 +118,10 @@ module.exports = async (req, res) => {
       const i = Number(req.query.i), n = Number(req.query.n);
       if (!Number.isInteger(i) || !Number.isInteger(n) || n < 1 || n > 60 || i < 0 || i >= n) return fail(400, 'Bagian video tidak valid.');
       if (!buf.length) return fail(400, 'Bagian video kosong.');
-      if (i === 0) { const t0 = sniff(buf); if (!t0 || !t0.video) return fail(415, 'Format video tidak didukung. Gunakan MP4, MOV, atau WebM.'); }
+      if (i === 0) {
+        const t0 = sniff(buf);
+        if (!t0 || !t0.video) return fail(415, 'Format video tidak didukung. Gunakan MP4, MOV, atau WebM.');
+      }
       const part = await put('uploads/part.bin', buf, { access: 'public', addRandomSuffix: true, contentType: 'application/octet-stream' });
       return res.status(200).json({ ok: true, url: part.url });
     }

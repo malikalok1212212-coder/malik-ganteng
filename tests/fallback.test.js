@@ -12,27 +12,43 @@ function mock(gcStatus) {
   const real = global.fetch, seen = [];
   global.fetch = async (u) => {
     const s = String(u);
-    if (/gencipta/.test(s)) { seen.push('gc'); return new Response(JSON.stringify({ error: 'x' }), { status: gcStatus }); }
-    if (/snaptik/.test(s)) { seen.push('nx'); return new Response(JSON.stringify(nxOk), { status: 200 }); }
+    if (/gencipta/.test(s)) {
+      seen.push('gc');
+      return new Response(JSON.stringify({ error: 'x' }), { status: gcStatus });
+    }
+    if (/snaptik/.test(s)) {
+      seen.push('nx');
+      return new Response(JSON.stringify(nxOk), { status: 200 });
+    }
     return real(u);
   };
-  return { seen, restore: () => { global.fetch = real; } };
+  return {
+    seen, restore: () => {
+      global.fetch = real;
+    }
+  };
 }
 
 test('tiktok-dl: GenCipta gagal 502 -> pindah ke jalur cadangan NexaDev', async () => {
-  fake.reset(); const m = mock(502);
+  fake.reset();
+  const m = mock(502);
   try {
     const r = await call(tool, { cookie, body: { tool: 'tiktok-dl', input: LINK } });
     assert.equal(r.body.ok, true, JSON.stringify(r.body));
     assert.deepEqual(m.seen, ['gc', 'nx']);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 
 test('tiktok-dl: input salah (bukan tiktok) ditolak tanpa memanggil provider', async () => {
-  fake.reset(); const m = mock(502);
+  fake.reset();
+  const m = mock(502);
   try {
     const r = await call(tool, { cookie, body: { tool: 'tiktok-dl', input: 'https://contoh.id/x' } });
     assert.equal(r.body.ok, false);
     assert.deepEqual(m.seen, []);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });

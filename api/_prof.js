@@ -9,7 +9,13 @@ const store = require('./_store');
 const PH = 'mt:soc:h', PU = 'mt:soc:p', ON = 'mt:soc:on', ONLINE_MS = 90000;
 const HRX = /^[a-z0-9_]{3,20}$/;
 const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-const parse = (raw) => { try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; } };
+const parse = (raw) => {
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+};
 const norm = (h) => String(h || '').trim().replace(/^@/, '').toLowerCase();
 
 function baseHandle(me) {
@@ -26,18 +32,24 @@ async function ensure(me, rec) {
   const g = typeof me.picture === 'string' && /^https:\/\//.test(me.picture) && me.picture.length < 400 ? me.picture : '';
   const n = clip((rec && rec.dname) || me.name || String(me.email || '').split('@')[0], 40);
   if (!p || !p.h) {
-    const root = baseHandle(me); let got = '';
+    const root = baseHandle(me);
+    let got = '';
     for (let i = 0; i < 6 && !got; i++) {
       const cand = i === 0 ? root : root.slice(0, 16) + Math.floor(1000 + Math.random() * 9000);
       if (!HRX.test(cand)) continue;
       const [ok] = await R.run([['HSETNX', PH, cand, me.sub]]);
-      if (ok === 1) got = cand; else { const [own] = await R.run([['HGET', PH, cand]]); if (own === me.sub) got = cand; }
+      if (ok === 1) got = cand; else {
+        const [own] = await R.run([['HGET', PH, cand]]);
+        if (own === me.sub) got = cand;
+      }
     }
     if (!got) throw new Error('handle gagal dibuat');
     p = { h: got, n, g };
     await R.run([['HSET', PU, me.sub, JSON.stringify(p)]]);
   } else if (p.n !== n || (p.g || '') !== g) {
-    p.n = n; p.g = g; await R.run([['HSET', PU, me.sub, JSON.stringify(p)]]);
+    p.n = n;
+    p.g = g;
+    await R.run([['HSET', PU, me.sub, JSON.stringify(p)]]);
   }
   return p;
 }
@@ -52,7 +64,10 @@ async function adopt(username) {
   const acc = await store.accGet('users', u);
   if (!acc) return null;
   const [ok] = await R.run([['HSETNX', PH, u, sub]]);
-  if (ok !== 1) { const [own] = await R.run([['HGET', PH, u]]); if (own !== sub) return null; }
+  if (ok !== 1) {
+    const [own] = await R.run([['HGET', PH, u]]);
+    if (own !== sub) return null;
+  }
   await R.run([['HSET', PU, sub, JSON.stringify({ h: u, n: u, g: '' })]]);
   return sub;
 }
@@ -70,33 +85,44 @@ async function many(subs, now = Date.now()) {
   const list = [...new Set((subs || []).filter(Boolean))].slice(0, 80);
   if (!list.length) return {};
   const r0 = await R.run([['HMGET', PU, ...list], ...list.map((x) => ['ZSCORE', ON, x])]);
-  const ps = r0[0], seen = {}; list.forEach((x, i) => { seen[x] = Number(r0[i + 1]) || 0; });
+  const ps = r0[0], seen = {};
+  list.forEach((x, i) => {
+    seen[x] = Number(r0[i + 1]) || 0;
+  });
   const recs = await store.getUsers(list).catch(() => ({}));
   const out = {};
   list.forEach((sub, i) => {
-    const p = parse(ps && ps[i]); if (!p || !p.h) return;
+    const p = parse(ps && ps[i]);
+    if (!p || !p.h) return;
     const r = recs[sub] || {}, t = seen[sub] || 0;
     out[sub] = { h: p.h, name: clip(r.dname || p.n || p.h, 40), pic: typeof r.dpic === 'string' && r.dpic ? r.dpic : (p.g || ''), seen: t, online: now - t < ONLINE_MS, banned: !!r.banned };
   });
   return out;
 }
-async function one(sub, now) { return (await many([sub], now))[sub] || null; }
+async function one(sub, now) {
+  return (await many([sub], now))[sub] || null;
+}
 
-const touch = (sub, now = Date.now()) => R.run([['ZADD', ON, now, sub]]).catch(() => {});
+const touch = (sub, now = Date.now()) => R.run([['ZADD', ON, now, sub]]).catch(() => { });
 
 // Cari menurut username (awalan). Hasil tanpa akun diri sendiri dan akun yang diblokir developer.
 async function search(q, meSub, now = Date.now()) {
   const s = norm(q).replace(/[^a-z0-9_]/g, '').slice(0, 20);
   if (s.length < 2) return [];
   const subs = new Set();
-  const exact = await subOf(s); if (exact) subs.add(exact);
+  const exact = await subOf(s);
+  if (exact) subs.add(exact);
   const scan = async (key, mapFn) => {
     let cur = '0';
     for (let i = 0; i < 8 && subs.size < 12; i++) {
       const [r] = await R.run([['HSCAN', key, cur, 'MATCH', s + '*', 'COUNT', 1000]]);
       cur = String((r && r[0]) || '0');
       const flat = (r && r[1]) || [];
-      for (let j = 0; j < flat.length; j += 2) { const v = await mapFn(flat[j], flat[j + 1]); if (v) subs.add(v); if (subs.size >= 12) break; }
+      for (let j = 0; j < flat.length; j += 2) {
+        const v = await mapFn(flat[j], flat[j + 1]);
+        if (v) subs.add(v);
+        if (subs.size >= 12) break;
+      }
       if (cur === '0') break;
     }
   };

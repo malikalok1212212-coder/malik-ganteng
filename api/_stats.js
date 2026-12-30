@@ -19,13 +19,17 @@ async function record(tool, kind, sub, msg) {
     if (kind === 'e') cmds.push(['HSET', 'mt:stat:last', t, JSON.stringify({ ts: Date.now(), msg: String(msg || '').slice(0, 160) })]);
     if (sub) cmds.push(['PFADD', uk(d), String(sub)], ['EXPIRE', uk(d), KEEP]);
     await R.run(cmds);
-  } catch (e) { console.error('[stats]', e && e.message); }
+  } catch (e) {
+    console.error('[stats]', e && e.message);
+  }
 }
 
 // Pengguna aktif: dicatat paling sering sekali per 30 menit per pengguna (dipanggil dari auth, bukan tiap permintaan).
 async function active(sub) {
   if (!R.configured() || !sub) return;
-  try { await R.run([['PFADD', uk(dayKey()), String(sub)], ['EXPIRE', uk(dayKey()), KEEP]]); } catch (e) { /* abaikan */ }
+  try {
+    await R.run([['PFADD', uk(dayKey()), String(sub)], ['EXPIRE', uk(dayKey()), KEEP]]);
+  } catch (e) { /* abaikan */ }
 }
 
 // 7 hari terakhir (terbaru di akhir): [{ day, active, tools: { id: { u, o, e } } }] + kegagalan terakhir per tool
@@ -35,7 +39,16 @@ async function summary(n = 7) {
   const cmds = [];
   for (const d of days) cmds.push(['HGETALL', dk(d)], ['PFCOUNT', uk(d)]);
   cmds.push(['HGETALL', 'mt:stat:last']);
-  const r = await R.run(cmds);
+  // Baca saja, jadi aman diulang sekali bila koneksi ke Upstash putus sesaat.
+  const res = await R.runSoft(cmds).catch(() => R.runSoft(cmds));
+  const bad = res.filter((x) => x && x.error);
+  if (bad.length === res.length) throw new Error('redis: ' + bad[0].error);
+  let warn = '';
+  if (bad.length) {
+    warn = String(bad[0].error).slice(0, 160);
+    console.error('[stats.summary]', warn);
+  }
+  const r = res.map((x) => (x && !x.error ? x.result : null));
   const out = days.map((day, i) => {
     const flat = r[i * 2] || [], tools = {};
     for (let j = 0; j < flat.length; j += 2) {
@@ -46,8 +59,12 @@ async function summary(n = 7) {
     return { day, active: Number(r[i * 2 + 1]) || 0, tools };
   });
   const lf = r[days.length * 2] || [], last = {};
-  for (let j = 0; j < lf.length; j += 2) { try { last[lf[j]] = JSON.parse(lf[j + 1]); } catch (e) { /* lewati */ } }
-  return { days: out, last };
+  for (let j = 0; j < lf.length; j += 2) {
+    try {
+      last[lf[j]] = JSON.parse(lf[j + 1]);
+    } catch (e) { /* lewati */ }
+  }
+  return { days: out, last, ...(warn ? { warn } : {}) };
 }
 
 module.exports = { record, active, summary, dayStart, dayKey };

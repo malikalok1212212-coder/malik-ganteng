@@ -19,7 +19,10 @@ const P = require('./_prof');
 const rate = require('./_rate');
 const { clean } = require('./_filter');
 const { sniff } = require('./_story');
-let blob = null; try { blob = require('@vercel/blob'); } catch (e) { /* opsional */ }
+let blob = null;
+try {
+  blob = require('@vercel/blob');
+} catch (e) { /* opsional */ }
 
 const MAXLEN = 1000, KEEP = 1000, DEL_WINDOW = 48 * 3600e3, EDIT_WINDOW = 15 * 60e3, ST_TTL = 24 * 3600e3;
 const MAX_IMG = 2.5 * 1024 * 1024, MAX_PIN = 3, MAX_BLOCK = 200;
@@ -60,26 +63,30 @@ async function convs(ctx) {
   const cmds = [['HMGET', 'mt:dm:conv', ...cids], ['HGETALL', un(me)], ['SMEMBERS', pin(me)]];
   for (const c of cids) cmds.push(['ZRANGE', mk(c), -1, -1], ['HGET', clr(c), me], ['HGET', dv(c), me]);
   const r = await R.run(cmds);
-  const conv = r[0] || [], unread = {}; for (let i = 0; i < (r[1] || []).length; i += 2) unread[r[1][i]] = num(r[1][i + 1]);
+  const conv = r[0] || [], unread = {};
+  for (let i = 0; i < (r[1] || []).length; i += 2) unread[r[1][i]] = num(r[1][i + 1]);
   const pinned = new Set(r[2] || []);
   const peers = [], rows = [];
   cids.forEach((c, i) => {
-    const cm = P.parse(conv[i]); if (!cm) return;
+    const cm = P.parse(conv[i]);
+    if (!cm) return;
     const peer = cm.a === me ? cm.b : cm.a;
     const lastRaw = (r[3 + i * 3] || [])[0], cl = num(r[4 + i * 3]), dvTs = num(r[5 + i * 3]);
     const last = P.parse(lastRaw);
-    rows.push({ c, peer, last: last && last.ts > cl ? last : null, unread: unread[c] || 0, dvTs, pin: pinned.has(c) }); peers.push(peer);
+    rows.push({ c, peer, last: last && last.ts > cl ? last : null, unread: unread[c] || 0, dvTs, pin: pinned.has(c) });
+    peers.push(peer);
   });
   const pr = await P.many(peers, ctx.now), out = [], deliver = [];
   for (const x of rows) {
-    const p = pr[x.peer]; if (!p || p.banned) continue;
+    const p = pr[x.peer];
+    if (!p || p.banned) continue;
     if (!x.last) continue; // dihapus semua oleh pengguna ini
     const mine = x.last.f === me;
     out.push({ h: p.h, name: p.name, pic: p.pic, online: p.online, seen: p.seen, unread: x.unread, pin: x.pin, last: { t: label(x.last), ts: x.last.ts, mine, del: !!x.last.del } });
     if (!mine && x.last.ts > x.dvTs) deliver.push(['HSET', dv(x.c), me, x.last.ts], ['INCR', cv(x.c)]);
   }
   out.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0)); // urutan stabil: sematan di atas, sisanya tetap terbaru dulu
-  if (deliver.length) await R.run(deliver).catch(() => {}); // pesan masuk dianggap "sampai" begitu daftar percakapan dimuat
+  if (deliver.length) await R.run(deliver).catch(() => { }); // pesan masuk dianggap "sampai" begitu daftar percakapan dimuat
   return ctx.ok({ convs: out });
 }
 
@@ -87,7 +94,8 @@ async function convs(ctx) {
 // read=1: layar percakapan sedang terbuka, jadi pesan lawan bicara ditandai dibaca.
 async function thread(ctx) {
   const { me, q } = ctx;
-  const pe = await peerOf(ctx, q.h); if (pe.err) return ctx.fail(...pe.err);
+  const pe = await peerOf(ctx, q.h);
+  if (pe.err) return ctx.fail(...pe.err);
   const c = cidOf(me.sub, pe.sub), wantRead = q.read === '1';
   const [ver, typ, pread, pseen, myUn, iBlock, isPin] = await R.run([['GET', cv(c)], ['GET', ty(c, pe.sub)], ['HGET', rd(c), pe.sub], ['ZSCORE', 'mt:soc:on', pe.sub], ['HGET', un(me.sub), c], ['SISMEMBER', blk(me.sub), pe.sub], ['SISMEMBER', pin(me.sub), c]]);
   const v = String(ver || '0'), head = { v, typing: !!typ, online: ctx.now - num(pseen) < P.ONLINE_MS, seen: num(pseen), peerRead: num(pread), blocked: num(iBlock) === 1, pin: num(isPin) === 1 };
@@ -114,7 +122,10 @@ async function thread(ctx) {
   }));
   if (wantRead && !before) {
     const newest = list.length ? list[list.length - 1].ts : 0, fromPeer = list.some((m) => m.f !== me.sub && m.ts > myRead);
-    if (fromPeer) { const r2 = await R.run([['HSET', rd(c), me.sub, newest], ['HSET', dv(c), me.sub, newest], ['HDEL', un(me.sub), c], ['INCR', cv(c)]]); head.v = String(r2[3]); }
+    if (fromPeer) {
+      const r2 = await R.run([['HSET', rd(c), me.sub, newest], ['HSET', dv(c), me.sub, newest], ['HDEL', un(me.sub), c], ['INCR', cv(c)]]);
+      head.v = String(r2[3]);
+    }
     else if (num(myUn) > 0) await R.run([['HDEL', un(me.sub), c]]);
   }
   return ctx.ok({ ...head, peer: P.pub(pe.pr), messages: out, more });
@@ -124,7 +135,8 @@ async function thread(ctx) {
 // Mengembalikan { id, ts } atau { err: [kode, pesan] }.
 async function deliver(ctx, pe, part) {
   const { me, now } = ctx;
-  const bl = blockErr(await blockState(me.sub, pe.sub)); if (bl) return { err: bl };
+  const bl = blockErr(await blockState(me.sub, pe.sub));
+  if (bl) return { err: bl };
   const c = cidOf(me.sub, pe.sub);
   const [known] = await R.run([['HGET', 'mt:dm:conv', c]]);
   if (!known) { // percakapan baru: batasi supaya tidak dipakai untuk spam banyak orang
@@ -138,13 +150,16 @@ async function deliver(ctx, pe, part) {
     ['ZADD', uk(me.sub), now, c], ['ZADD', uk(pe.sub), now, c],
     ['HINCRBY', un(pe.sub), c, 1], ['INCR', cv(c)], ['HSET', rd(c), me.sub, now], ['DEL', ty(c, me.sub)]
   ]);
-  try { await require('./_push').notifyDm({ to: pe.sub, from: ctx.profile, text: label(msg) }); } catch (e) { /* push opsional */ }
+  try {
+    await require('./_push').notifyDm({ to: pe.sub, from: ctx.profile, text: label(msg) });
+  } catch (e) { /* push opsional */ }
   return { id, ts: now };
 }
 
 async function send(ctx) {
   const { me, b } = ctx;
-  const pe = await peerOf(ctx, b.h); if (pe.err) return ctx.fail(...pe.err);
+  const pe = await peerOf(ctx, b.h);
+  if (pe.err) return ctx.fail(...pe.err);
   const text = clean(P.clip(b.t, MAXLEN)).trim();
   if (!text) return ctx.fail(400, 'Pesan kosong.');
   if (await rate.cooling('dm', me.sub, 600)) return ctx.fail(429, 'Pelan-pelan, tunggu sebentar.');
@@ -160,7 +175,8 @@ async function send(ctx) {
     if (!sr) return ctx.fail(404, 'Status sudah tidak ada.');
     part.sr = sr;
   }
-  const r = await deliver(ctx, pe, part); if (r.err) return ctx.fail(...r.err);
+  const r = await deliver(ctx, pe, part);
+  if (r.err) return ctx.fail(...r.err);
   return ctx.ok({ id: r.id, ts: r.ts });
 }
 
@@ -184,36 +200,61 @@ async function toSub(ctx, sub, part) {
 async function media(ctx) {
   const { me, req } = ctx;
   if (!blob || !process.env.BLOB_READ_WRITE_TOKEN) return ctx.fail(500, 'Kirim foto butuh Vercel Blob.');
-  let h = ''; try { h = decodeURIComponent(String(req.headers['x-h'] || '')); } catch (e) { /* abaikan */ }
-  const pe = await peerOf(ctx, h); if (pe.err) return ctx.fail(...pe.err);
-  const bl = blockErr(await blockState(me.sub, pe.sub)); if (bl) return ctx.fail(...bl);
+  let h = '';
+  try {
+    h = decodeURIComponent(String(req.headers['x-h'] || ''));
+  } catch (e) { /* abaikan */ }
+  const pe = await peerOf(ctx, h);
+  if (pe.err) return ctx.fail(...pe.err);
+  const bl = blockErr(await blockState(me.sub, pe.sub));
+  if (bl) return ctx.fail(...bl);
   if (Number(req.headers['content-length'] || 0) > MAX_IMG + 4096) return ctx.fail(413, 'Foto terlalu besar (maksimal 2,5 MB).');
   if (await rate.cooling('dmimg', me.sub, 3000)) return ctx.fail(429, 'Pelan-pelan, tunggu sebentar.');
   if (await rate.limited('dmimg1', me.sub, 30, 3600)) return ctx.fail(429, 'Terlalu banyak foto. Coba lagi nanti.');
-  const chunks = []; let size = 0;
-  for await (const ch of req) { size += ch.length; if (size > MAX_IMG + 4096) return ctx.fail(413, 'Foto terlalu besar (maksimal 2,5 MB).'); chunks.push(ch); }
+  const chunks = [];
+  let size = 0;
+  for await (const ch of req) {
+    size += ch.length;
+    if (size > MAX_IMG + 4096) return ctx.fail(413, 'Foto terlalu besar (maksimal 2,5 MB).');
+    chunks.push(ch);
+  }
   const buf = Buffer.concat(chunks), type = sniff(buf);
   if (!type || type.k !== 'i') return ctx.fail(415, 'Format tidak didukung. Gunakan foto JPG, PNG, atau WebP.');
   if (buf.length > MAX_IMG) return ctx.fail(413, 'Foto terlalu besar (maksimal 2,5 MB).');
-  let cap = ''; try { cap = clean(P.clip(decodeURIComponent(String(req.headers['x-caption'] || '')), 300)).trim(); } catch (e) { /* abaikan */ }
+  let cap = '';
+  try {
+    cap = clean(P.clip(decodeURIComponent(String(req.headers['x-caption'] || '')), 300)).trim();
+  } catch (e) { /* abaikan */ }
   const c = cidOf(me.sub, pe.sub);
-  let up; try { up = await blob.put('dm/' + c + '/foto.' + type.ext, buf, { access: 'public', addRandomSuffix: true, contentType: type.mime }); } catch (e) { return ctx.fail(500, 'Foto gagal diunggah. Coba lagi.'); }
+  let up;
+  try {
+    up = await blob.put('dm/' + c + '/foto.' + type.ext, buf, { access: 'public', addRandomSuffix: true, contentType: type.mime });
+  } catch (e) {
+    return ctx.fail(500, 'Foto gagal diunggah. Coba lagi.');
+  }
   const r = await deliver(ctx, pe, { t: cap, k: 'i', u: up.url });
-  if (r.err) { blob.del(up.url).catch(() => {}); return ctx.fail(...r.err); }
+  if (r.err) {
+    blob.del(up.url).catch(() => { });
+    return ctx.fail(...r.err);
+  }
   return ctx.ok({ id: r.id, ts: r.ts });
 }
 
 async function find(c, id) {
   const ms = parseInt(String(id).split('-')[0], 36) || 0;
   const [cand] = await R.run([['ZRANGEBYSCORE', mk(c), ms, ms]]);
-  for (const raw of cand || []) { const m = P.parse(raw); if (m && m.id === id) return { raw, m }; }
+  for (const raw of cand || []) {
+    const m = P.parse(raw);
+    if (m && m.id === id) return { raw, m };
+  }
   return null;
 }
 
 // Hapus pesan: hanya milik sendiri, dalam 48 jam; pesan diganti tanda "Pesan ini dihapus" untuk kedua pihak.
 async function del(ctx) {
   const { me, b, now } = ctx;
-  const pe = await peerOf(ctx, b.h); if (pe.err) return ctx.fail(...pe.err);
+  const pe = await peerOf(ctx, b.h);
+  if (pe.err) return ctx.fail(...pe.err);
   const c = cidOf(me.sub, pe.sub);
   const f = await find(c, String(b.id || ''));
   if (!f) return ctx.fail(404, 'Pesan sudah tidak ada.');
@@ -222,14 +263,15 @@ async function del(ctx) {
   if (now - f.m.ts > DEL_WINDOW) return ctx.fail(400, 'Pesan lebih dari 48 jam tidak bisa dihapus untuk semua orang.');
   const tomb = { id: f.m.id, ts: f.m.ts, f: f.m.f, del: 1 };
   await R.run([['ZREM', mk(c), f.raw], ['ZADD', mk(c), f.m.ts, JSON.stringify(tomb)], ['HDEL', rx(c), f.m.id + '|' + me.sub, f.m.id + '|' + pe.sub], ['INCR', cv(c)]]);
-  if (f.m.k === 'i' && dmBlob(f.m.u) && blob && process.env.BLOB_READ_WRITE_TOKEN) blob.del(f.m.u).catch(() => {});
+  if (f.m.k === 'i' && dmBlob(f.m.u) && blob && process.env.BLOB_READ_WRITE_TOKEN) blob.del(f.m.u).catch(() => { });
   return ctx.ok({});
 }
 
 // Edit pesan teks: hanya milik sendiri, dalam 15 menit. Foto, reaksi status, dan pesan terhapus tidak bisa diedit.
 async function edit(ctx) {
   const { me, b, now } = ctx;
-  const pe = await peerOf(ctx, b.h); if (pe.err) return ctx.fail(...pe.err);
+  const pe = await peerOf(ctx, b.h);
+  if (pe.err) return ctx.fail(...pe.err);
   const text = clean(P.clip(b.t, MAXLEN)).trim();
   if (!text) return ctx.fail(400, 'Pesan kosong.');
   if (await rate.limited('dmed', me.sub, 20, 60)) return ctx.fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
@@ -249,11 +291,13 @@ async function edit(ctx) {
 // Reaksi emoji ke pesan (satu per orang per pesan). e kosong atau sama dengan reaksi sendiri = hapus.
 async function react(ctx) {
   const { me, b } = ctx;
-  const pe = await peerOf(ctx, b.h); if (pe.err) return ctx.fail(...pe.err);
+  const pe = await peerOf(ctx, b.h);
+  if (pe.err) return ctx.fail(...pe.err);
   const e = String(b.e || '');
   if (e && !REACTS.includes(e)) return ctx.fail(400, 'Reaksi tidak dikenal.');
   if (await rate.limited('dmrx', me.sub, 60, 60)) return ctx.fail(429, 'Terlalu banyak reaksi. Coba lagi sebentar lagi.');
-  const bl = blockErr(await blockState(me.sub, pe.sub)); if (bl) return ctx.fail(...bl);
+  const bl = blockErr(await blockState(me.sub, pe.sub));
+  if (bl) return ctx.fail(...bl);
   const c = cidOf(me.sub, pe.sub);
   const f = await find(c, String(b.id || ''));
   if (!f || f.m.del) return ctx.fail(404, 'Pesan sudah tidak ada.');
@@ -266,7 +310,8 @@ async function react(ctx) {
 // Blokir / buka blokir. Yang diblokir tidak bisa mengirim pesan, membalas status, atau melihat status pemblokir (dan sebaliknya).
 async function block(ctx) {
   const { me, b } = ctx;
-  const pe = await peerOf(ctx, b.h); if (pe.err) return ctx.fail(...pe.err);
+  const pe = await peerOf(ctx, b.h);
+  if (pe.err) return ctx.fail(...pe.err);
   const on = b.on === true || b.on === 1 || b.on === '1';
   if (on) {
     const [n] = await R.run([['SCARD', blk(me.sub)]]);
@@ -279,7 +324,8 @@ async function block(ctx) {
 // Sematkan percakapan ke atas daftar (maks 3).
 async function pinChat(ctx) {
   const { me, b } = ctx;
-  const pe = await peerOf(ctx, b.h); if (pe.err) return ctx.fail(...pe.err);
+  const pe = await peerOf(ctx, b.h);
+  if (pe.err) return ctx.fail(...pe.err);
   const c = cidOf(me.sub, pe.sub), on = b.on === true || b.on === 1 || b.on === '1';
   if (on) {
     const [has, n] = await R.run([['SISMEMBER', pin(me.sub), c], ['SCARD', pin(me.sub)]]);
@@ -292,7 +338,8 @@ async function pinChat(ctx) {
 // Hapus percakapan: hanya hilang dari tampilan pengguna ini. Bila kedua pihak sudah menghapus, isinya dibuang permanen.
 async function clear(ctx) {
   const { me, b, now } = ctx;
-  const pe = await peerOf(ctx, b.h); if (pe.err) return ctx.fail(...pe.err);
+  const pe = await peerOf(ctx, b.h);
+  if (pe.err) return ctx.fail(...pe.err);
   const c = cidOf(me.sub, pe.sub);
   const [known] = await R.run([['HGET', 'mt:dm:conv', c]]);
   if (!known) return ctx.ok({});
@@ -304,7 +351,7 @@ async function clear(ctx) {
     if (!last || last.ts <= num(other)) {
       const [all] = await R.run([['ZRANGE', mk(c), 0, -1]]);
       const urls = (all || []).map(P.parse).filter((m) => m && m.k === 'i' && dmBlob(m.u)).map((m) => m.u);
-      if (urls.length && blob && process.env.BLOB_READ_WRITE_TOKEN) blob.del(urls).catch(() => {});
+      if (urls.length && blob && process.env.BLOB_READ_WRITE_TOKEN) blob.del(urls).catch(() => { });
       await R.run([['DEL', mk(c)], ['DEL', rd(c)], ['DEL', dv(c)], ['DEL', clr(c)], ['DEL', cv(c)], ['DEL', rx(c)], ['HDEL', 'mt:dm:conv', c], ['ZREM', uk(pe.sub), c], ['SREM', pin(pe.sub), c], ['HDEL', un(pe.sub), c]]);
     }
   }
@@ -312,8 +359,9 @@ async function clear(ctx) {
 }
 
 async function typing(ctx) {
-  const pe = await peerOf(ctx, ctx.b.h); if (pe.err) return ctx.ok({});
-  await R.run([['SET', ty(cidOf(ctx.me.sub, pe.sub), ctx.me.sub), '1', 'PX', 5000]]).catch(() => {});
+  const pe = await peerOf(ctx, ctx.b.h);
+  if (pe.err) return ctx.ok({});
+  await R.run([['SET', ty(cidOf(ctx.me.sub, pe.sub), ctx.me.sub), '1', 'PX', 5000]]).catch(() => { });
   return ctx.ok({});
 }
 

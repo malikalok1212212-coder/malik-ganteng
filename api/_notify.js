@@ -22,7 +22,11 @@ function baseUrl() {
   if (!b) return { error: 'BOT_WEBHOOK_URL belum diisi' };
   if (!/^https?:\/\//i.test(b)) b = 'https://' + b;
   let u;
-  try { u = new URL(b); } catch (e) { return { error: 'BOT_WEBHOOK_URL tidak valid' }; }
+  try {
+    u = new URL(b);
+  } catch (e) {
+    return { error: 'BOT_WEBHOOK_URL tidak valid' };
+  }
   if (/^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.hostname) || u.hostname.endsWith('.local'))
     return { error: 'BOT_WEBHOOK_URL (' + u.hostname + ') alamat lokal, Vercel tidak bisa menjangkaunya. Pakai domain/IP publik bot' };
   return { base: b };
@@ -36,13 +40,21 @@ async function once(url, secret, body, key) {
       headers: { 'content-type': 'application/json', 'x-internal-key': secret, 'x-bot-secret': secret, 'x-idempotency-key': key },
       body, signal: ctrl.signal
     });
-    let detail = ''; if (!r.ok) { try { const j = await r.json(); detail = j && j.error ? String(j.error).slice(0, 120) : ''; } catch (e) { /* bukan JSON */ } }
+    let detail = '';
+    if (!r.ok) {
+      try {
+        const j = await r.json();
+        detail = j && j.error ? String(j.error).slice(0, 120) : '';
+      } catch (e) { /* bukan JSON */ }
+    }
     const reason = r.ok ? '' : r.status === 401 || r.status === 403 ? 'bot menolak kunci (BOT_SECRET harus sama dengan BOT_INTERNAL_API_KEY di bot)' : r.status === 404 ? 'bot membalas 404 (endpoint ' + new URL(url).pathname + ' belum ada di bot)' : r.status === 400 ? 'bot menolak data tool' + (detail ? ': ' + detail : '') : 'bot membalas ' + r.status + (detail ? ': ' + detail : '');
     return { sent: r.ok, reason, retry: r.status >= 500 };
   } catch (e) {
     // Timeout tidak diulang otomatis: bot bisa saja sudah mengirim, mengulang berisiko pesan ganda di Saluran
     return { sent: false, reason: why(e), retry: !(e && e.name === 'AbortError') };
-  } finally { clearTimeout(t); }
+  } finally {
+    clearTimeout(t);
+  }
 }
 async function notify(payload) {
   const secret = process.env.BOT_SECRET || '';
@@ -62,13 +74,20 @@ async function notify(payload) {
   return { sent: r.sent, reason: r.reason };
 }
 // Tes koneksi: hanya mengecek bot bisa dijangkau (status apa pun = terjangkau), tidak mengirim pengumuman
-notify.ping = async function () {
+notify.ping = async function() {
   const b = baseUrl();
   if (b.error) return { ok: false, reason: b.error };
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 8000);
-  try { const r = await fetch(b.base + (process.env.BOT_WEBHOOK_PATH || '/api/channel/new-tool'), { method: 'GET', signal: ctrl.signal }); return { ok: true, reason: 'bot terjangkau (status ' + r.status + ')' }; }
-  catch (e) { return { ok: false, reason: why(e) }; }
-  finally { clearTimeout(t); }
+  try {
+    const r = await fetch(b.base + (process.env.BOT_WEBHOOK_PATH || '/api/channel/new-tool'), { method: 'GET', signal: ctrl.signal });
+    return { ok: true, reason: 'bot terjangkau (status ' + r.status + ')' };
+  }
+  catch (e) {
+    return { ok: false, reason: why(e) };
+  }
+  finally {
+    clearTimeout(t);
+  }
 };
 notify.baseUrl = baseUrl;
 notify.why = why;

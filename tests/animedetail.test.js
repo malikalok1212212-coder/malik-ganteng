@@ -28,23 +28,48 @@ test('parseAnimePage: judul, sinopsis, poster, batch, episode unik dan hanya htt
 test('parseAnimePage: tanpa episode -> null', () => assert.equal(parse('<h1>x</h1>', 'https://otakudesu.blog/anime/x'), null));
 
 test('anime-detail: host selain otakudesu ditolak sebelum fetch', async () => {
-  fake.reset(); const real = global.fetch; let hit = 0; global.fetch = async (u) => { if (/otakudesu|evil|127\.0|contoh\.id/.test(String(u))) { hit++; return new Response(page); } return real(u); };
+  fake.reset();
+  const real = global.fetch;
+  let hit = 0;
+  global.fetch = async (u) => {
+    if (/otakudesu|evil|127\.0|contoh\.id/.test(String(u))) {
+      hit++;
+      return new Response(page);
+    }
+    return real(u);
+  };
   try {
     for (const u of ['https://contoh.id/anime/x', 'https://evil-otakudesu.com/anime/x', 'https://otakudesu.com.evil.io/x', 'http://otakudesu.blog/anime/x', 'https://otakudesu.evil.com/anime/x', 'https://127.0.0.1/anime/x', 'https://user:p@otakudesu.blog/anime/x', 'bukan-url']) {
       const r = await call(tool, { cookie, body: { tool: 'anime-detail', input: u } });
       assert.equal(r.body.ok, false, u);
     }
     assert.equal(hit, 0, 'tidak ada fetch keluar');
-  } finally { global.fetch = real; }
+  } finally {
+    global.fetch = real;
+  }
 });
 test('anime-detail: link otakudesu valid dibaca, redirect ke host lain ditolak', async () => {
-  fake.reset(); const real = global.fetch;
+  fake.reset();
+  const real = global.fetch;
   try {
-    global.fetch = async (u) => { if (!/otakudesu/.test(String(u))) return real(u); const r = new Response(page, { status: 200 }); Object.defineProperty(r, 'url', { value: 'https://otakudesu.blog/anime/boruto-sub-indo' }); return r; };
+    global.fetch = async (u) => {
+      if (!/otakudesu/.test(String(u))) return real(u);
+      const r = new Response(page, { status: 200 });
+      Object.defineProperty(r, 'url', { value: 'https://otakudesu.blog/anime/boruto-sub-indo' });
+      return r;
+    };
     const a = await call(tool, { cookie, body: { tool: 'anime-detail', input: 'https://otakudesu.blog/anime/boruto-sub-indo/' } });
-    assert.equal(a.body.ok, true, JSON.stringify(a.body)); assert.equal(a.body.data.episode.length, 2);
-    global.fetch = async (u) => { if (!/otakudesu/.test(String(u))) return real(u); const r = new Response(page, { status: 200 }); Object.defineProperty(r, 'url', { value: 'https://evil.example/x' }); return r; };
+    assert.equal(a.body.ok, true, JSON.stringify(a.body));
+    assert.equal(a.body.data.episode.length, 2);
+    global.fetch = async (u) => {
+      if (!/otakudesu/.test(String(u))) return real(u);
+      const r = new Response(page, { status: 200 });
+      Object.defineProperty(r, 'url', { value: 'https://evil.example/x' });
+      return r;
+    };
     const b = await call(tool, { cookie, body: { tool: 'anime-detail', input: 'https://otakudesu.cloud/anime/lain' } });
     assert.equal(b.body.ok, false);
-  } finally { global.fetch = real; }
+  } finally {
+    global.fetch = real;
+  }
 });

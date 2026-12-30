@@ -16,7 +16,13 @@ module.exports = async (req, res) => {
   const me = getUser(req);
   const action = String((req.query && req.query.action) || '');
   let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch (e) {
+      body = {};
+    }
+  }
   body = body || {};
 
   try {
@@ -27,7 +33,11 @@ module.exports = async (req, res) => {
       if (!me || !isOwner(me.email)) return fail(403, 'Khusus developer.');
       const [raw] = await R.run([['LRANGE', KEY, 0, MAX - 1]]);
       const items = [];
-      for (const x of raw || []) { try { items.push(JSON.parse(x)); } catch (e) { /* lewati */ } }
+      for (const x of raw || []) {
+        try {
+          items.push(JSON.parse(x));
+        } catch (e) { /* lewati */ }
+      }
       return res.status(200).json({ ok: true, items });
     }
     if (req.method !== 'POST') return fail(405, 'Metode tidak diizinkan.');
@@ -38,7 +48,13 @@ module.exports = async (req, res) => {
       const id = clip(body.id, 40);
       if (!id) return fail(400, 'ID tidak valid.');
       const [raw] = await R.run([['LRANGE', KEY, 0, MAX - 1]]);
-      const hit = (raw || []).find((x) => { try { return JSON.parse(x).id === id; } catch (e) { return false; } });
+      const hit = (raw || []).find((x) => {
+        try {
+          return JSON.parse(x).id === id;
+        } catch (e) {
+          return false;
+        }
+      });
       if (hit) await R.run([['LREM', KEY, 1, hit]]);
       return res.status(200).json({ ok: true });
     }

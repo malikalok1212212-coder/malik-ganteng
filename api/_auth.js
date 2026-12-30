@@ -3,7 +3,10 @@ const COOKIE = 'mt_session';
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 hari
 
 const b64u = (s) => Buffer.from(s).toString('base64url');
-function secret() { const s = process.env.SESSION_SECRET || ''; return s.length >= 32 ? s : null; }
+function secret() {
+  const s = process.env.SESSION_SECRET || '';
+  return s.length >= 32 ? s : null;
+}
 const mac = (body, sec) => crypto.createHmac('sha256', sec).update(body).digest();
 
 function sign(payload) {
@@ -19,18 +22,29 @@ function verify(token) {
   const [body, sig] = String(token).split('.');
   if (!body || !sig) return null;
   const want = mac(body, sec);
-  let got; try { got = Buffer.from(sig, 'base64url'); } catch { return null; }
+  let got;
+  try {
+    got = Buffer.from(sig, 'base64url');
+  } catch {
+    return null;
+  }
   if (got.length !== want.length || !crypto.timingSafeEqual(got, want)) return null;
   try {
     const p = JSON.parse(Buffer.from(body, 'base64url').toString());
     return p.exp > Math.floor(Date.now() / 1000) ? p : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 function readCookie(req, name) {
   const hit = (req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith(name + '='));
   if (!hit) return '';
-  try { return decodeURIComponent(hit.slice(name.length + 1)); } catch { return ''; } // cookie rusak (mis. '%') dianggap tidak ada, bukan error 500
+  try {
+    return decodeURIComponent(hit.slice(name.length + 1));
+  } catch {
+    return '';
+  } // cookie rusak (mis. '%') dianggap tidak ada, bukan error 500
 }
 
 function getUser(req) {
@@ -65,7 +79,12 @@ const loginRequired = () => process.env.REQUIRE_LOGIN !== '0';
 
 const hashPw = (pw, salt) => crypto.scryptSync(String(pw), salt, 64).toString('hex');
 function checkPw(pw, salt, hash) {
-  try { const a = Buffer.from(hashPw(pw, salt), 'hex'), b = Buffer.from(String(hash), 'hex'); return a.length === b.length && crypto.timingSafeEqual(a, b); } catch { return false; }
+  try {
+    const a = Buffer.from(hashPw(pw, salt), 'hex'), b = Buffer.from(String(hash), 'hex');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
 }
 
 module.exports = { loginRequired, hashPw, checkPw, isOwner, ROLES, ASSIGN_ROLES, isTop, BADGE_COLORS, badgeOf, roleActive, roleOf, roleUntilOf, sign, verify, getUser, cookie, secret, MAX_AGE };

@@ -28,7 +28,13 @@ const nextMile = (cur) => MILE_LIST.find((m) => m > cur) || (Math.floor(cur / 10
 const SHIELD_COST = Math.max(1, parseInt(process.env.STREAK_SHIELD_COST, 10) || 5), SHIELD_MAX = 2;
 const missedOf = (rec, today) => (rec && rec.last && rec.last < today - 1 ? today - 1 - rec.last : 0);
 
-const parse = (raw) => { try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; } };
+const parse = (raw) => {
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+};
 const blank = () => ({ cur: 0, best: 0, total: 0, coins: 0, last: 0 });
 
 // Bentuk tampilan dari catatan tersimpan. cur otomatis 0 bila kemarin terlewat.
@@ -51,8 +57,15 @@ function view(rec, now) {
 async function calendar(sub, month, now) {
   let y, m;
   const mm = /^(\d{4})-(\d{2})$/.exec(String(month || ''));
-  if (mm && +mm[2] >= 1 && +mm[2] <= 12 && +mm[1] >= 2024 && +mm[1] <= 2100) { y = +mm[1]; m = +mm[2]; }
-  else { const d = new Date(now + WIB); y = d.getUTCFullYear(); m = d.getUTCMonth() + 1; }
+  if (mm && +mm[2] >= 1 && +mm[2] <= 12 && +mm[1] >= 2024 && +mm[1] <= 2100) {
+    y = +mm[1];
+    m = +mm[2];
+  }
+  else {
+    const d = new Date(now + WIB);
+    y = d.getUTCFullYear();
+    m = d.getUTCMonth() + 1;
+  }
   const first = Date.UTC(y, m - 1, 1) / DAY, next = Date.UTC(m === 12 ? y + 1 : y, m === 12 ? 0 : m, 1) / DAY;
   const [r] = await R.run([['ZRANGEBYSCORE', daysKey(sub), first, next - 1]]);
   return { month: y + '-' + String(m).padStart(2, '0'), first: new Date(first * DAY).getUTCDay(), length: next - first, claimed: (r || []).map((s) => Number(String(s).slice(8, 10))) };
@@ -76,7 +89,9 @@ async function claim(me, now = Date.now()) {
   const [raw] = await R.run([['HGET', REC, sub]]);
   const old = parse(raw) || blank();
   try {
-    if (old.last === today) { return { ok: false, already: true, ...(await status(sub, now)) }; }
+    if (old.last === today) {
+      return { ok: false, already: true, ...(await status(sub, now)) };
+    }
     const miss = missedOf(old, today), sh = Math.max(0, Math.min(SHIELD_MAX, old.sh || 0)), used = miss > 0 && miss <= sh ? miss : 0;
     const cur = old.last === today - 1 || used ? old.cur + 1 : 1, rw = reward(cur);
     const nw = { cur, best: Math.max(old.best || 0, cur), total: (old.total || 0) + 1, coins: (old.coins || 0) + rw.coins, last: today, sh: sh - used };
@@ -84,14 +99,18 @@ async function claim(me, now = Date.now()) {
     if (used) entry.shield = used;
     await R.run([['HSET', REC, sub, JSON.stringify(nw)], ['ZADD', daysKey(sub), today, dayStr(today)], ['ZREMRANGEBYSCORE', daysKey(sub), 0, today - 800], ['LPUSH', histKey(sub), JSON.stringify(entry)], ['LTRIM', histKey(sub), 0, 199]]);
     try {
-      await store.mutateUser(sub, (r) => { r = r || { firstSeen: now, logins: 0, email: me.email, name: me.name }; credits.add(r, rw.coins, 'streak'); return r; });
+      await store.mutateUser(sub, (r) => {
+        r = r || { firstSeen: now, logins: 0, email: me.email, name: me.name };
+        credits.add(r, rw.coins, 'streak');
+        return r;
+      });
     } catch (e) { // koin gagal masuk: batalkan catatan streak supaya pengguna bisa klaim lagi
-      await R.run([old.last || old.cur ? ['HSET', REC, sub, JSON.stringify(old)] : ['HDEL', REC, sub], ['ZREM', daysKey(sub), dayStr(today)], ['LPOP', histKey(sub)]]).catch(() => {});
+      await R.run([old.last || old.cur ? ['HSET', REC, sub, JSON.stringify(old)] : ['HDEL', REC, sub], ['ZREM', daysKey(sub), dayStr(today)], ['LPOP', histKey(sub)]]).catch(() => { });
       throw e;
     }
     return { ok: true, reward: rw, shieldUsed: used, ...(await status(sub, now)) };
   } catch (e) {
-    await R.run([['DEL', lockKey(sub, today)]]).catch(() => {});
+    await R.run([['DEL', lockKey(sub, today)]]).catch(() => { });
     throw e;
   }
 }
@@ -108,7 +127,9 @@ async function buyShield(me, now = Date.now()) {
     r = r || { firstSeen: now, logins: 0, email: me.email, name: me.name };
     const bal = credits.balanceOf(r);
     if (bal < SHIELD_COST) return r; // koin kurang: tidak ada perubahan
-    credits.set(r, bal - SHIELD_COST); paid = true; return r;
+    credits.set(r, bal - SHIELD_COST);
+    paid = true;
+    return r;
   });
   if (!paid) return { ok: false, code: 'coin', error: 'Koin belum cukup. Pelindung streak ' + SHIELD_COST + ' koin dari saldo (jatah gratis tidak bisa dipakai).', ...(await status(sub, now)) };
   try {
@@ -117,7 +138,11 @@ async function buyShield(me, now = Date.now()) {
     if ((cur.sh || 0) >= SHIELD_MAX) throw new Error('SHIELD_FULL');
     await R.run([['HSET', REC, sub, JSON.stringify({ ...cur, sh: (cur.sh || 0) + 1 })]]);
   } catch (e) {
-    await store.mutateUser(sub, (r) => { if (!r) return null; credits.add(r, SHIELD_COST, 'streak'); return r; }).catch(() => {});
+    await store.mutateUser(sub, (r) => {
+      if (!r) return null;
+      credits.add(r, SHIELD_COST, 'streak');
+      return r;
+    }).catch(() => { });
     if (e && e.message === 'SHIELD_FULL') return { ok: false, code: 'max', error: 'Pelindungmu sudah penuh (' + SHIELD_MAX + ').', ...(await status(sub, now)) };
     throw e;
   }

@@ -1,23 +1,33 @@
 const test = require('node:test'), assert = require('node:assert');
 const crypto = require('crypto');
 const { fake, call } = require('./helpers');
-const ecdh = crypto.createECDH('prime256v1'); ecdh.generateKeys();
+const ecdh = crypto.createECDH('prime256v1');
+ecdh.generateKeys();
 process.env.VAPID_PUBLIC_KEY = ecdh.getPublicKey().toString('base64url');
 process.env.VAPID_PRIVATE_KEY = ecdh.getPrivateKey().toString('base64url');
 const W = require('../api/_webpush'), P = require('../api/_push'), push = require('../api/push'), { sign } = require('../api/_auth');
 const u = (s) => Buffer.from(s, 'base64url');
 
-const cookieFor = (sub, name) => { const now = Math.floor(Date.now() / 1000); return 'mt_session=' + encodeURIComponent(sign({ sub, email: sub + '@contoh.id', name, iat: now, exp: now + 3600 })); };
+const cookieFor = (sub, name) => {
+  const now = Math.floor(Date.now() / 1000);
+  return 'mt_session=' + encodeURIComponent(sign({ sub, email: sub + '@contoh.id', name, iat: now, exp: now + 3600 }));
+};
 let n = 0;
 const newSub = (host = 'fcm.googleapis.com') => { // langganan palsu lengkap dengan kunci penerima asli
-  const k = crypto.createECDH('prime256v1'); k.generateKeys();
+  const k = crypto.createECDH('prime256v1');
+  k.generateKeys();
   return { endpoint: 'https://' + host + '/fcm/send/' + (++n), keys: { p256dh: k.getPublicKey().toString('base64url'), auth: crypto.randomBytes(16).toString('base64url') } };
 };
-const sent = []; const realFetch = global.fetch;
+const sent = [];
+const realFetch = global.fetch;
 test.beforeEach(() => {
-  fake.reset(); sent.length = 0;
+  fake.reset();
+  sent.length = 0;
   global.fetch = async (url, init) => {
-    if (String(url).startsWith('https://fcm.googleapis.com/')) { sent.push({ url: String(url), init }); return { ok: true, status: 201 }; }
+    if (String(url).startsWith('https://fcm.googleapis.com/')) {
+      sent.push({ url: String(url), init });
+      return { ok: true, status: 201 };
+    }
     return realFetch(url, init);
   };
 });
@@ -57,14 +67,18 @@ test('notifyChat: @nama hanya ke yang disebut, @semua ke semua, pengirim dilewat
   assert.equal(sent[0].init.headers['Content-Encoding'], 'aes128gcm');
   assert.match(sent[0].init.headers.Authorization, /^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=/);
   sent.length = 0;
-  await P.notifyChat({ sub: 'c', name: 'Dimas', text: 'tanpa mention' }); assert.equal(sent.length, 0);
-  await P.notifyChat({ sub: 'c', name: 'Dimas', text: '@semua rapat', all: true }); assert.equal(sent.length, 2); // a dan b, bukan pengirim c
+  await P.notifyChat({ sub: 'c', name: 'Dimas', text: 'tanpa mention' });
+  assert.equal(sent.length, 0);
+  await P.notifyChat({ sub: 'c', name: 'Dimas', text: '@semua rapat', all: true });
+  assert.equal(sent.length, 2); // a dan b, bukan pengirim c
   sent.length = 0;
-  await P.notifyChat({ sub: 'c', name: 'Dimas', text: '@semua palsu' }); assert.equal(sent.length, 0); // tanpa penanda all dari server = teks biasa
+  await P.notifyChat({ sub: 'c', name: 'Dimas', text: '@semua palsu' });
+  assert.equal(sent.length, 0); // tanpa penanda all dari server = teks biasa
 });
 
 test('langganan kedaluwarsa (410) dibuang otomatis', async () => {
-  const c = cookieFor('x1', 'Eko'); await call(push, { cookie: c, body: { op: 'subscribe', sub: newSub() } });
+  const c = cookieFor('x1', 'Eko');
+  await call(push, { cookie: c, body: { op: 'subscribe', sub: newSub() } });
   global.fetch = async (url, init) => String(url).startsWith('https://fcm.googleapis.com/') ? { ok: false, status: 410 } : realFetch(url, init);
   await P.notifyChat({ sub: 'y', name: 'Fani', text: 'hai @eko' });
   global.fetch = realFetch;
@@ -72,7 +86,8 @@ test('langganan kedaluwarsa (410) dibuang otomatis', async () => {
 });
 
 test('hapus akun membuang semua langganannya', async () => {
-  const c = cookieFor('z1', 'Gita'); await call(push, { cookie: c, body: { op: 'subscribe', sub: newSub() } });
+  const c = cookieFor('z1', 'Gita');
+  await call(push, { cookie: c, body: { op: 'subscribe', sub: newSub() } });
   assert.equal((await P.mine('z1')).length, 1);
   await P.purgeUser('z1');
   assert.equal((await P.mine('z1')).length, 0);
@@ -80,5 +95,6 @@ test('hapus akun membuang semua langganannya', async () => {
 
 test('GET menampilkan kunci publik tanpa login', async () => {
   const r = await call(push, { method: 'GET' });
-  assert.equal(r.body.enabled, true); assert.equal(r.body.key, process.env.VAPID_PUBLIC_KEY);
+  assert.equal(r.body.enabled, true);
+  assert.equal(r.body.key, process.env.VAPID_PUBLIC_KEY);
 });

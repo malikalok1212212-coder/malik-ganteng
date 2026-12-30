@@ -5,7 +5,10 @@ process.env.DEVELOPER_EMAILS = 'dev@contoh.id';
 const { sign } = require('../api/_auth');
 const admin = require('../api/admin');
 
-const cookieFor = (sub, email, name) => { const now = Math.floor(Date.now() / 1000); return 'mt_session=' + encodeURIComponent(sign({ sub, email, name, iat: now, exp: now + 3600 })); };
+const cookieFor = (sub, email, name) => {
+  const now = Math.floor(Date.now() / 1000);
+  return 'mt_session=' + encodeURIComponent(sign({ sub, email, name, iat: now, exp: now + 3600 }));
+};
 const page = (cookie, method = 'GET') => call(admin, { method, query: { page: '1' }, cookie });
 
 test.beforeEach(() => fake.reset());

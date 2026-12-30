@@ -34,7 +34,10 @@ async function login(username, email) {
 const adm = (action, o = {}) => call(admin, { query: { action, ...(o.query || {}) }, method: o.method || 'POST', body: o.body, cookie: o.cookie === undefined ? devCookie : o.cookie });
 
 test.beforeEach(async () => {
-  fake.reset(); mailbox.length = 0; botCalls = []; botMode = 'ok';
+  fake.reset();
+  mailbox.length = 0;
+  botCalls = [];
+  botMode = 'ok';
   devCookie = await login('dev', 'dev@contoh.id');
   userCookie = await login('biasa', 'biasa@contoh.id');
 });
@@ -49,7 +52,9 @@ test('broadcast: pengguna biasa dan tamu ditolak', async () => {
 
 test('broadcast: developer melihat daftar grup', async () => {
   const r = await adm('bcgroups', { method: 'GET' });
-  assert.equal(r.status, 200); assert.equal(r.body.groups.length, 1); assert.equal(r.body.channel.name, 'Saluran Uji');
+  assert.equal(r.status, 200);
+  assert.equal(r.body.groups.length, 1);
+  assert.equal(r.body.channel.name, 'Saluran Uji');
   assert.equal(botCalls[0].headers['x-internal-key'], 'rahasia-bot');
 });
 
@@ -63,9 +68,12 @@ test('broadcast: validasi input', async () => {
 
 test('broadcast: kirim ke saluran + grup, jeda dibatasi 3-60 detik', async () => {
   const r = await adm('bcsend', { body: { text: 'Halo', channel: true, mode: 'all', delay: 1 } });
-  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.id, 'job1');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.id, 'job1');
   const sent = botCalls[0];
-  assert.equal(sent.path, '/api/broadcast/send'); assert.equal(sent.body.delayMs, 3000); assert.equal(sent.body.mode, 'all');
+  assert.equal(sent.path, '/api/broadcast/send');
+  assert.equal(sent.body.delayMs, 3000);
+  assert.equal(sent.body.mode, 'all');
   assert.ok(sent.headers['x-idempotency-key']);
   assert.equal((await adm('bcsend', { body: { text: 'Halo', mode: 'all', delay: 999 } })).status, 200);
   assert.equal(botCalls[1].body.delayMs, 60000);
@@ -73,7 +81,8 @@ test('broadcast: kirim ke saluran + grup, jeda dibatasi 3-60 detik', async () =>
 
 test('broadcast: pilih grup menyaring id yang tidak valid', async () => {
   await adm('bcsend', { body: { text: 'x', mode: 'pick', pick: ['120363111111111111@g.us', 'x@s.whatsapp.net', '../etc'], exclude: ['120363999999999999@g.us', 'a'] } });
-  assert.deepEqual(botCalls[0].body.pick, ['120363111111111111@g.us']); assert.deepEqual(botCalls[0].body.exclude, ['120363999999999999@g.us']);
+  assert.deepEqual(botCalls[0].body.pick, ['120363111111111111@g.us']);
+  assert.deepEqual(botCalls[0].body.exclude, ['120363999999999999@g.us']);
 });
 
 test('broadcast: tercatat di log developer', async () => {
@@ -87,21 +96,33 @@ test('broadcast: status, hentikan, dan batas laju', async () => {
   assert.equal((await adm('bcstatus', { method: 'GET' })).status, 400);
   assert.equal((await adm('bcstop', { body: { id: 'job1' } })).status, 200);
   assert.ok((await adm('log', { method: 'GET' })).body.log.some((x) => x.act === 'broadcast-stop'));
-  let last; for (let i = 0; i < 7; i++) last = await adm('bcsend', { body: { text: 'spam', channel: true } });
+  let last;
+  for (let i = 0; i < 7; i++) last = await adm('bcsend', { body: { text: 'spam', channel: true } });
   assert.equal(last.status, 429);
 });
 
 test('broadcast: pesan galat bot yang jelas', async () => {
-  botMode = 'down'; let r = await adm('bcsend', { body: { text: 'x', channel: true } });
-  assert.equal(r.status, 502); assert.match(r.body.error, /koneksi ditolak/);
-  botMode = 'wrongkey'; r = await adm('bcgroups', { method: 'GET' }); assert.match(r.body.error, /BOT_SECRET/);
-  botMode = 'old'; r = await adm('bcgroups', { method: 'GET' }); assert.match(r.body.error, /restart bot/);
-  botMode = 'busy'; r = await adm('bcsend', { body: { text: 'x', channel: true } });
-  assert.equal(r.status, 409); assert.match(r.body.error, /berjalan/);
+  botMode = 'down';
+  let r = await adm('bcsend', { body: { text: 'x', channel: true } });
+  assert.equal(r.status, 502);
+  assert.match(r.body.error, /koneksi ditolak/);
+  botMode = 'wrongkey';
+  r = await adm('bcgroups', { method: 'GET' });
+  assert.match(r.body.error, /BOT_SECRET/);
+  botMode = 'old';
+  r = await adm('bcgroups', { method: 'GET' });
+  assert.match(r.body.error, /restart bot/);
+  botMode = 'busy';
+  r = await adm('bcsend', { body: { text: 'x', channel: true } });
+  assert.equal(r.status, 409);
+  assert.match(r.body.error, /berjalan/);
 });
 
 test('broadcast: BOT_WEBHOOK_URL kosong dijelaskan', async () => {
-  const keep = process.env.BOT_WEBHOOK_URL; delete process.env.BOT_WEBHOOK_URL;
-  const r = await adm('bcgroups', { method: 'GET' }); process.env.BOT_WEBHOOK_URL = keep;
-  assert.equal(r.status, 502); assert.match(r.body.error, /BOT_WEBHOOK_URL belum diisi/);
+  const keep = process.env.BOT_WEBHOOK_URL;
+  delete process.env.BOT_WEBHOOK_URL;
+  const r = await adm('bcgroups', { method: 'GET' });
+  process.env.BOT_WEBHOOK_URL = keep;
+  assert.equal(r.status, 502);
+  assert.match(r.body.error, /BOT_WEBHOOK_URL belum diisi/);
 });

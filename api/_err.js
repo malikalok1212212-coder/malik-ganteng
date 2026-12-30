@@ -22,13 +22,21 @@ async function report(where, err, extra) {
     await R.run(cmds);
     if (fresh) {
       const text = '[Malik Tools] ' + rec.where + ': ' + msg;
-      fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: text, text }) }).catch(() => {});
+      fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: text, text }) }).catch(() => { });
     }
   } catch (e) { /* pemantau tidak boleh menjatuhkan permintaan */ }
 }
 async function list(limit = 100) {
   const [raw] = await R.run([['LRANGE', KEY, 0, Math.min(limit, MAX) - 1]]);
-  return (raw || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
+  return (raw || []).map((x) => {
+    try {
+      return JSON.parse(x);
+    } catch (e) {
+      return null;
+    }
+  }).filter(Boolean);
 }
-async function clear() { await R.run([['DEL', KEY]]); }
+async function clear() {
+  await R.run([['DEL', KEY]]);
+}
 module.exports = { report, list, clear };

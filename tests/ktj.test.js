@@ -10,13 +10,29 @@ const F = { nama: 'malik', region: 'Indonesia', lv: '90', like: '1000', id: '123
 
 function mock(make) {
   const real = global.fetch, seen = [];
-  global.fetch = async (u) => { const s = String(u); if (/api-cloud/.test(s)) { seen.push(s); return make(); } return real(u); };
-  return { seen, restore: () => { global.fetch = real; } };
+  global.fetch = async (u) => {
+    const s = String(u);
+    if (/api-cloud/.test(s)) {
+      seen.push(s);
+      return make();
+    }
+    return real(u);
+  };
+  return {
+    seen, restore: () => {
+      global.fetch = real;
+    }
+  };
 }
 
 const jalan = async (fields) => {
-  fake.reset(); const m = mock(() => new Response(PNG, { headers: { 'content-type': 'image/png' } }));
-  try { return { r: await call(tool, { cookie, body: { tool: 'ktj', fields } }), seen: m.seen }; } finally { m.restore(); }
+  fake.reset();
+  const m = mock(() => new Response(PNG, { headers: { 'content-type': 'image/png' } }));
+  try {
+    return { r: await call(tool, { cookie, body: { tool: 'ktj', fields } }), seen: m.seen };
+  } finally {
+    m.restore();
+  }
 };
 test('ktj: tanpa isian tetap memanggil /canvas/ktj, kunci tidak bocor', async () => {
   const { r, seen } = await jalan({});

@@ -7,15 +7,27 @@
 // style.css, ui, fx, guide, hidup, sholat memakai angka dari hash isi masing-masing. Gambar dan ikon (?v=500/501) tidak disentuh.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..'), pub = (f) => path.join(root, 'public', f);
-const num = (bufs) => { const h = crypto.createHash('sha1'); for (const b of bufs) h.update(b); return String(parseInt(h.digest('hex').slice(0, 7), 16)); };
+const num = (bufs) => {
+  const h = crypto.createHash('sha1');
+  for (const b of bufs) h.update(b);
+  return String(parseInt(h.digest('hex').slice(0, 7), 16));
+};
 const rd = (f) => fs.readFileSync(pub(f));
 const BUNDLE = ['core', 'tools', 'pages', 'chat', 'social', 'dev', 'svgam'], SOLO = ['ui', 'fx', 'guide', 'hidup', 'sholat', 'musik'];
 
 const STATE = path.join(__dirname, 'bump-state.json');
 function bundleVersion() {
   const h = num(BUNDLE.map((n) => rd('js/' + n + '.js')));
-  let st; try { st = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { st = null; }
-  if (!st) { const m = /\/js\/core\.js\?v=(\d+)/.exec(rd('index.html').toString('utf8')); st = { hash: h, n: m ? Number(m[1]) : 1 }; }
+  let st;
+  try {
+    st = JSON.parse(fs.readFileSync(STATE, 'utf8'));
+  } catch (e) {
+    st = null;
+  }
+  if (!st) {
+    const m = /\/js\/core\.js\?v=(\d+)/.exec(rd('index.html').toString('utf8'));
+    st = { hash: h, n: m ? Number(m[1]) : 1 };
+  }
   const next = st.hash === h ? st : { hash: h, n: st.n + 1 };
   return { n: String(next.n), state: next, changed: next !== st || !fs.existsSync(STATE) };
 }
@@ -36,13 +48,22 @@ function run(check) {
   if (!check && v._write) fs.writeFileSync(STATE, JSON.stringify(v._state, null, 2) + '\n');
   for (const f of Object.keys(files)) {
     const old = rd(f).toString('utf8'), nw = files[f](old);
-    if (old !== nw) { stale.push(f); if (!check) fs.writeFileSync(pub(f), nw); }
+    if (old !== nw) {
+      stale.push(f);
+      if (!check) fs.writeFileSync(pub(f), nw);
+    }
   }
   return stale;
 }
 module.exports = { run, versions, rewrite };
 if (require.main === module) {
   const check = process.argv.includes('--check'), stale = run(check);
-  if (check) { if (stale.length) { console.error('Versi cache basi di: ' + stale.join(', ') + ' (jalankan: npm run bump)'); process.exit(1); } console.log('Versi cache sudah sesuai isi berkas.'); }
+  if (check) {
+    if (stale.length) {
+      console.error('Versi cache basi di: ' + stale.join(', ') + ' (jalankan: npm run bump)');
+      process.exit(1);
+    }
+    console.log('Versi cache sudah sesuai isi berkas.');
+  }
   else console.log(stale.length ? 'Versi diperbarui di: ' + stale.join(', ') : 'Tidak ada yang perlu diubah.');
 }

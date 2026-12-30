@@ -20,4 +20,6 @@ test('bump: versi bundle berupa angka berurutan sama dengan core.js di index.htm
   assert.ok(Number(versions().bundle) < 100000, 'bukan hash panjang (ditampilkan di halaman Info)');
 });
 
-test('bump: repo saat ini tidak punya versi basi', () => { assert.deepEqual(run(true), []); });
+test('bump: repo saat ini tidak punya versi basi', () => {
+  assert.deepEqual(run(true), []);
+});

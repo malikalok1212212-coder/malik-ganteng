@@ -20,11 +20,22 @@ function sameOrigin(req) {
   const h = req.headers || {};
   const origin = String(h.origin || '');
   if (origin) {
-    let host; try { host = new URL(origin).host; } catch (e) { return false; }
+    let host;
+    try {
+      host = new URL(origin).host;
+    } catch (e) {
+      return false;
+    }
     const mine = String(h['x-forwarded-host'] || h.host || '').split(',')[0].trim();
     if (host === mine) return true;
     const extra = (process.env.ALLOWED_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean);
-    return extra.some((x) => { try { return new URL(x).host === host; } catch (e) { return x === host; } });
+    return extra.some((x) => {
+      try {
+        return new URL(x).host === host;
+      } catch (e) {
+        return x === host;
+      }
+    });
   }
   const site = String(h['sec-fetch-site'] || '');
   return !site || site === 'same-origin' || site === 'none';

@@ -22,42 +22,58 @@ function mock(failPaths, gcFail) {
     if (failPaths.includes(s.pathname)) return new Response(JSON.stringify({ status: false, error: 'gagal' }), { status: 200 });
     return new Response(JSON.stringify({ status: true, result: { email: 'a@b.id', message: 'ok', idToken: 'RAHASIA' }, quota: { apikey: 'RAHASIA' } }), { status: 200 });
   };
-  return { seen, restore: () => { global.fetch = real; } };
+  return {
+    seen, restore: () => {
+      global.fetch = real;
+    }
+  };
 }
 
 test('AM Premium: GenCipta berhasil -> jalur lain tidak dipanggil', async () => {
-  fake.reset(); const m = mock([], false);
+  fake.reset();
+  const m = mock([], false);
   try {
     const r = await call(tool, { cookie, body: { tool: 'am-send', input: 'a@b.id' } });
     assert.equal(r.body.ok, true, JSON.stringify(r.body));
     assert.deepEqual(m.seen, ['gc']);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 
 test('AM Premium: GenCipta gagal -> api-cloud V1, lalu V5 bila V1 gagal; rahasia provider tidak bocor', async () => {
-  fake.reset(); const m = mock(['/premium/amprem'], true);
+  fake.reset();
+  const m = mock(['/premium/amprem'], true);
   try {
     const r = await call(tool, { cookie, body: { tool: 'am-send', input: 'a@b.id' } });
     assert.equal(r.body.ok, true, JSON.stringify(r.body));
     assert.deepEqual(m.seen, ['gc', 'amprem:send', 'amprem5:send']);
     assert.ok(!JSON.stringify(r.body).includes('RAHASIA'));
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 
 test('AM Premium: id lama am-send2 tetap jalan (alias ke am-send)', async () => {
-  fake.reset(); const m = mock([], true);
+  fake.reset();
+  const m = mock([], true);
   try {
     const r = await call(tool, { cookie, body: { tool: 'am-send2', input: 'a@b.id' } });
     assert.equal(r.body.ok, true, JSON.stringify(r.body));
     assert.deepEqual(m.seen, ['gc', 'amprem:send']);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 
 test('AM Premium: semua jalur gagal -> galat', async () => {
-  fake.reset(); const m = mock(['/premium/amprem', '/premium/amprem5', '/premium/ampremv3'], true);
+  fake.reset();
+  const m = mock(['/premium/amprem', '/premium/amprem5', '/premium/ampremv3'], true);
   try {
     const r = await call(tool, { cookie, body: { tool: 'am-send', input: 'a@b.id' } });
     assert.equal(r.body.ok, false);
     assert.deepEqual(m.seen, ['gc', 'amprem:send', 'amprem5:send', 'ampremv3:send']);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });

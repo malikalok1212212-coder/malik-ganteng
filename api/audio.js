@@ -24,7 +24,10 @@ module.exports = async (req, res) => {
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 55000);
-  res.on('close', () => { clearTimeout(timer); ctrl.abort(); });
+  res.on('close', () => {
+    clearTimeout(timer);
+    ctrl.abort();
+  });
   try {
     // Putar = /spotify/stream (M4A). Unduh = /spotify/download (MP3); bila gagal, jatuh ke stream agar unduhan tetap jalan.
     const paths = req.query.dl ? ['/api/spotify/download', '/api/spotify/stream'] : ['/api/spotify/stream'];
@@ -36,9 +39,15 @@ module.exports = async (req, res) => {
       if (/^bytes=\d*-\d*$/.test(String(req.headers.range || ''))) headers.Range = req.headers.range;
       r = await fetch(u, { headers, signal: ctrl.signal });
       ct = String(r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-      if ((r.status === 200 || r.status === 206) && /^(audio|video|application\/octet-stream)/.test(ct) && r.body) { msg = ''; break; }
+      if ((r.status === 200 || r.status === 206) && /^(audio|video|application\/octet-stream)/.test(ct) && r.body) {
+        msg = '';
+        break;
+      }
       msg = 'Audio tidak bisa diambil (status ' + r.status + ').';
-      try { const j = await r.json(); if (j && (j.message || j.error)) msg = String(j.message || j.error).slice(0, 200); } catch (e) { /* bukan JSON */ }
+      try {
+        const j = await r.json();
+        if (j && (j.message || j.error)) msg = String(j.message || j.error).slice(0, 200);
+      } catch (e) { /* bukan JSON */ }
       r = null;
     }
     if (!r) return fail(502, msg || 'Audio tidak bisa diambil.');
@@ -46,7 +55,10 @@ module.exports = async (req, res) => {
     res.statusCode = r.status;
     res.setHeader('Content-Type', type);
     res.setHeader('Accept-Ranges', 'bytes');
-    for (const h of ['content-length', 'content-range']) { const v = r.headers.get(h); if (v) res.setHeader(h, v); }
+    for (const h of ['content-length', 'content-range']) {
+      const v = r.headers.get(h);
+      if (v) res.setHeader(h, v);
+    }
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (req.query.dl) {
       const ext = /mpeg|mp3/.test(type) ? 'mp3' : 'm4a';

@@ -27,7 +27,17 @@ async function handle(req, res) {
     if (rec && rec.banned && !owner) return fail(403, 'Akun kamu diblokir oleh developer.');
     if (await rate.limited('soc', me.sub, 300, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
     let b = {};
-    if (method === 'POST' && a !== 'smedia' && a !== 'dmedia') { b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b && typeof b === 'object' ? b : {}; }
+    if (method === 'POST' && a !== 'smedia' && a !== 'dmedia') {
+      b = req.body;
+      if (typeof b === 'string') {
+        try {
+          b = JSON.parse(b);
+        } catch (e) {
+          b = {};
+        }
+      }
+      b = b && typeof b === 'object' ? b : {};
+    }
     const ctx = { req, me, rec, owner, q, b, now, ok, fail, profile: null };
 
     if (a === 'badge') { // lencana ringan: pesan belum dibaca, status baru, streak siap diklaim. Satu putaran Redis.
@@ -42,46 +52,71 @@ async function handle(req, res) {
     if (method === 'GET') await P.touch(me.sub, now);
 
     switch (a) {
-      case 'init': return ok({ me: { h: ctx.profile.h, name: ctx.profile.n } });
-      case 'streak': return ok({ ...(await streak.status(me.sub, now, q.month)), history: await streak.history(me.sub, 20) });
-      case 'claim': {
-        if (await rate.limited('skc', me.sub, 12, 60)) return fail(429, 'Terlalu banyak permintaan klaim. Coba lagi sebentar lagi.');
-        const r = await streak.claim(me, now);
-        const fresh = await store.getUser(me.sub).catch(() => null);
-        const out = { claimed: !!r.ok, already: !!r.already, reward: r.reward || null, coins: credits.balanceOf(fresh), status: { ...r, ok: undefined, already: undefined, reward: undefined }, history: await streak.history(me.sub, 20) };
-        return ok(out);
-      }
-      case 'skshield': {
-        if (await rate.limited('sksh', me.sub, 6, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
-        const r = await streak.buyShield(me, now);
-        const fresh = await store.getUser(me.sub).catch(() => null);
-        if (!r.ok) return res.status(200).json({ ok: false, error: r.error, code: r.code, coins: credits.balanceOf(fresh), status: { ...r, ok: undefined, error: undefined, code: undefined } });
-        return ok({ coins: credits.balanceOf(fresh), status: { ...r, ok: undefined } });
-      }
-      case 'search': {
-        if (await rate.limited('socq', me.sub, 30, 60)) return fail(429, 'Terlalu banyak pencarian. Tunggu sebentar.');
-        return ok({ users: (await P.search(q.q, me.sub, now)).map(P.pub) });
-      }
-      case 'convs': return dm.convs(ctx);
-      case 'thread': return dm.thread(ctx);
-      case 'send': return dm.send(ctx);
-      case 'dmedia': return dm.media(ctx);
-      case 'edit': return dm.edit(ctx);
-      case 'react': return dm.react(ctx);
-      case 'block': return dm.block(ctx);
-      case 'pin': return dm.pinChat(ctx);
-      case 'del': return dm.del(ctx);
-      case 'clear': return dm.clear(ctx);
-      case 'typing': return dm.typing(ctx);
-      case 'sfeed': return story.feed(ctx);
-      case 'spost': return story.post(ctx);
-      case 'smedia': return story.media(ctx);
-      case 'smtoken': return story.token(ctx);
-      case 'sfinish': return story.finish(ctx);
-      case 'sview': return story.mark(ctx);
-      case 'sreact': return story.react(ctx);
-      case 'sviewers': return story.viewers(ctx);
-      case 'sdel': return story.remove(ctx);
+      case 'init':
+        return ok({ me: { h: ctx.profile.h, name: ctx.profile.n } });
+      case 'streak':
+        return ok({ ...(await streak.status(me.sub, now, q.month)), history: await streak.history(me.sub, 20) });
+      case 'claim':
+        {
+          if (await rate.limited('skc', me.sub, 12, 60)) return fail(429, 'Terlalu banyak permintaan klaim. Coba lagi sebentar lagi.');
+          const r = await streak.claim(me, now);
+          const fresh = await store.getUser(me.sub).catch(() => null);
+          const out = { claimed: !!r.ok, already: !!r.already, reward: r.reward || null, coins: credits.balanceOf(fresh), status: { ...r, ok: undefined, already: undefined, reward: undefined }, history: await streak.history(me.sub, 20) };
+          return ok(out);
+        }
+      case 'skshield':
+        {
+          if (await rate.limited('sksh', me.sub, 6, 60)) return fail(429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
+          const r = await streak.buyShield(me, now);
+          const fresh = await store.getUser(me.sub).catch(() => null);
+          if (!r.ok) return res.status(200).json({ ok: false, error: r.error, code: r.code, coins: credits.balanceOf(fresh), status: { ...r, ok: undefined, error: undefined, code: undefined } });
+          return ok({ coins: credits.balanceOf(fresh), status: { ...r, ok: undefined } });
+        }
+      case 'search':
+        {
+          if (await rate.limited('socq', me.sub, 30, 60)) return fail(429, 'Terlalu banyak pencarian. Tunggu sebentar.');
+          return ok({ users: (await P.search(q.q, me.sub, now)).map(P.pub) });
+        }
+      case 'convs':
+        return dm.convs(ctx);
+      case 'thread':
+        return dm.thread(ctx);
+      case 'send':
+        return dm.send(ctx);
+      case 'dmedia':
+        return dm.media(ctx);
+      case 'edit':
+        return dm.edit(ctx);
+      case 'react':
+        return dm.react(ctx);
+      case 'block':
+        return dm.block(ctx);
+      case 'pin':
+        return dm.pinChat(ctx);
+      case 'del':
+        return dm.del(ctx);
+      case 'clear':
+        return dm.clear(ctx);
+      case 'typing':
+        return dm.typing(ctx);
+      case 'sfeed':
+        return story.feed(ctx);
+      case 'spost':
+        return story.post(ctx);
+      case 'smedia':
+        return story.media(ctx);
+      case 'smtoken':
+        return story.token(ctx);
+      case 'sfinish':
+        return story.finish(ctx);
+      case 'sview':
+        return story.mark(ctx);
+      case 'sreact':
+        return story.react(ctx);
+      case 'sviewers':
+        return story.viewers(ctx);
+      case 'sdel':
+        return story.remove(ctx);
     }
     return fail(404, 'Aksi tidak dikenal.');
   } catch (e) {

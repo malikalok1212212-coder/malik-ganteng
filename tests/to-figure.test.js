@@ -10,12 +10,24 @@ const PNG = Buffer.concat([Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'
 
 function mock(make) {
   const real = global.fetch, seen = [];
-  global.fetch = async (u) => { const s = String(u); if (/api-cloud/.test(s)) { seen.push(s); return make(); } return real(u); };
-  return { seen, restore: () => { global.fetch = real; } };
+  global.fetch = async (u) => {
+    const s = String(u);
+    if (/api-cloud/.test(s)) {
+      seen.push(s);
+      return make();
+    }
+    return real(u);
+  };
+  return {
+    seen, restore: () => {
+      global.fetch = real;
+    }
+  };
 }
 
 test('to-figure: memanggil /ai/tofigure?image=... dan gambar PNG langsung dibaca jadi hasil', async () => {
-  fake.reset(); const m = mock(() => new Response(PNG, { status: 200, headers: { 'content-type': 'image/png' } }));
+  fake.reset();
+  const m = mock(() => new Response(PNG, { status: 200, headers: { 'content-type': 'image/png' } }));
   try {
     const r = await call(tool, { cookie, body: { tool: 'to-figure', fields: { image: IMG } } });
     assert.equal(r.body.ok, true, JSON.stringify(r.body).slice(0, 300));
@@ -25,20 +37,28 @@ test('to-figure: memanggil /ai/tofigure?image=... dan gambar PNG langsung dibaca
     assert.ok(m.seen[0].includes('image=' + encodeURIComponent(IMG)));
     assert.ok(m.seen[0].includes('apikey=kunci-cloud-uji'));
     assert.ok(!JSON.stringify(r.body).includes('kunci-cloud-uji'), 'kunci tidak boleh bocor ke browser');
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 test('to-figure: gambar wajib diisi dan harus link https', async () => {
-  fake.reset(); const m = mock(() => new Response(PNG, { headers: { 'content-type': 'image/png' } }));
+  fake.reset();
+  const m = mock(() => new Response(PNG, { headers: { 'content-type': 'image/png' } }));
   try {
     const kosong = await call(tool, { cookie, body: { tool: 'to-figure', fields: {} } });
     assert.equal(kosong.body.ok, false);
     assert.equal(m.seen.length, 0, 'tidak boleh memanggil provider tanpa gambar');
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 test('to-figure: provider membalas JSON status:false -> gagal dengan pesan', async () => {
-  fake.reset(); const m = mock(() => new Response(JSON.stringify({ status: false, error: 'Gambar tidak valid' }), { status: 200, headers: { 'content-type': 'application/json' } }));
+  fake.reset();
+  const m = mock(() => new Response(JSON.stringify({ status: false, error: 'Gambar tidak valid' }), { status: 200, headers: { 'content-type': 'application/json' } }));
   try {
     const r = await call(tool, { cookie, body: { tool: 'to-figure', fields: { image: IMG } } });
     assert.equal(r.body.ok, false);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });

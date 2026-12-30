@@ -13,11 +13,20 @@ const dayOf = (t) => new Date(t).toISOString().slice(0, 10);
 async function snapshot(now = Date.now()) {
   const res = await R.run([...HASHES.map((k) => ['HGETALL', k]), ...STRINGS.map((k) => ['GET', k])]);
   const out = { v: 1, at: now, hashes: {}, strings: {} };
-  HASHES.forEach((k, i) => { const a = res[i] || [], o = {}; for (let j = 0; j + 1 < a.length; j += 2) o[a[j]] = a[j + 1]; out.hashes[k] = o; });
-  STRINGS.forEach((k, i) => { const v = res[HASHES.length + i]; if (v != null) out.strings[k] = v; });
+  HASHES.forEach((k, i) => {
+    const a = res[i] || [], o = {};
+    for (let j = 0; j + 1 < a.length; j += 2) o[a[j]] = a[j + 1];
+    out.hashes[k] = o;
+  });
+  STRINGS.forEach((k, i) => {
+    const v = res[HASHES.length + i];
+    if (v != null) out.strings[k] = v;
+  });
   return out;
 }
-function key32(sec) { return Buffer.from(crypto.hkdfSync('sha256', sec, 'mt-backup-salt', 'mt-backup-v1', 32)); }
+function key32(sec) {
+  return Buffer.from(crypto.hkdfSync('sha256', sec, 'mt-backup-salt', 'mt-backup-v1', 32));
+}
 function seal(obj, sec = secret()) {
   if (!sec) throw new Error('BACKUP_KEY atau SESSION_SECRET belum diisi');
   const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key32(sec), iv);
@@ -27,14 +36,21 @@ function seal(obj, sec = secret()) {
 function open(buf, sec = secret()) {
   if (!sec) throw new Error('kunci kosong');
   if (buf.length < 33 || !buf.subarray(0, 4).equals(MAGIC)) throw new Error('bukan berkas cadangan Malik Tools');
-  const d = crypto.createDecipheriv('aes-256-gcm', key32(sec), buf.subarray(4, 16)); d.setAuthTag(buf.subarray(16, 32));
-  try { return JSON.parse(zlib.gunzipSync(Buffer.concat([d.update(buf.subarray(32)), d.final()])).toString('utf8')); }
-  catch (e) { throw new Error('kunci salah atau berkas rusak'); }
+  const d = crypto.createDecipheriv('aes-256-gcm', key32(sec), buf.subarray(4, 16));
+  d.setAuthTag(buf.subarray(16, 32));
+  try {
+    return JSON.parse(zlib.gunzipSync(Buffer.concat([d.update(buf.subarray(32)), d.final()])).toString('utf8'));
+  }
+  catch (e) {
+    throw new Error('kunci salah atau berkas rusak');
+  }
 }
 // Nama berkas: tanggal + HMAC supaya tidak bisa ditebak dari luar.
 const nameOf = (t, sec = secret()) => 'backup/' + dayOf(t) + '-' + crypto.createHmac('sha256', sec).update('mt-backup-' + dayOf(t)).digest('hex').slice(0, 24) + '.bin';
 // Dari daftar { url, pathname, uploadedAt } pilih yang dihapus: semua kecuali KEEP terbaru.
-function stale(list, keep = KEEP) { return [...list].sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt)).slice(keep); }
+function stale(list, keep = KEEP) {
+  return [...list].sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt)).slice(keep);
+}
 
 async function run(blob, now = Date.now()) {
   if (!R.configured()) return { ok: false, skipped: 'redis' };

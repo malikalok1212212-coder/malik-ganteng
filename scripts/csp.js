@@ -7,16 +7,27 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..');
 const sha = (s) => "'sha256-" + crypto.createHash('sha256').update(s, 'utf8').digest('base64') + "'";
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-function walk(d, out = []) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p, out); else out.push(p); } return out; }
+function walk(d, out = []) {
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) walk(p, out); else out.push(p);
+  }
+  return out;
+}
 function collect() {
   const scripts = new Set(), handlers = new Set(), texts = new Set(), dynamic = [];
-  const addH = (t) => { texts.add(t); handlers.add(sha(t)); };
+  const addH = (t) => {
+    texts.add(t);
+    handlers.add(sha(t));
+  };
   const htmls = walk(path.join(root, 'public')).filter((f) => f.endsWith('.html')).concat(fs.existsSync(path.join(root, 'private')) ? walk(path.join(root, 'private')).filter((f) => f.endsWith('.html')) : []);
   for (const f of htmls) {
     const t = fs.readFileSync(f, 'utf8');
     for (const m of t.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)) {
-      const at = m[1] || ''; if (/\ssrc\s*=/i.test(at)) continue;
-      const ty = /\stype\s*=\s*["']?([^"'\s>]+)/i.exec(at); if (ty && !/^(text\/javascript|module)$/i.test(ty[1])) continue;
+      const at = m[1] || '';
+      if (/\ssrc\s*=/i.test(at)) continue;
+      const ty = /\stype\s*=\s*["']?([^"'\s>]+)/i.exec(at);
+      if (ty && !/^(text\/javascript|module)$/i.test(ty[1])) continue;
       if (m[2].trim()) scripts.add(sha(m[2]));
     }
     for (const m of t.matchAll(/\son[a-z]+\s*=\s*"([^"]*)"/gi)) addH(decode(m[1]));
@@ -26,7 +37,10 @@ function collect() {
   for (const f of walk(path.join(root, 'public', 'js')).filter((x) => x.endsWith('.js'))) {
     const t = fs.readFileSync(f, 'utf8');
     for (const m of t.matchAll(/\son(?:error|load|click|change|input|submit|focus|blur|keydown|keyup)=\\?"([^"\\]*)\\?"/g)) {
-      if (m[1].includes('${')) { dynamic.push(path.basename(f) + ': ' + m[0].slice(0, 80)); continue; }
+      if (m[1].includes('${')) {
+        dynamic.push(path.basename(f) + ': ' + m[0].slice(0, 80));
+        continue;
+      }
       addH(decode(m[1]));
     }
   }
@@ -58,13 +72,23 @@ function apply(csp) {
   const body = JSON.stringify(j, null, 2);
   if (body + '\n' !== raw && body !== raw) throw new Error('vercel.json tidak berformat 2 spasi baku, tidak bisa ditulis ulang otomatis');
   const g = j.headers.find((h) => h.source === '/(.*)'), h = g.headers.find((x) => x.key === 'Content-Security-Policy');
-  const same = h.value === csp; h.value = csp;
+  const same = h.value === csp;
+  h.value = csp;
   return { same, text: JSON.stringify(j, null, 2) + (raw.endsWith('\n') ? '\n' : '') };
 }
 module.exports = { policy, collect, apply };
 if (require.main === module) {
   const check = process.argv.includes('--check');
   const r = apply(policy());
-  if (check) { if (!r.same) { console.error('CSP di vercel.json basi (jalankan: npm run csp)'); process.exit(1); } console.log('CSP sudah sesuai skrip inline.'); }
-  else { if (!r.same) fs.writeFileSync(VJ, r.text); console.log(r.same ? 'CSP tidak berubah.' : 'CSP di vercel.json diperbarui.'); }
+  if (check) {
+    if (!r.same) {
+      console.error('CSP di vercel.json basi (jalankan: npm run csp)');
+      process.exit(1);
+    }
+    console.log('CSP sudah sesuai skrip inline.');
+  }
+  else {
+    if (!r.same) fs.writeFileSync(VJ, r.text);
+    console.log(r.same ? 'CSP tidak berubah.' : 'CSP di vercel.json diperbarui.');
+  }
 }

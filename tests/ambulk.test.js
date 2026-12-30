@@ -17,7 +17,11 @@ function mockProvider(payload) {
     seen.push({ url: new URL(String(url)), headers: init.headers || {} });
     return new Response(JSON.stringify(payload), { status: 200, headers: { 'content-type': 'application/json' } });
   };
-  return { seen, restore: () => { global.fetch = original; } };
+  return {
+    seen, restore: () => {
+      global.fetch = original;
+    }
+  };
 }
 
 const sample = {
@@ -27,10 +31,12 @@ const sample = {
 };
 
 test('ambulk meneruskan amount dan header kunci server, lalu whitelist field akun', async () => {
-  fake.reset(); const m = mockProvider(sample);
+  fake.reset();
+  const m = mockProvider(sample);
   try {
     const r = await call(handler, { cookie, body: { tool: 'ambulk', fields: { amount: '1' } } });
-    assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.ok, true, JSON.stringify(r.body));
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.ok, true, JSON.stringify(r.body));
     assert.equal(m.seen.length, 1);
     const req = m.seen[0];
     assert.equal(req.url.origin, 'https://api-cloud.my.id');
@@ -45,11 +51,14 @@ test('ambulk meneruskan amount dan header kunci server, lalu whitelist field aku
     const out = JSON.stringify(r.body);
     assert.equal(out.includes('JANGAN-DIKIRIM'), false);
     assert.equal(out.includes('kunci-cloud-uji'), false);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 
 test('ambulk menolak jumlah di luar 1 sampai 10 sebelum memanggil provider', async () => {
-  fake.reset(); const m = mockProvider(sample);
+  fake.reset();
+  const m = mockProvider(sample);
   try {
     for (const amount of ['0', '11', '1.5', '-1']) {
       const r = await call(handler, { cookie, body: { tool: 'ambulk', fields: { amount } } });
@@ -57,26 +66,34 @@ test('ambulk menolak jumlah di luar 1 sampai 10 sebelum memanggil provider', asy
       assert.match(r.body.error, /Jumlah harus angka 1 sampai 10|harus berupa angka|terlalu panjang/i);
     }
     assert.equal(m.seen.length, 0);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 
 test('ambulk menolak format respons provider yang tidak berisi accounts', async () => {
-  fake.reset(); const m = mockProvider({ creator: 'Kaze', status: true, result: { requested: 1, success: 1 } });
+  fake.reset();
+  const m = mockProvider({ creator: 'Kaze', status: true, result: { requested: 1, success: 1 } });
   try {
     const r = await call(handler, { cookie, body: { tool: 'ambulk', fields: { amount: '1' } } });
     assert.equal(r.body.ok, false);
     assert.match(r.body.error, /format data yang tidak sesuai/i);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 
 test('ambulk membuang login URL non-HTTPS dan field tambahan dari provider', async () => {
-  fake.reset(); const m = mockProvider({ creator: 'Kaze', status: true, result: { requested: 1, success: 1, accounts: [{ email: 'a@b.co', account: 'secret', login_url: 'javascript:alert(1)', extra: 'tidak boleh keluar' }] } });
+  fake.reset();
+  const m = mockProvider({ creator: 'Kaze', status: true, result: { requested: 1, success: 1, accounts: [{ email: 'a@b.co', account: 'secret', login_url: 'javascript:alert(1)', extra: 'tidak boleh keluar' }] } });
   try {
     const r = await call(handler, { cookie, body: { tool: 'ambulk', fields: { amount: '1' } } });
     assert.equal(r.body.ok, true);
     assert.equal(r.body.data.result.accounts[0].login_url, '');
     assert.equal(JSON.stringify(r.body).includes('tidak boleh keluar'), false);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 
 test('ambulk memakai harga bawaan 1 koin', () => {

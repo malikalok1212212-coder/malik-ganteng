@@ -11,12 +11,16 @@ async function signup(username, email, password = 'rahasia123') {
   return { code };
 }
 
-test.beforeEach(() => { fake.reset(); mailbox.length = 0; });
+test.beforeEach(() => {
+  fake.reset();
+  mailbox.length = 0;
+});
 
 test('daftar, verifikasi, lalu masuk', async () => {
   const { code } = await signup('budi', 'budi@contoh.id');
   const v = await post('verify', { email: 'budi@contoh.id', code });
-  assert.equal(v.status, 200); assert.ok(cookieOf(v).startsWith('mt_session='));
+  assert.equal(v.status, 200);
+  assert.ok(cookieOf(v).startsWith('mt_session='));
   assert.equal((await post('login', { id: 'budi', password: 'rahasia123' })).status, 200);
   assert.equal((await post('login', { id: 'budi@contoh.id', password: 'rahasia123' })).status, 200);
 });
@@ -41,7 +45,8 @@ test('dua pendaftar berbeda bersamaan tidak saling menimpa', async () => {
   ]);
   const c1 = mailbox.find((m) => m.to === 'ani@contoh.id').code, c2 = mailbox.find((m) => m.to === 'ina@contoh.id').code;
   const [v1, v2] = await Promise.all([post('verify', { email: 'ani@contoh.id', code: c1 }), post('verify', { email: 'ina@contoh.id', code: c2 })]);
-  assert.equal(v1.status, 200); assert.equal(v2.status, 200);
+  assert.equal(v1.status, 200);
+  assert.equal(v2.status, 200);
   assert.equal((await post('login', { id: 'ani', password: 'rahasia123' })).status, 200);
   assert.equal((await post('login', { id: 'ina', password: 'rahasia123' })).status, 200);
 });
@@ -64,14 +69,16 @@ test('kode benar berhasil setelah beberapa salah (di bawah batas)', async () => 
 });
 
 test('login: tebakan sandi paralel dibatasi 8, lalu akun terkunci', async () => {
-  const { code } = await signup('eka', 'eka@contoh.id'); await post('verify', { email: 'eka@contoh.id', code });
+  const { code } = await signup('eka', 'eka@contoh.id');
+  await post('verify', { email: 'eka@contoh.id', code });
   const burst = await Promise.all(Array.from({ length: 30 }, () => post('login', { id: 'eka', password: 'salah-terus' })));
   assert.ok(burst.every((r) => r.status === 401));
   assert.equal((await post('login', { id: 'eka', password: 'rahasia123' })).status, 401); // terkunci, sandi benar pun ditolak
 });
 
 test('reset sandi: kode sekali pakai', async () => {
-  const { code } = await signup('fani', 'fani@contoh.id'); await post('verify', { email: 'fani@contoh.id', code });
+  const { code } = await signup('fani', 'fani@contoh.id');
+  await post('verify', { email: 'fani@contoh.id', code });
   await post('forgot', { email: 'fani@contoh.id' });
   const rc = mailbox.filter((m) => m.kind === 'reset').pop().code;
   const [a, b] = await Promise.all([post('reset', { email: 'fani@contoh.id', code: rc, password: 'sandibaru123' }), post('reset', { email: 'fani@contoh.id', code: rc, password: 'sandilain456' })]);

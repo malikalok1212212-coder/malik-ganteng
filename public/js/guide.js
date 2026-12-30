@@ -341,9 +341,10 @@
           setTimeout(offer, 1800);
         })();
         function offer() {
-          if (tourEls || !bub.hidden || ls.g('mt_guide') || root.hidden) return;
+          if (tourEls || !bub.hidden || ls.g('mt_guide') || root.hidden || location.pathname !== '/' || location.hash.length > 1) return;
           fab.classList.add('new');
           say('Halo, aku Malik! Mau kupandu keliling sebentar? Cuma sekitar 30 detik.', {
+            auto: 8000,
             acts: [{ t: 'Mulai tur', fn: tour }, { t: 'Nanti saja', p: false, fn: function () { ls.s('mt_guide', '1'); close(); } }]
           });
         }

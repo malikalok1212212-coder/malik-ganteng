@@ -18,7 +18,11 @@ function mockProvider(payload) {
     seen.push({ url: new URL(String(url)), headers: init.headers || {} });
     return new Response(JSON.stringify(payload), { status: 200, headers: { 'content-type': 'application/json' } });
   };
-  return { seen, restore: () => { global.fetch = original; } };
+  return {
+    seen, restore: () => {
+      global.fetch = original;
+    }
+  };
 }
 
 test('wa-votech meneruskan url/option dan header kunci server, lalu menyaring data provider', async () => {
@@ -46,7 +50,9 @@ test('wa-votech meneruskan url/option dan header kunci server, lalu menyaring da
     });
     assert.equal(JSON.stringify(r.body).includes('JANGAN-DIKIRIM'), false);
     assert.equal(JSON.stringify(r.body).includes('kunci-cloud-uji'), false);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 
 test('wa-votech menolak link bukan postingan WhatsApp Channel sebelum menghubungi provider', async () => {
@@ -57,7 +63,9 @@ test('wa-votech menolak link bukan postingan WhatsApp Channel sebelum menghubung
     assert.equal(r.body.ok, false);
     assert.match(r.body.error, /link postingan WhatsApp Channel/i);
     assert.equal(m.seen.length, 0);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });
 
 test('wa-votech menolak nomor opsi di luar rentang', async () => {
@@ -68,5 +76,7 @@ test('wa-votech menolak nomor opsi di luar rentang', async () => {
     assert.equal(r.body.ok, false);
     assert.match(r.body.error, /Nomor opsi harus angka 1 sampai 99/);
     assert.equal(m.seen.length, 0);
-  } finally { m.restore(); }
+  } finally {
+    m.restore();
+  }
 });

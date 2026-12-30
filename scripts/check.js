@@ -1,24 +1,45 @@
 // Cek ringan tanpa dependensi: sintaks api/*.js, public/js/*.js dan skrip inline di index.html, daftar tool ringkas sinkron, versi cocok, tidak ada x-forwarded-for mentah.
 const fs = require('fs'), path = require('path'), cp = require('child_process'), os = require('os');
-const root = path.join(__dirname, '..'); let bad = 0;
-const fail = (m) => { console.error('GAGAL:', m); bad++; };
+const root = path.join(__dirname, '..');
+let bad = 0;
+const fail = (m) => {
+  console.error('GAGAL:', m);
+  bad++;
+};
 for (const f of fs.readdirSync(path.join(root, 'api')).filter((x) => x.endsWith('.js'))) {
-  try { cp.execFileSync(process.execPath, ['--check', path.join(root, 'api', f)], { stdio: 'pipe' }); } catch (e) { fail('sintaks api/' + f); }
+  try {
+    cp.execFileSync(process.execPath, ['--check', path.join(root, 'api', f)], { stdio: 'pipe' });
+  } catch (e) {
+    fail('sintaks api/' + f);
+  }
   const src = fs.readFileSync(path.join(root, 'api', f), 'utf8');
   if (f !== '_http.js' && /x-forwarded-for/i.test(src)) fail('api/' + f + ' memakai x-forwarded-for langsung (pakai clientIp dari _http.js)');
   if (/module\.exports = async \(req, res\)/.test(src) && f !== 'cleanup.js' && f !== '_status.js' && !/guard\(req, res\)/.test(src)) fail('api/' + f + ' belum memanggil guard() (cek Origin)');
 }
 const html = fs.readFileSync(path.join(root, 'public', 'index.html'), 'utf8');
 [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((m, i) => {
-  const tmp = path.join(os.tmpdir(), 'mt-inline-' + i + '.js'); fs.writeFileSync(tmp, m[1]);
-  try { cp.execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' }); } catch (e) { fail('sintaks skrip inline #' + i + ' di index.html'); }
+  const tmp = path.join(os.tmpdir(), 'mt-inline-' + i + '.js');
+  fs.writeFileSync(tmp, m[1]);
+  try {
+    cp.execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' });
+  } catch (e) {
+    fail('sintaks skrip inline #' + i + ' di index.html');
+  }
 });
 for (const f of fs.readdirSync(path.join(root, 'public', 'js')).filter((x) => x.endsWith('.js'))) {
-  try { cp.execFileSync(process.execPath, ['--check', path.join(root, 'public', 'js', f)], { stdio: 'pipe' }); } catch (e) { fail('sintaks public/js/' + f); }
+  try {
+    cp.execFileSync(process.execPath, ['--check', path.join(root, 'public', 'js', f)], { stdio: 'pipe' });
+  } catch (e) {
+    fail('sintaks public/js/' + f);
+  }
 }
 {
   const { toolIndex, block, current } = require('./_idx');
-  try { if (current() !== block(toolIndex())) fail('TOOL_IDX di public/js/core.js tidak sama dengan tools.js (jalankan: npm run sync)'); } catch (e) { fail(e.message); }
+  try {
+    if (current() !== block(toolIndex())) fail('TOOL_IDX di public/js/core.js tidak sama dengan tools.js (jalankan: npm run sync)');
+  } catch (e) {
+    fail(e.message);
+  }
 }
 const css = fs.readFileSync(path.join(root, 'public', 'style.css'), 'utf8');
 if ((css.match(/{/g) || []).length !== (css.match(/}/g) || []).length) fail('kurung kurawal style.css tidak seimbang');
@@ -39,6 +60,16 @@ for (const n of ['core', 'ui']) {
   for (const f of ['offline.html', 'sw.js', 'manifest.webmanifest']) if (!fs.existsSync(path.join(root, 'public', f))) fail('public/' + f + ' tidak ada');
   if (!/addEventListener\('push'/.test(swJs)) fail('sw.js tidak punya handler push');
 }
-try { if (!require('./csp').apply(require('./csp').policy()).same) fail('CSP di vercel.json basi (jalankan: npm run csp)'); } catch (e) { fail('csp: ' + e.message); }
-try { const stale = require('./bump').run(true); if (stale.length) fail('versi cache (?v=) basi di ' + stale.join(', ') + ' (jalankan: npm run bump)'); } catch (e) { fail('bump: ' + e.message); }
-if (bad) process.exit(1); console.log('Semua cek lolos.');
+try {
+  if (!require('./csp').apply(require('./csp').policy()).same) fail('CSP di vercel.json basi (jalankan: npm run csp)');
+} catch (e) {
+  fail('csp: ' + e.message);
+}
+try {
+  const stale = require('./bump').run(true);
+  if (stale.length) fail('versi cache (?v=) basi di ' + stale.join(', ') + ' (jalankan: npm run bump)');
+} catch (e) {
+  fail('bump: ' + e.message);
+}
+if (bad) process.exit(1);
+console.log('Semua cek lolos.');

@@ -16,17 +16,22 @@ async function call(method, path, body, headers, timeoutMs) {
       body: body ? JSON.stringify(body) : undefined,
       signal: ctrl.signal
     });
-    let j = {}; try { j = await r.json(); } catch (e) { /* bukan JSON */ }
+    let j = {};
+    try {
+      j = await r.json();
+    } catch (e) { /* bukan JSON */ }
     if (!r.ok) {
       const why = r.status === 404 && !j.error ? 'Endpoint broadcast belum ada di bot. Pasang file bot terbaru (tamako-internal-api.js) lalu restart bot.'
         : r.status === 401 || r.status === 403 ? 'Bot menolak kunci (BOT_SECRET harus sama dengan BOT_INTERNAL_API_KEY di bot).'
-        : j.error ? String(j.error).slice(0, 200) : 'Bot membalas ' + r.status + '.';
+          : j.error ? String(j.error).slice(0, 200) : 'Bot membalas ' + r.status + '.';
       return { ok: false, code: r.status === 409 ? 409 : 502, error: why };
     }
     return { ok: true, data: j };
   } catch (e) {
     return { ok: false, code: 502, error: notify.why(e) };
-  } finally { clearTimeout(t); }
+  } finally {
+    clearTimeout(t);
+  }
 }
 
 module.exports = {

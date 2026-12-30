@@ -1,6 +1,8 @@
 // Pengiriman email lewat SMTP (nodemailer). Atur SMTP_* di Environment Variables Vercel.
 let nodemailer = null;
-try { nodemailer = require('nodemailer'); } catch (e) { /* belum terpasang */ }
+try {
+  nodemailer = require('nodemailer');
+} catch (e) { /* belum terpasang */ }
 
 const ready = () => !!(nodemailer && process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 

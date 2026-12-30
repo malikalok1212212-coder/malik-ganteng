@@ -10,12 +10,22 @@ const cookie = 'mt_session=' + encodeURIComponent(sign({ sub: 'u1', email: 'rina
 
 const providerOk = () => ({ status: true, data: { page: 1, anime: [{ title: 'Judul Satu Subtitle Indonesia', link: 'https://contoh.id/anime/satu', release_day: 'Senin' }] } });
 let hits = 0, real;
-test.before(() => { real = global.fetch; });
-test.after(() => { global.fetch = real; delete process.env.ACCESS_CODE; });
+test.before(() => {
+  real = global.fetch;
+});
+test.after(() => {
+  global.fetch = real;
+  delete process.env.ACCESS_CODE;
+});
 test.beforeEach(() => {
-  fake.reset(); tcache.clear(); hits = 0;
+  fake.reset();
+  tcache.clear();
+  hits = 0;
   global.fetch = async (u) => {
-    if (String(u).includes('gencipta')) { hits++; return new Response(JSON.stringify(providerOk()), { status: 200, headers: { 'content-type': 'application/json' } }); }
+    if (String(u).includes('gencipta')) {
+      hits++;
+      return new Response(JSON.stringify(providerOk()), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
     return real(u);
   };
 });
@@ -23,9 +33,11 @@ test.beforeEach(() => {
 test('cache: permintaan sama ke tool anime hanya memanggil provider sekali', async () => {
   const a = await call(tool, { cookie, body: { tool: 'anime-ongoing', input: '1' } });
   const b = await call(tool, { cookie, body: { tool: 'anime-ongoing', input: '1' } });
-  assert.equal(a.body.ok, true, JSON.stringify(a.body)); assert.equal(b.body.ok, true);
+  assert.equal(a.body.ok, true, JSON.stringify(a.body));
+  assert.equal(b.body.ok, true);
   assert.equal(hits, 1, 'provider dipanggil sekali');
-  assert.equal(a.body.cached, undefined); assert.equal(b.body.cached, true);
+  assert.equal(a.body.cached, undefined);
+  assert.equal(b.body.cached, true);
   assert.deepEqual(b.body.data, a.body.data);
 });
 
@@ -33,10 +45,14 @@ test('cache: input berbeda tidak berbagi hasil, dan kegagalan tidak disimpan', a
   await call(tool, { cookie, body: { tool: 'anime-ongoing', input: '1' } });
   await call(tool, { cookie, body: { tool: 'anime-ongoing', input: '2' } });
   assert.equal(hits, 2);
-  global.fetch = async () => { hits++; return new Response(JSON.stringify({ status: false, message: 'gagal' }), { status: 200, headers: { 'content-type': 'application/json' } }); };
+  global.fetch = async () => {
+    hits++;
+    return new Response(JSON.stringify({ status: false, message: 'gagal' }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
   const bad = await call(tool, { cookie, body: { tool: 'anime-ongoing', input: '3' } });
   assert.equal(bad.body.ok, false);
-  const n = hits; await call(tool, { cookie, body: { tool: 'anime-ongoing', input: '3' } });
+  const n = hits;
+  await call(tool, { cookie, body: { tool: 'anime-ongoing', input: '3' } });
   assert.ok(hits > n, 'gagal dicoba lagi ke provider, tidak diambil dari cache');
 });
 

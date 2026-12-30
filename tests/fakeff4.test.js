@@ -12,14 +12,22 @@ function mock(body, status = 200) {
   const real = global.fetch, seen = [];
   global.fetch = async (u) => {
     const s = String(u);
-    if (/nexadev/.test(s)) { seen.push(s); return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }); }
+    if (/nexadev/.test(s)) {
+      seen.push(s);
+      return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+    }
     return real(u);
   };
-  return { seen, restore: () => { global.fetch = real; } };
+  return {
+    seen, restore: () => {
+      global.fetch = real;
+    }
+  };
 }
 
 test('fake-ff4: empat nickname diteruskan dan gambar biner jadi data URI', async () => {
-  fake.reset(); const real = global.fetch, seen = [];
+  fake.reset();
+  const real = global.fetch, seen = [];
   global.fetch = async (u) => {
     if (!/nexadev/.test(String(u))) return real(u);
     seen.push(new URL(String(u)));
@@ -31,11 +39,14 @@ test('fake-ff4: empat nickname diteruskan dan gambar biner jadi data URI', async
     assert.equal(r.body.ok, true, JSON.stringify(r.body));
     assert.match(r.body.link, /^data:image\/png;base64,/);
     assert.equal(seen[0].searchParams.get('nickname4'), 'Empat');
-  } finally { global.fetch = real; }
+  } finally {
+    global.fetch = real;
+  }
 });
 
 test('fake-ff5: lima nickname diteruskan dan gambar biner jadi data URI', async () => {
-  fake.reset(); const real = global.fetch, seen = [];
+  fake.reset();
+  const real = global.fetch, seen = [];
   global.fetch = async (u) => {
     if (!/nexadev/.test(String(u))) return real(u);
     seen.push(new URL(String(u)));
@@ -47,11 +58,14 @@ test('fake-ff5: lima nickname diteruskan dan gambar biner jadi data URI', async 
     assert.equal(r.body.ok, true, JSON.stringify(r.body));
     assert.match(r.body.link, /^data:image\/png;base64,/);
     assert.equal(seen[0].searchParams.get('nickname5'), 'Lima');
-  } finally { global.fetch = real; }
+  } finally {
+    global.fetch = real;
+  }
 });
 
 test('fake-ffduo: memakai jalur /fakeffduo dengan dua nickname', async () => {
-  fake.reset(); const real = global.fetch, seen = [];
+  fake.reset();
+  const real = global.fetch, seen = [];
   global.fetch = async (u) => {
     if (!/nexadev/.test(String(u))) return real(u);
     seen.push(new URL(String(u)));
@@ -62,11 +76,14 @@ test('fake-ffduo: memakai jalur /fakeffduo dengan dua nickname', async () => {
     assert.equal(r.body.ok, true, JSON.stringify(r.body));
     assert.equal(seen[0].pathname, '/fakeffduo');
     assert.equal(seen[0].searchParams.get('nickname2'), 'amba');
-  } finally { global.fetch = real; }
+  } finally {
+    global.fetch = real;
+  }
 });
 
 test('fake-ffold: username diteruskan ke /api/fakeffold', async () => {
-  fake.reset(); const real = global.fetch, seen = [];
+  fake.reset();
+  const real = global.fetch, seen = [];
   global.fetch = async (u) => {
     if (!/nexadev/.test(String(u))) return real(u);
     seen.push(new URL(String(u)));
@@ -77,5 +94,7 @@ test('fake-ffold: username diteruskan ke /api/fakeffold', async () => {
     assert.equal(r.body.ok, true, JSON.stringify(r.body));
     assert.equal(seen[0].pathname, '/api/fakeffold');
     assert.equal(seen[0].searchParams.get('username'), 'malik');
-  } finally { global.fetch = real; }
+  } finally {
+    global.fetch = real;
+  }
 });

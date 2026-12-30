@@ -15,7 +15,11 @@ const MAX_CODES = 3000;
 const canon = (v) => String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 40);
 const pretty = (c) => (/^MT[A-Z0-9]{12}$/.test(c) ? 'MT-' + c.slice(2, 6) + '-' + c.slice(6, 10) + '-' + c.slice(10) : c);
 const newBatch = () => crypto.randomBytes(6).toString('hex').toUpperCase();
-const gen = () => { let s = ''; for (let i = 0; i < 12; i++) s += ALPHA[crypto.randomInt(ALPHA.length)]; return 'MT' + s; };
+const gen = () => {
+  let s = '';
+  for (let i = 0; i < 12; i++) s += ALPHA[crypto.randomInt(ALPHA.length)];
+  return 'MT' + s;
+};
 const roleName = (r) => String(r || '').toUpperCase();
 
 // Ambil jatah satu pemakaian secara atomik: cek ada, tidak kedaluwarsa, pengguna belum pernah pakai, kuota masih ada.
@@ -37,11 +41,17 @@ async function claim(code, sub, now = Date.now()) {
   const [res] = await R.run([['EVAL', CLAIM, 4, H, U, S(code), B(batch || '-'), code, String(sub), String(now), batch ? '1' : '0']]);
   const tag = Array.isArray(res) ? res[0] : '';
   if (tag !== 'OK') return { error: MSG[tag] || 'Kode tidak bisa dipakai.' };
-  let c; try { c = JSON.parse(res[1]); } catch (e) { return { error: 'Data kode rusak. Hubungi developer.' }; }
+  let c;
+  try {
+    c = JSON.parse(res[1]);
+  } catch (e) {
+    return { error: 'Data kode rusak. Hubungi developer.' };
+  }
   return { c };
 }
 const release = async (code, sub) => {
-  const c = await get(code); const batch = c && c.batch ? String(c.batch) : '';
+  const c = await get(code);
+  const batch = c && c.batch ? String(c.batch) : '';
   return R.run([['EVAL', RELEASE, 4, H, U, S(code), B(batch || '-'), code, String(sub), batch ? '1' : '0']]);
 };
 
@@ -55,11 +65,15 @@ function apply(rec, c, now, roleActive) {
     const ms = c.days > 0 ? c.days * DAY : 0;
     if (cur === 'vip' && c.role === 'premium') { // VIP tidak diturunkan; bila kode berisi koin, koinnya tetap masuk (pembeli koin otomatis VIP)
       if (!coins) return 'Kamu sedang VIP. Kode Premium tidak bisa dipakai selama VIP masih aktif.';
-      c.skippedRole = true; credits.add(rec, coins, c.why || 'redeem'); return null;
+      c.skippedRole = true;
+      credits.add(rec, coins, c.why || 'redeem');
+      return null;
     }
     if (cur === c.role) {
       if (!rec.roleUntil && !coins) return 'Role ' + roleName(cur) + ' kamu sudah permanen, kode ini tidak perlu dipakai.';
-      if (rec.roleUntil) { if (ms === 0) delete rec.roleUntil; else rec.roleUntil += ms; } // role sama: masa aktif diperpanjang dari sisa waktu
+      if (rec.roleUntil) {
+        if (ms === 0) delete rec.roleUntil; else rec.roleUntil += ms;
+      } // role sama: masa aktif diperpanjang dari sisa waktu
     } else { // member -> role baru, atau Premium -> VIP: dihitung dari sekarang
       rec.role = c.role;
       if (ms === 0) delete rec.roleUntil; else rec.roleUntil = now + ms;
@@ -85,7 +99,12 @@ async function list(now = Date.now()) {
   for (let i = 0; i < (used || []).length; i += 2) u[used[i]] = parseInt(used[i + 1], 10) || 0;
   const out = [];
   for (let i = 0; i < (codes || []).length; i += 2) {
-    let c; try { c = JSON.parse(codes[i + 1]); } catch (e) { continue; }
+    let c;
+    try {
+      c = JSON.parse(codes[i + 1]);
+    } catch (e) {
+      continue;
+    }
     const n = u[c.code] || 0;
     out.push({ ...c, pretty: pretty(c.code), used: n, status: state(c, n, now) });
   }
@@ -99,9 +118,15 @@ async function create(spec, n, custom) {
   const made = [], ts = Date.now();
   for (let round = 0; round < 4 && made.length < n; round++) {
     const want = n - made.length, batch = [];
-    while (batch.length < want) { const c = custom || gen(); if (!batch.includes(c)) batch.push(c); if (custom) break; }
+    while (batch.length < want) {
+      const c = custom || gen();
+      if (!batch.includes(c)) batch.push(c);
+      if (custom) break;
+    }
     const res = await R.run(batch.map((code) => ['HSETNX', H, code, JSON.stringify({ code, ...spec, ts })]));
-    batch.forEach((code, i) => { if (res[i] === 1) made.push(code); });
+    batch.forEach((code, i) => {
+      if (res[i] === 1) made.push(code);
+    });
     if (custom && !made.length) return { error: 'Kode kustom itu sudah ada. Pakai kode lain.' };
   }
   if (made.length < n) return { error: 'Gagal membuat semua kode, coba lagi.', made };
@@ -112,7 +137,17 @@ async function remove(code) {
   const [gone] = await R.run([['HDEL', H, code], ['HDEL', U, code], ['DEL', S(code)]]);
   return gone === 1;
 }
-async function users(code) { const [m] = await R.run([['SMEMBERS', S(code)]]); return m || []; }
-async function get(code) { const [raw] = await R.run([['HGET', H, code]]); try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+async function users(code) {
+  const [m] = await R.run([['SMEMBERS', S(code)]]);
+  return m || [];
+}
+async function get(code) {
+  const [raw] = await R.run([['HGET', H, code]]);
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
 
 module.exports = { newBatch, canon, pretty, claim, release, apply, describe, list, create, remove, users, get, roleName };

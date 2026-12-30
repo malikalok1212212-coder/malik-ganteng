@@ -26,14 +26,21 @@ async function remove(sub, endpoint) {
 async function purgeUser(sub) { // hapus akun: buang semua langganan akun itu
   const uid = uidOf(sub);
   const [ids] = await R.run([['SMEMBERS', ukey(uid)]]);
-  const cmds = (ids || []).map((i) => ['HDEL', SUBS, i]); cmds.push(['DEL', ukey(uid)]);
+  const cmds = (ids || []).map((i) => ['HDEL', SUBS, i]);
+  cmds.push(['DEL', ukey(uid)]);
   await R.run(cmds);
 }
 async function mine(sub) {
   const [ids] = await R.run([['SMEMBERS', ukey(uidOf(sub))]]);
   if (!ids || !ids.length) return [];
   const vals = await R.run(ids.map((i) => ['HGET', SUBS, i]));
-  return vals.map((v, i) => { try { return { id: ids[i], rec: JSON.parse(v) }; } catch (e) { return null; } }).filter((x) => x && x.rec);
+  return vals.map((v, i) => {
+    try {
+      return { id: ids[i], rec: JSON.parse(v) };
+    } catch (e) {
+      return null;
+    }
+  }).filter((x) => x && x.rec);
 }
 
 async function deliver(list, data, opt) { // list = [{id, rec}] ; langganan mati (404/410) otomatis dibuang
@@ -41,9 +48,11 @@ async function deliver(list, data, opt) { // list = [{id, rec}] ; langganan mati
   for (let i = 0; i < list.length; i += 25) {
     const part = list.slice(i, i + 25);
     const res = await Promise.all(part.map((x) => W.send(x.rec.s, data, opt)));
-    res.forEach((r, j) => { if (r.gone) dead.push(part[j]); });
+    res.forEach((r, j) => {
+      if (r.gone) dead.push(part[j]);
+    });
   }
-  if (dead.length) await R.run(dead.flatMap((d) => [['HDEL', SUBS, d.id], ['SREM', ukey(d.rec.u), d.id]])).catch(() => {});
+  if (dead.length) await R.run(dead.flatMap((d) => [['HDEL', SUBS, d.id], ['SREM', ukey(d.rec.u), d.id]])).catch(() => { });
 }
 
 // Dipanggil setelah pesan chat tersimpan. Sasaran: @semua (hanya bila msg.all) atau @namaDepan; pengirim sendiri dilewati.
@@ -52,7 +61,12 @@ async function notifyChat(msg) {
   const [vals] = await R.run([['HVALS', SUBS]]);
   const from = uidOf(msg.sub), low = String(msg.text).toLowerCase(), list = [];
   for (const v of vals || []) {
-    let rec; try { rec = JSON.parse(v); } catch (e) { continue; }
+    let rec;
+    try {
+      rec = JSON.parse(v);
+    } catch (e) {
+      continue;
+    }
     if (!rec || rec.u === from) continue;
     if (msg.all || (rec.n && low.includes('@' + rec.n))) list.push({ id: h16(rec.s.endpoint), rec });
     if (list.length >= MAXSEND) break;
