@@ -1,3 +1,12 @@
+## v63: halaman Bagi-bagi dipercantik
+- Kartu voucher dengan saldo koin, tombol Tempel, langkah singkat, dan tombol saluran WhatsApp.
+
+## v62: halaman Bagi-bagi
+- Halaman baru /bagi-bagi?code=KODE untuk menukar kode redeem (kode terisi otomatis). Kotak redeem di Profil dihapus.
+
+## v61: beranda dirapikan
+- Hero lebih ringkas, kategori di atas Cara Pakai, status jadi tiga kolom, footer tiga kolom, tombol cari melayang disembunyikan di beranda.
+
 ## v60+: fitur HP
 - Perbaiki bottom navigation (error chatA di ui.js).
 - Bottom sheet, swipe untuk menutup, scroll snap, tombol melayang cari tool.

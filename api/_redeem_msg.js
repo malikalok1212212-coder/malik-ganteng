@@ -25,7 +25,7 @@ function facts(spec, pretty) {
     kuota: spec.max <= 1 ? '1 akun' : spec.max + ' akun',
     kedaluwarsa: spec.exp > 0 ? fmtDate(spec.exp) : '',
     catatan: spec.note || '',
-    link: SITE + '/profil',
+    link: SITE + '/bagi-bagi?code=' + encodeURIComponent(pretty),
     isi: [koin, role ? role + ' (' + (spec.days > 0 ? spec.days + ' hari' : 'permanen') + ')' : ''].filter(Boolean).join(' + ')
   };
 }
@@ -52,7 +52,7 @@ const STYLES = {
       '',
       '*Cara memakai*',
       '1. Buka aplikasi Malik Tools',
-      '2. Masuk ke akunmu, lalu buka menu Profil',
+      '2. Masuk ke akunmu, lalu buka menu Bagi-bagi',
       '3. Isi kode di kotak "Punya kode redeem?"',
       '4. Ketuk Tukar',
       '',
@@ -77,7 +77,7 @@ const STYLES = {
       f.catatan ? '• Catatan: ' + f.catatan : null,
       '',
       '*Cara memakai*',
-      'Buka aplikasi Malik Tools, masuk ke menu Profil, lalu isi kode di kotak "Punya kode redeem?".',
+      'Buka aplikasi Malik Tools, masuk ke menu Bagi-bagi, lalu isi kode di kotak "Punya kode redeem?".',
       '',
       '_Satu akun hanya dapat memakai satu kali. Terima kasih sudah memakai Malik Tools._'
     ];
@@ -90,7 +90,7 @@ const STYLES = {
       f.isi + ' · batas ' + f.kuota,
       f.kedaluwarsa ? 'Sampai ' + f.kedaluwarsa : null,
       '',
-      'Cara memakai: menu Profil, isi kotak "Punya kode redeem?".'
+      'Cara memakai: menu Bagi-bagi, isi kotak "Punya kode redeem?".'
     ];
   }
 };
